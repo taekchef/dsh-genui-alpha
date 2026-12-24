@@ -22,8 +22,22 @@ test('HTML cannot close the outer document script or gain same-origin access',()
   assert.ok(doc.includes("frame-src about:") && doc.includes("connect-src 'none'"))
   assert.ok(!doc.includes('allow-same-origin'))
 })
-test('the complete guidance fits the DSH prompt budget and its example is renderable',()=>{
-  const guide=readFileSync('SKILL.md','utf8')
+
+test('code-only messages stay with DSH and a later view keeps the original block index',()=>{
+  const code={kind:'text',text:'```js\nconst ordinary = 42\n```'}
+  const assistant=(...blocks)=>({kind:'assistant-step',data:{blocks}})
+  assert.deepEqual(assistantFences(assistant(code)), [])
+  const view={kind:'text',text:'```dsh-ui\n<p>Ready</p>\n```'}
+  assert.deepEqual(assistantFences(assistant(code,view)).map(f=>f.lang),['js','dsh-ui'])
+})
+
+test('the embedded guide fits the host budget and all its examples are complete HTML',()=>{
+  const guide=readFileSync(new URL('../SKILL.md', import.meta.url),'utf8')
   assert.ok(guide.length<=3400)
-  assert.ok(fences(guide).some(f=>f.lang==='dsh-ui' && f.closed))
+  const examples = fences(guide).filter(f=>f.lang==='dsh-ui')
+  assert.ok(examples.length)
+  for (const example of examples) {
+    assert.ok(example.closed)
+    assert.ok(example.html.trimStart().startsWith('<'))
+  }
 })

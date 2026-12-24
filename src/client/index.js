@@ -122,7 +122,7 @@ export function apply(ctx) {
     if (disposed) return
     const id = current(ctx)
     connection.prune()
-    const watcher = id && connection.watch(id)
+    let watcher
     const source = id && ctx.get('uiConversation', false)?.binding(id)?.target('chat')
     if (source !== chat) {
       unsubscribe?.()
@@ -131,7 +131,7 @@ export function apply(ctx) {
     }
     const snapshot = source?.getSnapshot()
     const keep = new Set()
-    if (watcher && snapshot) for (const row of document.querySelectorAll(rowSelector)) {
+    if (id && snapshot) for (const row of document.querySelectorAll(rowSelector)) {
       if (row.closest(exclude) || !row.querySelector('pre')) continue
       const node = snapshot.nodes.get(row.dataset.chatNodeKey)
       if (node?.kind !== 'assistant-step') continue
@@ -141,6 +141,7 @@ export function apply(ctx) {
         items = assistantFences(node)
         if (!running) parsed.set(node, items)
       }
+      if (!items.some(item => item.lang === 'dsh-ui')) continue
       surfaces(row).forEach((block, index) => {
         const item = items[index]
         if (item?.lang !== 'dsh-ui') return
@@ -157,6 +158,9 @@ export function apply(ctx) {
         // Different tabs/sessions may reuse an assistant node key. Only take
         // over a code surface that actually contains this response.
         if (block.querySelector('pre')?.textContent.trim() !== item.html.trim()) return
+        // Plain replies and streaming placeholders never subscribe to the composer.
+        watcher ??= connection.watch(id)
+        if (!watcher) return
         if (!existing?.root.isConnected || existing.html !== item.html || existing.watcher !== watcher) {
           existing?.dispose()
           mounts.set(block, mount(block, row, index, item.html, watcher))

@@ -1,21 +1,20 @@
-/* The page is a paragraph in the host conversation. Use :where and a
-   cascade layer so authored markup can override every default. */
+/* Defaults for a passage of the answer. Unlayered author CSS wins. */
 @layer genui {
   :root {
     color-scheme: light;
-    --ink: #202329; --muted: #525d69; --faint: #646e7a;
+    --ink: #202329; --muted: #545e6b; --faint: #666f7b;
     --paper: #fff; --soft: #f4f5f7; --line: #dce0e6;
-    --accent: #2957b9; --mild: #ebf2ff;
-    --blue: #245ab2; --green: #12684d; --warn: #865106; --red: #ae3034;
+    --accent: #285ab5; --mild: #edf3fc;
+    --blue: #2258a9; --green: #116748; --warn: #805208; --red: #ae3034;
     --sky: #eaf2ff; --mint: #e6f6ef; --sun: #fff3d7; --rose: #ffeded;
     --tone: var(--accent); --tint: var(--mild);
     --gap: 12px; --radius: 12px;
     color: var(--ink); font: 15px/1.56 var(--host-font, system-ui, sans-serif);
-    -webkit-font-smoothing: antialiased; overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased; overflow-wrap: break-word;
   }
   :root[data-dark] {
     color-scheme: dark;
-    --ink: #eceef1; --muted: #bfC6d0; --faint: #a5afbc;
+    --ink: #eceef1; --muted: #bfc6d0; --faint: #a5afbc;
     --paper: #202124; --soft: #2b2d31; --line: #43474e;
     --accent: #99baff; --mild: #253650;
     --blue: #99c2ff; --green: #80dab3; --warn: #ffd181; --red: #ffacaa;
@@ -24,81 +23,99 @@
   *,*::before,*::after {box-sizing: border-box}
   body {display: flow-root; margin: 0; padding: 3px; background: transparent}
   [hidden] {display:none!important}
-  :where(h1,h2,h3,h4,p,figure,dl,ul,ol,blockquote,pre,table,details) {margin: 0 0 var(--gap)}
-  :where(h1,h2,h3,h4) {font-weight: 640; line-height: 1.35; text-wrap: balance}
+
+  :where(h1,h2,h3,h4,p,figure,dl,ul,ol,blockquote,pre,table,details,fieldset) {margin: 0 0 var(--gap)}
+  :where(h1,h2,h3,h4) {font-weight: 640; line-height: 1.35; text-wrap: balance; letter-spacing:-.012em}
   h1 {font-size: 1.34em} h2 {font-size: 1.17em} h3 {font-size: 1.05em} h4 {font-size: 1em}
   strong,b {font-weight: 640}
   ul,ol {padding-inline-start: 1.35em}
-  dd {margin: 0}
+  li+li {margin-block-start:.28em}
+  li::marker,summary::marker {color:var(--muted)}
+  dt {font-size:.88em; color:var(--muted)}
+  dd {margin:0}
+  dd+dt,dl>div+div {margin-block-start:.62em}
   blockquote {border-inline-start: 3px solid var(--line); padding-inline-start: var(--gap)}
   hr {border: 0; border-block-start: 1px solid var(--line); margin: 16px 0}
   small,figcaption,caption {font-size: .87em; color: var(--muted)}
+  figcaption {margin-block-start:6px}
   a {color: var(--accent); text-underline-offset: 3px}
   code,pre,kbd {font: .91em/1.5 ui-monospace,monospace}
-  pre,.scroll {overflow: auto; max-width: 100%}
+  pre,.scroll {overflow:auto; max-inline-size:100%; min-inline-size:0}
+  /* Keep the table's intrinsic width inside the scroller, even in an authored grid. */
+  :where(body *:has(> .scroll)) {min-inline-size:0}
   svg,img,canvas,video {max-width: 100%; vertical-align: middle}
-  :where(svg text) {fill: currentColor}
-  table {width:100%; border-collapse:collapse; font-variant-numeric: tabular-nums; font-size: .94em}
-  th,td {padding: 9px 10px; text-align: start; vertical-align: baseline; border-block-end: 1px solid var(--line)}
-  th {color: var(--muted); font-weight: 550; font-size: .93em}
-  td:first-child,th:first-child {padding-inline-start: 0}
-  td:last-child,th:last-child {padding-inline-end: 0}
-  tr:last-child td {border-block-end: 0}
-  summary {cursor: pointer; font-weight: 550; padding-block: 6px}
-  summary::marker {color: var(--faint)}
-  button,input,textarea,select {font: inherit; color: inherit; max-width: 100%; accent-color: var(--accent)}
+  :where(svg text:not([fill])) {fill:currentColor}
+  :where(table,time,output,.metric,.overview) {font-variant-numeric:tabular-nums}
+  table {width:100%; border-collapse:collapse; font-size:.94em}
+  caption {text-align:start; padding-block-end:6px}
+  th,td {padding:9px 10px; text-align:start; vertical-align:baseline; border-block-end:1px solid var(--line)}
+  th {color:var(--muted); font-weight:550; font-size:.93em}
+  td:first-child,th:first-child {padding-inline-start:0}
+  td:last-child,th:last-child {padding-inline-end:0}
+  :where(tbody:last-child,tfoot)>tr:last-child>:is(td,th) {border-block-end:0}
+  tfoot {font-weight:640; border-block-start:1px solid var(--line)}
+  table.numbers :is(td,th):not(:first-child) {text-align:end}
+  table.numbers td:not(:first-child) {overflow-wrap:normal; word-break:normal; text-wrap:pretty}
+
+  summary {cursor:pointer; font-weight:550; padding-block:6px}
+  details[open]>summary {margin-block-end:4px}
+  fieldset {min-inline-size:0; padding:0; border:0}
+  legend {padding:0; margin-block-end:6px; font-weight:600}
+  button,input,textarea,select {font:inherit; color:inherit; max-width:100%; accent-color:var(--accent)}
   :where(button,select,textarea,input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file])) {
-    background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 6px 11px;
-    min-height: 36px; line-height: 1.4;
+    background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:6px 11px;
+    min-height:36px; line-height:1.4;
   }
-  label {cursor: pointer}
-  input[type=range] {width: 100%; display: block; min-height: 26px; margin: 4px 0; cursor: pointer}
-  input[type=range] {appearance:none; background:transparent; border-radius:6px}
-  input[type=range]::-webkit-slider-runnable-track {height:5px;border-radius:8px;background:color-mix(in srgb,var(--accent) 22%,var(--soft))}
-  input[type=range]::-webkit-slider-thumb {appearance:none;width:18px;height:18px;margin-top:-6.5px;border-radius:50%;background:var(--paper);border:2px solid var(--accent);box-shadow:0 1px 3px #0002}
-  input[type=range]::-moz-range-track {height:5px;border-radius:8px;background:color-mix(in srgb,var(--accent) 22%,var(--soft))}
-  input[type=range]::-moz-range-thumb {width:15px;height:15px;border-radius:50%;background:var(--paper);border:2px solid var(--accent)}
-  :where(input[type=checkbox],input[type=radio]) {width: 1.1em; height: 1.1em; vertical-align: -.15em; margin-inline: 0 .4em}
-  button,select {cursor:pointer}
-  button {font-size: .94em; font-weight: 550}
-  button:hover:enabled {border-color: var(--muted)}
-  button:active:enabled {filter: brightness(.92)}
-  button.primary {background: var(--ink); color: var(--paper); border-color: transparent}
-  button[aria-pressed=true],button[aria-selected=true] {background: var(--tint); color: var(--tone); border-color: currentColor}
-  :disabled {opacity: .55; cursor: not-allowed}
-  :focus-visible {outline: 2px solid var(--accent); outline-offset: 2px}
-  .stack,.row,.grid,.overview {gap: var(--gap); min-width: 0}
-  :is(.stack,.row,.grid,.overview)>* {margin-block: 0; min-width: 0}
-  .row,.overview {display: flex; flex-wrap: wrap; align-items:center}
+  label,button,select {cursor:pointer}
+  input[type=range] {width:100%; display:block; min-height:26px; margin:4px 0; cursor:pointer; appearance:none; background:transparent; border-radius:6px}
+  input[type=range]::-webkit-slider-runnable-track {height:5px; border-radius:8px; background:color-mix(in srgb,var(--accent) 22%,var(--soft))}
+  input[type=range]::-webkit-slider-thumb {appearance:none; width:18px; height:18px; margin-top:-6.5px; border-radius:50%; background:var(--paper); border:2px solid var(--accent); box-shadow:0 1px 3px #0002}
+  input[type=range]::-moz-range-track {height:5px; border-radius:8px; background:color-mix(in srgb,var(--accent) 22%,var(--soft))}
+  input[type=range]::-moz-range-thumb {width:15px; height:15px; border-radius:50%; background:var(--paper); border:2px solid var(--accent)}
+  :where(input[type=checkbox],input[type=radio]) {width:1.1em; height:1.1em; vertical-align:-.15em; margin-inline:0 .4em}
+  meter,progress {max-inline-size:100%; vertical-align:middle; accent-color:var(--tone)}
+  button {font-size:.94em; font-weight:550}
+  button:hover:enabled {border-color:var(--muted)}
+  button:active:enabled {filter:brightness(.92)}
+  button.primary {background:var(--ink); color:var(--paper); border-color:transparent}
+  button[aria-pressed=true],button[aria-selected=true] {background:var(--tint); color:var(--tone); border-color:currentColor}
+  :disabled {opacity:.55; cursor:not-allowed}
+  :focus-visible {outline:2px solid var(--accent); outline-offset:2px}
+
+  /* Layout, emphasis and colour compose independently. */
+  .stack,.row,.grid,.overview {gap:var(--gap); min-width:0}
+  :is(.stack,.row,.grid,.overview)>* {margin-block:0; min-width:0}
+  .row {display:flex; flex-wrap:wrap; align-items:center}
   .stack {display:flex; flex-direction:column}
-  .grid {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--min, 168px)),1fr))}
-  .push {margin-inline-start: auto}
-  .fill {flex: 1 1 0%; min-width: 0}
-  .overview {gap: 10px 22px; align-items: baseline; font-variant-numeric: tabular-nums}
-  .overview>* {flex: 1 1 auto}
-  .metric {font-size: clamp(1.36rem,4.8vw,1.86rem); font-weight: 640; letter-spacing: -.025em; line-height: 1.24; font-variant-numeric: tabular-nums}
-  .label {display:block; color: var(--muted); font-size:.87em; margin-block-end: 4px}
+  .grid,.overview {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--min,168px)),1fr))}
+  .push {margin-inline-start:auto}
+  .grow {flex:1 1 0%; min-width:0}
+  .overview {--min:128px; align-items:start}
+  .overview :where(dt,.label) {display:block; color:var(--muted); font-size:.87em; margin-block-end:4px}
+  .overview dd {font-size:1.24em; font-weight:630; line-height:1.32}
+  .metric {font-size:clamp(1.36rem,4.8vw,1.86rem); font-weight:640; letter-spacing:-.025em; line-height:1.24}
+  :is(.metric,.overview dd)>small {font-size:.84rem; font-weight:450; letter-spacing:normal; margin-inline-start:.28em}
   .dim {color:var(--muted)}
-  .paper,.soft,.notice {padding: 14px 16px; border-radius: var(--radius)}
-  .paper {border: 1px solid var(--line); background: var(--paper)}
+  .paper,.soft,.notice {padding:14px 16px; border-radius:var(--radius)}
+  .paper {border:1px solid var(--line); background:var(--paper)}
   .soft {background:var(--soft)}
-  [data-tone=info] {--tone: var(--blue); --tint: var(--sky)}
-  [data-tone=success] {--tone: var(--green); --tint: var(--mint)}
-  [data-tone=warning] {--tone: var(--warn); --tint: var(--sun); --mark: #d89a25}
-  [data-tone=danger] {--tone: var(--red); --tint: var(--rose)}
+  [data-tone=info] {--tone:var(--blue); --tint:var(--sky)}
+  [data-tone=success] {--tone:var(--green); --tint:var(--mint)}
+  [data-tone=warning] {--tone:var(--warn); --tint:var(--sun)}
+  [data-tone=danger] {--tone:var(--red); --tint:var(--rose)}
   [data-tone] {color:var(--tone)}
-  .tint,.notice,.badge {color: var(--tone); background: var(--tint)}
-  .badge {display:inline-block; vertical-align:middle; padding: 2px 8px; border-radius: 6px; font-size: .83em; font-weight: 550}
-  .notice {padding: 10px 13px; font-size:.94em}
-  .paper[data-tone] {border-color: color-mix(in srgb,var(--tone) 32%,transparent)}
-  :where(body,.paper,.soft,.notice,figure,details)>:last-child {margin-block-end:0}
+  mark,.tint,.notice,.badge {color:var(--tone); background:var(--tint)}
+  mark {padding:.06em .23em; border-radius:.25em; box-decoration-break:clone; -webkit-box-decoration-break:clone}
+  .badge {display:inline-block; vertical-align:middle; padding:2px 8px; border-radius:6px; font-size:.83em; font-weight:550}
+  .notice {padding:10px 13px; font-size:.94em}
+  .paper[data-tone] {border-color:color-mix(in srgb,var(--tone) 32%,transparent)}
+  :where(body,.paper,.soft,.notice,figure,details,fieldset,blockquote)>:last-child {margin-block-end:0}
   @media(max-width:400px) {
     :root {--gap:10px}
-    .overview {column-gap: 14px}
     .paper,.soft {padding:12px}
     td,th {padding-inline:6px}
   }
-  @media(prefers-reduced-motion: reduce) {
+  @media(prefers-reduced-motion:reduce) {
     *,*::after,*::before {animation-duration:.01ms!important; transition-duration:.01ms!important}
   }
 }

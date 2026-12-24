@@ -92,6 +92,8 @@ function runtime(channel, theme, limit) {
       queueMicrotask(sample)
     }
   }
+  // Local animations and static answers need no DOM snapshot observer.
+  let changes
   const api = Object.freeze({
     get data() {
       const data = document.querySelector('script#data[type="application/json"]')
@@ -99,14 +101,18 @@ function runtime(channel, theme, limit) {
     },
     context(fn) {
       if (fn === null) {
+        changes?.disconnect()
         collect = undefined
         previous = null
         emit('state', null)
       } else if (typeof fn === 'function') {
         collect = fn
+        changes ??= new MutationObserver(refresh)
+        changes.observe(document.body, {childList:true, subtree:true, attributes:true, characterData:true})
         if (touched) sample()
         else previous = read()
       } else if (touched) {
+        changes?.disconnect()
         collect = () => fn
         sample()
       }
@@ -141,7 +147,6 @@ function runtime(channel, theme, limit) {
   }
   addEventListener('DOMContentLoaded', () => {
     new ResizeObserver(measure).observe(document.body)
-    new MutationObserver(refresh).observe(document.body, { childList:true, subtree:true, attributes:true, characterData:true })
     measure()
     emit('ready', document.querySelector('h1,h2,h3,caption,legend')?.textContent?.trim().slice(0, 80))
   }, {once:true})

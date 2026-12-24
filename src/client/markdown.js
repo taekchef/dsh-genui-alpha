@@ -21,5 +21,8 @@ export function fences(markdown) {
 
 export function assistantFences(node) {
   if (node?.kind !== 'assistant-step') return []
-  return node.data.blocks.filter(b=>b.kind === 'text').flatMap(b=>fences(b.text))
+  // Keep the ordinals of earlier code blocks if this reply contains a view.
+  const text = node.data.blocks.filter(b=>b.kind === 'text')
+  if (!text.some(b=>b.text.includes('dsh-ui'))) return []
+  return text.flatMap(b=>fences(b.text))
 }

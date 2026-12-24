@@ -1,25 +1,32 @@
 # dshGenUI 2.0 alpha
 
-在 DSH Web 的回答中嵌入独立的小型网页。模型可以直接使用 HTML、CSS、SVG、Canvas、JavaScript 和本地 ECharts。正文仍由 DSH 渲染。这个分支从零实现，不读取旧版组件 JSON，也不复用旧版交互协议。
+在 DSH Web 里，回答可以是一句话、一组能一起看的数字，或一幅能动手试的图。模型自己决定怎么讲。插件负责排版、运行视图，在确实有用时把选择带入下一句。
 
 ## 试用
 
-构建需要 Node 22.18 以上和 pnpm 11。用 DSH Web 0.2.2-rc.1 验证，宿主提供同版本 @deepseek-ai/dsh-llm。仅支持主会话。先在独立的 Web 测试配置中试用，避免替换日常同名插件。
+构建需要 Node 22.18 以上和 pnpm 11。当前仅支持 DSH Web 主会话，验证版本为 0.2.2-rc.1。宿主提供同版本的 @deepseek-ai/dsh-llm。
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm check
-pnpm preview preview.html examples/候补试算.md examples/名额与候补.md examples/课程表.md examples/展览甘特图.md examples/盈亏试算.md
+pnpm preview preview.html examples/柜子能竖起来吗.md examples/小店退款试算.md examples/课程表.md examples/展览甘特图.md
 npm pack
 ```
 
-离线打开 preview.html 即可试操作，页面下方会显示准备附带的内容。要接入 DSH，在目标测试环境里运行 `dsh plugin --profile web add /绝对路径/changfenhuang-dsh-genui-2.0.0-alpha.1.tgz` 并重启该测试实例。安装包包含前端、系统提示、宿主插件和本地图形库。构建时无需 DSH，单独用 link 开发时要确保包目录能解析宿主的 dsh-llm。
+离线打开 preview.html，试着扶起柜子，看天花板旁边的放大图。再把小店每单退款额改成 30 元，检查估算到手金额和页面下方的待发送数据。预览只展示回答中的视图，没有连接模型。
 
-## 模型得到什么
+要接入 DSH，在独立测试配置中运行 `dsh plugin --profile web add /绝对路径/changfenhuang-dsh-genui-2.0.0-alpha.2.tgz`，重启该测试实例并新建会话。安装包包含前端、系统提示、宿主插件和本地图形库。单独用 link 开发时要确保包目录能解析宿主的 dsh-llm。
 
-[模型说明](SKILL.md) 是构建时嵌入的唯一生成指导。按问题选择正文、图形、局部交互或其组合。围栏语言写 dsh-ui，内容为 HTML。只处理助手正文中的完整围栏。图形库在检测到 echarts. 时从宿主按需加载。用 `<script id="data" type="application/json">` 放该片段自己的 JSON，之后通过 ui.data 读取。数据不会自动取自会话或其他片段。
+**旧版升级**　插件会自动提供[模型说明](SKILL.md)，不需要再安装同名技能。如果之前手动安装过输出组件 JSON 的 genui 技能，请把那一份移出 DSH 和共享技能目录，避免同一会话收到两种相互冲突的格式说明。项目里的 SKILL.md 是构建来源，请保留。
 
-[通用样式](src/client/theme.css) 统一文字、节奏、表单、主题和语义色。可只给一个数字或一段图形上色。标签、整条提醒、概览和普通文字可自由拼接，也可以直接写自定义样式。没有课程表、甘特图、概览卡片等独立组件类型。四个带 DeepSeek 标签的示例来自真实 DeepSeek 生成的围栏，名额与候补、工作坊采购用于手工验收。示例不放进系统提示。
+## 模型可以怎么用
+
+普通回答由 DSH 排版。需要定制的部分，模型在 `dsh-ui` 围栏里直接写 HTML，可以自由使用 CSS、SVG、Canvas、内联脚本。只运行助手正文中完整的片段。DSH Web 复用当前页面的渲染能力，无需额外浏览器。普通文本不会为此创建嵌入页。只有使用 `echarts.` 的片段才会加载内置图形库。
+
+[通用样式](src/client/theme.css) 给原生 HTML 提供字体、表格、表单、主题和语义色。`mark` 可以只强调一个词，`table.numbers` 对齐比较列，`dl.overview` 并排放几组数字。布局、颜色和强调方式可以自由组合，也可以用自己的 CSS 覆盖。上面的[柜子](examples/柜子能竖起来吗.md)和[小店](examples/小店退款试算.md)来自 DeepSeek 对日常问题的实际回答，问题里没有指定形式。示例文件不注入模型。
+
+每个片段独立运行。可用 `<script id="data" type="application/json">` 存放本段 JSON，再通过 `ui.data` 读取。数据不会自动取自会话或其他片段。
+
 
 ## 状态如何进入对话
 
