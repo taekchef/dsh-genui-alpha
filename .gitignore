@@ -17,3 +17,10 @@ site/assets/genui/theme.css
 site/assets/genui/artifacts.json
 site/proto/demo-artifacts.json
 site/proto/shots/
+
+# Local alpha previews and packages
+.genui-preview.html
+preview.html
+*.tgz
+.env
+.env.*
