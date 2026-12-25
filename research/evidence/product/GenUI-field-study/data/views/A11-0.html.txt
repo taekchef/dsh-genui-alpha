@@ -1,0 +1,35 @@
+<style>
+.tl-scroll{overflow-x:auto;padding:2px 0}
+.tl-chart{position:relative;min-width:520px;height:108px;margin:0 4px;font-size:12px;line-height:1.25;color:var(--muted)}
+.tl-seg{position:absolute;top:32px;height:30px;display:flex;align-items:center;justify-content:center;white-space:nowrap;border-radius:5px;font-weight:600;overflow:hidden}
+.tl-travel{background:var(--soft);border:1px solid var(--line);color:var(--ink)}
+.tl-pick{background:var(--accent);color:var(--paper)}
+.tl-mark{position:absolute;top:24px;height:46px;border-left:2px dashed var(--tone, currentColor)}
+.tl-mark>.badge{position:absolute;top:-24px;left:0;transform:translateX(-50%);white-space:nowrap;font-size:11px}
+.tl-mark.end>.badge{left:auto;right:0;transform:none}
+.tl-time{position:absolute;top:68px;transform:translateX(-50%);white-space:nowrap;font-size:11px}
+.tl-time.start{transform:none}
+.tl-time.end{transform:translateX(-100%)}
+.tl-note{position:absolute;top:89px;white-space:nowrap;font-size:11px;color:var(--tone, var(--muted))}
+.tl-note.a{left:38.89%;transform:translateX(-50%)}
+.tl-note.b{left:100%;transform:translateX(-100%)}
+</style>
+<div class="tl-scroll">
+  <div class="tl-chart" role="img" aria-label="时间线：17:40 下班，路上 25 分钟，18:05 到蛋糕店；取蛋糕 10 分钟，18:15 取完，距 18:30 关门还有 15 分钟；再走 35 分钟，18:50 到餐厅，早于 19:00 订位 10 分钟，距 19:10 最晚到店还有 20 分钟。">
+    <div class="tl-mark" data-tone="danger" style="left:55.56%"><span class="badge" data-tone="danger">18:30 蛋糕店关门</span></div>
+    <div class="tl-mark end" data-tone="danger" style="left:100%"><span class="badge" data-tone="danger">19:10 最晚到店</span></div>
+
+    <div class="tl-seg tl-travel" style="left:0;width:27.78%">路上 25 分</div>
+    <div class="tl-seg tl-pick" style="left:27.78%;width:11.11%">取蛋糕</div>
+    <div class="tl-seg tl-travel" style="left:38.89%;width:38.89%">路上 35 分</div>
+
+    <div class="tl-time start" style="left:0">17:40 下班</div>
+    <div class="tl-time" style="left:27.78%">18:05</div>
+    <div class="tl-time" style="left:38.89%">18:15</div>
+    <div class="tl-time" style="left:77.78%">18:50</div>
+    <div class="tl-time end" style="left:100%">19:10</div>
+
+    <div class="tl-note a" data-tone="success">取完 · 距关门还余 15 分</div>
+    <div class="tl-note b" data-tone="success">到店 · 距 19:10 还余 20 分</div>
+  </div>
+</div>

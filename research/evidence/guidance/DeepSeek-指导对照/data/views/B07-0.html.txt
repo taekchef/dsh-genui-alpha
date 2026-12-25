@@ -1,0 +1,313 @@
+<div class="poly" id="poly">
+  <style>
+    .poly { --r: #ef8a3c; --l: #2fa4a4; margin: 14px 0 16px; color: var(--ink, inherit); font-size: 14px; }
+    .poly * { box-sizing: border-box; }
+    .poly .panel { border: 1px solid var(--line, rgba(128,128,128,.24)); background: var(--soft, rgba(128,128,128,.06)); border-radius: 16px; padding: 14px 14px 12px; }
+    .poly .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+    .poly .ttl { font-size: 14.5px; font-weight: 650; letter-spacing: .01em; }
+    .poly .legend { display: flex; gap: 12px; font-size: 12px; color: var(--muted, rgba(128,128,128,.95)); }
+    .poly .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .poly .sw { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .poly .sw.r { background: var(--r); }
+    .poly .sw.l { background: var(--l); }
+    .poly .plot { position: relative; height: 162px; margin: 10px 20px 0; }
+    .poly .gl { position: absolute; top: 22px; height: 82px; width: 1px; background: var(--line, rgba(128,128,128,.22)); opacity: .7; }
+    .poly .rail { position: absolute; left: 0; right: 0; height: 1px; background: var(--line, rgba(128,128,128,.22)); z-index: 1; }
+    .poly .rail.r { top: 44px; }
+    .poly .rail.l { top: 88px; }
+    .poly .cnt { position: absolute; top: 0; transform: translateX(-50%); font-size: 12px; line-height: 1.2; color: var(--muted, rgba(128,128,128,.95)); font-variant-numeric: tabular-nums; transition: color .09s; }
+    .poly .cnt.on { color: var(--accent, #2f6fed); font-weight: 700; }
+    .poly .dot { position: absolute; width: 18px; height: 18px; border-radius: 50%; transform: translate(-50%, -50%); z-index: 2; transition: transform .07s ease-out, box-shadow .07s ease-out, opacity .2s; }
+    .poly .dot.r { background: var(--r); box-shadow: 0 0 0 4px rgba(239,138,60,.16); }
+    .poly .dot.l { background: var(--l); box-shadow: 0 0 0 4px rgba(47,164,164,.16); }
+    .poly .dot.r.on { transform: translate(-50%, -50%) scale(1.36); box-shadow: 0 0 0 7px rgba(239,138,60,.24); }
+    .poly .dot.l.on { transform: translate(-50%, -50%) scale(1.36); box-shadow: 0 0 0 7px rgba(47,164,164,.24); }
+    .poly .lab { position: absolute; top: 112px; transform: translateX(-50%); text-align: center; white-space: nowrap; line-height: 1.2; transition: opacity .2s; }
+    .poly .lab b { display: block; font-size: 12.5px; font-weight: 650; color: var(--ink, inherit); }
+    .poly .lab small { display: block; font-size: 10.5px; color: var(--muted, rgba(128,128,128,.95)); }
+    .poly .ph { position: absolute; top: 18px; bottom: 50px; left: 0; width: 2px; border-radius: 1px; background: var(--accent, #2f6fed); opacity: .45; transform: translateX(-50%); z-index: 1; pointer-events: none; }
+    .poly .plot.mode-R .dot.l, .poly .plot.mode-R .rail.l, .poly .plot.mode-R .lab[data-hand="L"] { opacity: .16; }
+    .poly .plot.mode-L .dot.r, .poly .plot.mode-L .rail.r, .poly .plot.mode-L .lab[data-hand="R"] { opacity: .16; }
+    .poly .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 8px; }
+    .poly .play { appearance: none; -webkit-appearance: none; border: 0; border-radius: 999px; padding: 8px 15px; font: inherit; font-size: 13px; font-weight: 650; line-height: 1.2; cursor: pointer; background: var(--accent, #2f6fed); color: #fff; }
+    .poly .seg { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line, rgba(128,128,128,.28)); border-radius: 999px; }
+    .poly .seg button { appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: var(--muted, inherit); font: inherit; font-size: 12.5px; line-height: 1.2; padding: 5px 10px; border-radius: 999px; cursor: pointer; }
+    .poly .seg button.on { background: var(--accent, #2f6fed); color: #fff; font-weight: 600; }
+    .poly .bpm { display: flex; align-items: center; gap: 8px; flex: 1 1 210px; font-size: 12.5px; color: var(--muted, inherit); }
+    .poly .bpm input[type="range"] { flex: 1 1 90px; min-width: 80px; accent-color: var(--accent, #2f6fed); }
+    .poly .bpm output { min-width: 54px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 650; color: var(--ink, inherit); }
+    .poly .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted, inherit); cursor: pointer; }
+    .poly .chk input { accent-color: var(--accent, #2f6fed); }
+    .poly .hint { margin: 9px 2px 0; font-size: 12px; line-height: 1.55; color: var(--muted, rgba(128,128,128,.95)); }
+    .poly button:focus-visible, .poly input:focus-visible { outline: 2px solid var(--accent, #2f6fed); outline-offset: 2px; }
+  </style>
+
+  <div class="panel">
+    <div class="head">
+      <div class="ttl">3 对 2：一轮里发生什么</div>
+      <div class="legend">
+        <span><i class="sw r"></i>右手 3 下</span>
+        <span><i class="sw l"></i>左手 2 下</span>
+      </div>
+    </div>
+
+    <div class="plot" id="plot">
+      <i class="gl" style="left:0%"></i>
+      <i class="gl" style="left:16.667%"></i>
+      <i class="gl" style="left:33.333%"></i>
+      <i class="gl" style="left:50%"></i>
+      <i class="gl" style="left:66.667%"></i>
+      <i class="gl" style="left:83.333%"></i>
+
+      <span class="cnt" style="left:0%">1</span>
+      <span class="cnt" style="left:16.667%">2</span>
+      <span class="cnt" style="left:33.333%">3</span>
+      <span class="cnt" style="left:50%">4</span>
+      <span class="cnt" style="left:66.667%">5</span>
+      <span class="cnt" style="left:83.333%">6</span>
+
+      <div class="rail r"></div>
+      <div class="rail l"></div>
+
+      <span class="dot r" data-hit="0" style="left:0%; top:44px"></span>
+      <span class="dot r" data-hit="1" style="left:33.333%; top:44px"></span>
+      <span class="dot r" data-hit="3" style="left:66.667%; top:44px"></span>
+      <span class="dot l" data-hit="0" style="left:0%; top:88px"></span>
+      <span class="dot l" data-hit="2" style="left:50%; top:88px"></span>
+
+      <div class="lab" style="left:0%"><b>合①</b><small>Nice</small></div>
+      <div class="lab" data-hand="R" style="left:33.333%"><b>右②</b><small>cup</small></div>
+      <div class="lab" data-hand="L" style="left:50%"><b>左②</b><small>of</small></div>
+      <div class="lab" data-hand="R" style="left:66.667%"><b>右③</b><small>tea</small></div>
+
+      <div class="ph" id="ph"></div>
+    </div>
+
+    <div class="controls">
+      <button id="playBtn" class="play" type="button">▶ 开始循环</button>
+      <div class="seg" role="group" aria-label="播放哪只手">
+        <button type="button" data-mode="both" class="on" aria-pressed="true">双手</button>
+        <button type="button" data-mode="R" aria-pressed="false">只听右手</button>
+        <button type="button" data-mode="L" aria-pressed="false">只听左手</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <label class="bpm">左手速度
+        <input id="bpm" type="range" min="40" max="120" step="2" value="54" aria-label="左手速度，每分钟拍数">
+        <output id="bpmOut">♩ = 54</output>
+      </label>
+      <label class="chk"><input id="subdiv" type="checkbox" checked> 数拍声</label>
+    </div>
+
+    <p class="hint" id="hint">先只听左手，再只听右手，最后合起来。空格里会有很轻的数拍声。</p>
+  </div>
+
+  <script>
+  (() => {
+    const root = document.getElementById('poly');
+    const plot = root.querySelector('.plot');
+    const playBtn = root.querySelector('#playBtn');
+    const bpmIn = root.querySelector('#bpm');
+    const bpmOut = root.querySelector('#bpmOut');
+    const subChk = root.querySelector('#subdiv');
+    const modeBtns = Array.from(root.querySelectorAll('.seg button'));
+    const dots = Array.from(root.querySelectorAll('.dot'));
+    const cnts = Array.from(root.querySelectorAll('.cnt'));
+    const ph = root.querySelector('#ph');
+    const hint = root.querySelector('#hint');
+    const HINT_DEFAULT = '先只听左手，再只听右手，最后合起来。空格里会有很轻的数拍声。';
+
+    // 6 小格。t 为格内时间（0~1）；r / l 表示这只手在此格敲。
+    const GRID = [
+      { t: 0, r: true, l: true },
+      { t: 1 / 6 },
+      { t: 2 / 6, r: true },
+      { t: 3 / 6, l: true },
+      { t: 4 / 6, r: true },
+      { t: 5 / 6 }
+    ];
+    // 四次敲击及其对应的圆点组
+    const HITS = [
+      { t: 0, d: 0 },
+      { t: 2 / 6, d: 1 },
+      { t: 3 / 6, d: 2 },
+      { t: 4 / 6, d: 3 }
+    ];
+    const dotsByHit = {};
+    dots.forEach(d => {
+      const k = d.dataset.hit;
+      (dotsByHit[k] = dotsByHit[k] || []).push(d);
+    });
+
+    let ac = null, master = null;
+    let playing = false, mode = 'both', subOn = subChk.checked;
+    let bpm = Number(bpmIn.value) || 54;
+    let dur = 120 / bpm;
+    let perfStart = 0, audioStart = 0, cycleIdx = 0;
+    let schedTimer = 0, rafId = 0;
+
+    const perfNow = () => performance.now() / 1000;
+
+    function tone(time, f1, f2, type, peak, len) {
+      if (!ac || !master || ac.state !== 'running') return;
+      const o = ac.createOscillator();
+      const g = ac.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(f1, time);
+      o.frequency.exponentialRampToValueAtTime(f2, time + len * 0.8);
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.exponentialRampToValueAtTime(peak, time + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + len);
+      o.connect(g);
+      g.connect(master);
+      o.start(time);
+      o.stop(time + len + 0.05);
+    }
+
+    function scheduleCycle(t0, d) {
+      if (!ac || !master || ac.state !== 'running') return;
+      for (const g of GRID) {
+        const tm = t0 + g.t * d;
+        let sounded = false;
+        if ((mode === 'both' || mode === 'R') && g.r) {
+          tone(tm, 1240, 900, 'triangle', 0.2, 0.07);
+          sounded = true;
+        }
+        if ((mode === 'both' || mode === 'L') && g.l) {
+          tone(tm, 420, 280, 'triangle', 0.3, 0.15);
+          sounded = true;
+        }
+        if (subOn && !sounded) tone(tm, 1600, 1600, 'sine', 0.05, 0.025);
+      }
+    }
+
+    function schedule() {
+      if (!playing) return;
+      const nowP = perfNow();
+      // 标签页被切走等情况导致落后太多时，重新对齐
+      if (perfStart + cycleIdx * dur < nowP - 0.2) {
+        const lead = 0.06;
+        perfStart = nowP + lead;
+        audioStart = ac && ac.state === 'running' ? ac.currentTime + lead : 0;
+        cycleIdx = 0;
+      }
+      const horizon = nowP + 0.22;
+      while (perfStart + cycleIdx * dur < horizon) {
+        const off = cycleIdx * dur;
+        if (ac && ac.state === 'running') scheduleCycle(audioStart + off, dur);
+        cycleIdx++;
+      }
+      schedTimer = setTimeout(schedule, 60);
+    }
+
+    function frame() {
+      if (!playing) return;
+      const cyc = perfNow() - perfStart;
+      if (cyc >= 0) {
+        const phase = (cyc / dur) % 1;
+        ph.style.left = (phase * 100).toFixed(2) + '%';
+
+        const flash = Math.min(0.13, (dur / 6) * 0.8);
+        for (const h of HITS) {
+          let age = (cyc - h.t * dur) % dur;
+          if (age < 0) age += dur;
+          const on = age < flash;
+          (dotsByHit[String(h.d)] || []).forEach(d => d.classList.toggle('on', on));
+        }
+
+        const cntFlash = Math.min(0.1, (dur / 6) * 0.6);
+        for (let i = 0; i < cnts.length; i++) {
+          let age = (cyc - GRID[i].t * dur) % dur;
+          if (age < 0) age += dur;
+          cnts[i].classList.toggle('on', age < cntFlash);
+        }
+      }
+      rafId = requestAnimationFrame(frame);
+    }
+
+    function stop() {
+      playing = false;
+      clearTimeout(schedTimer);
+      cancelAnimationFrame(rafId);
+      if (master) {
+        try { master.disconnect(); } catch (e) {}
+        master = null;
+      }
+      dots.forEach(d => d.classList.remove('on'));
+      cnts.forEach(c => c.classList.remove('on'));
+      ph.style.left = '0%';
+      playBtn.textContent = '▶ 开始循环';
+      playBtn.classList.remove('playing');
+    }
+
+    async function start() {
+      stop();
+      if (!ac) {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ac = new AC();
+        } catch (e) { ac = null; }
+      }
+      if (ac) {
+        try {
+          if (ac.state === 'suspended') await ac.resume();
+        } catch (e) {}
+        if (ac.state === 'running') {
+          try {
+            master = ac.createGain();
+            master.gain.value = 0.85;
+            master.connect(ac.destination);
+          } catch (e) { master = null; }
+        }
+      }
+      const audioOk = !!(ac && ac.state === 'running' && master);
+      hint.textContent = audioOk ? HINT_DEFAULT : '这个环境放不出声音，画面仍会循环，可以先跟着看节奏。';
+
+      const lead = 0.16;
+      playing = true;
+      perfStart = perfNow() + lead;
+      audioStart = audioOk ? ac.currentTime + lead : 0;
+      cycleIdx = 0;
+      playBtn.textContent = '■ 停止';
+      playBtn.classList.add('playing');
+      schedule();
+      rafId = requestAnimationFrame(frame);
+    }
+
+    playBtn.addEventListener('click', () => {
+      if (playing) stop(); else start();
+    });
+
+    modeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const m = btn.dataset.mode;
+        if (m === mode) return;
+        mode = m;
+        plot.classList.toggle('mode-R', m === 'R');
+        plot.classList.toggle('mode-L', m === 'L');
+        modeBtns.forEach(b => {
+          const on = b.dataset.mode === m;
+          b.classList.toggle('on', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        if (playing) start();
+      });
+    });
+
+    bpmIn.addEventListener('input', () => {
+      bpmOut.textContent = '♩ = ' + bpmIn.value;
+    });
+    bpmIn.addEventListener('change', () => {
+      bpm = Number(bpmIn.value) || 54;
+      dur = 120 / bpm;
+      if (playing) start();
+    });
+
+    subChk.addEventListener('change', () => {
+      subOn = subChk.checked;
+      if (playing) start();
+    });
+  })();
+  </script>
+</div>

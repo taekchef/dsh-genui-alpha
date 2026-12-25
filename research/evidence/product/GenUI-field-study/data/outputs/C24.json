@@ -1,0 +1,52 @@
+{
+ "id": "24",
+ "v": "C",
+ "legacy": false,
+ "allSkills": 40,
+ "others": "b9844f09dd0824c98345f73b0681f75b06582708e11b835655ee45824b45c210",
+ "sec": 67.511,
+ "reason": "completed",
+ "asked": true,
+ "guide": true,
+ "guideSha": "4dbeb3c50c418de6b83ea603660b478e742b9741f4334c918db1f679a0da9cf8",
+ "answers": [
+  "```dsh-ui\n<style>\n  .bag-plan {\n    --shop: #2f6feb;\n    --me: #b86e00;\n    --ship: #16805c;\n    --due: #cf3f3f;\n    color: var(--ink);\n  }\n  .bag-plan * { box-sizing: border-box; }\n\n  .bag-plan .verdict {\n    display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px;\n    margin: 0 0 14px; padding: 11px 13px;\n    border-left: 3px solid var(--ship);\n    border-radius: 0 10px 10px 0;\n    background: color-mix(in srgb, var(--ship) 11%, transparent);\n    line-height: 1.5;\n  }\n  .bag-plan .verdict .big { font-weight: 700; }\n  .bag-plan .verdict .slack { color: var(--muted); }\n  .bag-plan .verdict .slack b {\n    color: var(--ink); font-size: 1.35rem; font-weight: 750;\n    font-variant-numeric: tabular-nums; margin: 0 2px; line-height: 1.2;\n  }\n\n  .bag-plan .topline {\n    display: flex; flex-wrap: wrap; justify-content: space-between;\n    align-items: center; gap: 6px 14px; margin-bottom: 10px;\n  }\n  .bag-plan .range { font-size: 11.5px; color: var(--muted); line-height: 1.5; }\n  .bag-plan .range b { color: var(--ink); font-weight: 600; }\n  .bag-plan .legend {\n    display: flex; flex-wrap: wrap; gap: 4px 10px;\n    font-size: 10.5px; color: var(--muted);\n  }\n  .bag-plan .legend span {\n    display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;\n  }\n  .bag-plan .legend i {\n    width: 11px; height: 8px; border-radius: 2px;\n    background: color-mix(in srgb, var(--c) 20%, transparent);\n    box-shadow: inset 2px 0 0 var(--c);\n  }\n  .bag-plan .legend i.due {\n    width: 8px; height: 11px; background: transparent; border-radius: 0;\n    box-shadow: none; border-left: 2px dashed var(--due);\n  }\n\n  .bag-plan .axis-row,\n  .bag-plan .day {\n    display: grid; grid-template-columns: 46px minmax(0, 1fr);\n    column-gap: 8px; align-items: center;\n  }\n  .bag-plan .axis-row { margin-bottom: 4px; }\n  .bag-plan .axis { position: relative; height: 15px; }\n  .bag-plan .axis span {\n    position: absolute; top: 0; transform: translateX(-50%);\n    font-size: 10px; line-height: 1; color: var(--muted);\n    font-variant-numeric: tabular-nums; white-space: nowrap;\n  }\n  .bag-plan .axis span:first-child { transform: none; }\n  .bag-plan .axis span:last-child { transform: translateX(-100%); }\n\n  .bag-plan .day + .day { margin-top: 8px; }\n  .bag-plan .daylabel strong {\n    display: block; font-size: 12px; line-height: 1.2; font-weight: 650;\n  }\n  .bag-plan .daylabel small {\n    display: block; margin-top: 2px; font-size: 10px; line-height: 1.2;\n    color: var(--muted); font-variant-numeric: tabular-nums;\n  }\n\n  .bag-plan .track {\n    position: relative; height: 34px; border-radius: 8px; overflow: hidden;\n    background-color: color-mix(in srgb, var(--ink) 4%, transparent);\n    background-image: repeating-linear-gradient(\n      to right,\n      transparent 0, transparent calc(12.5% - 1px),\n      color-mix(in srgb, var(--ink) 7%, transparent) calc(12.5% - 1px),\n      color-mix(in srgb, var(--ink) 7%, transparent) 12.5%\n    );\n  }\n  .bag-plan .bar {\n    position: absolute; top: 4px; bottom: 4px;\n    display: flex; align-items: center; padding: 0 6px;\n    border-radius: 6px; overflow: hidden; white-space: nowrap;\n    font-size: 10.5px; font-weight: 650; line-height: 1; color: var(--ink);\n    background: color-mix(in srgb, var(--c) 20%, transparent);\n    box-shadow: inset 3px 0 0 var(--c);\n  }\n  .bag-plan .bar.shop { --c: var(--shop); }\n  .bag-plan .bar.me { --c: var(--me); }\n  .bag-plan .bar.ship { --c: var(--ship); }\n\n  .bag-plan .arrival {\n    position: absolute; left: calc(62.5% + 7px); top: 50%;\n    transform: translateY(-50%);\n    display: inline-flex; align-items: center; gap: 5px;\n    font-size: 10.5px; font-weight: 650; color: var(--ink); white-space: nowrap;\n  }\n  .bag-plan .arrival::before {\n    content: \"\"; width: 6px; height: 6px; border-radius: 50%;\n    background: var(--ship);\n    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ship) 20%, transparent);\n  }\n\n  .bag-plan .deadline {\n    position: absolute; left: 75%; top: 3px; bottom: 3px;\n    width: 0; border-left: 2px dashed var(--due);\n  }\n  .bag-plan .deadline span {\n    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);\n    padding: 3px 7px; border-radius: 999px;\n    background: color-mix(in srgb, var(--due) 12%, transparent);\n    border: 1px solid color-mix(in srgb, var(--due) 35%, transparent);\n    font-size: 10.5px; font-weight: 650; line-height: 1.2; color: var(--ink);\n    white-space: nowrap;\n  }\n\n  .bag-plan .note {\n    margin: 13px 0 0; padding: 9px 11px; border-radius: 8px;\n    background: color-mix(in srgb, var(--me) 10%, transparent);\n    border: 1px solid color-mix(in srgb, var(--me) 24%, transparent);\n    font-size: 11.5px; line-height: 1.55;\n  }\n  .bag-plan .foot {\n    margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line);\n    font-size: 11px; line-height: 1.65; color: var(--muted);\n  }\n  .bag-plan .foot b { color: var(--ink); font-weight: 600; }\n</style>\n\n<div class=\"bag-plan\">\n  <p class=\"verdict\">\n    <span class=\"badge\" data-tone=\"success\">时间够</span>\n    <span class=\"big\">周四 14:00 就能到手</span>\n    <span class=\"slack\">比周五 15:00 截止早 <b>25</b> 小时</span>\n  </p>\n\n  <div class=\"topline\">\n    <span class=\"range\"><b>周一 09:00</b> 定稿 → <b>周五 15:00</b> 截止</span>\n    <div class=\"legend\" aria-label=\"图例\">\n      <span><i style=\"--c:var(--shop)\"></i>印厂</span>\n      <span><i style=\"--c:var(--me)\"></i>我</span>\n      <span><i style=\"--c:var(--ship)\"></i>配送</span>\n      <span><i class=\"due\"></i>截止</span>\n    </div>\n  </div>\n\n  <div class=\"axis-row\">\n    <span aria-hidden=\"true\"></span>\n    <div class=\"axis\" aria-hidden=\"true\">\n      <span style=\"left:0\">9:00</span>\n      <span style=\"left:25%\">11:00</span>\n      <span style=\"left:50%\">13:00</span>\n      <span style=\"left:75%\">15:00</span>\n      <span style=\"left:100%\">17:00</span>\n    </div>\n  </div>\n\n  <div class=\"day\">\n    <div class=\"daylabel\"><strong>周一</strong><small>12/21</small></div>\n    <div class=\"track\">\n      <div class=\"bar shop\" style=\"left:0;width:100%\" title=\"周一 09:00–17:00 打样 8 个工作小时\">打样 8h</div>\n    </div>\n  </div>\n\n  <div class=\"day\">\n    <div class=\"daylabel\"><strong>周二</strong><small>12/22</small></div>\n    <div class=\"track\">\n      <div class=\"bar me\" style=\"left:0;width:25%\" title=\"周二 09:00–11:00 核对 2 个工作小时\">核对 2h</div>\n      <div class=\"bar shop\" style=\"left:25%;width:75%\" title=\"周二 11:00–17:00 印刷 6 个工作小时\">印刷 6h</div>\n    </div>\n  </div>\n\n  <div class=\"day\">\n    <div class=\"daylabel\"><strong>周三</strong><small>12/23</small></div>\n    <div class=\"track\">\n      <div class=\"bar shop\" style=\"left:0;width:100%\" title=\"周三 09:00–17:00 印刷 8 个工作小时\">印刷 8h</div>\n    </div>\n  </div>\n\n  <div class=\"day\">\n    <div class=\"daylabel\"><strong>周四</strong><small>12/24</small></div>\n    <div class=\"track\">\n      <div class=\"bar shop\" style=\"left:0;width:25%\" title=\"周四 09:00–11:00 印刷 2 个工作小时\">印刷 2h</div>\n      <div class=\"bar ship\" style=\"left:25%;width:37.5%\" title=\"周四 11:00–14:00 同城配送 3 小时\">配送 3h</div>\n      <span class=\"arrival\" title=\"周四 14:00 到手\">14:00 到手</span>\n    </div>\n  </div>\n\n  <div class=\"day\">\n    <div class=\"daylabel\"><strong>周五</strong><small>12/25</small></div>\n    <div class=\"track\">\n      <div class=\"deadline\" title=\"周五 15:00 截止\"><span>截止 15:00</span></div>\n    </div>\n  </div>\n\n  <p class=\"note\">\n    <strong>唯一跨天：</strong>样品周一 17:00 才出，而你的工时段已结束，核对只能顺延到周二 09:00；其余交接都无缝衔接。\n  </p>\n\n  <div class=\"foot\">\n    <b>工时账</b>：打样 8 + 核对 2 + 印刷 16 = 26 个工作小时；周四 11:00 印完，配送 3 小时，14:00 到手。<br>\n    <b>余量</b>：整条链就算顺延一整天（周二 09:00 才定稿），也能周五 14:00 到手，仍赶在 15:00 前。\n  </div>\n</div>\n```"
+ ],
+ "steps": [
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  },
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  }
+ ],
+ "usage": [
+  {
+   "inputTokens": 3363,
+   "outputTokens": 18091,
+   "cacheReadTokens": 9600,
+   "cacheWriteTokens": 0,
+   "totalTokens": 31054
+  },
+  {
+   "inputTokens": 16150,
+   "outputTokens": 3592,
+   "cacheReadTokens": 14976,
+   "cacheWriteTokens": 0,
+   "totalTokens": 34718
+  }
+ ],
+ "totals": {
+  "inputTokens": 19513,
+  "outputTokens": 21683,
+  "cacheReadTokens": 24576,
+  "cacheWriteTokens": 0,
+  "totalTokens": 65772,
+  "reasoningTokens": null
+ },
+ "tools": [
+  "bash"
+ ]
+}

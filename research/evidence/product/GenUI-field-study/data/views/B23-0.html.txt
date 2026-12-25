@@ -1,0 +1,88 @@
+<style>
+  .kpi { padding: 11px 12px; min-width: 0; }
+  .kpi .metric { line-height: 1.15; margin: 2px 0; }
+  .kpi small { display: block; font-size: .78rem; line-height: 1.4; color: var(--muted); }
+  .bars { display: grid; gap: 11px; margin-top: 12px; }
+  .bar-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+  .track { height: 9px; border-radius: 999px; background: var(--line); overflow: hidden; }
+  .track > span { display: block; height: 100%; width: var(--w); border-radius: 999px; background: var(--accent); }
+  @media (max-width: 520px) { .kpi .metric { font-size: 1.5rem; } }
+</style>
+
+<div class="stack" style="--gap:12px">
+  <div class="notice tint" data-tone="warning" style="margin:0">
+    <strong>总播放被期数抬上去了，每期效率却全面下降。</strong>
+    期数 +50%，总播放 +31.3%，新增关注 −12.5%。
+  </div>
+
+  <div class="grid" style="--min:135px;--gap:8px">
+    <div class="paper kpi">
+      <div class="dim">期数（投入）</div>
+      <div class="metric">6 期</div>
+      <small>上月 4 期 · +50%</small>
+    </div>
+    <div class="paper kpi">
+      <div class="dim">总播放</div>
+      <div class="metric" data-tone="success">6,300</div>
+      <small>上月 4,800 · +31.3%</small>
+    </div>
+    <div class="paper kpi">
+      <div class="dim">新增关注（总）</div>
+      <div class="metric" data-tone="danger">84</div>
+      <small>上月 96 · −12.5%</small>
+    </div>
+    <div class="paper kpi">
+      <div class="dim">每期新增关注</div>
+      <div class="metric" data-tone="danger">14</div>
+      <small>上月 24 · −41.7%</small>
+    </div>
+  </div>
+
+  <div class="paper" style="padding:12px 14px">
+    <div class="row" style="justify-content:space-between;align-items:baseline;gap:8px">
+      <strong>若每期效率保持上月水平，6 期本应有</strong>
+      <span class="dim">柱长 = 实际 ÷ 外推</span>
+    </div>
+    <div class="bars">
+      <div class="bar-row">
+        <div class="bar-head">
+          <span>总播放</span>
+          <span><strong>6,300</strong><span class="dim"> / 7,200 · 少 900</span></span>
+        </div>
+        <div class="track"><span style="--w:87.5%"></span></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-head">
+          <span>总完播</span>
+          <span><strong>2,205</strong><span class="dim"> / 2,880 · 少 675</span></span>
+        </div>
+        <div class="track"><span style="--w:76.6%"></span></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-head">
+          <span>新增关注</span>
+          <span><strong data-tone="danger">84</strong><span class="dim"> / 144 · 少 60</span></span>
+        </div>
+        <div class="track"><span style="--w:58.3%"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll">
+    <table class="numbers" style="width:100%">
+      <thead>
+        <tr><th>效率指标</th><th>上月 · 4 期</th><th>本月 · 6 期</th><th>变化</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">播放 / 期</th><td>1,200</td><td>1,050</td><td data-tone="danger">−12.5%</td></tr>
+        <tr><th scope="row">完播 / 期</th><td>480</td><td>367.5</td><td data-tone="danger">−23.4%</td></tr>
+        <tr><th scope="row">新增关注 / 期</th><td>24</td><td>14</td><td data-tone="danger">−41.7%</td></tr>
+        <tr><th scope="row">完播率</th><td>40.0%</td><td>35.0%</td><td data-tone="danger">−5.0 个百分点</td></tr>
+        <tr><th scope="row">每千次播放带来关注</th><td>20.0</td><td>13.3</td><td data-tone="danger">−33.3%</td></tr>
+        <tr><th scope="row">完播后关注率</th><td>5.0%</td><td>3.8%</td><td data-tone="danger">−23.8%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="dim" style="font-size:.8rem">外推 = 上月每期均值 × 6，只是对照基准；两月期数不同，不能单独证明因果。</div>
+</div>

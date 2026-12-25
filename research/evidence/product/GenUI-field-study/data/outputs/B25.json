@@ -1,0 +1,39 @@
+{
+ "id": "25",
+ "v": "B",
+ "legacy": false,
+ "allSkills": 40,
+ "others": "b9844f09dd0824c98345f73b0681f75b06582708e11b835655ee45824b45c210",
+ "sec": 45.899,
+ "reason": "completed",
+ "asked": true,
+ "guide": true,
+ "guideSha": "a8d818cafc608f112ebca6bad705d61464c4863c7790301dda2921f95fd6dd6e",
+ "answers": [
+  "```dsh-ui\n<div class=\"paper swim-card\" style=\"padding:16px 18px; display:grid; gap:14px;\">\n  <style>\n    .swim-card .track { height:10px; border-radius:999px; background:var(--line); overflow:hidden; }\n    .swim-card .bar { display:block; height:100%; border-radius:999px; background:var(--muted); opacity:.35; transition:width .2s ease, background-color .2s ease, opacity .2s ease; }\n    .swim-card .bar.win { background:var(--accent); opacity:1; }\n    .swim-card .presets button { border-radius:999px; padding:4px 10px; font-size:13px; }\n    .swim-card .presets button[aria-pressed=\"true\"] { border-color:var(--accent); color:var(--accent); font-weight:600; }\n    .swim-card .num { font-variant-numeric:tabular-nums; white-space:nowrap; }\n  </style>\n\n  <div>\n    <label for=\"swim-visits\" class=\"row\" style=\"justify-content:space-between; align-items:baseline; gap:12px;\">\n      <span>下月实际能去</span>\n      <span><output id=\"swim-count\" for=\"swim-visits\" class=\"metric\" style=\"font-size:1.6em;\">7</output> 次</span>\n    </label>\n    <input id=\"swim-visits\" type=\"range\" min=\"0\" max=\"9\" step=\"1\" value=\"7\"\n           style=\"width:100%; accent-color:var(--accent); margin-top:8px;\">\n    <div class=\"row dim\" style=\"justify-content:space-between; font-size:12px; margin-top:4px;\">\n      <span>0 次</span><span>出差后常规最多 8 次</span><span>9 次</span>\n    </div>\n  </div>\n\n  <div class=\"row presets\" role=\"group\" aria-label=\"快速选择\" style=\"gap:6px;\">\n    <button type=\"button\" data-n=\"8\" aria-pressed=\"false\">全勤 · 8 次</button>\n    <button type=\"button\" data-n=\"7\" aria-pressed=\"true\">鸽 1 次 · 7 次</button>\n    <button type=\"button\" data-n=\"6\" aria-pressed=\"false\">鸽 2 次 · 6 次</button>\n  </div>\n\n  <div style=\"display:grid; gap:10px;\">\n    <div style=\"display:grid; grid-template-columns:60px minmax(0,1fr) 76px; gap:10px; align-items:center;\">\n      <span class=\"dim\">单次票</span>\n      <div class=\"track\" aria-hidden=\"true\"><span id=\"swim-single-bar\" class=\"bar win\" style=\"width:93.7%\"></span></div>\n      <strong id=\"swim-single-cost\" class=\"num\" style=\"text-align:right;\">252 元</strong>\n    </div>\n    <div style=\"display:grid; grid-template-columns:60px minmax(0,1fr) 76px; gap:10px; align-items:center;\">\n      <span class=\"dim\">月卡</span>\n      <div class=\"track\" aria-hidden=\"true\"><span id=\"swim-card-bar\" class=\"bar\" style=\"width:100%\"></span></div>\n      <strong id=\"swim-card-cost\" class=\"num\" style=\"text-align:right;\">269 元</strong>\n    </div>\n  </div>\n\n  <p id=\"swim-verdict\" class=\"notice tint\" data-tone=\"warning\" aria-live=\"polite\" style=\"margin:0;\">\n    单次票少花 17 元。月卡回本线是 8 次，全勤 8 次也只省 19 元，少去一次就反转。\n  </p>\n</div>\n\n<script>\n(() => {\n  const CARD = 269;\n  const SINGLE = 36;\n  const BREAKEVEN = 8;\n\n  const range = document.querySelector('#swim-visits');\n  const count = document.querySelector('#swim-count');\n  const singleBar = document.querySelector('#swim-single-bar');\n  const singleCost = document.querySelector('#swim-single-cost');\n  const cardBar = document.querySelector('#swim-card-bar');\n  const cardCost = document.querySelector('#swim-card-cost');\n  const verdict = document.querySelector('#swim-verdict');\n  const presets = [...document.querySelectorAll('.swim-card .presets button')];\n\n  function render(publish = false) {\n    const n = Number(range.value);\n    const single = n * SINGLE;\n    const max = Math.max(single, CARD, 1);\n\n    count.textContent = n;\n    singleCost.textContent = single + ' 元';\n    cardCost.textContent = CARD + ' 元';\n    singleBar.style.width = (single / max * 100) + '%';\n    cardBar.style.width = (CARD / max * 100) + '%';\n\n    const singleWins = single < CARD;\n    singleBar.classList.toggle('win', singleWins);\n    cardBar.classList.toggle('win', !singleWins);\n\n    const gap = Math.abs(single - CARD);\n    let msg, tone;\n\n    if (n >= BREAKEVEN) {\n      if (n === BREAKEVEN) {\n        msg = `月卡少花 ${gap} 元，但正好卡在回本线：再少去 1 次，就变成单次票更便宜。`;\n        tone = 'warning';\n      } else {\n        msg = `月卡少花 ${gap} 元；出差后常规最多 8 次，多出的次数要靠另外加游。`;\n        tone = 'success';\n      }\n    } else {\n      msg = `单次票少花 ${gap} 元。月卡回本线是 ${BREAKEVEN} 次，全勤 8 次也只省 19 元，少去一次就反转。`;\n      tone = n === 7 ? 'warning' : 'info';\n    }\n\n    verdict.textContent = msg;\n    verdict.dataset.tone = tone;\n    presets.forEach(btn => btn.setAttribute('aria-pressed', String(Number(btn.dataset.n) === n)));\n\n    if (publish) {\n      ui.context(() => ({\n        '实际能去次数': n,\n        '单次票总价': single,\n        '月卡价格': CARD,\n        '当前更省': singleWins ? '单次票' : '月卡',\n        '差额': gap\n      }));\n    }\n  }\n\n  range.addEventListener('input', () => render(true));\n  presets.forEach(btn => btn.addEventListener('click', () => {\n    range.value = btn.dataset.n;\n    render(true);\n  }));\n\n  render(false);\n})();\n</script>\n```\n\n回本线是 269 ÷ 36，向上取整到 **8 次**。出差后，你固定能去的只剩 **4 个周二 + 4 个周六 = 8 次**，正好卡在临界点，没有留下一次缺席的余量。全勤也只省 19 元；一旦加班没去一次，月卡就反过来比单次票更贵；没去的次数到月底清零，也不能留到下月。\n\n**建议先按次买。** 只有当你确定这 8 次都能去，或者错过之后还愿意另外找时间补游、把总次数拉回至少 8 次，再考虑月卡。"
+ ],
+ "steps": [
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  }
+ ],
+ "usage": [
+  {
+   "inputTokens": 3267,
+   "outputTokens": 13588,
+   "cacheReadTokens": 9600,
+   "cacheWriteTokens": 0,
+   "totalTokens": 26455
+  }
+ ],
+ "totals": {
+  "inputTokens": 3267,
+  "outputTokens": 13588,
+  "cacheReadTokens": 9600,
+  "cacheWriteTokens": 0,
+  "totalTokens": 26455,
+  "reasoningTokens": null
+ },
+ "tools": []
+}

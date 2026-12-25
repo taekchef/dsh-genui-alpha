@@ -1,0 +1,81 @@
+{
+  "engine": "webkit",
+  "errors": [],
+  "network": [],
+  "checks": [
+    [
+      "open",
+      [
+        0,
+        680,
+        889,
+        1,
+        "柜子竖起来会撞顶吗"
+      ]
+    ],
+    [
+      "mobile",
+      [
+        0,
+        362,
+        1234,
+        1,
+        "月亮怎么跟着车走"
+      ]
+    ],
+    [
+      "mobile-plan",
+      [
+        0,
+        362,
+        659,
+        1,
+        "帆布袋来得及印吗"
+      ]
+    ],
+    [
+      "mobile-data",
+      [
+        0,
+        362,
+        1154,
+        1,
+        "播客值得多做两期吗"
+      ]
+    ],
+    [
+      "tiny",
+      [
+        0,
+        312,
+        1482,
+        1,
+        "播客值得多做两期吗"
+      ]
+    ]
+  ],
+  "fail": [],
+  "cab": "230.0",
+  "kept": [
+    "230.0",
+    350,
+    "dark"
+  ],
+  "reset": "237.7",
+  "unarmed": true,
+  "zero": "{\n  \"refundPerOrderYuan\": 0,\n  \"estimatedThisWeekNet\": 7176,\n  \"estimatedLastWeekNet\": 7560,\n  \"estimatedDifference\": -384\n}",
+  "follow": "在 DSH 里把试算改为每单退款 30 元，追问里没有再写金额。\n\n按我刚刚选的平均退款额，我妈这周估算到手多少？比上周少多少？直接告诉我这两个数。\n\n本周估算到手 6726 元，比上周少 654 元。\n\n这是当时的真实记录。这里的滑块只在本页运行。",
+  "raw": [
+    true,
+    2788,
+    0
+  ],
+  "about": true,
+  "firstDraft": "Y30-0",
+  "prev": "08",
+  "count": 72,
+  "repoPreview": [
+    4,
+    "交互视图"
+  ]
+}

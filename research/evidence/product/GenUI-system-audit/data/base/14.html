@@ -1,0 +1,116 @@
+<div id="gz">
+  <div class="row" style="justify-content:space-between;align-items:baseline;gap:8px">
+    <strong>蒜的香气与苦味，随加热时间怎么变</strong>
+    <span class="dim" style="font-size:12px;white-space:nowrap">蒜片 · 中火约 150 °C · 示意</span>
+  </div>
+  <div class="row dim" style="gap:18px;font-size:12.5px;margin-top:6px">
+    <span><i style="display:inline-block;width:14px;height:3px;border-radius:2px;background:#E3A73A;vertical-align:middle;margin-right:6px"></i>香气：含硫挥发物 + 早期美拉德</span>
+    <span><i style="display:inline-block;width:14px;height:3px;border-radius:2px;background:#D4675A;vertical-align:middle;margin-right:6px"></i>苦味：焦化、热解产物</span>
+  </div>
+  <svg id="gsvg" viewBox="0 0 400 270" role="img" aria-label="蒜片在中火油中加热时，香气先升后降，苦味在约两分钟后快速上升" style="display:block;width:100%;max-width:480px;height:auto;margin-top:2px;font-family:inherit"></svg>
+  <div class="row" style="align-items:center;gap:10px;margin-top:4px">
+    <label for="gtime" style="white-space:nowrap;font-size:13.5px">加热 <output id="gtval">50</output> 秒</label>
+    <input id="gtime" class="fill" type="range" min="0" max="180" step="5" value="50" style="min-width:120px">
+  </div>
+  <p id="gread" style="margin:8px 0 0;font-size:13.5px"></p>
+  <table style="width:100%;margin-top:12px;border-collapse:collapse">
+    <thead>
+      <tr style="text-align:left;color:var(--muted);font-size:12.5px">
+        <th style="padding:4px 8px 4px 0;font-weight:500">形态</th>
+        <th style="padding:4px 8px 4px 0;font-weight:500">到金黄大约</th>
+        <th style="padding:4px 0;font-weight:500">过火信号</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td style="padding:5px 8px 5px 0">蒜末</td><td style="padding:5px 8px 5px 0">20–40 秒</td><td style="padding:5px 0">边缘深褐、油里起黑点</td></tr>
+      <tr><td style="padding:5px 8px 5px 0">蒜片</td><td style="padding:5px 8px 5px 0">40–80 秒</td><td style="padding:5px 0">卷边、由金黄转褐</td></tr>
+      <tr><td style="padding:5px 8px 5px 0">拍蒜 / 整瓣</td><td style="padding:5px 8px 5px 0">2–4 分钟（小火慢煸）</td><td style="padding:5px 0">表面焦斑、发干</td></tr>
+    </tbody>
+  </table>
+  <p class="dim" style="font-size:12px;margin:6px 0 0">经验值，中火约 150 °C；看颜色比掐表准。</p>
+</div>
+<script>
+(function(){
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('gsvg');
+  const mk = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const L = 46, R = 386, T = 40, B = 214;
+  const X = t => L + t / 180 * (R - L);
+  const Y = v => B - v * (B - T);
+  const A = '#E3A73A', K = '#D4675A';
+  const aroma  = [[0,.18],[8,.58],[18,.86],[30,1],[45,.97],[65,.86],[90,.68],[120,.48],[150,.33],[180,.24]];
+  const bitter = [[0,.02],[50,.03],[80,.06],[100,.15],[125,.34],[150,.56],[180,.84]];
+
+  svg.appendChild(mk('rect', {x: X(40), y: T, width: X(85) - X(40), height: B - T, fill: 'rgba(227,167,58,.14)'}));
+  svg.appendChild(mk('rect', {x: X(120), y: T, width: R - X(120), height: B - T, fill: 'rgba(212,103,90,.10)'}));
+
+  svg.appendChild(mk('line', {x1: L, x2: R, y1: Y(0), y2: Y(0), style: 'stroke:var(--line)'}));
+  svg.appendChild(mk('line', {x1: L, x2: R, y1: Y(.5), y2: Y(.5), style: 'stroke:var(--line);stroke-dasharray:3 4', opacity: .7}));
+
+  [[40, 'rgba(227,167,58,.6)'], [85, 'rgba(227,167,58,.6)'], [120, 'rgba(212,103,90,.5)']].forEach(([t, c]) => {
+    svg.appendChild(mk('line', {x1: X(t), x2: X(t), y1: T, y2: B, stroke: c, 'stroke-width': 1, 'stroke-dasharray': '3 4'}));
+  });
+
+  function curve(data, color) {
+    const p = data.map(([t, v]) => ({x: X(t), y: Y(v)}));
+    let d = 'M' + p[0].x.toFixed(1) + ' ' + p[0].y.toFixed(1);
+    for (let i = 0; i < p.length - 1; i++) {
+      const p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2;
+      d += ' C' + (p1.x + (p2.x - p0.x) / 6).toFixed(1) + ' ' + (p1.y + (p2.y - p0.y) / 6).toFixed(1)
+         + ' ' + (p2.x - (p3.x - p1.x) / 6).toFixed(1) + ' ' + (p2.y - (p3.y - p1.y) / 6).toFixed(1)
+         + ' ' + p2.x.toFixed(1) + ' ' + p2.y.toFixed(1);
+    }
+    svg.appendChild(mk('path', {d, fill: 'none', stroke: color, 'stroke-width': 2.4, 'stroke-linecap': 'round'}));
+  }
+  curve(aroma, A); curve(bitter, K);
+
+  function text(t, x, y, style, size) {
+    const e = mk('text', {x, y, 'text-anchor': 'middle', 'font-size': size || 11, style});
+    e.textContent = t; svg.appendChild(e);
+  }
+  text('最佳窗口', (X(40) + X(85)) / 2, T - 12, 'fill:var(--muted)');
+  text('苦味上来', (X(120) + R) / 2, T - 12, 'fill:var(--muted)');
+
+  for (let t = 0; t <= 180; t += 30) {
+    svg.appendChild(mk('line', {x1: X(t), x2: X(t), y1: B, y2: B + 4, style: 'stroke:var(--line)'}));
+    text(String(t), X(t), B + 17, 'fill:var(--muted)', 10.5);
+  }
+  text('加热时间（秒）', (L + R) / 2, B + 35, 'fill:var(--faint)', 10.5);
+
+  const mg = mk('g');
+  const ml = mk('line', {x1: 0, y1: T, x2: 0, y2: B, style: 'stroke:var(--ink);opacity:.5', 'stroke-width': 1.2});
+  const da = mk('circle', {r: 4.2, fill: A, style: 'stroke:var(--paper)', 'stroke-width': 1.5});
+  const db = mk('circle', {r: 4.2, fill: K, style: 'stroke:var(--paper)', 'stroke-width': 1.5});
+  mg.append(ml, da, db); svg.appendChild(mg);
+
+  function val(data, t) {
+    for (let i = 0; i < data.length - 1; i++) {
+      const a = data[i], b = data[i + 1];
+      if (t <= b[0]) return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]);
+    }
+    return data[data.length - 1][1];
+  }
+
+  const slider = document.getElementById('gtime');
+  const out = document.getElementById('gtval');
+  const read = document.getElementById('gread');
+  const segs = [
+    [15, '冲香期：含硫物一受热就冲出来，闻着最冲；但颜色还发白、带生辣，香味没完全展开。'],
+    [40, '出香高峰：含硫挥发物最浓，表面美拉德反应刚起来，香味最足，颜色开始转浅黄。'],
+    [85, '金黄窗口：浅金黄、香里带甜，正是该下别的食材或起锅的时候。'],
+    [120, '开始转深：香气回落，焦糖化产物在积累，已经站在过火边缘。'],
+    [150, '发苦：颜色转褐，苦味物质上来，这时候已经能尝到苦味。'],
+    [999, '焦苦期：糖严重焦化、含硫物热解，苦味溶进油里——把蒜捞出来也没用，基本救不回。']
+  ];
+  function update() {
+    const t = +slider.value;
+    out.value = t;
+    mg.setAttribute('transform', 'translate(' + X(t).toFixed(1) + ',0)');
+    da.setAttribute('cy', Y(val(aroma, t)).toFixed(1));
+    db.setAttribute('cy', Y(val(bitter, t)).toFixed(1));
+    read.textContent = segs.find(s => t <= s[0])[1];
+  }
+  slider.addEventListener('input', update);
+  update();
+})();
+</script>

@@ -1,0 +1,471 @@
+<div id="gx-ink" class="viz-dotted-background" lang="zh-CN">
+<style>
+#gx-ink{padding:9px 0;container-type:inline-size}
+#gx-ink *{box-sizing:border-box}
+#gx-ink .gi{
+  --paper:light-dark(#fff,#191b20);--ink:light-dark(#20232c,#f1f3f5);--soft:light-dark(#626970,#abb3bf);
+  --line:light-dark(#e0e3e9,#383e49);--well:light-dark(#f3f5f8,#232830);--pen:light-dark(#305ee6,#98b7ff);
+  --pale:light-dark(#eef3ff,#233552);--pos:light-dark(#007458,#58d9af);--neg:light-dark(#b43d28,#ff9a87);
+  --deep:#285ae3;--pitch:light-dark(#e1eee4,#1c3b35);--mark:light-dark(#789f8c,#83ae9a);
+  color:var(--ink);background:var(--paper);font:14px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-variant-numeric:tabular-nums;max-width:840px;margin:auto;border:1px solid var(--line);border-radius:18px;overflow:hidden;
+}
+#gx-ink [hidden]{display:none!important}
+#gx-ink :is(button,textarea){font:inherit;letter-spacing:inherit;color:inherit;background:transparent;border:0;margin:0;padding:0;border-radius:0}
+#gx-ink button{display:inline-flex;justify-content:center;align-items:center;gap:6px;line-height:1.3;white-space:nowrap;min-height:32px;user-select:none;-webkit-user-select:none}
+#gx-ink button:disabled{opacity:.42;cursor:default}
+#gx-ink svg{display:block;margin:0;max-width:none}
+#gx-ink svg.ico{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#gx-ink .gi-top,#gx-ink .gi-tools,#gx-ink .gi-compose-foot,#gx-ink .gi-sub,#gx-ink .gi-footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#gx-ink .gi-top{padding:12px 18px;border-bottom:1px solid var(--line);gap:16px}
+#gx-ink .gi-brand{display:flex;align-items:center;gap:6px;font-weight:650;letter-spacing:-.02em}
+#gx-ink .gi-brand svg{width:23px;height:23px;stroke:var(--pen)}
+#gx-ink .gi-scenes{display:flex;align-items:center;gap:3px;padding:3px;border-radius:10px;background:var(--well)}
+#gx-ink .gi-scenes button{font-size:13px;padding:0 13px;border-radius:7px;color:var(--soft);min-height:30px}
+#gx-ink .gi-scenes button[aria-pressed=true]{color:var(--ink);background:var(--paper);box-shadow:0 1px 3px #0002;font-weight:560}
+#gx-ink .gi-main{padding:17px 20px 16px}
+#gx-ink h3{font-size:19px;line-height:1.35;letter-spacing:-.02em;font-weight:620;color:var(--ink);margin:0 0 5px}
+#gx-ink .gi-sub{font-size:12px;line-height:18px;color:var(--soft);gap:5px 13px}
+#gx-ink a{color:var(--soft);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+#gx-ink a:hover{color:var(--pen)}
+#gx-ink .gi-key{display:inline-flex;align-items:center;gap:5px}
+#gx-ink .gi-key b{width:8px;height:8px;border-radius:3px;background:var(--key)}
+#gx-ink .gi-tools{justify-content:space-between;color:var(--soft);font-size:12px;margin:6px 0 9px;gap:3px 8px}
+#gx-ink .gi-hint,#gx-ink .gi-act{display:flex;align-items:center;gap:6px}
+#gx-ink .gi-hint{color:var(--pen);font-weight:500}
+#gx-ink .gi-act button{padding:0 5px;border-radius:6px;font-size:12px}
+#gx-ink .gi-act button:enabled:hover,#gx-ink .gi-quiet:hover{background:var(--well);color:var(--ink)}
+#gx-ink .gi-map{display:grid;grid-template-columns:55px repeat(8,minmax(0,1fr));gap:5px;position:relative;margin-top:15px;isolation:isolate;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair}
+#gx-ink .gi-axis{display:flex;align-items:center;justify-content:center;font-size:12px;min-height:22px;white-space:nowrap;color:var(--soft)}
+#gx-ink .gi-side{justify-content:flex-start;color:var(--ink);font-weight:510}
+#gx-ink .gi-corner{justify-content:flex-start;font-size:11px;letter-spacing:-.04em}
+#gx-ink .gi-map .gi-box{position:relative;height:45px;margin:0;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:580;cursor:crosshair;background:color-mix(in srgb,var(--h) var(--sat),var(--paper));color:color-mix(in srgb,var(--h) 67%,var(--ink))}
+#gx-ink .gi-map .gi-box[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--pen)}
+#gx-ink .gi-box[aria-pressed=true]:after{content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;background:var(--pen);border-radius:50%}
+#gx-ink .gi-box:enabled:hover{outline:1px solid var(--pen);outline-offset:1px}
+#gx-ink .gi-map .gi-blank{color:var(--soft);background:var(--well);font-size:13px;font-weight:400}
+#gx-ink .gi-map .gi-trace{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2}
+#gx-ink .gi-court{position:relative;width:100%;height:clamp(220px,41cqw,320px);background:var(--pitch);border-radius:11px;overflow:hidden;isolation:isolate;cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;margin-top:14px}
+#gx-ink .gi-court svg{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+#gx-ink .gi-court .gi-line-key{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;z-index:3;border-radius:11px}
+#gx-ink .gi-court .gi-line-key:focus-visible{outline:2px solid var(--pen);outline-offset:-3px}
+#gx-ink .gi-player,#gx-ink .gi-shadow{position:absolute;display:grid;place-items:center;width:clamp(21px,4.3cqw,32px);aspect-ratio:1;color:#fff;border:2px solid #fff;border-radius:50%;background:var(--team,#295de0);font-size:clamp(10px,2cqw,14px);font-weight:660;line-height:1;font-family:ui-rounded,-apple-system,sans-serif;box-shadow:0 2px 5px #152d4926;transform:translate(-50%,-50%);pointer-events:none}
+#gx-ink .gi-player.gi-runner{z-index:2;outline:5px solid #306aff2e}
+#gx-ink .gi-shadow{box-shadow:none;border:1px dashed var(--deep);background:var(--pale);color:var(--pen)}
+#gx-ink .gi-football{position:absolute;left:calc(16% + 14px);top:calc(34% + 11px);transform:translate(-50%,-50%);width:13px;height:13px;background:radial-gradient(circle,#303746 0 25%,#fff 28% 55%,#343b47 58% 68%,#fff 70%);border-radius:50%;box-shadow:0 1px 2px #152d4926}
+#gx-ink .gi-compose{margin-top:3px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--paper);box-shadow:0 2px 6px #001d5906}
+#gx-ink .gi-compose:focus-within{border-color:var(--pen)}
+#gx-ink .gi-att{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#gx-ink .gi-chip{font-size:12px;display:inline-flex;align-items:center;gap:5px;padding:5px 8px;color:var(--pen);background:var(--pale);border-radius:6px;min-height:26px;font-weight:500}
+#gx-ink .gi-chip svg.ico{width:14px;height:14px}
+#gx-ink .gi-evidence{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;line-height:1.6;color:var(--soft)}
+#gx-ink .gi-evidence span{white-space:nowrap}
+#gx-ink .gi-evidence b{font-weight:600;color:var(--ink)}
+#gx-ink .gi-muted{color:var(--soft);font-size:12px}
+#gx-ink .gi-compose textarea{width:100%;display:block;resize:none;font-size:15px;line-height:1.6;border-radius:5px;min-height:34px;padding:5px 2px;overflow:hidden;margin:5px 0 4px}
+#gx-ink .gi-compose-foot,#gx-ink .gi-footer{justify-content:space-between;gap:5px 8px}
+#gx-ink .gi-compose-foot span{font-size:12px;color:var(--soft)}
+#gx-ink button.gi-send{font-size:13px;min-height:34px;color:#fff;background:var(--deep);border-radius:9px;padding:0 13px;font-weight:500;margin-left:auto}
+#gx-ink button.gi-send:enabled:hover{background:#174ad6}
+#gx-ink .gi-quiet{padding:0 8px;font-size:13px;border-radius:7px}
+#gx-ink .gi-preview{font-size:13px;color:var(--soft);border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+#gx-ink .gi-preview textarea{font-size:13px;padding:7px 10px;background:var(--well);line-height:1.65;margin-bottom:9px;user-select:text;white-space:pre-wrap;overflow-wrap:anywhere}
+#gx-ink .gi-more{font-size:12px;color:var(--soft)}
+#gx-ink .gi-note{font-size:12px;margin-top:5px;color:var(--neg)}
+@container (max-width:550px){
+  #gx-ink .gi-top{gap:9px;padding:10px 12px}
+  #gx-ink .gi-scenes button{padding:0 9px}
+  #gx-ink .gi-scenes svg.ico{display:none}
+  #gx-ink .gi-main{padding:14px 12px}
+  #gx-ink .gi-map{gap:4px;grid-template-columns:54px repeat(4,minmax(0,1fr));margin-top:9px}
+  #gx-ink .gi-map .gi-box{height:34px;font-size:14px}
+  #gx-ink .gi-compose{padding:9px}
+  #gx-ink .gi-sub{gap:3px 9px}
+  #gx-ink .gi-tools{gap:2px 6px}
+  #gx-ink .gi-act{gap:3px}
+  #gx-ink h3{font-size:17px}
+  #gx-ink .gi-evidence{font-size:11.5px}
+}
+@media(pointer:coarse){
+  #gx-ink .gi button{min-height:42px}
+  #gx-ink .gi-map .gi-box{min-height:42px}
+  #gx-ink .gi-compose textarea{font-size:16px}
+}
+</style>
+<section class="gi" aria-label="在生成的结果上直接提问，交互原型">
+  <div class="gi-top">
+    <div class="gi-brand">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10.5V6a3 3 0 0 0-3-3h-12a3 3 0 0 0-3 3v9a3 3 0 0 0 3 3h3v3l4-3"/><path d="m13 20 1-4 6-6c1.7-1.7 4.3 1 2.7 2.6l-6 6zM6 9h8M6 12.5h4"/></svg>
+      GenUI
+    </div>
+    <div class="gi-scenes" role="group" aria-label="交互场景">
+      <button type="button" data-scene="lab" aria-pressed="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>圈选实验</button>
+      <button type="button" data-scene="play" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="18" r="2.5"/><path d="M7 17c12-1-3-14 14-12m-4-3 4 3-3 4M16 15l5 5m-5 0 5-5"/></svg>手绘跑位</button>
+    </div>
+  </div>
+  <div class="gi-main">
+    <div data-stage="lab">
+      <h3>机器人搬运，哪些任务表现相反？</h3>
+      <div class="gi-sub">
+        <span>成功率差 · Discrete Forcing − LDA（百分点）</span>
+        <span class="gi-key" style="--key:var(--pos)"><b></b>领先</span>
+        <span class="gi-key" style="--key:var(--neg)"><b></b>落后</span>
+        <span>· 未列出</span>
+        <a href="https://arxiv.org/pdf/2609.39526v1#page=17" target="_blank" rel="noreferrer noopener">论文表 7 ↗</a>
+      </div>
+      <div class="gi-map" id="gi-grid" role="group" aria-label="18 项搬运任务的成功率差。点击增减选中项，拖过或圈住格子重新选择。"></div>
+    </div>
+    <div data-stage="play" hidden>
+      <h3>11 号怎么跑，才能接到直塞？</h3>
+      <div class="gi-sub">
+        <span class="gi-key" style="--key:#295de0"><b></b>我方 · 8 号持球</span>
+        <span class="gi-key" style="--key:#bd5237"><b></b>防守方</span><span>进攻方向 →</span>
+      </div>
+      <div class="gi-court" id="gi-court" role="group" aria-label="半场跑位草图。用鼠标或手指画出 11 号的新路线，点按可以逐个添加折点。">
+        <svg id="gi-grass" aria-hidden="true"></svg>
+        <div class="gi-shadow" style="left:24%;top:74%">11</div>
+        <div class="gi-football"></div>
+        <div id="gi-players"></div>
+        <div class="gi-player gi-runner" id="gi-runner" style="left:24%;top:74%">11</div>
+        <button type="button" class="gi-line-key" id="gi-line-key" aria-label="绘制 11 号跑位。按方向键延伸路线，退格键撤销，回车预演。"></button>
+      </div>
+    </div>
+    <div class="gi-tools">
+      <span class="gi-hint">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 16 4a2.83 2.83 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></svg>
+        <span id="gi-tip">划过或圈住格子，点一下增减</span>
+      </span>
+      <div class="gi-act">
+        <button type="button" id="gi-replay" hidden>预演</button>
+        <button type="button" id="gi-undo" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4-5 5 5 5M3 9h11a6 6 0 0 1 0 12h-3"/></svg>撤销</button>
+        <button type="button" id="gi-clear">清空</button>
+      </div>
+    </div>
+    <div class="gi-compose">
+      <div class="gi-att" aria-live="polite" aria-atomic="true">
+        <div class="gi-chip">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 13 7-7a3 3 0 0 1 4 4l-9 9a5 5 0 0 1-7-7L13 2m-6 10 8-8a4 4 0 0 1 6 6L10 21"/></svg>
+          <span id="gi-label"></span>
+        </div>
+        <div id="gi-evidence" class="gi-evidence"></div>
+      </div>
+      <textarea rows="1" id="gi-ask" aria-label="你的追问" placeholder="针对标记的内容提问…" spellcheck="false"></textarea>
+      <div class="gi-compose-foot">
+        <span id="gi-status">交互原型 · 尚未发送</span>
+        <button type="button" class="gi-send" id="gi-next">预览追问
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </button>
+      </div>
+      <div id="gi-preview" class="gi-preview" hidden>
+        <label for="gi-out">提问全文</label>
+        <textarea readonly rows="2" id="gi-out"></textarea>
+        <div class="gi-footer">
+          <button type="button" class="gi-quiet" id="gi-copy">复制全文</button>
+          <button type="button" class="gi-send" id="gi-follow" hidden>发到对话</button>
+        </div>
+        <div class="gi-note" role="alert" id="gi-note"></div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+<script>
+(() => {
+  const root = document.getElementById('gx-ink');
+  const el = name => root.querySelector('#gi-' + name);
+  const grid = el('grid'), court = el('court'), ask = el('ask'), preview = el('preview'), out = el('out');
+  const source = 'Discrete Forcing，RoboCasa 表 7 · https://arxiv.org/pdf/2609.39526v1#page=17';
+  const origins = ['托盘','盘子','餐垫','砧板'];
+  const targets = ['盘子','纸箱','碗','篮子','平底锅','锅','分层篮','分层架'];
+  const rows = [
+    [0,0,78,63],[0,1,52,65],[0,5,48,55],[0,6,56,51],[0,7,36,33],
+    [1,0,72,61],[1,1,58,43],[1,2,56,53],[1,4,68,55],
+    [2,0,74,59],[2,2,64,55],[2,3,54,53],[2,7,28,24],
+    [3,1,56,69],[3,3,44,65],[3,4,78,75],[3,5,62,61],[3,6,46,51]
+  ].map(([a,b,df,lda]) => ({id:8*a+b,from:origins[a],to:targets[b],df,lda,d:df-lda,name:origins[a]+' → '+targets[b]}));
+  const fixed = [[8,16,34],[9,57,20],[6,8,57],[7,54,87],[4,42,40],[5,51,70],[2,70,32],[3,71,64],[1,92,50]];
+  const start = [24,74];
+  const initialPath = [start,[29,73],[33,71],[36,68],[39,63],[43,57],[47,53],[52,50],[57,49],[65,50],[71,50],[76,48],[81,45]];
+  let mode = 'lab', ink = {lab:[0,1],play:initialPath}, history = {lab:[],play:[]};
+  let notes = {lab:null, play:null}, stroke = null, animation = 0, compact;
+  const sign = n => (n>0?'+':n<0?'−':'') + Math.abs(n);
+  const textRow = r => r.name+'　'+r.df+'% 对 '+r.lda+'%（'+sign(r.d)+' 个百分点）';
+  const chosen = () => rows.filter(r => ink.lab.includes(r.id));
+  const length = (a,b) => Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const clamp = n => Math.max(0,Math.min(100,+n.toFixed(1)));
+  const xy = (e,box) => [e.clientX-box.left,e.clientY-box.top];
+  const asPercent = (p,box) => [clamp(p[0]*100/box.width),clamp(p[1]*100/box.height)];
+  const asPixels = (p,box) => [p[0]*box.width/100,p[1]*box.height/100];
+  const coords = p => '('+p.join(', ')+')';
+  const line = pts => pts.map((p,i) => (i?'L':'M')+p[0].toFixed(2)+' '+p[1].toFixed(2)).join(' ');
+  function inside(p,poly) {
+    let hit=false;
+    for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+      const a=poly[i],b=poly[j];
+      if ((a[1]>p[1])!==(b[1]>p[1]) && p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0]) hit=!hit;
+    }
+    return hit;
+  }
+  function distanceFrom(p,a,b) {
+    const dx=b[0]-a[0],dy=b[1]-a[1];
+    const t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1)));
+    return length(p,[a[0]+dx*t,a[1]+dy*t]);
+  }
+  function simplify(points,eps) {
+    if(points.length<3) return points;
+    let d=0,index=0;
+    for(let i=1;i<points.length-1;i++){
+      const gap=distanceFrom(points[i],points[0],points.at(-1));
+      if(gap>d){d=gap;index=i}
+    }
+    if (d<=eps) return [points[0],points.at(-1)];
+    return simplify(points.slice(0,index+1),eps).slice(0,-1).concat(simplify(points.slice(index),eps));
+  }
+  function selectStroke(s) {
+    const ps=s.points;
+    const closed=ps.length>3 && length(ps[0],ps.at(-1))<Math.max(22,s.travel*.20) && s.travel>58;
+    const touched=s.cells.filter(c => ps.some((p,i) => {
+      if(Math.abs(p[0]-c.x)<=c.w/2 && Math.abs(p[1]-c.y)<=c.h/2) return true;
+      return i>0 && distanceFrom([c.x,c.y],ps[i-1],p)<Math.min(c.w,c.h)*.44;
+    }));
+    if(closed) {
+      const enclosed=s.cells.filter(c=>inside([c.x,c.y],ps));
+      if(enclosed.length) return enclosed.map(c=>c.id);
+    }
+    return touched.map(c=>c.id);
+  }
+  function promptHint() {
+    if(mode==='play') return '8 号该在 11 号跑到哪儿时直塞？请在图上标出传球时机和落点。';
+    const r=chosen();
+    if (!r.length) return '';
+    if(r.length===1) return '找一个只改变起点或终点的任务，帮我对照这格结果。';
+    const sameFrom=r.every(v=>v.from===r[0].from),sameTo=r.every(v=>v.to===r[0].to);
+    const flip=r.some(v=>v.d>0)&&r.some(v=>v.d<0);
+    if(flip && (sameFrom||sameTo)) return (sameFrom?'起点':'终点')+'相同，为什么优势反过来了？怎么设计一次补测来验证？';
+    return flip?'这几项有赢有输，哪些差异值得单独做对照实验？':'这几项有什么共同点？帮我在表里找一个反例。';
+  }
+  function message() {
+    const question=ask.value.trim(),nl=String.fromCharCode(10);
+    if(mode==='lab') return [question,'',source,'选中的搬运任务，依次为 Discrete Forcing 与 LDA 的成功率',...chosen().map(textRow)].join(nl);
+    const at=(p) => p[0]+' 号'+coords(p.slice(1));
+    return [question,'','足球战术草图，进攻方向向右。左上角为 (0, 0)，右下角为 (100, 100)，坐标按画面宽高百分比计。',
+      '我方 · 8 号持球，'+fixed.slice(0,4).map(at).join('、'),
+      '防守方 · '+fixed.slice(4).map(at).join('、'),
+      '11 号跑位，从起点到终点依次为 '+ink.play.map(coords).join(' → ')+'。路线只表示位置，未指定速度。'].join(nl);
+  }
+  function save() {
+    if(!window.openai?.setWidgetState) return;
+    const data={version:1,mode,lab:ink.lab,play:ink.play};
+    if(JSON.stringify(data).length>12500) return;
+    window.openai.setWidgetState({modelContent:null,privateContent:data}).catch(()=>{});
+  }
+  function restore(x) {
+    if(!x||x.version!==1||!['lab','play'].includes(x.mode)||!Array.isArray(x.lab)||!x.lab.every(id=>rows.some(r=>r.id===id))||!Array.isArray(x.play)||!x.play.length||x.play[0]?.[0]!==24||x.play[0]?.[1]!==74||!x.play.every(p=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&v>=0&&v<=100))) return;
+    if(stroke) return;
+    if(JSON.stringify(ink.lab)!==JSON.stringify(x.lab)) history.lab=[];
+    if(JSON.stringify(ink.play)!==JSON.stringify(x.play)) history.play=[];
+    ink={lab:[...new Set(x.lab)],play:x.play};
+    if (mode!==x.mode) activate(x.mode,false);
+    else render();
+  }
+  const axes = (arr,side=false) => arr.map(v=>'<div class="gi-axis'+(side?' gi-side':'')+'">'+v+'</div>').join('');
+  function matrix() {
+    const narrow=root.clientWidth<=550;
+    if(narrow===compact && grid.childElementCount) return;
+    compact=narrow;
+    const across=narrow?origins:targets,down=narrow?targets:origins;
+    let html='<div class="gi-axis gi-corner">'+(narrow?'到↓ 从→':'从↓ 到→')+'</div>'+axes(across);
+    for(let y=0;y<down.length;y++){
+      html+=axes([down[y]],true);
+      for(let x=0;x<across.length;x++) {
+        const r=rows.find(v=>v.id===(narrow?x*8+y:y*8+x));
+        if(!r){html+='<div class="gi-box gi-blank" aria-hidden="true">·</div>';continue}
+        html+='<button type="button" data-id="'+r.id+'" aria-label="'+textRow(r)+'" class="gi-box" style="--h:var(--'+(r.d>0?'pos':'neg')+');--sat:'+(6+Math.abs(r.d)*1.16)+'%">'+sign(r.d)+'</button>';
+      }
+    }
+    grid.innerHTML=html+'<svg class="gi-trace" aria-hidden="true"><path stroke="var(--pen)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"></path></svg>';
+    grid.querySelectorAll('button').forEach(b=>{
+      b.addEventListener('click',e=>{if(!e.detail) toggle(+b.dataset.id)});
+    });
+    highlight(ink.lab);
+  }
+  function highlight(ids) {
+    grid.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(ids.includes(+b.dataset.id))));
+  }
+  function toggle(id) {
+    commit(ink.lab.includes(id)?ink.lab.filter(i=>i!==id):ink.lab.concat(id));
+  }
+  el('players').innerHTML=fixed.map(([n,x,y],i)=>'<div class="gi-player" style="left:'+x+'%;top:'+y+'%;--team:'+(i<4?'#295de0':'#bd5237')+'">'+n+'</div>').join('');
+  function draw(path) {
+    const b=court.getBoundingClientRect(),w=b.width,h=b.height;
+    if(!w||!h) return;
+    const pts=path.map(p=>asPixels(p,b)), last=pts.at(-1),before=pts.at(-2);
+    const radius=Math.min(h*.18,w*.12), x=w*.957;
+    let grass='';
+    for(let i=0;i<10;i+=2) grass+='<rect x="'+i*10+'%" width="10%" height="100%" fill="var(--mark)" opacity=".065"/>';
+    grass+='<g fill="none" stroke="var(--mark)" stroke-width="1.3" opacity=".83"><rect x="3%" y="4%" width="92.7%" height="92%"/>'+
+      '<path d="M '+w*.03+' '+(h*.5-radius)+' a '+radius+' '+radius+' 0 0 1 0 '+radius*2+'"/>'+
+      '<rect x="70%" y="22%" width="25.7%" height="56%"/><rect x="87.2%" y="36%" width="8.5%" height="28%"/>'+
+      '<path d="M '+w*.7+' '+h*.39+' Q '+w*.609+' '+h*.5+' '+w*.7+' '+h*.61+'"/>'+
+      '<circle cx="79%" cy="50%" r="2.2" fill="var(--mark)" stroke="none"/>'+
+      '<path d="M '+x+' '+h*.438+' h '+w*.026+' v '+h*.124+' h '+(-w*.026)+'" stroke-width="2.4"/>'+
+      '<path d="M '+w*.03+' '+(h*.04+10)+' q 10 0 10 -10 M '+w*.03+' '+(h*.96-10)+' q 10 0 10 10"/></g>';
+    if (before) {
+      const angle=Math.atan2(last[1]-before[1],last[0]-before[0])*180/Math.PI;
+      grass+='<path d="'+line(pts)+'" fill="none" stroke="var(--deep)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/>'+
+        '<path d="M -14 -7 L 2 0 L -14 7 L -10 0 Z" transform="translate('+last.join(' ')+') rotate('+angle+')" fill="var(--deep)"/>';
+    }
+    el('grass').innerHTML=grass;
+  }
+  function place([x,y]) {el('runner').style.left=x+'%';el('runner').style.top=y+'%'}
+  function stop(){
+    cancelAnimationFrame(animation);animation=0;place(start);el('replay').textContent='预演跑位';
+  }
+  function play() {
+    if(animation){stop();return}
+    if(ink.play.length<2)return;
+    const points=ink.play,box=court.getBoundingClientRect(),pix=points.map(p=>asPixels(p,box)),dist=[0];
+    for(let i=1;i<pix.length;i++) dist.push(dist.at(-1)+length(pix[i-1],pix[i]));
+    const t0=performance.now();
+    function run(t) {
+      const f=Math.min(1,Math.max(0,(t-t0)/2250)),target=f*dist.at(-1);
+      let i=1;
+      while(i<points.length-1 && dist[i]<target)i++;
+      const rel=(target-dist[i-1])/(dist[i]-dist[i-1]||1);
+      place(points[i-1].map((v,j)=>v+(points[i][j]-v)*rel));
+      if(f<1) animation=requestAnimationFrame(run);
+      else {animation=0;el('replay').textContent='再看一次'}
+    }
+    el('replay').textContent='停止预演';animation=requestAnimationFrame(run);
+  }
+  function grow(a) {a.style.height='auto';a.style.height=a.scrollHeight+'px'}
+  function updateInput() {
+    const ok=(mode==='lab'?ink.lab.length>0:ink.play.length>1) && !!ask.value.trim();
+    el('next').disabled=!ok;
+    grow(ask);
+    if(!ok)preview.hidden=true;
+    if(!preview.hidden){out.value=message();grow(out)}
+    else out.value='';
+    el('next').firstChild.nodeValue=preview.hidden?'预览追问':'收起预览';
+    el('status').textContent='交互原型 · 尚未发送';
+    el('note').textContent='';
+  }
+  function render() {
+    const lab=mode==='lab',selected=chosen(),n=selected.length;
+    if(lab) {matrix();highlight(ink.lab)}
+    else draw(ink.play);
+    el('undo').disabled=!history[mode].length;
+    el('clear').disabled=lab?!n:ink.play.length<=1;
+    el('replay').disabled=ink.play.length<2;
+    el('label').textContent=lab?(n?'引用 '+n+' 项':'未选任务'):(ink.play.length<2?'等待绘制':'11 号 · 跑位线');
+    if(lab) {
+      const vals=selected.slice(0,2).map(r=>'<span>'+r.name+' <b>'+r.df+'% / '+r.lda+'%</b></span>');
+      if(n>2) vals.push('<span>另 '+(n-2)+' 项</span>');
+      el('evidence').innerHTML=vals.join('');
+    } else {
+      el('evidence').textContent=ink.play.length>1?'起点 '+coords(start)+' → 终点 '+coords(ink.play.at(-1)):'按住拖动，或逐点添加路线';
+    }
+    ask.value=notes[mode]??promptHint();
+    updateInput();
+  }
+  function commit(next) {
+    if(JSON.stringify(ink[mode])===JSON.stringify(next)){render();return}
+    history[mode].push(ink[mode]);ink[mode]=next;
+    render();save();
+  }
+  function activate(next,local=true) {
+    stop();mode=next;stroke=null;preview.hidden=true;
+    root.querySelectorAll('[data-scene]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scene===mode)));
+    root.querySelectorAll('[data-stage]').forEach(b=>b.hidden=b.dataset.stage!==mode);
+    el('replay').hidden=mode==='lab';
+    el('tip').textContent=mode==='lab'?'划过或圈住格子，点一下增减':'画线重绘跑位，点按添加折点';
+    render();if(local)save();
+  }
+  function processStroke(e) {
+    const s=stroke;
+    if(!s||s.pid!==e.pointerId) return;
+    const now=xy(e,s.box);
+    const delta=length(s.points.at(-1),now);
+    if(delta<1) return;
+    s.travel+=delta;s.points.push(now);
+    if(s.travel<5)return;
+    if(mode==='lab') {
+      grid.querySelector('path').setAttribute('d',line(s.points));highlight(selectStroke(s));
+    } else draw([start,...s.points.map(p=>asPercent(p,s.box))]);
+  }
+  [grid,court].forEach(area=>{
+    area.addEventListener('pointerdown',e=>{
+      if(!e.isPrimary||e.button!==0||stroke) return;
+      stop();
+      area.setPointerCapture(e.pointerId);
+      const box=area.getBoundingClientRect();
+      const cells=[...area.querySelectorAll('button[data-id]')].map(b=>{
+        const r=b.getBoundingClientRect();return {id:+b.dataset.id,x:r.left-box.left+r.width/2,y:r.top-box.top+r.height/2,w:r.width,h:r.height};
+      });
+      stroke={box,cells,pid:e.pointerId,points:[xy(e,box)],travel:0};
+    });
+    area.addEventListener('pointermove',processStroke);
+    area.addEventListener('pointerup',e=>{
+      if(!stroke||stroke.pid!==e.pointerId)return;
+      processStroke(e);
+      const s=stroke;stroke=null;
+      if(mode==='lab') {
+        grid.querySelector('path').setAttribute('d','');
+        const ids=selectStroke(s);
+        if(s.travel<5&&ids.length)toggle(ids[0]);
+        else if(ids.length)commit(ids);
+        else highlight(ink.lab);
+      } else {
+        const path=s.travel<5?ink.play.concat([asPercent(s.points.at(-1),s.box)]):[start,...simplify(s.points,1.6).map(p=>asPercent(p,s.box))];
+        commit(path.filter((p,i)=>!i||length(path[i-1],p)>.25));
+        if(s.travel>=5 && !matchMedia('(prefers-reduced-motion: reduce)').matches)play();
+      }
+    });
+    area.addEventListener('lostpointercapture',e=>{
+      if(!stroke||stroke.pid!==e.pointerId)return;
+      stroke=null;grid.querySelector('path')?.setAttribute('d','');render();
+    });
+  });
+  root.querySelectorAll('button').forEach(b=>b.classList.add('cursor-interaction'));
+  root.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>activate(b.dataset.scene));
+  el('undo').onclick=()=>{if(history[mode].length){stop();ink[mode]=history[mode].pop();render();save()}};
+  el('clear').onclick=()=>{stop();commit(mode==='lab'?[]:[start])};
+  el('replay').onclick=play;
+  const keySurface=el('line-key');
+  keySurface.onfocus=()=>{if(keySurface.matches(':focus-visible'))el('tip').textContent='方向键延伸 · 退格撤销 · 回车预演'};
+  keySurface.onblur=()=>{if(mode==='play')el('tip').textContent='画线重绘跑位，点按添加折点'};
+  keySurface.onclick=e=>{if(!e.detail)play()};
+  keySurface.onkeydown=e=>{
+    if(e.altKey||e.metaKey||e.ctrlKey)return;
+    if(e.key==='Backspace'){e.preventDefault();el('undo').click();return}
+    const delta={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+    if(!delta)return;
+    e.preventDefault();stop();
+    const last=ink.play.at(-1),pt=last.map((v,i)=>clamp(v+delta[i]*(e.shiftKey?1:5)));
+    if(length(last,pt))commit([...ink.play,pt]);
+  };
+  ask.oninput=()=>{notes[mode]=ask.value;updateInput()};
+  el('next').onclick=()=>{preview.hidden=!preview.hidden;updateInput()};
+  el('copy').onclick=async()=>{
+    el('note').textContent='';
+    try {await navigator.clipboard.writeText(out.value);el('status').textContent='提问已复制 · 尚未发送'}
+    catch {out.focus();out.select();el('note').textContent='已选中全文，可用系统复制命令。'}
+  };
+  el('follow').hidden=typeof window.openai?.sendFollowUpMessage!=='function';
+  el('follow').onclick=async()=>{
+    const value=message();
+    if(!value||preview.hidden||el('next').disabled)return;
+    el('follow').disabled=true;
+    try {await window.openai.sendFollowUpMessage({prompt:value,title:'把标记和问题发到当前对话'});el('status').textContent='交互原型 · 请在对话中查看'}
+    catch {el('note').textContent='未能发到对话，可以复制全文。'}
+    finally{el('follow').disabled=false}
+  };
+  new ResizeObserver(()=>{
+    if(mode==='lab')matrix();else draw(ink.play);
+    grow(ask);if(!preview.hidden)grow(out);
+  }).observe(root.querySelector('.gi-main'));
+  window.addEventListener('openai:set_globals',e=>restore(e.detail?.globals?.widgetState?.privateContent));
+  activate('lab',false);
+  restore(window.openai?.widgetState?.privateContent);
+})();
+</script>

@@ -1,0 +1,74 @@
+<style>
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+  th { color: var(--muted); font-weight: 500; font-size: 0.9em; }
+  td.num, th.num { text-align: right; }
+  .section-title { margin: 0 0 8px; font-size: 0.95rem; }
+  .transfer { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .transfer strong { font-variant-numeric: tabular-nums; }
+  .arrow { color: var(--faint); }
+</style>
+
+<div class="stack" style="gap: 20px">
+
+  <section>
+    <h3 class="section-title">费用怎么分</h3>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>项目</th><th class="num">总额</th><th>分摊人</th><th class="num">每人</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>住宿</td><td class="num">480</td><td>4 人平分</td><td class="num">120</td></tr>
+          <tr><td>吃饭</td><td class="num">260</td><td>4 人平分</td><td class="num">65</td></tr>
+          <tr><td>打车</td><td class="num">96</td><td>你、小周、阿黎</td><td class="num">32</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="dim" style="margin: 8px 0 0">所以：你、小周、阿黎各承担 <strong>217 元</strong>；小何没坐打车，承担 <strong>185 元</strong>。</p>
+  </section>
+
+  <section>
+    <h3 class="section-title">算上垫付和小何已转的 100 元</h3>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>人</th>
+            <th class="num">应承担</th>
+            <th class="num">已垫付</th>
+            <th class="num">净额</th>
+            <th class="num">小何已转</th>
+            <th class="num">现在</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>你</td><td class="num">217</td><td class="num">480</td><td class="num">应收 263</td><td class="num">已收 100</td><td class="num"><strong>应收 163</strong></td></tr>
+          <tr><td>小周</td><td class="num">217</td><td class="num">260</td><td class="num">应收 43</td><td class="num">—</td><td class="num"><strong>应收 43</strong></td></tr>
+          <tr><td>阿黎</td><td class="num">217</td><td class="num">96</td><td class="num">应付 121</td><td class="num">—</td><td class="num"><strong>应付 121</strong></td></tr>
+          <tr><td>小何</td><td class="num">185</td><td class="num">0</td><td class="num">应付 185</td><td class="num">已付 100</td><td class="num"><strong>应付 85</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h3 class="section-title">剩余 3 笔，转完即结清</h3>
+    <div class="stack" style="gap: 8px">
+      <div class="transfer paper" style="padding: 9px 12px">
+        <span>小何</span><span class="arrow">→</span><span>你</span>
+        <strong class="push">85 元</strong>
+      </div>
+      <div class="transfer paper" style="padding: 9px 12px">
+        <span>阿黎</span><span class="arrow">→</span><span>你</span>
+        <strong class="push">78 元</strong>
+      </div>
+      <div class="transfer paper" style="padding: 9px 12px">
+        <span>阿黎</span><span class="arrow">→</span><span>小周</span>
+        <strong class="push">43 元</strong>
+      </div>
+    </div>
+    <p class="dim" style="margin: 8px 0 0">阿黎共付 121 元；你共收 163 元；小周收 43 元。让阿黎直接转给小周，就不用你再转手了。</p>
+  </section>
+
+</div>

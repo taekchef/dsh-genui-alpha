@@ -1,0 +1,113 @@
+<style>
+  .calc { max-width: 620px; }
+  .calc .top { display: flex; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; align-items: baseline; font-size: 12.5px; }
+  .calc .top strong { font-size: 15px; }
+  .calc .railwrap { position: relative; margin: 28px 8px 0; }
+  .calc .rail { position: relative; height: 10px; border-radius: 999px; background: rgba(128,128,128,.16); background: color-mix(in srgb, var(--ink) 9%, transparent); }
+  .calc .rail .win { position: absolute; left: 49.07%; right: 0; top: 0; bottom: 0; border-radius: 0 999px 999px 0; background: color-mix(in srgb, var(--accent) 30%, transparent); }
+  .calc .rail .cut { position: absolute; left: 49.07%; top: -8px; bottom: -8px; border-left: 1.5px dashed color-mix(in srgb, var(--ink) 65%, transparent); }
+  .calc .cutlabel { position: absolute; left: 49.07%; top: -29px; transform: translateX(-50%); font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .calc .marker { position: absolute; top: 50%; left: 66.67%; width: 4px; height: 23px; transform: translate(-50%, -50%); border-radius: 999px; background: var(--ink); transition: left .16s ease; }
+  .calc .ticks { position: relative; height: 16px; margin-top: 9px; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .calc .ticks span { position: absolute; top: 0; transform: translateX(-50%); }
+  .calc .picks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 18px; }
+  .calc .choice { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 3px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--ink); font: inherit; font-size: 13px; line-height: 1.2; cursor: pointer; }
+  .calc .choice small { font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .calc .choice[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .calc .choice[aria-pressed="true"] small { color: var(--ink); }
+  .calc .choice:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .calc .ledger { margin-top: 16px; }
+  .calc .line { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; font-size: 13.5px; }
+  .calc .line + .line { border-top: 1px solid var(--line); }
+  .calc .line strong { font-variant-numeric: tabular-nums; font-weight: 650; }
+  .calc .line.total { font-weight: 650; }
+  .calc .line.total span { font-weight: 500; color: var(--muted); }
+  .calc .verdict { margin: 12px 0 0; }
+</style>
+
+<div class="calc">
+  <div class="top">
+    <span class="dim">月卡 269 元 · 单次 36 元</span>
+    <span class="dim">扣掉出差，最多能去 <strong>8</strong> 次</span>
+  </div>
+
+  <div class="railwrap" aria-hidden="true">
+    <div class="cutlabel">7.47 次回本</div>
+    <div class="rail">
+      <span class="win"></span>
+      <span class="cut"></span>
+      <span class="marker" id="marker"></span>
+    </div>
+    <div class="ticks">
+      <span style="left:0%">6</span>
+      <span style="left:33.333%">7</span>
+      <span style="left:66.667%">8</span>
+      <span style="left:100%">9</span>
+    </div>
+  </div>
+
+  <div class="picks" role="group" aria-label="试算实际能去的次数">
+    <button class="choice" type="button" data-v="6" aria-pressed="false">6 次<small>再鸽 2 次</small></button>
+    <button class="choice" type="button" data-v="7" aria-pressed="false">7 次<small>再鸽 1 次</small></button>
+    <button class="choice" type="button" data-v="8" aria-pressed="true">8 次<small>全勤</small></button>
+    <button class="choice" type="button" data-v="9" aria-pressed="false">9 次<small>加练 1 次</small></button>
+  </div>
+
+  <div class="ledger">
+    <div class="line"><span class="dim" id="paygLab">单次买 8 次</span><strong id="payg">288 元</strong></div>
+    <div class="line"><span class="dim">月卡 <small>月底清零</small></span><strong>269 元</strong></div>
+    <div class="line total" id="deltaRow" data-tone="success"><span id="deltaLab">月卡省</span><strong id="delta">19 元</strong></div>
+  </div>
+
+  <p class="verdict notice tint" id="verdict" data-tone="warning" aria-live="polite">刚过回本线，几乎没有加班缓冲。</p>
+</div>
+
+<script>
+(() => {
+  const SINGLE = 36, CARD = 269, MIN = 6, MAX = 9;
+  const marker = document.querySelector('#marker');
+  const paygLab = document.querySelector('#paygLab');
+  const payg = document.querySelector('#payg');
+  const deltaRow = document.querySelector('#deltaRow');
+  const deltaLab = document.querySelector('#deltaLab');
+  const delta = document.querySelector('#delta');
+  const verdict = document.querySelector('#verdict');
+  const buttons = [...document.querySelectorAll('.choice')];
+  const verdicts = {
+    6: '已经再鸽两次，月卡明显不划算。',
+    7: '只差一点到回本线，但月卡已经比单次贵。',
+    8: '刚过回本线，几乎没有加班缓冲。',
+    9: '多出的这一次，正好当作加班缓冲。'
+  };
+
+  function render(v) {
+    marker.style.left = ((v - MIN) / (MAX - MIN) * 100) + '%';
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.v) === v)));
+
+    const paygTotal = SINGLE * v;
+    paygLab.textContent = '单次买 ' + v + ' 次';
+    payg.textContent = paygTotal + ' 元';
+
+    const diff = paygTotal - CARD;
+    if (diff > 0) {
+      deltaRow.dataset.tone = 'success';
+      deltaLab.textContent = '月卡省';
+      delta.textContent = diff + ' 元';
+    } else if (diff < 0) {
+      deltaRow.dataset.tone = 'danger';
+      deltaLab.textContent = '月卡多花';
+      delta.textContent = Math.abs(diff) + ' 元';
+    } else {
+      deltaRow.dataset.tone = 'info';
+      deltaLab.textContent = '持平';
+      delta.textContent = '0 元';
+    }
+
+    verdict.textContent = verdicts[v];
+    verdict.dataset.tone = diff > 0 ? (v === 8 ? 'warning' : 'success') : 'danger';
+  }
+
+  buttons.forEach(b => b.addEventListener('click', () => render(Number(b.dataset.v))));
+  render(8);
+})();
+</script>

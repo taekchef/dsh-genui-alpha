@@ -1,0 +1,39 @@
+{
+ "id": "25",
+ "v": "C",
+ "legacy": false,
+ "allSkills": 40,
+ "others": "b9844f09dd0824c98345f73b0681f75b06582708e11b835655ee45824b45c210",
+ "sec": 13.674,
+ "reason": "completed",
+ "asked": true,
+ "guide": true,
+ "guideSha": "4dbeb3c50c418de6b83ea603660b478e742b9741f4334c918db1f679a0da9cf8",
+ "answers": [
+  "**按你的情况，办月卡不划算，买次卡更稳妥。**\n\n月卡需要 **269 ÷ 36 ≈ 7.5 次** 才能回本，也就是**至少去 8 次才划算**。你下月原本有 9 次（4 个周二加 5 个周六），但已知有一个周六要出差，所以只剩 **8 次**，刚好到回本线，没有余量。如果后面再因加班少去 1 次，办月卡就会比买次卡更贵。\n\n```dsh-ui\n<div class=\"paper stack\" style=\"--gap:14px\">\n  <div class=\"row\" style=\"justify-content:space-between\">\n    <label for=\"skip\"><strong>除已定出差外，还会再缺几次？</strong></label>\n    <output id=\"skipOut\" for=\"skip\" class=\"badge\">1 次</output>\n  </div>\n  <input id=\"skip\" type=\"range\" min=\"0\" max=\"3\" step=\"1\" value=\"1\" style=\"width:100%\">\n  <div class=\"overview\">\n    <dl><dt>实际去</dt><dd id=\"visits\">7<small>次</small></dd></dl>\n    <dl><dt>单次票</dt><dd id=\"single\">252<small>元</small></dd></dl>\n    <dl><dt>月卡</dt><dd>269<small>元</small></dd></dl>\n    <dl><dt>办卡对比单次</dt><dd id=\"delta\" data-tone=\"danger\">亏 17<small>元</small></dd></dl>\n  </div>\n  <p id=\"verdict\" class=\"notice\" data-tone=\"danger\" style=\"margin:0\">差 1 次才回本，单次票省 17 元</p>\n  <p class=\"dim\" style=\"margin:0\">回本线是 8 次：7 次花 252 元，8 次花 288 元。月卡月底清零，用不完不结转。</p>\n</div>\n<script>\nconst skip = document.querySelector('#skip');\nfunction render() {\n  const k = +skip.value;\n  const n = 8 - k;\n  const single = 36 * n;\n  const gain = single - 269; // >0 表示月卡更省\n  document.querySelector('#skipOut').value = k + ' 次';\n  document.querySelector('#visits').innerHTML = n + '<small>次</small>';\n  document.querySelector('#single').innerHTML = single + '<small>元</small>';\n  const delta = document.querySelector('#delta');\n  if (gain > 0) delta.innerHTML = '省 ' + gain + '<small>元</small>';\n  else if (gain < 0) delta.innerHTML = '亏 ' + Math.abs(gain) + '<small>元</small>';\n  else delta.innerHTML = '持平';\n  delta.dataset.tone = gain >= 0 ? 'success' : 'danger';\n  const v = document.querySelector('#verdict');\n  if (gain >= 0) {\n    v.dataset.tone = 'success';\n    v.textContent = '刚过回本线，月卡比单次票省 ' + gain + ' 元';\n  } else {\n    v.dataset.tone = 'danger';\n    v.textContent = '差 ' + (8 - n) + ' 次才回本，单次票省 ' + Math.abs(gain) + ' 元';\n  }\n}\nskip.addEventListener('input', render);\nrender();\n</script>\n```\n\n办卡最多只能省 **19 元**，收益上限很小；但只要多缺席 1 次，就会亏 **17 元**，缺席 2 次则亏 **53 元**。既然你已经预计加班还得少去一两次，这点节省并不值得冒缺勤的风险。除非你能确定之后一次都不会再缺，或者愿意额外加练一次来补足 8 次，否则月卡都不如直接买单次票。"
+ ],
+ "steps": [
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  }
+ ],
+ "usage": [
+  {
+   "inputTokens": 3315,
+   "outputTokens": 3985,
+   "cacheReadTokens": 9600,
+   "cacheWriteTokens": 0,
+   "totalTokens": 16900
+  }
+ ],
+ "totals": {
+  "inputTokens": 3315,
+  "outputTokens": 3985,
+  "cacheReadTokens": 9600,
+  "cacheWriteTokens": 0,
+  "totalTokens": 16900,
+  "reasoningTokens": null
+ },
+ "tools": []
+}

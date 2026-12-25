@@ -1,0 +1,197 @@
+<div class="trip">
+  <style>
+    .trip {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--paper);
+      padding: 16px;
+    }
+    .trip .head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px 12px;
+      margin-bottom: 8px;
+    }
+    .trip .head strong { font-size: 1rem; line-height: 1.4; }
+    .trip .timeline {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      position: relative;
+    }
+    .trip .timeline::before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 12px;
+      bottom: 12px;
+      width: 1px;
+      background: var(--line);
+    }
+    .trip .timeline li {
+      position: relative;
+      display: grid;
+      grid-template-columns: 56px minmax(0, 1fr);
+      column-gap: 14px;
+      align-items: baseline;
+      padding: 5px 0;
+      font-size: .93rem;
+      line-height: 1.5;
+    }
+    .trip .timeline li::before {
+      content: "";
+      position: absolute;
+      left: 1px;
+      top: 10px;
+      width: 9px;
+      height: 9px;
+      box-sizing: border-box;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px var(--paper);
+    }
+    .trip .timeline li.deadline::before {
+      background: var(--paper);
+      border: 1.5px solid var(--line);
+    }
+    .trip .timeline li[data-tone]::before { border-color: var(--tone); }
+    .trip .timeline .t {
+      color: var(--ink);
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+    .trip .timeline .v { color: var(--ink); }
+    .trip .timeline .n { color: var(--muted); font-size: .88em; }
+    .trip .timeline li[data-tone] .n { color: var(--tone); }
+    .trip .slider-box {
+      margin-top: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+    .trip .slider-label {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 12px;
+      font-size: .93rem;
+      line-height: 1.45;
+    }
+    .trip .slider-label output {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .trip input[type="range"] {
+      display: block;
+      width: 100%;
+      height: 28px;
+      margin: 6px 0 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .trip .range-ends {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: .78rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .trip .result {
+      margin: 10px 0 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--tint, var(--soft));
+      color: var(--tone, var(--ink));
+      font-size: .9rem;
+      line-height: 1.55;
+    }
+    .trip .result .times {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+
+  <div class="head">
+    <strong>按 17:40 下班走</strong>
+    <span class="badge tint" data-tone="success">全程来得及</span>
+  </div>
+
+  <ol class="timeline" aria-label="按原计划的时间线">
+    <li><span class="t">17:40</span><span class="v">下班出发</span></li>
+    <li><span class="t">18:05</span><span class="v">到蛋糕店 <span class="n">· 关门前 25 分钟</span></span></li>
+    <li><span class="t">18:15</span><span class="v">取完蛋糕出发 <span class="n">· 关门前 15 分钟</span></span></li>
+    <li class="deadline" data-tone="warning"><span class="t">18:30</span><span class="v">蛋糕店关门 <span class="n">· 必须已取完</span></span></li>
+    <li><span class="t">18:50</span><span class="v">到餐厅 <span class="n">· 比 19:00 预约早 10 分钟</span></span></li>
+    <li class="deadline"><span class="t">19:00</span><span class="v">预约时间</span></li>
+    <li class="deadline" data-tone="warning"><span class="t">19:10</span><span class="v">座位最后保留时间</span></li>
+  </ol>
+
+  <div class="slider-box">
+    <label class="slider-label" for="delay">
+      <span>如果被拖住，晚走 <output id="delayOut" for="delay">0 分钟</output></span>
+    </label>
+    <input id="delay" type="range" min="0" max="25" step="1" value="0" aria-describedby="delayResult">
+    <div class="range-ends" aria-hidden="true"><span>17:40 出发</span><span>18:05 出发</span></div>
+    <p class="result tint" id="delayResult" data-tone="success" aria-live="polite">
+      <span class="times">18:05 到蛋糕店 → 18:15 取完 → 18:50 到餐厅</span>
+      来得及，按原计划走最稳。
+    </p>
+  </div>
+</div>
+
+<script>
+(function () {
+  const slider = document.querySelector('#delay');
+  const output = document.querySelector('#delayOut');
+  const result = document.querySelector('#delayResult');
+
+  const clock = (minutes) => {
+    minutes = ((minutes % 1440) + 1440) % 1440;
+    return String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0');
+  };
+
+  function render() {
+    const d = Number(slider.value);
+    const shop = clock(17 * 60 + 40 + 25 + d);
+    const done = clock(17 * 60 + 40 + 25 + 10 + d);
+    const restaurant = clock(17 * 60 + 40 + 25 + 10 + 35 + d);
+
+    let tone = 'success';
+    let message = '';
+
+    if (d === 0) {
+      message = '来得及，按原计划走最稳。';
+    } else if (d <= 10) {
+      message = d === 10 ? '来得及，到餐厅正好 19:00。' : '来得及，到餐厅时还没到预约时间。';
+    } else if (d <= 15) {
+      tone = 'warning';
+      message = d === 15
+        ? '极限：取完蛋糕正好 18:30 关门，路上不能再有耽搁。'
+        : '还赶得上，但取完蛋糕离关门只剩 ' + (15 - d) + ' 分钟。';
+    } else if (d <= 20) {
+      tone = 'danger';
+      message = '自己去拿会赶不上 18:30 关门前取完；餐厅这边还压线赶得上，可以让朋友代取蛋糕，你直接去餐厅。';
+    } else {
+      tone = 'danger';
+      message = '蛋糕店和餐厅的时间都会错过，需要朋友帮忙或联系餐厅改约。';
+    }
+
+    output.textContent = d + ' 分钟';
+    result.dataset.tone = tone;
+
+    const times = document.createElement('span');
+    times.className = 'times';
+    times.textContent = shop + ' 到蛋糕店 → ' + done + ' 取完 → ' + restaurant + ' 到餐厅';
+    result.replaceChildren(times, document.createTextNode(message));
+  }
+
+  slider.addEventListener('input', render);
+  render();
+})();
+</script>

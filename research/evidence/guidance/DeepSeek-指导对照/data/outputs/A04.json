@@ -1,0 +1,68 @@
+{
+  "id": "04",
+  "v": "A",
+  "legacy": false,
+  "allSkills": 40,
+  "others": "b9844f09dd0824c98345f73b0681f75b06582708e11b835655ee45824b45c210",
+  "sec": 8.846,
+  "reason": "completed",
+  "asked": true,
+  "guide": true,
+  "guideSha": "bac239ea687fb68a38a162aef77e5880dd27e0ff17331dd250110660d3813b92",
+  "sysLength": 8573,
+  "guideCount": 1,
+  "answers": [
+    "周六集合时，你只需要按时到地铁站 B 口，并带上两块电池。\n\n```dsh-ui\n<dl class=\"overview\">\n  <div><dt>集合时间</dt><dd>周六 <strong class=\"metric\">9:30</strong></dd></div>\n  <div><dt>集合地点</dt><dd>地铁站 <strong>B 口</strong></dd></div>\n  <div><dt>要带的东西</dt><dd><strong>两块电池</strong></dd></div>\n</dl>\n<p class=\"dim\">下面这几件事已经不用你操心了：</p>\n<ul>\n  <li><s>带相机</s>：阿宁已经借好了，他让你别背。</li>\n  <li><s>9:00 去仓库</s>：那是有车的人去的；你没车，所以仍按 9:30 集合。</li>\n  <li><s>今晚交名单</s>：班长已经替全班交了。</li>\n</ul>\n```\n\n今晚没有要你做的事。周六别去老校门，也别去仓库，9:30 直接到地铁站 B 口，带上两块电池就可以。"
+  ],
+  "steps": [
+    {
+      "keys": [
+        "provider",
+        "model"
+      ],
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "types": [
+        "reasoning",
+        "text"
+      ]
+    }
+  ],
+  "usage": [
+    {
+      "inputTokens": 3312,
+      "outputTokens": 1973,
+      "cacheReadTokens": 9984,
+      "cacheWriteTokens": 0,
+      "totalTokens": 15269
+    }
+  ],
+  "totals": {
+    "inputTokens": 3312,
+    "outputTokens": 1973,
+    "cacheReadTokens": 9984,
+    "cacheWriteTokens": 0,
+    "totalTokens": 15269,
+    "reasoningTokens": null
+  },
+  "tools": [],
+  "noncommits": 0,
+  "types": [
+    "permission/preset",
+    "sandbox/mode",
+    "approval/policy",
+    "agent/inbox/spliced",
+    "turn/start",
+    "step/start",
+    "system/message",
+    "user/message",
+    "request/header",
+    "request/context",
+    "session/title",
+    "session/title-llm-request",
+    "session-log-deepseek/delivery-accepted",
+    "assistant/message",
+    "step/end",
+    "turn/end"
+  ]
+}

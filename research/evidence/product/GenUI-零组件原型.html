@@ -1,0 +1,601 @@
+<!doctype html><html lang="zh-CN">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src about:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<title>从零设计 dshGenUI · 可操作原型</title>
+<style>/* Base variables referenced by the token sheets and component CSS but defined
+ * upstream (deepsuite theme/global.css) — supplied here so the composite
+ * --dsw-font-* variables resolve and motion rides the upstream curve. Code
+ * font stack deliberately omits a bare `monospace` tail (Windows CJK falls
+ * back to SimSun otherwise). */
+:root {
+  --dsh-font-family-text-default: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --dsw-font-family: var(--dsh-font-family-text-default);
+  --dsw-font-family-brand: 'Montserrat', var(--dsh-font-family-text-default);
+  --dsh-font-family-code-default: 'SF Mono', 'JetBrains Mono', 'Fira Code', Consolas,
+    'Liberation Mono', Menlo, Courier, 'PingFang SC', 'Microsoft YaHei';
+  --ds-font-family-code: var(--dsh-font-family-code-default);
+  --ds-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ds-transition-duration: 0.2s;
+  --ds-transition-duration-fast: 0.1s;
+  --ds-transition-duration-slow: 0.3s;
+  --dsw-radius-xs: 4px;
+  --dsw-radius-sm: 8px;
+  --dsw-radius-md: 12px;
+  --dsw-radius-lg: 16px;
+  --dsw-radius-xl: 20px;
+  --dsw-radius-panel: 28px;
+}
+
+/* User font lists (--dsh-font-family-text/-code, written on body by the theme
+ * boot script and ThemePresenter) lead the built-in stacks. An unset list
+ * falls back to the built-in stack itself; the repeated families are inert. */
+body {
+  --dsw-font-family: var(--dsh-font-family-text, var(--dsh-font-family-text-default)), var(--dsh-font-family-text-default);
+  --ds-font-family-code: var(--dsh-font-family-code, var(--dsh-font-family-code-default)), var(--dsh-font-family-code-default);
+  --dsw-alias-settings-card-fill: var(--dsw-alias-bg-layer-2);
+  --dsw-alias-settings-card-stroke: var(--dsw-alias-border-l4);
+}
+
+[data-dsh-automatic-focus]:focus,
+[data-dsh-automatic-focus]:focus:focus-visible {
+  outline: none;
+}
+
+/* Figma font-weight 510 (an SF Pro variable-font weight) always renders as
+   font-weight: 500 in this UI — non-variable webfonts snap intermediate
+   weights unpredictably across platforms. */
+body {
+  --dsw-static-amber-100: rgb(254, 245, 231);
+  --dsw-static-amber-400: rgb(247, 173, 49);
+  --dsw-static-amber-500: rgb(245, 158, 11);
+  --dsw-static-amber-600: rgb(221, 134, 41);
+  --dsw-static-amber-900: rgb(39, 36, 31);
+  --dsw-static-blue-100: rgb(219, 234, 254);
+  --dsw-static-blue-300: rgb(147, 197, 253);
+  --dsw-static-blue-400: rgb(96, 165, 250);
+  --dsw-static-blue-450: rgb(77, 147, 248);
+  --dsw-static-blue-500: rgb(59, 130, 246);
+  --dsw-static-blue-50: rgb(239, 246, 255);
+  --dsw-static-blue-50p: rgb(234, 243, 255);
+  --dsw-static-blue-600: rgb(37, 99, 235);
+  --dsw-static-blue-75: rgb(229, 240, 255);
+  --dsw-static-blue-800: rgb(30, 64, 175);
+  --dsw-static-blue-900: rgb(14, 48, 116);
+  --dsw-static-blue-950: rgb(23, 37, 84);
+  --dsw-static-deepseek-100: rgb(228, 237, 253);
+  --dsw-static-deepseek-200: rgb(211, 226, 255);
+  --dsw-static-deepseek-300: rgb(183, 200, 254);
+  /* Brightened from the platform rgb(103, 158, 254) at the designer's request: legibility on the dark toast surface. */
+  --dsw-static-deepseek-400: rgb(122, 170, 255);
+  --dsw-static-deepseek-450: rgb(86, 134, 254);
+  --dsw-static-deepseek-500: rgb(65, 118, 230);
+  --dsw-static-deepseek-50: rgb(237, 243, 254);
+  --dsw-static-deepseek-600: rgb(72, 104, 178);
+  --dsw-static-deepseek-700-delete: rgb(47, 76, 143);
+  --dsw-static-deepseek-800: rgb(52, 65, 91);
+  --dsw-static-deepseek-900: rgb(40, 49, 66);
+  --dsw-static-green-100: rgb(230, 250, 237);
+  --dsw-static-green-400: rgb(78, 209, 126);
+  --dsw-static-green-500: rgb(34, 197, 94);
+  --dsw-static-green-500-a08: rgb(34 197 94 / 8%);
+  --dsw-static-green-500-a12: rgb(34 197 94 / 12%);
+  --dsw-static-green-900: rgb(35, 60, 44);
+  --dsw-static-neutral-00: rgb(255, 255, 255);
+  --dsw-static-neutral-1000: rgb(0, 0, 0);
+  --dsw-static-neutral-100: rgb(245, 245, 245);
+  --dsw-static-neutral-150: rgb(237, 237, 237);
+  --dsw-static-neutral-200: rgb(229, 229, 229);
+  --dsw-static-neutral-250: rgb(220, 220, 220);
+  --dsw-static-neutral-300: rgb(212, 212, 212);
+  --dsw-static-neutral-400: rgb(162, 164, 166);
+  --dsw-static-neutral-500: rgb(127, 130, 135);
+  --dsw-static-neutral-50: rgb(250, 250, 250);
+  --dsw-static-neutral-550: rgb(101, 103, 107);
+  --dsw-static-neutral-600: rgb(84, 85, 87);
+  --dsw-static-neutral-700: rgb(60, 60, 61);
+  --dsw-static-neutral-800: rgb(41, 41, 41);
+  --dsw-static-neutral-850: rgb(33, 33, 35);
+  --dsw-static-neutral-900: rgb(15, 15, 15);
+  --dsw-static-neutral-bluish-00: rgb(255, 255, 255);
+  --dsw-static-neutral-bluish-1000: rgb(15, 17, 21);
+  --dsw-static-neutral-bluish-100: rgb(235, 238, 242);
+  --dsw-static-neutral-bluish-150: rgb(233, 236, 242);
+  --dsw-static-neutral-bluish-200: rgb(225, 229, 238);
+  --dsw-static-neutral-bluish-300: rgb(207, 211, 214);
+  --dsw-static-neutral-bluish-310: rgb(202, 210, 219);
+  --dsw-static-neutral-bluish-400: rgb(173, 178, 184);
+  --dsw-static-neutral-bluish-500: rgb(151, 157, 166);
+  --dsw-static-neutral-bluish-50: rgb(249, 250, 251);
+  --dsw-static-neutral-bluish-55: rgb(245, 247, 250);
+  --dsw-static-neutral-bluish-600: rgb(129, 133, 140);
+  --dsw-static-neutral-bluish-60: rgb(245, 246, 247);
+  --dsw-static-neutral-bluish-700: rgb(97, 102, 107);
+  --dsw-static-neutral-bluish-750: rgb(67, 69, 74);
+  --dsw-static-neutral-bluish-75: rgb(241, 243, 245);
+  --dsw-static-neutral-bluish-800: rgb(53, 54, 56);
+  --dsw-static-neutral-bluish-850: rgb(44, 44, 46);
+  --dsw-static-neutral-bluish-875: rgb(35, 35, 36);
+  --dsw-static-neutral-bluish-900: rgb(27, 27, 28);
+  --dsw-static-neutral-bluish-90: rgb(237, 240, 244);
+  --dsw-static-neutral-bluish-950: rgb(21, 21, 23);
+  --dsw-static-red-100: rgb(254, 226, 226);
+  --dsw-static-red-400: rgb(242, 90, 90);
+  --dsw-static-red-400-a12: rgb(242 90 90 / 12%);
+  --dsw-static-red-500: rgb(239, 68, 68);
+  --dsw-static-red-50: rgb(254, 242, 242);
+  --dsw-static-red-600: rgb(236, 19, 19);
+  --dsw-static-red-600-a08: rgb(236 19 19 / 8%);
+  --dsw-static-red-900: rgb(87, 12, 12);
+  --dsw-static-violet-400: rgb(167, 139, 250);
+  --dsw-static-violet-600: rgb(124, 58, 237);
+}
+
+body[data-ds-dark-theme] {
+  --dsw-static-amber-100: rgb(254, 245, 231);
+  --dsw-static-amber-400: rgb(247, 173, 49);
+  --dsw-static-amber-500: rgb(245, 158, 11);
+  --dsw-static-amber-600: rgb(221, 134, 41);
+  --dsw-static-amber-900: rgb(39, 36, 31);
+  --dsw-static-blue-100: rgb(219, 234, 254);
+  --dsw-static-blue-300: rgb(147, 197, 253);
+  --dsw-static-blue-400: rgb(96, 165, 250);
+  --dsw-static-blue-450: rgb(77, 147, 248);
+  --dsw-static-blue-500: rgb(59, 130, 246);
+  --dsw-static-blue-50: rgb(239, 246, 255);
+  --dsw-static-blue-50p: rgb(234, 243, 255);
+  --dsw-static-blue-600: rgb(37, 99, 235);
+  --dsw-static-blue-75: rgb(229, 240, 255);
+  --dsw-static-blue-800: rgb(30, 64, 175);
+  --dsw-static-blue-900: rgb(14, 48, 116);
+  --dsw-static-blue-950: rgb(23, 37, 84);
+  --dsw-static-deepseek-100: rgb(228, 237, 253);
+  --dsw-static-deepseek-200: rgb(211, 226, 255);
+  --dsw-static-deepseek-300: rgb(183, 200, 254);
+  /* Brightened from the platform rgb(103, 158, 254) at the designer's request: legibility on the dark toast surface. */
+  --dsw-static-deepseek-400: rgb(122, 170, 255);
+  --dsw-static-deepseek-450: rgb(86, 134, 254);
+  --dsw-static-deepseek-500: rgb(65, 118, 230);
+  --dsw-static-deepseek-50: rgb(237, 243, 254);
+  --dsw-static-deepseek-600: rgb(72, 104, 178);
+  --dsw-static-deepseek-700-delete: rgb(47, 76, 143);
+  --dsw-static-deepseek-800: rgb(52, 65, 91);
+  --dsw-static-deepseek-900: rgb(40, 49, 66);
+  --dsw-static-green-100: rgb(230, 250, 237);
+  --dsw-static-green-400: rgb(78, 209, 126);
+  --dsw-static-green-500: rgb(34, 197, 94);
+  --dsw-static-green-500-a08: rgb(34 197 94 / 8%);
+  --dsw-static-green-500-a12: rgb(34 197 94 / 12%);
+  --dsw-static-green-900: rgb(35, 60, 44);
+  --dsw-static-neutral-00: rgb(255, 255, 255);
+  --dsw-static-neutral-1000: rgb(0, 0, 0);
+  --dsw-static-neutral-100: rgb(245, 245, 245);
+  --dsw-static-neutral-150: rgb(237, 237, 237);
+  --dsw-static-neutral-200: rgb(229, 229, 229);
+  --dsw-static-neutral-250: rgb(220, 220, 220);
+  --dsw-static-neutral-300: rgb(212, 212, 212);
+  --dsw-static-neutral-400: rgb(162, 164, 166);
+  --dsw-static-neutral-500: rgb(127, 130, 135);
+  --dsw-static-neutral-50: rgb(250, 250, 250);
+  --dsw-static-neutral-550: rgb(101, 103, 107);
+  --dsw-static-neutral-600: rgb(84, 85, 87);
+  --dsw-static-neutral-700: rgb(60, 60, 61);
+  --dsw-static-neutral-800: rgb(41, 41, 41);
+  --dsw-static-neutral-850: rgb(33, 33, 35);
+  --dsw-static-neutral-900: rgb(15, 15, 15);
+  --dsw-static-neutral-bluish-00: rgb(255, 255, 255);
+  --dsw-static-neutral-bluish-1000: rgb(15, 17, 21);
+  --dsw-static-neutral-bluish-100: rgb(235, 238, 242);
+  --dsw-static-neutral-bluish-150: rgb(233, 236, 242);
+  --dsw-static-neutral-bluish-200: rgb(225, 229, 238);
+  --dsw-static-neutral-bluish-300: rgb(207, 211, 214);
+  --dsw-static-neutral-bluish-310: rgb(202, 210, 219);
+  --dsw-static-neutral-bluish-400: rgb(173, 178, 184);
+  --dsw-static-neutral-bluish-500: rgb(151, 157, 166);
+  --dsw-static-neutral-bluish-50: rgb(249, 250, 251);
+  --dsw-static-neutral-bluish-55: rgb(245, 247, 250);
+  --dsw-static-neutral-bluish-600: rgb(129, 133, 140);
+  --dsw-static-neutral-bluish-60: rgb(249, 250, 251);
+  --dsw-static-neutral-bluish-700: rgb(97, 102, 107);
+  --dsw-static-neutral-bluish-750: rgb(67, 69, 74);
+  --dsw-static-neutral-bluish-75: rgb(241, 243, 245);
+  --dsw-static-neutral-bluish-800: rgb(53, 54, 56);
+  --dsw-static-neutral-bluish-850: rgb(44, 44, 46);
+  --dsw-static-neutral-bluish-875: rgb(35, 35, 36);
+  --dsw-static-neutral-bluish-900: rgb(27, 27, 28);
+  --dsw-static-neutral-bluish-90: rgb(237, 240, 244);
+  --dsw-static-neutral-bluish-950: rgb(21, 21, 23);
+  --dsw-static-red-100: rgb(254, 226, 226);
+  --dsw-static-red-400: rgb(242, 90, 90);
+  --dsw-static-red-400-a12: rgb(242 90 90 / 12%);
+  --dsw-static-red-500: rgb(239, 68, 68);
+  --dsw-static-red-50: rgb(254, 242, 242);
+  --dsw-static-red-600: rgb(236, 19, 19);
+  --dsw-static-red-600-a08: rgb(236 19 19 / 8%);
+  --dsw-static-red-900: rgb(87, 12, 12);
+  --dsw-static-violet-400: rgb(167, 139, 250);
+  --dsw-static-violet-600: rgb(124, 58, 237);
+}
+
+body {
+  --dsw-alias-bg-base: var(--dsw-static-neutral-bluish-00);
+  --dsw-alias-bg-document-preview: var(--dsw-static-neutral-bluish-100);
+  --dsw-alias-bg-document-selection: color-mix(in srgb, var(--dsw-static-blue-500) 40%, transparent);
+  --dsw-alias-label-document-preview: var(--dsw-static-neutral-bluish-700);
+  --dsw-alias-bg-layer-1: var(--dsw-static-neutral-bluish-00);
+  --dsw-alias-bg-layer-2: var(--dsw-static-neutral-bluish-00);
+  --dsw-alias-bg-layer-3: var(--dsw-static-neutral-bluish-00);
+  --dsw-alias-bg-mask-1: rgba(0, 0, 0, 0.24);
+  --dsw-alias-bg-mask-2: rgba(0, 0, 0, 0.12);
+  --dsw-alias-bg-mask-3: rgba(0, 0, 0, 0.48);
+  --dsw-alias-bg-mask-photo: rgba(0, 0, 0, 0.88);
+  --dsw-alias-bg-mask-drop: rgba(255, 255, 255, 0.7);
+  --dsw-alias-bg-module-platform: var(--dsw-static-neutral-bluish-60);
+  --dsw-alias-bg-multi-select: var(--dsw-static-neutral-bluish-60);
+  --dsw-alias-bg-overlay: var(--dsw-static-neutral-bluish-150);
+  --dsw-alias-bg-skeleton: rgba(0, 0, 0, 0.04);
+  --dsw-alias-border-inverted2: rgba(0, 0, 0, 0);
+  --dsw-alias-border-inverted: rgba(0, 0, 0, 0);
+  --dsw-alias-border-l1: rgba(0, 0, 0, 0.04);
+  --dsw-alias-border-l2-darkmode-thin: rgba(0, 0, 0, 0.1);
+  --dsw-alias-border-l2: rgba(0, 0, 0, 0.1);
+  --dsw-alias-border-l3: rgba(0, 0, 0, 0.12);
+  --dsw-alias-border-l4: rgba(0, 0, 0, 0.16);
+  --dsw-alias-brand-primary-invert: var(--dsw-static-neutral-bluish-1000);
+  --dsw-alias-brand-primary-new-colorprimary-new-color: rgb(65, 118, 230);
+  --dsw-alias-brand-primary: var(--dsw-static-neutral-bluish-1000);
+  --dsw-alias-brand-text: var(--dsw-static-neutral-bluish-1000);
+  --dsw-alias-button-contrast-fill: var(--dsw-static-neutral-bluish-700);
+  --dsw-alias-button-elevated-fill: var(--dsw-static-neutral-bluish-00);
+  --dsw-alias-button-floating-fill: var(--dsw-static-neutral-bluish-00);
+  --dsw-alias-button-floating-hover: var(--dsw-static-neutral-bluish-75);
+  --dsw-alias-button-ghost-active-border: var(--dsw-static-neutral-bluish-500);
+  --dsw-alias-button-ghost-active-fill: var(--dsw-static-neutral-bluish-100);
+  --dsw-alias-button-ghost-active-hover: var(--dsw-static-neutral-bluish-150);
+  --dsw-alias-button-info-fill: var(--dsw-static-deepseek-500);
+  --dsw-alias-button-info-hover: var(--dsw-static-deepseek-400);
+  --dsw-alias-button-primary-dimmed: var(--dsw-static-neutral-bluish-100);
+  --dsw-alias-button-primary-fill: var(--dsw-alias-brand-primary);
+  --dsw-alias-button-primary-hover: var(--dsw-static-neutral-bluish-750);
+  --dsw-alias-button-tool-bar-fill-invisible: rgba(31, 31, 31, 0.36);
+  --dsw-alias-button-tool-bar-fill: rgba(84, 85, 87, 0.5);
+  --dsw-alias-button-tool-bar-hover: rgba(84, 85, 87, 0.6);
+  --dsw-alias-illustration-background: var(--dsw-static-neutral-bluish-55);
+  --dsw-alias-illustration-backing: var(--dsw-static-neutral-bluish-310);
+  --dsw-alias-illustration-detail: var(--dsw-static-neutral-bluish-310);
+  --dsw-alias-illustration-inset: var(--dsw-alias-illustration-surface);
+  --dsw-alias-illustration-shadow: var(--dsw-alias-illustration-surface);
+  --dsw-alias-illustration-surface: var(--dsw-static-neutral-bluish-90);
+  --dsw-alias-interactive-bg-active: rgba(38, 49, 72, 0.1);
+  --dsw-alias-interactive-bg-hover-accent: rgba(38, 49, 72, 0.14);
+  --dsw-alias-interactive-bg-hover-danger: rgba(236, 19, 19, 0.05);
+  --dsw-alias-interactive-bg-hover-solid: var(--dsw-static-neutral-bluish-75);
+  --dsw-alias-interactive-bg-hover: rgba(38, 49, 72, 0.06);
+  --dsw-alias-label-caption: var(--dsw-static-neutral-bluish-400);
+  --dsw-alias-label-deep-diving: color-mix(in srgb, var(--dsw-static-deepseek-500) 70%, var(--dsw-static-blue-950));
+  --dsw-alias-label-deep-diving-shimmer: color-mix(in srgb, var(--dsw-static-deepseek-500) 30%, var(--dsw-static-blue-950));
+  --dsw-alias-label-dimmed: var(--dsw-static-neutral-bluish-200);
+  --dsw-alias-label-primary-bluish: var(--dsw-static-blue-900);
+  --dsw-alias-label-primary-dimmed: var(--dsw-static-neutral-bluish-950);
+  --dsw-alias-label-primary-foreground: var(--dsw-static-neutral-bluish-00);
+  --dsw-alias-label-primary-inverted: var(--dsw-static-neutral-bluish-00);
+  --dsw-alias-label-primary: var(--dsw-static-neutral-bluish-1000);
+  --dsw-alias-label-secondary: var(--dsw-static-neutral-bluish-700);
+  --dsw-alias-label-shimmer: color-mix(in srgb, var(--dsw-static-neutral-1000) 30%, transparent);
+  --dsw-alias-label-tertiary: var(--dsw-static-neutral-bluish-600);
+  --dsw-alias-menu-icon: var(--dsw-static-neutral-bluish-800);
+  --dsw-alias-link: var(--dsw-static-deepseek-500);
+  --dsw-alias-markdown-citation: var(--dsw-static-neutral-bluish-100);
+  --dsw-alias-markdown-code-block-banner: var(--dsw-static-neutral-bluish-50);
+  --dsw-alias-markdown-code-block: var(--dsw-static-neutral-bluish-50);
+  --dsw-alias-markdown-code-segment-selected: var(--dsw-static-neutral-bluish-00);
+  --dsw-alias-markdown-code-segment-unselected: var(--dsw-static-neutral-bluish-75);
+  --dsw-alias-markdown-inline-code: var(--dsw-static-neutral-50);
+  --dsw-alias-markdown-placeholder: var(--dsw-static-neutral-bluish-60);
+  --dsw-alias-markdown-tag: var(--dsw-static-neutral-bluish-75);
+  --dsw-alias-scrollbar-bg-l1: var(--dsw-static-neutral-200);
+  --dsw-alias-scrollbar-bg-l2: var(--dsw-static-neutral-200);
+  --dsw-alias-scrollbar-hover-l1: var(--dsw-static-neutral-300);
+  --dsw-alias-scrollbar-hover-l2: var(--dsw-static-neutral-300);
+  --dsw-alias-state-business-primary: var(--dsw-static-deepseek-500);
+  --dsw-alias-state-business-tertiary: var(--dsw-static-deepseek-100);
+  --dsw-alias-code-diff-added: var(--dsw-static-green-500-a08);
+  --dsw-alias-code-diff-deleted: var(--dsw-static-red-600-a08);
+  --dsw-alias-file-diff-added-bg: rgb(230, 244, 231);
+  --dsw-alias-file-diff-added-gutter: rgb(237, 247, 237);
+  --dsw-alias-file-diff-added-marker: rgb(1, 162, 65);
+  --dsw-alias-file-diff-deleted-bg: rgb(252, 230, 226);
+  --dsw-alias-file-diff-deleted-gutter: rgb(253, 236, 233);
+  --dsw-alias-file-diff-deleted-marker: rgb(186, 39, 35);
+  --dsw-alias-state-done-primary: var(--dsw-static-violet-600);
+  --dsw-alias-state-error-primary: var(--dsw-static-red-600);
+  --dsw-alias-state-error-secondary: var(--dsw-static-red-400);
+  --dsw-alias-state-idle-primary: var(--dsw-static-neutral-300);
+  --dsw-alias-state-success-primary: var(--dsw-static-green-500);
+  --dsw-alias-state-success-secondary: var(--dsw-static-green-400);
+  --dsw-alias-state-success-tertiary: var(--dsw-static-green-100);
+  --dsw-alias-state-warn-label: var(--dsw-static-amber-600);
+  --dsw-alias-state-warn-primary: var(--dsw-static-amber-500);
+  --dsw-alias-state-warn-secondary: var(--dsw-static-amber-400);
+  --dsw-alias-state-warn-tertiary: var(--dsw-static-amber-100);
+  --dsw-alias-switch-thumb: var(--dsw-static-neutral-bluish-00);
+  --dsw-alias-toast-bg: var(--dsw-static-neutral-bluish-800);
+  --dsw-alias-toast-label: var(--dsw-static-neutral-bluish-00);
+  --dsw-alias-tooltip-bg: var(--dsw-static-neutral-bluish-850);
+  --dsw-alias-tooltip-key-bg: color-mix(in srgb, var(--dsw-alias-tooltip-bg), white 18%);
+  --dsw-alias-turn-trigger-bg: var(--dsw-alias-markdown-code-block);
+  --dsw-alias-turn-trigger-bg-hover: var(--dsw-alias-interactive-bg-hover);
+  --dsw-specific-bubble-highlight: var(--dsw-static-deepseek-200);
+  --dsw-specific-bubble: var(--dsw-static-deepseek-50);
+  --dsw-specific-input-major: var(--dsw-static-neutral-bluish-00);
+  --dsw-specific-login-input: var(--dsw-static-neutral-bluish-50);
+  --dsw-menu-surface-fill: rgba(252, 253, 254, 0.7);
+  --dsw-alias-menu-group-header-fill: rgba(248, 249, 250, 0.94);
+  --dsw-specific-menu: var(--dsw-menu-surface-fill);
+  --dsw-specific-selector: var(--dsw-static-neutral-bluish-60);
+  --dsw-specific-sidebar-fill: var(--dsw-static-neutral-bluish-50);
+  --dsw-specific-sidebar-nav-item-active-accent: var(--dsw-static-deepseek-100);
+  --dsw-specific-sidebar-nav-item-active: var(--dsw-static-neutral-bluish-100);
+  --dsw-specific-tip: var(--dsw-static-neutral-bluish-60);
+
+  background-color: var(--dsw-alias-bg-base);
+}
+
+body[data-ds-dark-theme] {
+  --dsw-alias-bg-base: var(--dsw-static-neutral-bluish-950);
+  --dsw-alias-bg-document-preview: var(--dsw-static-neutral-bluish-950);
+  --dsw-alias-bg-document-selection: color-mix(in srgb, var(--dsw-static-blue-500) 40%, transparent);
+  --dsw-alias-label-document-preview: var(--dsw-static-neutral-bluish-300);
+  --dsw-alias-bg-layer-1: var(--dsw-static-neutral-bluish-875);
+  --dsw-alias-bg-layer-2: var(--dsw-static-neutral-bluish-850);
+  --dsw-alias-bg-layer-3: var(--dsw-static-neutral-bluish-800);
+  --dsw-alias-bg-mask-1: rgba(0, 0, 0, 0.5);
+  --dsw-alias-bg-mask-2: rgba(0, 0, 0, 0.2);
+  --dsw-alias-bg-mask-3: rgba(0, 0, 0, 0.48);
+  --dsw-alias-bg-mask-photo: rgba(0, 0, 0, 0.88);
+  --dsw-alias-bg-mask-drop: rgba(39, 39, 48, 0.7);
+  --dsw-alias-bg-module-platform: var(--dsw-static-neutral-bluish-800);
+  --dsw-alias-bg-multi-select: var(--dsw-static-neutral-850);
+  --dsw-alias-bg-overlay: var(--dsw-static-neutral-bluish-700);
+  --dsw-alias-bg-skeleton: rgba(255, 255, 255, 0.08);
+  --dsw-alias-border-inverted2: rgba(255, 255, 255, 0.08);
+  --dsw-alias-border-inverted: rgba(255, 255, 255, 0.06);
+  --dsw-alias-border-l1: rgba(255, 255, 255, 0.06);
+  --dsw-alias-border-l2-darkmode-thin: rgba(255, 255, 255, 0.06);
+  --dsw-alias-border-l2: rgba(255, 255, 255, 0.12);
+  --dsw-alias-border-l3: rgba(255, 255, 255, 0.16);
+  --dsw-alias-border-l4: rgba(255, 255, 255, 0.2);
+  --dsw-alias-brand-primary-invert: var(--dsw-static-neutral-bluish-50);
+  --dsw-alias-brand-primary-new-colorprimary-new-color: var(--dsw-static-deepseek-450);
+  --dsw-alias-brand-primary: var(--dsw-static-neutral-bluish-50);
+  --dsw-alias-brand-text: var(--dsw-static-neutral-bluish-50);
+  --dsw-alias-button-contrast-fill: var(--dsw-static-neutral-bluish-50);
+  --dsw-alias-button-elevated-fill: var(--dsw-static-neutral-bluish-750);
+  --dsw-alias-button-floating-fill: var(--dsw-static-neutral-bluish-850);
+  --dsw-alias-button-floating-hover: var(--dsw-static-neutral-bluish-800);
+  --dsw-alias-button-ghost-active-border: var(--dsw-static-neutral-bluish-600);
+  --dsw-alias-button-ghost-active-fill: var(--dsw-static-neutral-bluish-750);
+  --dsw-alias-button-ghost-active-hover: var(--dsw-static-neutral-bluish-700);
+  --dsw-alias-button-info-fill: var(--dsw-static-deepseek-400);
+  --dsw-alias-button-info-hover: var(--dsw-static-deepseek-500);
+  --dsw-alias-button-primary-dimmed: var(--dsw-static-neutral-bluish-750);
+  --dsw-alias-button-primary-fill: var(--dsw-alias-brand-primary);
+  --dsw-alias-button-primary-hover: var(--dsw-static-neutral-bluish-100);
+  --dsw-alias-button-tool-bar-fill-invisible: rgba(31, 31, 31, 0.36);
+  --dsw-alias-button-tool-bar-fill: rgba(84, 85, 87, 0.5);
+  --dsw-alias-button-tool-bar-hover: rgba(84, 85, 87, 0.6);
+  --dsw-alias-illustration-background: var(--dsw-static-neutral-bluish-850);
+  --dsw-alias-illustration-backing: var(--dsw-static-neutral-bluish-750);
+  --dsw-alias-illustration-detail: var(--dsw-static-neutral-bluish-600);
+  --dsw-alias-illustration-inset: var(--dsw-alias-illustration-backing);
+  --dsw-alias-illustration-shadow: var(--dsw-alias-illustration-backing);
+  --dsw-alias-illustration-surface: var(--dsw-static-neutral-bluish-700);
+  --dsw-alias-interactive-bg-active: rgba(255, 255, 255, 0.14);
+  --dsw-alias-interactive-bg-hover-accent: rgba(255, 255, 255, 0.24);
+  --dsw-alias-interactive-bg-hover-danger: rgba(242, 90, 90, 0.15);
+  --dsw-alias-interactive-bg-hover-solid: var(--dsw-static-neutral-bluish-800);
+  --dsw-alias-interactive-bg-hover: rgba(255, 255, 255, 0.08);
+  --dsw-alias-label-caption: var(--dsw-static-neutral-bluish-600);
+  --dsw-alias-label-deep-diving: color-mix(in srgb, var(--dsw-static-deepseek-450) 55%, var(--dsw-static-neutral-bluish-400));
+  --dsw-alias-label-deep-diving-shimmer: color-mix(in srgb, var(--dsw-static-blue-300) 65%, var(--dsw-static-deepseek-400));
+  --dsw-alias-label-dimmed: var(--dsw-static-neutral-bluish-750);
+  --dsw-alias-label-primary-bluish: var(--dsw-static-neutral-bluish-50);
+  --dsw-alias-label-primary-dimmed: var(--dsw-static-neutral-bluish-100);
+  --dsw-alias-label-primary-foreground: var(--dsw-static-neutral-bluish-1000);
+  --dsw-alias-label-primary-inverted: var(--dsw-static-neutral-bluish-800);
+  --dsw-alias-label-primary: var(--dsw-static-neutral-bluish-50);
+  --dsw-alias-label-secondary: var(--dsw-static-neutral-bluish-300);
+  --dsw-alias-label-shimmer: color-mix(in srgb, var(--dsw-static-neutral-00) 45%, transparent);
+  --dsw-alias-label-tertiary: var(--dsw-static-neutral-bluish-400);
+  --dsw-alias-menu-icon: var(--dsw-alias-label-primary-dimmed);
+  --dsw-alias-link: var(--dsw-static-deepseek-400);
+  --dsw-alias-markdown-citation: var(--dsw-static-neutral-bluish-800);
+  --dsw-alias-markdown-code-block-banner: var(--dsw-static-neutral-bluish-850);
+  --dsw-alias-markdown-code-block: var(--dsw-static-neutral-bluish-900);
+  --dsw-alias-markdown-code-segment-selected: var(--dsw-static-neutral-bluish-800);
+  --dsw-alias-markdown-code-segment-unselected: var(--dsw-static-neutral-bluish-900);
+  --dsw-alias-markdown-inline-code: var(--dsw-static-neutral-800);
+  --dsw-alias-markdown-placeholder: var(--dsw-static-neutral-bluish-850);
+  --dsw-alias-markdown-tag: var(--dsw-static-neutral-bluish-850);
+  --dsw-alias-scrollbar-bg-l1: var(--dsw-static-neutral-700);
+  --dsw-alias-scrollbar-bg-l2: var(--dsw-static-neutral-600);
+  --dsw-alias-scrollbar-hover-l1: var(--dsw-static-neutral-600);
+  --dsw-alias-scrollbar-hover-l2: var(--dsw-static-neutral-550);
+  --dsw-alias-state-business-primary: var(--dsw-static-deepseek-400);
+  --dsw-alias-state-business-tertiary: var(--dsw-static-deepseek-800);
+  --dsw-alias-code-diff-added: var(--dsw-static-green-500-a12);
+  --dsw-alias-code-diff-deleted: var(--dsw-static-red-400-a12);
+  --dsw-alias-file-diff-added-bg: rgb(31, 49, 36);
+  --dsw-alias-file-diff-added-gutter: rgb(19, 32, 22);
+  --dsw-alias-file-diff-added-marker: rgb(65, 201, 119);
+  --dsw-alias-file-diff-deleted-bg: rgb(60, 31, 27);
+  --dsw-alias-file-diff-deleted-gutter: rgb(40, 19, 14);
+  --dsw-alias-file-diff-deleted-marker: rgb(250, 66, 62);
+  --dsw-alias-state-done-primary: var(--dsw-static-violet-400);
+  --dsw-alias-state-error-primary: var(--dsw-static-red-400);
+  --dsw-alias-state-error-secondary: var(--dsw-static-red-400);
+  --dsw-alias-state-idle-primary: var(--dsw-static-neutral-600);
+  --dsw-alias-state-success-primary: var(--dsw-static-green-500);
+  --dsw-alias-state-success-secondary: var(--dsw-static-green-400);
+  --dsw-alias-state-success-tertiary: var(--dsw-static-green-900);
+  --dsw-alias-state-warn-label: var(--dsw-static-amber-600);
+  --dsw-alias-state-warn-primary: var(--dsw-static-amber-500);
+  --dsw-alias-state-warn-secondary: var(--dsw-static-amber-400);
+  --dsw-alias-state-warn-tertiary: var(--dsw-static-amber-900);
+  --dsw-alias-switch-thumb: var(--dsw-static-neutral-bluish-400);
+  --dsw-alias-toast-bg: var(--dsw-static-neutral-bluish-750);
+  --dsw-alias-toast-label: var(--dsw-static-neutral-bluish-00);
+  --dsw-alias-turn-trigger-bg: var(--dsw-alias-interactive-bg-hover);
+  --dsw-alias-turn-trigger-bg-hover: var(--dsw-alias-interactive-bg-active);
+  --dsw-alias-tooltip-bg: var(--dsw-static-neutral-bluish-750);
+  --dsw-alias-tooltip-key-bg: color-mix(in srgb, var(--dsw-alias-tooltip-bg), white 18%);
+  --dsw-specific-bubble-highlight: var(--dsw-static-neutral-bluish-750);
+  --dsw-specific-bubble: var(--dsw-static-neutral-bluish-850);
+  --dsw-specific-input-major: var(--dsw-static-neutral-bluish-850);
+  --dsw-specific-login-input: var(--dsw-static-neutral-bluish-900);
+  --dsw-menu-surface-fill: rgba(48, 49, 54, 0.64);
+  --dsw-alias-menu-group-header-fill: rgba(48, 49, 54, 0.94);
+  --dsw-specific-menu: var(--dsw-menu-surface-fill);
+  --dsw-specific-selector: var(--dsw-static-neutral-bluish-800);
+  --dsw-specific-sidebar-fill: var(--dsw-static-neutral-bluish-900);
+  --dsw-specific-sidebar-nav-item-active-accent: var(--dsw-static-neutral-bluish-800);
+  --dsw-specific-sidebar-nav-item-active: var(--dsw-static-neutral-bluish-750);
+  --dsw-specific-tip: var(--dsw-static-neutral-bluish-800);
+}
+
+/* Overlays without MenuSurface's opaque backing cannot blur page content over
+ * native vibrancy reliably, so their fill stays nearly opaque on macOS. */
+html[data-platform='darwin'] body {
+  --dsw-specific-menu: rgba(248, 249, 250, 0.94);
+}
+
+html[data-platform='darwin'] body[data-ds-dark-theme] {
+  --dsw-specific-menu: rgba(48, 49, 54, 0.94);
+}
+*{box-sizing:border-box}
+:root{color-scheme:light;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;font-size:15px}
+body{--ink:#192724;--faint:#62716e;--muted:#edf2ef;--line:#dfe7e3;--accent:#116c57;--mild:#dcf1e8;--warn:#9b5018;--sun:#fbead9;--paper:#fff;--radius:14px;--gap:12px;margin:0;color:var(--ink);background:var(--paper);line-height:1.62;font-variant-numeric:tabular-nums}
+body.dark{color-scheme:dark;--ink:#e5ece7;--faint:#a9b8b1;--muted:#283432;--line:#394946;--accent:#82dbb7;--mild:#163d32;--warn:#ffc58a;--sun:#4a321d;--paper:#171f1e}
+h1,h2,h3,p,dl,dt,dd,figure,pre{margin:0}h1,h2,h3{line-height:1.4;letter-spacing:-.028em}h2{font-size:21px}h3{font-size:16px}
+small,.dim,dt{color:var(--faint);font-size:13px}
+button,textarea,input{font:inherit;color:inherit;accent-color:var(--accent);max-width:100%}
+button{font-size:13px;background:var(--paper);cursor:pointer;border-radius:9px;padding:7px 12px;border:1px solid var(--line);line-height:1.42;white-space:normal}
+button:hover{background:var(--muted)}button[aria-pressed=true],button.primary{background:var(--accent);color:var(--paper);border-color:var(--accent);font-weight:550}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=range]{width:100%;margin:0;height:26px;cursor:pointer}output{font-weight:640;color:var(--accent)}summary{font-weight:550;cursor:pointer}
+hr{width:100%;height:1px;background:var(--line);border:0;margin:0}
+.stack{display:grid;gap:var(--gap);grid-template-columns:minmax(0,1fr)}
+.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.push{margin-inline-start:auto}.fill{flex:1;min-width:0}
+.grid{display:grid;gap:var(--gap);grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.paper{border:1px solid var(--line);border-radius:var(--radius);padding:clamp(12px,3vw,20px)}
+.soft{background:var(--muted);padding:14px;border-radius:var(--radius)}
+dd{font-size:24px;font-weight:625;letter-spacing:-.025em;line-height:1.4}svg{display:block;max-width:100%;font-family:inherit}
+table{width:100%;font-size:14px;border-collapse:collapse}th,td{padding:6px 0;border-bottom:1px solid var(--line);text-align:left}th{font-size:13px;color:var(--faint);font-weight:500}td:last-child,th:last-child{text-align:right}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+[hidden]{display:none!important}
+
+body{font-family:var(--dsw-font-family)}main{max-width:1110px;padding:0 clamp(16px,4vw,44px) 40px;margin:auto}
+header{border-bottom:1px solid var(--line);padding:19px 0 16px}.brand{font-weight:670;letter-spacing:-.5px;font-size:17px}
+.intro{padding:27px 0 21px}.intro h1{font-size:clamp(23px,3.3vw,31px);margin-bottom:6px}.intro p{color:var(--faint)}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{padding:8px 15px;font-size:14px;border-radius:30px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 274px;gap:clamp(22px,4vw,46px);align-items:start;margin-top:26px}
+.label{font-weight:580;font-size:13px;color:var(--accent)}.prompt{font-size:19px;font-weight:580;line-height:1.5}
+#reply{line-height:1.8}#response{display:grid;gap:15px;min-width:0;grid-template-columns:minmax(0,1fr)}
+#response.slim{max-width:354px}iframe{width:100%;display:block;border:0;min-height:65px;height:120px}
+.side{border-left:1px solid var(--line);padding-left:20px;font-size:14px;gap:15px}.side h3{font-size:15px}
+.side hr{margin:1px 0}.side ol{margin:4px 0 0;padding-left:1.2em;color:var(--faint)}.side li{margin-bottom:5px}
+#draft{padding:12px;border-radius:12px;background:var(--muted);border:1px solid var(--line);margin-top:4px}
+textarea{border:0;background:transparent;outline:none;display:block;resize:vertical;width:100%;min-height:44px;font-size:14px}
+pre{overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.64}summary{font-size:14px}
+#selection{color:var(--ink);font-weight:590;overflow-wrap:anywhere}#source{max-height:520px;overflow:auto;user-select:text}
+footer{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+@media(max-width:780px){.stage{grid-template-columns:1fr;margin-top:19px}.side{border:0;border-top:1px solid var(--line);padding:18px 0 0}.intro{padding:18px 0}.intro p{font-size:14px}.brand{font-size:15px}.row{gap:6px}nav button{font-size:13px;padding:7px 11px}header small{display:none}#narrow{display:none}}
+</style>
+<main>
+<header class="row"><div class="brand">dshGenUI</div><small>从零设计　/　独立原型</small>
+<button class="push" id="narrow" aria-pressed="false">试试窄屏</button><button id="night" aria-pressed="false">暗色</button></header>
+<div class="intro"><h1>模型只写网页片段，能走多远？</h1>
+<p>三条回答共用同一套样式和运行环境。试着改变条件，再看看哪些信息真的需要交给对话。</p></div>
+<nav><button id="experiment">实验判读</button><button id="room">餐厅布局</button><button id="travel">简短说明</button></nav>
+<div class="stage">
+<section id="response">
+<div class="prompt" id="prompt"></div>
+<p id="reply"></p>
+<div id="mount"></div>
+<div id="attach" hidden><button class="primary" id="use">引用当前结果</button><small>　只加入下方草稿</small></div>
+<div id="draft" class="stack" hidden><div class="row"><b>对话草稿</b><button class="push" id="remove">移除引用</button></div><span id="selection"></span><textarea placeholder="接着问一句…" aria-label="追问草稿"></textarea><small>这里保留点击时的结果。继续操作不会改变引用，切换示例会重置。原型不发送消息。</small></div>
+</section>
+<aside class="side stack">
+<div><h3>动手试试</h3><ol id="guide"></ol></div><hr>
+<div><b class="label">模型自己决定</b><p id="custom"></p></div>
+<div><b class="label">宿主额外提供</b><p id="api"></p></div><hr>
+<div class="stack"><div class="row"><b>真实渲染</b><small class="push" id="measure"></small></div>
+<p id="status" class="dim" aria-live="polite"></p><button id="again">重置这个例子</button></div>
+</aside>
+</div>
+<footer class="stack">
+<details><summary>如果给模型写一页创作说明</summary>
+<div class="soft stack"><p>先回答用户的问题。普通文字已经够用时，直接写文字。表达空间、变化、对比、操作，或让用户更方便地描述想法时，可以在回答的任意位置写一段网页。只写片段，和其他正文自然衔接。</p>
+<p>直接使用 HTML、CSS、SVG、Canvas 和 JavaScript。正文、标题、表格、按钮和输入框已有统一样式。排版可以用 .row、.stack、.grid、.push、.fill，界面可使用 --accent、--ink、--faint、--line、--muted、--paper。特殊构图按需自写样式。适应容器宽度，注意键盘操作与暗色。</p>
+<p>数据由宿主按当前任务提供，可通过 ui.data 访问。页面本地计算和交互使用正常的 JavaScript。片段没有外部网络和宿主文件权限。</p>
+<p>如果用户可能想引用一个操作结果，使用 ui.context(() =&gt; ({ ... })) 提供少量可读字段。仅当用户主动引用时宿主才取值。无需继续处理的图表、游戏式探索和解释无须注册。</p></div></details>
+<details><summary>查看模型写的网页片段　<small id="len"></small></summary><pre id="source" class="soft"></pre></details>
+<details><summary>查看宿主给这一段的数据</summary><pre class="soft" id="data"></pre></details>
+<small>示例数据 · 运行时不含实验图、家具或行程专用组件 · 所有操作只在本地生效 · 不是发布版本</small>
+</footer>
+</main>
+<script>
+const examples={"experiment":{"prompt":"只能人工复核 8 条，怎么设阈值才少漏检？","reply":"在这批样本里，设为 65% 正好复核 8 条，能找出 6 条异常。要抓全 8 条异常，需要再多看 5 条。","custom":"画每条样本、标出阈值、计算误判，按预算给出两个选项。","api":"ui.data 读这批样本。拖动滑块和查看明细都由片段自己处理。","guide":["点“不要漏检”，看复核量。","再点“最多查 8 条”。","展开下方明细，找到漏检样本。"],"data":{"samples":[{"id":"T01","score":98,"issue":true},{"id":"T02","score":95,"issue":true},{"id":"T03","score":91,"issue":true},{"id":"T04","score":85,"issue":true},{"id":"T05","score":81,"issue":false},{"id":"T06","score":78,"issue":true},{"id":"T07","score":72,"issue":false},{"id":"T08","score":65,"issue":true},{"id":"T09","score":61,"issue":false},{"id":"T10","score":56,"issue":true},{"id":"T11","score":51,"issue":false},{"id":"T12","score":47,"issue":false},{"id":"T13","score":44,"issue":true},{"id":"T14","score":39,"issue":false},{"id":"T15","score":36,"issue":false},{"id":"T16","score":31,"issue":false},{"id":"T17","score":26,"issue":false},{"id":"T18","score":19,"issue":false},{"id":"T19","score":14,"issue":false},{"id":"T20","score":7,"issue":false}]},"html":"\u003cstyle>\n#bars{display:grid;grid-template-columns:repeat(20,1fr);gap:clamp(2px,.7vw,6px);height:156px;align-items:end;border-bottom:1px solid var(--line)}\n#bars i{position:relative;display:block;border-radius:4px 4px 0 0;background:var(--muted)}\n#bars i.ok{background:var(--accent)}#bars i.lost{background:repeating-linear-gradient(135deg,var(--warn) 0 3px,var(--sun) 3px 6px)}#bars i.extra{background:var(--mild);border:1px solid var(--accent)}\n#cut{position:absolute;left:0;right:0;border-top:1.5px dashed var(--ink)}\n.key{height:10px;width:10px;display:inline-block;border-radius:2px;vertical-align:0;background:var(--accent);margin-right:4px}\ndl{grid-template-columns:repeat(3,1fr)!important}.row small{font-size:12px}\n\u003c/style>\n\u003csection class=\"paper stack\">\n  \u003cdiv class=\"row\">\u003ch3>复核阈值\u003c/h3>\u003coutput class=\"push\" id=\"pct\">\u003c/output>\u003c/div>\n  \u003cinput type=\"range\" min=\"30\" max=\"95\" step=\"5\" value=\"65\" aria-label=\"复核阈值\" id=\"level\">\n  \u003cdiv class=\"row\">\u003csmall>\u003ci class=\"key\">\u003c/i>检出异常\u003c/small>\u003csmall>\u003ci class=\"key\" style=\"background:var(--mild);border:1px solid var(--accent)\">\u003c/i>多查\u003c/small>\u003csmall>\u003ci class=\"key\" style=\"background:var(--warn)\">\u003c/i>漏检\u003c/small>\u003csmall class=\"push\">每柱一条样本\u003c/small>\u003c/div>\n  \u003cfigure style=\"position:relative\">\u003cdiv id=\"bars\">\u003c/div>\u003cdiv id=\"cut\">\u003c/div>\u003c/figure>\n  \u003cdl class=\"grid\" aria-live=\"polite\">\u003cdiv>\u003cdt>送交复核\u003c/dt>\u003cdd id=\"count\">\u003c/dd>\u003c/div>\u003cdiv>\u003cdt>多查\u003c/dt>\u003cdd id=\"extra\">\u003c/dd>\u003c/div>\u003cdiv>\u003cdt>漏检\u003c/dt>\u003cdd id=\"miss\" style=\"color:var(--warn)\">\u003c/dd>\u003c/div>\u003c/dl>\n  \u003cp id=\"result\" class=\"soft\">\u003c/p>\n  \u003cdiv class=\"row\">\u003cbutton id=\"limit8\">最多查 8 条\u003c/button>\u003cbutton id=\"all\">不要漏检\u003c/button>\u003c/div>\n  \u003cdetails>\u003csummary>核对漏掉了哪些样本\u003c/summary>\u003cdiv id=\"detail\">\u003c/div>\u003c/details>\n\u003c/section>\n\u003cscript>\nconst $=id=>document.getElementById(id), rows=ui.data.samples\nfunction draw(){\n  const t=+$('level').value, sent=rows.filter(r=>r.score>=t)\n  const miss=rows.filter(r=>r.issue&&r.score\u003ct), extra=sent.filter(r=>!r.issue)\n  $('pct').textContent=t+'%'\n  $('bars').innerHTML=rows.map(r=>{\n    const color=r.issue?(r.score>=t?'ok':'lost'):(r.score>=t?'extra':'')\n    return '\u003ci class=\"'+color+'\" style=\"height:'+r.score+'%\" title=\"'+r.id+' · '+r.score+'% · '+(r.issue?'异常':'正常')+'\">\u003c/i>'\n  }).join('')\n  $('cut').style.bottom=t+'%'\n  $('count').textContent=sent.length+' / '+rows.length\n  $('miss').textContent=miss.length\n  $('extra').textContent=extra.length\n  $('result').textContent='已知有 '+rows.filter(r=>r.issue).length+' 条异常，按这个阈值能抓到 '+(sent.length-extra.length)+' 条。'+(sent.length>8?'比复核预算多 '+(sent.length-8)+' 条。':'没有超出 8 条的复核预算。')\n  $('detail').textContent=miss.length?miss.map(r=>r.id+'（'+r.score+'%）').join('、'):'这批样本没有漏检。'\n}\n$('level').oninput=draw\n$('limit8').onclick=()=>{$('level').value=Math.ceil((rows[8].score+1)/5)*5;draw()}\n$('all').onclick=()=>{$('level').value=Math.floor(Math.min(...rows.filter(r=>r.issue).map(r=>r.score))/5)*5;draw()}\ndraw()\n\u003c/script>\n"},"room":{"prompt":"餐桌靠着过道放，怎么能给右侧留够 90 厘米？","reply":"以初始位置为例，桌子横放时右侧只有 85 厘米。原地转 90° 后，算上椅子，能留出 100 厘米。","custom":"用 SVG 画房间，决定拖动、旋转和量尺怎么算。","api":"ui.data 读尺寸。ui.context 提供可引用的结果。只有你点引用，宿主才读取那一刻的摆法。","guide":["旋转餐桌，观察右侧净距。","点“引用当前结果”。","再挪动桌子，核对引用的尺寸有没有跟着变。"],"data":{"room":420,"cabinet":43,"width":180,"depth":80,"goal":90},"html":"\u003cstyle>\n#map{width:100%;max-height:355px;touch-action:none;user-select:none;-webkit-user-select:none}\n#table{cursor:grab;outline:none}#table:active{cursor:grabbing}#table:focus-visible rect.top{stroke-width:3;stroke:var(--accent)}\n#map text{font-size:13px;fill:var(--faint);pointer-events:none}\n#map .dimText{font-size:12px;font-weight:560}\n#map .seat{fill:var(--mild);stroke:var(--accent);stroke-width:1}\n#map .top{fill:var(--accent)}#map .topLabel{fill:var(--paper);font-weight:560}\n\u003c/style>\n\u003csection class=\"paper stack\">\n  \u003cdiv class=\"row\">\u003ch3>餐桌怎么摆？\u003c/h3>\u003cbutton class=\"push\" id=\"turn\">旋转 90°\u003c/button>\u003cbutton id=\"reset\">居中\u003c/button>\u003c/div>\n  \u003csvg id=\"map\" viewBox=\"-20 -23 460 302\" aria-label=\"靠左有餐边柜，右侧为预留通道的餐厅平面图\">\n    \u003cdefs>\u003cpattern id=\"tile\" width=\"20\" height=\"20\" patternUnits=\"userSpaceOnUse\">\u003cpath d=\"M20 0H0V20\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\".8\"/>\u003c/pattern>\u003c/defs>\n    \u003crect width=\"420\" height=\"250\" fill=\"url(#tile)\" stroke=\"var(--faint)\" stroke-width=\"2\"/>\n    \u003ctext x=\"210\" y=\"-8\" text-anchor=\"middle\">420 cm\u003c/text>\n    \u003ctext x=\"-8\" y=\"125\" text-anchor=\"middle\" transform=\"rotate(-90 -8 125)\">250 cm\u003c/text>\n    \u003crect width=\"42\" x=\"1\" y=\"1\" height=\"248\" fill=\"var(--muted)\" stroke=\"var(--line)\"/>\n    \u003cpath d=\"M1 64H43M1 125H43M1 186H43\" stroke=\"var(--line)\"/>\n    \u003ctext x=\"22\" y=\"125\" text-anchor=\"middle\" transform=\"rotate(-90 22 125)\">餐边柜\u003c/text>\n    \u003crect id=\"strip\" y=\"1\" height=\"248\" fill=\"var(--mild)\" opacity=\".82\"/>\n    \u003cg id=\"right\">\u003cpath id=\"ruler\" stroke=\"var(--accent)\" fill=\"none\" stroke-width=\"1.5\"/>\u003ctext id=\"gap\" class=\"dimText\" text-anchor=\"middle\">\u003c/text>\u003c/g>\n    \u003cg id=\"table\" tabindex=\"0\" role=\"slider\" aria-label=\"桌椅距餐边柜的水平距离，单位厘米\" aria-valuemin=\"0\">\n      \u003crect class=\"seat\" rx=\"5\"/>\u003crect class=\"seat\" rx=\"5\"/>\u003crect class=\"seat\" rx=\"5\"/>\u003crect class=\"seat\" rx=\"5\"/>\n      \u003crect class=\"top\" rx=\"7\"/>\u003ctext text-anchor=\"middle\" y=\"4\" class=\"topLabel\">餐桌\u003c/text>\n    \u003c/g>\n    \u003ctext x=\"0\" y=\"272\" id=\"left\">\u003c/text>\u003ctext x=\"420\" y=\"272\" text-anchor=\"end\">预留目标 ≥ 90 cm\u003c/text>\n  \u003c/svg>\n  \u003cdiv class=\"row\">\u003cbutton id=\"minus\">向左 10 cm\u003c/button>\u003cbutton id=\"plus\">向右 10 cm\u003c/button>\u003coutput id=\"status\" aria-live=\"polite\">\u003c/output>\u003c/div>\n  \u003csmall>沿水平方向拖桌子，或聚焦后按方向键。椅子向外占用 35 cm，按桌椅外沿测量。图中为示例尺寸。\u003c/small>\n\u003c/section>\n\u003cscript>\nconst $=id=>document.getElementById(id), area=ui.data\nlet center=245, rotated=false, start\nconst set=(el,o)=>Object.entries(o).forEach(([k,v])=>el.setAttribute(k,v))\nconst clamp=(x,a,b)=>Math.min(b,Math.max(a,x))\nfunction size(){return rotated?area.depth+70:area.width}\nconst half=()=>size()/2\nfunction draw(){\n  center=clamp(Math.round(center),area.cabinet+half(),area.room-half())\n  const edge=center+half(), gap=area.room-edge, left=center-half()-area.cabinet\n  const ok=gap>=area.goal, color=ok?'var(--accent)':'var(--warn)'\n  set($('table'),{transform:'translate('+center+' 125)','aria-valuenow':left,'aria-valuemax':area.room-area.cabinet-size()})\n  const w=rotated?area.depth:area.width,h=rotated?area.width:area.depth\n  set(document.querySelector('.top'),{x:-w/2,y:-h/2,width:w,height:h})\n  document.querySelectorAll('.seat').forEach((el,i)=>{\n    const x=(i%2?1:-1)*area.width/4-20, y=i\u003c2?-area.depth/2-35:area.depth/2\n    set(el,{x,y,width:40,height:35,transform:'rotate('+(rotated?90:0)+')'})\n  })\n  set($('strip'),{x:edge,width:gap,fill:ok?'var(--mild)':'var(--sun)'})\n  set($('ruler'),{d:'M'+edge+' 120v10m0 -5H420m0 -5v10',stroke:color})\n  set($('gap'),{x:edge+gap/2,y:111})\n  $('gap').textContent=gap>=52?gap+' cm':''\n  $('gap').style.fill=color\n  $('left').textContent='柜前 '+left+' cm'\n  $('status').textContent='右侧 '+gap+' cm · '+(ok?'达到目标':'还差 '+(area.goal-gap)+' cm')\n  $('status').style.color=color\n}\n$('table').onpointerdown=e=>{start=[e.clientX,center];$('table').setPointerCapture(e.pointerId)}\n$('table').onpointermove=e=>{\n  if(!start||!$('table').hasPointerCapture(e.pointerId))return\n  center=start[1]+(e.clientX-start[0])/$('map').getScreenCTM().a;draw()\n}\n$('table').onlostpointercapture=()=>start=null\n$('table').onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();center+=e.key==='ArrowLeft'?-5:5;draw()}}\n$('turn').onclick=()=>{rotated=!rotated;draw()}\n$('reset').onclick=()=>{center=(area.cabinet+area.room)/2;draw()}\n$('plus').onclick=()=>{center+=10;draw()}\n$('minus').onclick=()=>{center-=10;draw()}\nui.context(()=>({摆法:rotated?'竖放':'横放',柜前净距:center-half()-area.cabinet,右侧净距:area.room-center-half(),单位:'厘米'}))\ndraw()\n\u003c/script>\n"},"travel":{"prompt":"中转看起来有半小时，我到底能用几分钟？","reply":"按示例时刻，真正能用于换乘的时间只有 19 分钟。","custom":"用普通 HTML 排列车站、时间和可展开的估算过程。","api":"仅使用共享样式。没有脚本，也没有数据或对话接口。","guide":["不点任何按钮也能读出时间。","展开估算过程核对余量。"],"data":null,"html":"\u003csection class=\"stack\">\n  \u003cdiv class=\"row\">\n    \u003cb>南站\u003c/b>\u003cspan class=\"fill\">\u003chr>\u003c/span>\n    \u003cb>中转站\u003c/b>\u003cspan class=\"fill\">\u003chr>\u003c/span>\u003cb>海滨\u003c/b>\n  \u003c/div>\n  \u003cdl class=\"grid soft\" style=\"grid-template-columns:repeat(3,1fr)\">\n    \u003cdiv>\u003cdt>到站\u003c/dt>\u003cdd>14:02\u003c/dd>\u003c/div>\n    \u003cdiv>\u003cdt>停止检票\u003c/dt>\u003cdd>14:21\u003c/dd>\u003c/div>\n    \u003cdiv>\u003cdt>可用时间\u003c/dt>\u003cdd>19 分钟\u003c/dd>\u003c/div>\n  \u003c/dl>\n  \u003cdetails>\n    \u003csummary>这 19 分钟够不够？\u003c/summary>\n    \u003cp>出站台约 4 分钟，步行约 6 分钟，找检票口约 3 分钟。照这个估计，还能留出 6 分钟。\u003c/p>\n  \u003c/details>\n\u003c/section>\n"}},theme="/* Base variables referenced by the token sheets and component CSS but defined\n * upstream (deepsuite theme/global.css) — supplied here so the composite\n * --dsw-font-* variables resolve and motion rides the upstream curve. Code\n * font stack deliberately omits a bare `monospace` tail (Windows CJK falls\n * back to SimSun otherwise). */\n:root {\n  --dsh-font-family-text-default: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',\n    'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;\n  --dsw-font-family: var(--dsh-font-family-text-default);\n  --dsw-font-family-brand: 'Montserrat', var(--dsh-font-family-text-default);\n  --dsh-font-family-code-default: 'SF Mono', 'JetBrains Mono', 'Fira Code', Consolas,\n    'Liberation Mono', Menlo, Courier, 'PingFang SC', 'Microsoft YaHei';\n  --ds-font-family-code: var(--dsh-font-family-code-default);\n  --ds-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);\n  --ds-transition-duration: 0.2s;\n  --ds-transition-duration-fast: 0.1s;\n  --ds-transition-duration-slow: 0.3s;\n  --dsw-radius-xs: 4px;\n  --dsw-radius-sm: 8px;\n  --dsw-radius-md: 12px;\n  --dsw-radius-lg: 16px;\n  --dsw-radius-xl: 20px;\n  --dsw-radius-panel: 28px;\n}\n\n/* User font lists (--dsh-font-family-text/-code, written on body by the theme\n * boot script and ThemePresenter) lead the built-in stacks. An unset list\n * falls back to the built-in stack itself; the repeated families are inert. */\nbody {\n  --dsw-font-family: var(--dsh-font-family-text, var(--dsh-font-family-text-default)), var(--dsh-font-family-text-default);\n  --ds-font-family-code: var(--dsh-font-family-code, var(--dsh-font-family-code-default)), var(--dsh-font-family-code-default);\n  --dsw-alias-settings-card-fill: var(--dsw-alias-bg-layer-2);\n  --dsw-alias-settings-card-stroke: var(--dsw-alias-border-l4);\n}\n\n[data-dsh-automatic-focus]:focus,\n[data-dsh-automatic-focus]:focus:focus-visible {\n  outline: none;\n}\n\n/* Figma font-weight 510 (an SF Pro variable-font weight) always renders as\n   font-weight: 500 in this UI — non-variable webfonts snap intermediate\n   weights unpredictably across platforms. */\nbody {\n  --dsw-static-amber-100: rgb(254, 245, 231);\n  --dsw-static-amber-400: rgb(247, 173, 49);\n  --dsw-static-amber-500: rgb(245, 158, 11);\n  --dsw-static-amber-600: rgb(221, 134, 41);\n  --dsw-static-amber-900: rgb(39, 36, 31);\n  --dsw-static-blue-100: rgb(219, 234, 254);\n  --dsw-static-blue-300: rgb(147, 197, 253);\n  --dsw-static-blue-400: rgb(96, 165, 250);\n  --dsw-static-blue-450: rgb(77, 147, 248);\n  --dsw-static-blue-500: rgb(59, 130, 246);\n  --dsw-static-blue-50: rgb(239, 246, 255);\n  --dsw-static-blue-50p: rgb(234, 243, 255);\n  --dsw-static-blue-600: rgb(37, 99, 235);\n  --dsw-static-blue-75: rgb(229, 240, 255);\n  --dsw-static-blue-800: rgb(30, 64, 175);\n  --dsw-static-blue-900: rgb(14, 48, 116);\n  --dsw-static-blue-950: rgb(23, 37, 84);\n  --dsw-static-deepseek-100: rgb(228, 237, 253);\n  --dsw-static-deepseek-200: rgb(211, 226, 255);\n  --dsw-static-deepseek-300: rgb(183, 200, 254);\n  /* Brightened from the platform rgb(103, 158, 254) at the designer's request: legibility on the dark toast surface. */\n  --dsw-static-deepseek-400: rgb(122, 170, 255);\n  --dsw-static-deepseek-450: rgb(86, 134, 254);\n  --dsw-static-deepseek-500: rgb(65, 118, 230);\n  --dsw-static-deepseek-50: rgb(237, 243, 254);\n  --dsw-static-deepseek-600: rgb(72, 104, 178);\n  --dsw-static-deepseek-700-delete: rgb(47, 76, 143);\n  --dsw-static-deepseek-800: rgb(52, 65, 91);\n  --dsw-static-deepseek-900: rgb(40, 49, 66);\n  --dsw-static-green-100: rgb(230, 250, 237);\n  --dsw-static-green-400: rgb(78, 209, 126);\n  --dsw-static-green-500: rgb(34, 197, 94);\n  --dsw-static-green-500-a08: rgb(34 197 94 / 8%);\n  --dsw-static-green-500-a12: rgb(34 197 94 / 12%);\n  --dsw-static-green-900: rgb(35, 60, 44);\n  --dsw-static-neutral-00: rgb(255, 255, 255);\n  --dsw-static-neutral-1000: rgb(0, 0, 0);\n  --dsw-static-neutral-100: rgb(245, 245, 245);\n  --dsw-static-neutral-150: rgb(237, 237, 237);\n  --dsw-static-neutral-200: rgb(229, 229, 229);\n  --dsw-static-neutral-250: rgb(220, 220, 220);\n  --dsw-static-neutral-300: rgb(212, 212, 212);\n  --dsw-static-neutral-400: rgb(162, 164, 166);\n  --dsw-static-neutral-500: rgb(127, 130, 135);\n  --dsw-static-neutral-50: rgb(250, 250, 250);\n  --dsw-static-neutral-550: rgb(101, 103, 107);\n  --dsw-static-neutral-600: rgb(84, 85, 87);\n  --dsw-static-neutral-700: rgb(60, 60, 61);\n  --dsw-static-neutral-800: rgb(41, 41, 41);\n  --dsw-static-neutral-850: rgb(33, 33, 35);\n  --dsw-static-neutral-900: rgb(15, 15, 15);\n  --dsw-static-neutral-bluish-00: rgb(255, 255, 255);\n  --dsw-static-neutral-bluish-1000: rgb(15, 17, 21);\n  --dsw-static-neutral-bluish-100: rgb(235, 238, 242);\n  --dsw-static-neutral-bluish-150: rgb(233, 236, 242);\n  --dsw-static-neutral-bluish-200: rgb(225, 229, 238);\n  --dsw-static-neutral-bluish-300: rgb(207, 211, 214);\n  --dsw-static-neutral-bluish-310: rgb(202, 210, 219);\n  --dsw-static-neutral-bluish-400: rgb(173, 178, 184);\n  --dsw-static-neutral-bluish-500: rgb(151, 157, 166);\n  --dsw-static-neutral-bluish-50: rgb(249, 250, 251);\n  --dsw-static-neutral-bluish-55: rgb(245, 247, 250);\n  --dsw-static-neutral-bluish-600: rgb(129, 133, 140);\n  --dsw-static-neutral-bluish-60: rgb(245, 246, 247);\n  --dsw-static-neutral-bluish-700: rgb(97, 102, 107);\n  --dsw-static-neutral-bluish-750: rgb(67, 69, 74);\n  --dsw-static-neutral-bluish-75: rgb(241, 243, 245);\n  --dsw-static-neutral-bluish-800: rgb(53, 54, 56);\n  --dsw-static-neutral-bluish-850: rgb(44, 44, 46);\n  --dsw-static-neutral-bluish-875: rgb(35, 35, 36);\n  --dsw-static-neutral-bluish-900: rgb(27, 27, 28);\n  --dsw-static-neutral-bluish-90: rgb(237, 240, 244);\n  --dsw-static-neutral-bluish-950: rgb(21, 21, 23);\n  --dsw-static-red-100: rgb(254, 226, 226);\n  --dsw-static-red-400: rgb(242, 90, 90);\n  --dsw-static-red-400-a12: rgb(242 90 90 / 12%);\n  --dsw-static-red-500: rgb(239, 68, 68);\n  --dsw-static-red-50: rgb(254, 242, 242);\n  --dsw-static-red-600: rgb(236, 19, 19);\n  --dsw-static-red-600-a08: rgb(236 19 19 / 8%);\n  --dsw-static-red-900: rgb(87, 12, 12);\n  --dsw-static-violet-400: rgb(167, 139, 250);\n  --dsw-static-violet-600: rgb(124, 58, 237);\n}\n\nbody[data-ds-dark-theme] {\n  --dsw-static-amber-100: rgb(254, 245, 231);\n  --dsw-static-amber-400: rgb(247, 173, 49);\n  --dsw-static-amber-500: rgb(245, 158, 11);\n  --dsw-static-amber-600: rgb(221, 134, 41);\n  --dsw-static-amber-900: rgb(39, 36, 31);\n  --dsw-static-blue-100: rgb(219, 234, 254);\n  --dsw-static-blue-300: rgb(147, 197, 253);\n  --dsw-static-blue-400: rgb(96, 165, 250);\n  --dsw-static-blue-450: rgb(77, 147, 248);\n  --dsw-static-blue-500: rgb(59, 130, 246);\n  --dsw-static-blue-50: rgb(239, 246, 255);\n  --dsw-static-blue-50p: rgb(234, 243, 255);\n  --dsw-static-blue-600: rgb(37, 99, 235);\n  --dsw-static-blue-75: rgb(229, 240, 255);\n  --dsw-static-blue-800: rgb(30, 64, 175);\n  --dsw-static-blue-900: rgb(14, 48, 116);\n  --dsw-static-blue-950: rgb(23, 37, 84);\n  --dsw-static-deepseek-100: rgb(228, 237, 253);\n  --dsw-static-deepseek-200: rgb(211, 226, 255);\n  --dsw-static-deepseek-300: rgb(183, 200, 254);\n  /* Brightened from the platform rgb(103, 158, 254) at the designer's request: legibility on the dark toast surface. */\n  --dsw-static-deepseek-400: rgb(122, 170, 255);\n  --dsw-static-deepseek-450: rgb(86, 134, 254);\n  --dsw-static-deepseek-500: rgb(65, 118, 230);\n  --dsw-static-deepseek-50: rgb(237, 243, 254);\n  --dsw-static-deepseek-600: rgb(72, 104, 178);\n  --dsw-static-deepseek-700-delete: rgb(47, 76, 143);\n  --dsw-static-deepseek-800: rgb(52, 65, 91);\n  --dsw-static-deepseek-900: rgb(40, 49, 66);\n  --dsw-static-green-100: rgb(230, 250, 237);\n  --dsw-static-green-400: rgb(78, 209, 126);\n  --dsw-static-green-500: rgb(34, 197, 94);\n  --dsw-static-green-500-a08: rgb(34 197 94 / 8%);\n  --dsw-static-green-500-a12: rgb(34 197 94 / 12%);\n  --dsw-static-green-900: rgb(35, 60, 44);\n  --dsw-static-neutral-00: rgb(255, 255, 255);\n  --dsw-static-neutral-1000: rgb(0, 0, 0);\n  --dsw-static-neutral-100: rgb(245, 245, 245);\n  --dsw-static-neutral-150: rgb(237, 237, 237);\n  --dsw-static-neutral-200: rgb(229, 229, 229);\n  --dsw-static-neutral-250: rgb(220, 220, 220);\n  --dsw-static-neutral-300: rgb(212, 212, 212);\n  --dsw-static-neutral-400: rgb(162, 164, 166);\n  --dsw-static-neutral-500: rgb(127, 130, 135);\n  --dsw-static-neutral-50: rgb(250, 250, 250);\n  --dsw-static-neutral-550: rgb(101, 103, 107);\n  --dsw-static-neutral-600: rgb(84, 85, 87);\n  --dsw-static-neutral-700: rgb(60, 60, 61);\n  --dsw-static-neutral-800: rgb(41, 41, 41);\n  --dsw-static-neutral-850: rgb(33, 33, 35);\n  --dsw-static-neutral-900: rgb(15, 15, 15);\n  --dsw-static-neutral-bluish-00: rgb(255, 255, 255);\n  --dsw-static-neutral-bluish-1000: rgb(15, 17, 21);\n  --dsw-static-neutral-bluish-100: rgb(235, 238, 242);\n  --dsw-static-neutral-bluish-150: rgb(233, 236, 242);\n  --dsw-static-neutral-bluish-200: rgb(225, 229, 238);\n  --dsw-static-neutral-bluish-300: rgb(207, 211, 214);\n  --dsw-static-neutral-bluish-310: rgb(202, 210, 219);\n  --dsw-static-neutral-bluish-400: rgb(173, 178, 184);\n  --dsw-static-neutral-bluish-500: rgb(151, 157, 166);\n  --dsw-static-neutral-bluish-50: rgb(249, 250, 251);\n  --dsw-static-neutral-bluish-55: rgb(245, 247, 250);\n  --dsw-static-neutral-bluish-600: rgb(129, 133, 140);\n  --dsw-static-neutral-bluish-60: rgb(249, 250, 251);\n  --dsw-static-neutral-bluish-700: rgb(97, 102, 107);\n  --dsw-static-neutral-bluish-750: rgb(67, 69, 74);\n  --dsw-static-neutral-bluish-75: rgb(241, 243, 245);\n  --dsw-static-neutral-bluish-800: rgb(53, 54, 56);\n  --dsw-static-neutral-bluish-850: rgb(44, 44, 46);\n  --dsw-static-neutral-bluish-875: rgb(35, 35, 36);\n  --dsw-static-neutral-bluish-900: rgb(27, 27, 28);\n  --dsw-static-neutral-bluish-90: rgb(237, 240, 244);\n  --dsw-static-neutral-bluish-950: rgb(21, 21, 23);\n  --dsw-static-red-100: rgb(254, 226, 226);\n  --dsw-static-red-400: rgb(242, 90, 90);\n  --dsw-static-red-400-a12: rgb(242 90 90 / 12%);\n  --dsw-static-red-500: rgb(239, 68, 68);\n  --dsw-static-red-50: rgb(254, 242, 242);\n  --dsw-static-red-600: rgb(236, 19, 19);\n  --dsw-static-red-600-a08: rgb(236 19 19 / 8%);\n  --dsw-static-red-900: rgb(87, 12, 12);\n  --dsw-static-violet-400: rgb(167, 139, 250);\n  --dsw-static-violet-600: rgb(124, 58, 237);\n}\n\nbody {\n  --dsw-alias-bg-base: var(--dsw-static-neutral-bluish-00);\n  --dsw-alias-bg-document-preview: var(--dsw-static-neutral-bluish-100);\n  --dsw-alias-bg-document-selection: color-mix(in srgb, var(--dsw-static-blue-500) 40%, transparent);\n  --dsw-alias-label-document-preview: var(--dsw-static-neutral-bluish-700);\n  --dsw-alias-bg-layer-1: var(--dsw-static-neutral-bluish-00);\n  --dsw-alias-bg-layer-2: var(--dsw-static-neutral-bluish-00);\n  --dsw-alias-bg-layer-3: var(--dsw-static-neutral-bluish-00);\n  --dsw-alias-bg-mask-1: rgba(0, 0, 0, 0.24);\n  --dsw-alias-bg-mask-2: rgba(0, 0, 0, 0.12);\n  --dsw-alias-bg-mask-3: rgba(0, 0, 0, 0.48);\n  --dsw-alias-bg-mask-photo: rgba(0, 0, 0, 0.88);\n  --dsw-alias-bg-mask-drop: rgba(255, 255, 255, 0.7);\n  --dsw-alias-bg-module-platform: var(--dsw-static-neutral-bluish-60);\n  --dsw-alias-bg-multi-select: var(--dsw-static-neutral-bluish-60);\n  --dsw-alias-bg-overlay: var(--dsw-static-neutral-bluish-150);\n  --dsw-alias-bg-skeleton: rgba(0, 0, 0, 0.04);\n  --dsw-alias-border-inverted2: rgba(0, 0, 0, 0);\n  --dsw-alias-border-inverted: rgba(0, 0, 0, 0);\n  --dsw-alias-border-l1: rgba(0, 0, 0, 0.04);\n  --dsw-alias-border-l2-darkmode-thin: rgba(0, 0, 0, 0.1);\n  --dsw-alias-border-l2: rgba(0, 0, 0, 0.1);\n  --dsw-alias-border-l3: rgba(0, 0, 0, 0.12);\n  --dsw-alias-border-l4: rgba(0, 0, 0, 0.16);\n  --dsw-alias-brand-primary-invert: var(--dsw-static-neutral-bluish-1000);\n  --dsw-alias-brand-primary-new-colorprimary-new-color: rgb(65, 118, 230);\n  --dsw-alias-brand-primary: var(--dsw-static-neutral-bluish-1000);\n  --dsw-alias-brand-text: var(--dsw-static-neutral-bluish-1000);\n  --dsw-alias-button-contrast-fill: var(--dsw-static-neutral-bluish-700);\n  --dsw-alias-button-elevated-fill: var(--dsw-static-neutral-bluish-00);\n  --dsw-alias-button-floating-fill: var(--dsw-static-neutral-bluish-00);\n  --dsw-alias-button-floating-hover: var(--dsw-static-neutral-bluish-75);\n  --dsw-alias-button-ghost-active-border: var(--dsw-static-neutral-bluish-500);\n  --dsw-alias-button-ghost-active-fill: var(--dsw-static-neutral-bluish-100);\n  --dsw-alias-button-ghost-active-hover: var(--dsw-static-neutral-bluish-150);\n  --dsw-alias-button-info-fill: var(--dsw-static-deepseek-500);\n  --dsw-alias-button-info-hover: var(--dsw-static-deepseek-400);\n  --dsw-alias-button-primary-dimmed: var(--dsw-static-neutral-bluish-100);\n  --dsw-alias-button-primary-fill: var(--dsw-alias-brand-primary);\n  --dsw-alias-button-primary-hover: var(--dsw-static-neutral-bluish-750);\n  --dsw-alias-button-tool-bar-fill-invisible: rgba(31, 31, 31, 0.36);\n  --dsw-alias-button-tool-bar-fill: rgba(84, 85, 87, 0.5);\n  --dsw-alias-button-tool-bar-hover: rgba(84, 85, 87, 0.6);\n  --dsw-alias-illustration-background: var(--dsw-static-neutral-bluish-55);\n  --dsw-alias-illustration-backing: var(--dsw-static-neutral-bluish-310);\n  --dsw-alias-illustration-detail: var(--dsw-static-neutral-bluish-310);\n  --dsw-alias-illustration-inset: var(--dsw-alias-illustration-surface);\n  --dsw-alias-illustration-shadow: var(--dsw-alias-illustration-surface);\n  --dsw-alias-illustration-surface: var(--dsw-static-neutral-bluish-90);\n  --dsw-alias-interactive-bg-active: rgba(38, 49, 72, 0.1);\n  --dsw-alias-interactive-bg-hover-accent: rgba(38, 49, 72, 0.14);\n  --dsw-alias-interactive-bg-hover-danger: rgba(236, 19, 19, 0.05);\n  --dsw-alias-interactive-bg-hover-solid: var(--dsw-static-neutral-bluish-75);\n  --dsw-alias-interactive-bg-hover: rgba(38, 49, 72, 0.06);\n  --dsw-alias-label-caption: var(--dsw-static-neutral-bluish-400);\n  --dsw-alias-label-deep-diving: color-mix(in srgb, var(--dsw-static-deepseek-500) 70%, var(--dsw-static-blue-950));\n  --dsw-alias-label-deep-diving-shimmer: color-mix(in srgb, var(--dsw-static-deepseek-500) 30%, var(--dsw-static-blue-950));\n  --dsw-alias-label-dimmed: var(--dsw-static-neutral-bluish-200);\n  --dsw-alias-label-primary-bluish: var(--dsw-static-blue-900);\n  --dsw-alias-label-primary-dimmed: var(--dsw-static-neutral-bluish-950);\n  --dsw-alias-label-primary-foreground: var(--dsw-static-neutral-bluish-00);\n  --dsw-alias-label-primary-inverted: var(--dsw-static-neutral-bluish-00);\n  --dsw-alias-label-primary: var(--dsw-static-neutral-bluish-1000);\n  --dsw-alias-label-secondary: var(--dsw-static-neutral-bluish-700);\n  --dsw-alias-label-shimmer: color-mix(in srgb, var(--dsw-static-neutral-1000) 30%, transparent);\n  --dsw-alias-label-tertiary: var(--dsw-static-neutral-bluish-600);\n  --dsw-alias-menu-icon: var(--dsw-static-neutral-bluish-800);\n  --dsw-alias-link: var(--dsw-static-deepseek-500);\n  --dsw-alias-markdown-citation: var(--dsw-static-neutral-bluish-100);\n  --dsw-alias-markdown-code-block-banner: var(--dsw-static-neutral-bluish-50);\n  --dsw-alias-markdown-code-block: var(--dsw-static-neutral-bluish-50);\n  --dsw-alias-markdown-code-segment-selected: var(--dsw-static-neutral-bluish-00);\n  --dsw-alias-markdown-code-segment-unselected: var(--dsw-static-neutral-bluish-75);\n  --dsw-alias-markdown-inline-code: var(--dsw-static-neutral-50);\n  --dsw-alias-markdown-placeholder: var(--dsw-static-neutral-bluish-60);\n  --dsw-alias-markdown-tag: var(--dsw-static-neutral-bluish-75);\n  --dsw-alias-scrollbar-bg-l1: var(--dsw-static-neutral-200);\n  --dsw-alias-scrollbar-bg-l2: var(--dsw-static-neutral-200);\n  --dsw-alias-scrollbar-hover-l1: var(--dsw-static-neutral-300);\n  --dsw-alias-scrollbar-hover-l2: var(--dsw-static-neutral-300);\n  --dsw-alias-state-business-primary: var(--dsw-static-deepseek-500);\n  --dsw-alias-state-business-tertiary: var(--dsw-static-deepseek-100);\n  --dsw-alias-code-diff-added: var(--dsw-static-green-500-a08);\n  --dsw-alias-code-diff-deleted: var(--dsw-static-red-600-a08);\n  --dsw-alias-file-diff-added-bg: rgb(230, 244, 231);\n  --dsw-alias-file-diff-added-gutter: rgb(237, 247, 237);\n  --dsw-alias-file-diff-added-marker: rgb(1, 162, 65);\n  --dsw-alias-file-diff-deleted-bg: rgb(252, 230, 226);\n  --dsw-alias-file-diff-deleted-gutter: rgb(253, 236, 233);\n  --dsw-alias-file-diff-deleted-marker: rgb(186, 39, 35);\n  --dsw-alias-state-done-primary: var(--dsw-static-violet-600);\n  --dsw-alias-state-error-primary: var(--dsw-static-red-600);\n  --dsw-alias-state-error-secondary: var(--dsw-static-red-400);\n  --dsw-alias-state-idle-primary: var(--dsw-static-neutral-300);\n  --dsw-alias-state-success-primary: var(--dsw-static-green-500);\n  --dsw-alias-state-success-secondary: var(--dsw-static-green-400);\n  --dsw-alias-state-success-tertiary: var(--dsw-static-green-100);\n  --dsw-alias-state-warn-label: var(--dsw-static-amber-600);\n  --dsw-alias-state-warn-primary: var(--dsw-static-amber-500);\n  --dsw-alias-state-warn-secondary: var(--dsw-static-amber-400);\n  --dsw-alias-state-warn-tertiary: var(--dsw-static-amber-100);\n  --dsw-alias-switch-thumb: var(--dsw-static-neutral-bluish-00);\n  --dsw-alias-toast-bg: var(--dsw-static-neutral-bluish-800);\n  --dsw-alias-toast-label: var(--dsw-static-neutral-bluish-00);\n  --dsw-alias-tooltip-bg: var(--dsw-static-neutral-bluish-850);\n  --dsw-alias-tooltip-key-bg: color-mix(in srgb, var(--dsw-alias-tooltip-bg), white 18%);\n  --dsw-alias-turn-trigger-bg: var(--dsw-alias-markdown-code-block);\n  --dsw-alias-turn-trigger-bg-hover: var(--dsw-alias-interactive-bg-hover);\n  --dsw-specific-bubble-highlight: var(--dsw-static-deepseek-200);\n  --dsw-specific-bubble: var(--dsw-static-deepseek-50);\n  --dsw-specific-input-major: var(--dsw-static-neutral-bluish-00);\n  --dsw-specific-login-input: var(--dsw-static-neutral-bluish-50);\n  --dsw-menu-surface-fill: rgba(252, 253, 254, 0.7);\n  --dsw-alias-menu-group-header-fill: rgba(248, 249, 250, 0.94);\n  --dsw-specific-menu: var(--dsw-menu-surface-fill);\n  --dsw-specific-selector: var(--dsw-static-neutral-bluish-60);\n  --dsw-specific-sidebar-fill: var(--dsw-static-neutral-bluish-50);\n  --dsw-specific-sidebar-nav-item-active-accent: var(--dsw-static-deepseek-100);\n  --dsw-specific-sidebar-nav-item-active: var(--dsw-static-neutral-bluish-100);\n  --dsw-specific-tip: var(--dsw-static-neutral-bluish-60);\n\n  background-color: var(--dsw-alias-bg-base);\n}\n\nbody[data-ds-dark-theme] {\n  --dsw-alias-bg-base: var(--dsw-static-neutral-bluish-950);\n  --dsw-alias-bg-document-preview: var(--dsw-static-neutral-bluish-950);\n  --dsw-alias-bg-document-selection: color-mix(in srgb, var(--dsw-static-blue-500) 40%, transparent);\n  --dsw-alias-label-document-preview: var(--dsw-static-neutral-bluish-300);\n  --dsw-alias-bg-layer-1: var(--dsw-static-neutral-bluish-875);\n  --dsw-alias-bg-layer-2: var(--dsw-static-neutral-bluish-850);\n  --dsw-alias-bg-layer-3: var(--dsw-static-neutral-bluish-800);\n  --dsw-alias-bg-mask-1: rgba(0, 0, 0, 0.5);\n  --dsw-alias-bg-mask-2: rgba(0, 0, 0, 0.2);\n  --dsw-alias-bg-mask-3: rgba(0, 0, 0, 0.48);\n  --dsw-alias-bg-mask-photo: rgba(0, 0, 0, 0.88);\n  --dsw-alias-bg-mask-drop: rgba(39, 39, 48, 0.7);\n  --dsw-alias-bg-module-platform: var(--dsw-static-neutral-bluish-800);\n  --dsw-alias-bg-multi-select: var(--dsw-static-neutral-850);\n  --dsw-alias-bg-overlay: var(--dsw-static-neutral-bluish-700);\n  --dsw-alias-bg-skeleton: rgba(255, 255, 255, 0.08);\n  --dsw-alias-border-inverted2: rgba(255, 255, 255, 0.08);\n  --dsw-alias-border-inverted: rgba(255, 255, 255, 0.06);\n  --dsw-alias-border-l1: rgba(255, 255, 255, 0.06);\n  --dsw-alias-border-l2-darkmode-thin: rgba(255, 255, 255, 0.06);\n  --dsw-alias-border-l2: rgba(255, 255, 255, 0.12);\n  --dsw-alias-border-l3: rgba(255, 255, 255, 0.16);\n  --dsw-alias-border-l4: rgba(255, 255, 255, 0.2);\n  --dsw-alias-brand-primary-invert: var(--dsw-static-neutral-bluish-50);\n  --dsw-alias-brand-primary-new-colorprimary-new-color: var(--dsw-static-deepseek-450);\n  --dsw-alias-brand-primary: var(--dsw-static-neutral-bluish-50);\n  --dsw-alias-brand-text: var(--dsw-static-neutral-bluish-50);\n  --dsw-alias-button-contrast-fill: var(--dsw-static-neutral-bluish-50);\n  --dsw-alias-button-elevated-fill: var(--dsw-static-neutral-bluish-750);\n  --dsw-alias-button-floating-fill: var(--dsw-static-neutral-bluish-850);\n  --dsw-alias-button-floating-hover: var(--dsw-static-neutral-bluish-800);\n  --dsw-alias-button-ghost-active-border: var(--dsw-static-neutral-bluish-600);\n  --dsw-alias-button-ghost-active-fill: var(--dsw-static-neutral-bluish-750);\n  --dsw-alias-button-ghost-active-hover: var(--dsw-static-neutral-bluish-700);\n  --dsw-alias-button-info-fill: var(--dsw-static-deepseek-400);\n  --dsw-alias-button-info-hover: var(--dsw-static-deepseek-500);\n  --dsw-alias-button-primary-dimmed: var(--dsw-static-neutral-bluish-750);\n  --dsw-alias-button-primary-fill: var(--dsw-alias-brand-primary);\n  --dsw-alias-button-primary-hover: var(--dsw-static-neutral-bluish-100);\n  --dsw-alias-button-tool-bar-fill-invisible: rgba(31, 31, 31, 0.36);\n  --dsw-alias-button-tool-bar-fill: rgba(84, 85, 87, 0.5);\n  --dsw-alias-button-tool-bar-hover: rgba(84, 85, 87, 0.6);\n  --dsw-alias-illustration-background: var(--dsw-static-neutral-bluish-850);\n  --dsw-alias-illustration-backing: var(--dsw-static-neutral-bluish-750);\n  --dsw-alias-illustration-detail: var(--dsw-static-neutral-bluish-600);\n  --dsw-alias-illustration-inset: var(--dsw-alias-illustration-backing);\n  --dsw-alias-illustration-shadow: var(--dsw-alias-illustration-backing);\n  --dsw-alias-illustration-surface: var(--dsw-static-neutral-bluish-700);\n  --dsw-alias-interactive-bg-active: rgba(255, 255, 255, 0.14);\n  --dsw-alias-interactive-bg-hover-accent: rgba(255, 255, 255, 0.24);\n  --dsw-alias-interactive-bg-hover-danger: rgba(242, 90, 90, 0.15);\n  --dsw-alias-interactive-bg-hover-solid: var(--dsw-static-neutral-bluish-800);\n  --dsw-alias-interactive-bg-hover: rgba(255, 255, 255, 0.08);\n  --dsw-alias-label-caption: var(--dsw-static-neutral-bluish-600);\n  --dsw-alias-label-deep-diving: color-mix(in srgb, var(--dsw-static-deepseek-450) 55%, var(--dsw-static-neutral-bluish-400));\n  --dsw-alias-label-deep-diving-shimmer: color-mix(in srgb, var(--dsw-static-blue-300) 65%, var(--dsw-static-deepseek-400));\n  --dsw-alias-label-dimmed: var(--dsw-static-neutral-bluish-750);\n  --dsw-alias-label-primary-bluish: var(--dsw-static-neutral-bluish-50);\n  --dsw-alias-label-primary-dimmed: var(--dsw-static-neutral-bluish-100);\n  --dsw-alias-label-primary-foreground: var(--dsw-static-neutral-bluish-1000);\n  --dsw-alias-label-primary-inverted: var(--dsw-static-neutral-bluish-800);\n  --dsw-alias-label-primary: var(--dsw-static-neutral-bluish-50);\n  --dsw-alias-label-secondary: var(--dsw-static-neutral-bluish-300);\n  --dsw-alias-label-shimmer: color-mix(in srgb, var(--dsw-static-neutral-00) 45%, transparent);\n  --dsw-alias-label-tertiary: var(--dsw-static-neutral-bluish-400);\n  --dsw-alias-menu-icon: var(--dsw-alias-label-primary-dimmed);\n  --dsw-alias-link: var(--dsw-static-deepseek-400);\n  --dsw-alias-markdown-citation: var(--dsw-static-neutral-bluish-800);\n  --dsw-alias-markdown-code-block-banner: var(--dsw-static-neutral-bluish-850);\n  --dsw-alias-markdown-code-block: var(--dsw-static-neutral-bluish-900);\n  --dsw-alias-markdown-code-segment-selected: var(--dsw-static-neutral-bluish-800);\n  --dsw-alias-markdown-code-segment-unselected: var(--dsw-static-neutral-bluish-900);\n  --dsw-alias-markdown-inline-code: var(--dsw-static-neutral-800);\n  --dsw-alias-markdown-placeholder: var(--dsw-static-neutral-bluish-850);\n  --dsw-alias-markdown-tag: var(--dsw-static-neutral-bluish-850);\n  --dsw-alias-scrollbar-bg-l1: var(--dsw-static-neutral-700);\n  --dsw-alias-scrollbar-bg-l2: var(--dsw-static-neutral-600);\n  --dsw-alias-scrollbar-hover-l1: var(--dsw-static-neutral-600);\n  --dsw-alias-scrollbar-hover-l2: var(--dsw-static-neutral-550);\n  --dsw-alias-state-business-primary: var(--dsw-static-deepseek-400);\n  --dsw-alias-state-business-tertiary: var(--dsw-static-deepseek-800);\n  --dsw-alias-code-diff-added: var(--dsw-static-green-500-a12);\n  --dsw-alias-code-diff-deleted: var(--dsw-static-red-400-a12);\n  --dsw-alias-file-diff-added-bg: rgb(31, 49, 36);\n  --dsw-alias-file-diff-added-gutter: rgb(19, 32, 22);\n  --dsw-alias-file-diff-added-marker: rgb(65, 201, 119);\n  --dsw-alias-file-diff-deleted-bg: rgb(60, 31, 27);\n  --dsw-alias-file-diff-deleted-gutter: rgb(40, 19, 14);\n  --dsw-alias-file-diff-deleted-marker: rgb(250, 66, 62);\n  --dsw-alias-state-done-primary: var(--dsw-static-violet-400);\n  --dsw-alias-state-error-primary: var(--dsw-static-red-400);\n  --dsw-alias-state-error-secondary: var(--dsw-static-red-400);\n  --dsw-alias-state-idle-primary: var(--dsw-static-neutral-600);\n  --dsw-alias-state-success-primary: var(--dsw-static-green-500);\n  --dsw-alias-state-success-secondary: var(--dsw-static-green-400);\n  --dsw-alias-state-success-tertiary: var(--dsw-static-green-900);\n  --dsw-alias-state-warn-label: var(--dsw-static-amber-600);\n  --dsw-alias-state-warn-primary: var(--dsw-static-amber-500);\n  --dsw-alias-state-warn-secondary: var(--dsw-static-amber-400);\n  --dsw-alias-state-warn-tertiary: var(--dsw-static-amber-900);\n  --dsw-alias-switch-thumb: var(--dsw-static-neutral-bluish-400);\n  --dsw-alias-toast-bg: var(--dsw-static-neutral-bluish-750);\n  --dsw-alias-toast-label: var(--dsw-static-neutral-bluish-00);\n  --dsw-alias-turn-trigger-bg: var(--dsw-alias-interactive-bg-hover);\n  --dsw-alias-turn-trigger-bg-hover: var(--dsw-alias-interactive-bg-active);\n  --dsw-alias-tooltip-bg: var(--dsw-static-neutral-bluish-750);\n  --dsw-alias-tooltip-key-bg: color-mix(in srgb, var(--dsw-alias-tooltip-bg), white 18%);\n  --dsw-specific-bubble-highlight: var(--dsw-static-neutral-bluish-750);\n  --dsw-specific-bubble: var(--dsw-static-neutral-bluish-850);\n  --dsw-specific-input-major: var(--dsw-static-neutral-bluish-850);\n  --dsw-specific-login-input: var(--dsw-static-neutral-bluish-900);\n  --dsw-menu-surface-fill: rgba(48, 49, 54, 0.64);\n  --dsw-alias-menu-group-header-fill: rgba(48, 49, 54, 0.94);\n  --dsw-specific-menu: var(--dsw-menu-surface-fill);\n  --dsw-specific-selector: var(--dsw-static-neutral-bluish-800);\n  --dsw-specific-sidebar-fill: var(--dsw-static-neutral-bluish-900);\n  --dsw-specific-sidebar-nav-item-active-accent: var(--dsw-static-neutral-bluish-800);\n  --dsw-specific-sidebar-nav-item-active: var(--dsw-static-neutral-bluish-750);\n  --dsw-specific-tip: var(--dsw-static-neutral-bluish-800);\n}\n\n/* Overlays without MenuSurface's opaque backing cannot blur page content over\n * native vibrancy reliably, so their fill stays nearly opaque on macOS. */\nhtml[data-platform='darwin'] body {\n  --dsw-specific-menu: rgba(248, 249, 250, 0.94);\n}\n\nhtml[data-platform='darwin'] body[data-ds-dark-theme] {\n  --dsw-specific-menu: rgba(48, 49, 54, 0.94);\n}\n*{box-sizing:border-box}\n:root{color-scheme:light;font-family:-apple-system,BlinkMacSystemFont,\"PingFang SC\",\"Helvetica Neue\",sans-serif;font-size:15px}\nbody{--ink:#192724;--faint:#62716e;--muted:#edf2ef;--line:#dfe7e3;--accent:#116c57;--mild:#dcf1e8;--warn:#9b5018;--sun:#fbead9;--paper:#fff;--radius:14px;--gap:12px;margin:0;color:var(--ink);background:var(--paper);line-height:1.62;font-variant-numeric:tabular-nums}\nbody.dark{color-scheme:dark;--ink:#e5ece7;--faint:#a9b8b1;--muted:#283432;--line:#394946;--accent:#82dbb7;--mild:#163d32;--warn:#ffc58a;--sun:#4a321d;--paper:#171f1e}\nh1,h2,h3,p,dl,dt,dd,figure,pre{margin:0}h1,h2,h3{line-height:1.4;letter-spacing:-.028em}h2{font-size:21px}h3{font-size:16px}\nsmall,.dim,dt{color:var(--faint);font-size:13px}\nbutton,textarea,input{font:inherit;color:inherit;accent-color:var(--accent);max-width:100%}\nbutton{font-size:13px;background:var(--paper);cursor:pointer;border-radius:9px;padding:7px 12px;border:1px solid var(--line);line-height:1.42;white-space:normal}\nbutton:hover{background:var(--muted)}button[aria-pressed=true],button.primary{background:var(--accent);color:var(--paper);border-color:var(--accent);font-weight:550}\n:focus-visible{outline:2px solid var(--accent);outline-offset:2px}\ninput[type=range]{width:100%;margin:0;height:26px;cursor:pointer}output{font-weight:640;color:var(--accent)}summary{font-weight:550;cursor:pointer}\nhr{width:100%;height:1px;background:var(--line);border:0;margin:0}\n.stack{display:grid;gap:var(--gap);grid-template-columns:minmax(0,1fr)}\n.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.push{margin-inline-start:auto}.fill{flex:1;min-width:0}\n.grid{display:grid;gap:var(--gap);grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}\n.paper{border:1px solid var(--line);border-radius:var(--radius);padding:clamp(12px,3vw,20px)}\n.soft{background:var(--muted);padding:14px;border-radius:var(--radius)}\ndd{font-size:24px;font-weight:625;letter-spacing:-.025em;line-height:1.4}svg{display:block;max-width:100%;font-family:inherit}\ntable{width:100%;font-size:14px;border-collapse:collapse}th,td{padding:6px 0;border-bottom:1px solid var(--line);text-align:left}th{font-size:13px;color:var(--faint);font-weight:500}td:last-child,th:last-child{text-align:right}\ncode,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}\n[hidden]{display:none!important}\n"
+const el=id=>document.getElementById(id)
+let current,frame,requested=false
+function reduce(prev,action){
+ if(action.kind==='open')return {id:action.id,canReference:false,reference:null}
+ if(action.kind==='available')return {...prev,canReference:true}
+ if(action.kind==='snapshot')return {...prev,reference:action.value}
+ if(action.kind==='remove')return {...prev,reference:null}
+ return prev
+}
+function act(action){
+ current=reduce(current,action)
+ el('attach').hidden=!current.canReference
+ el('draft').hidden=!current.reference
+ el('selection').textContent=current.reference?Object.entries(current.reference).map(([k,v])=>k+' '+v).join('　'):''
+ el('status').textContent=current.reference?'已引用点击时的快照。仍未发送任何内容。':current.canReference?'可以引用当前方案。暂未向草稿添加信息。':'当前操作留在回答中。没有加入对话的内容。'
+}
+function post(kind){frame.contentWindow.postMessage({kind,dark:document.body.classList.contains('dark')},'*')}
+addEventListener('message',event=>{
+ if(!frame||event.source!==frame.contentWindow||event.origin!=='null')return
+ const m=event.data
+ if(m.kind==='resize'){
+  const h=Math.ceil(m.h)
+  frame.style.height=h+'px'
+  el('measure').textContent=frame.clientWidth+' × '+h+' px'
+  if(m.overflow)el('measure').textContent+=' · 内容超宽'
+ }
+ if(m.kind==='available')act({kind:'available'})
+ if(m.kind==='snapshot'&&requested){requested=false;act(m)}
+ if(m.kind==='failure')el('status').textContent='渲染错误　'+m.error
+})
+function load(id){
+ const cfg=examples[id];requested=false;act({kind:'open',id})
+ for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.id===id)
+ for(const key of ['prompt','reply','custom','api'])el(key).textContent=cfg[key]
+ el('guide').replaceChildren(...cfg.guide.map(step=>{let li=document.createElement('li');li.textContent=step;return li}))
+ el('source').textContent=cfg.html;el('data').textContent=cfg.data?JSON.stringify(cfg.data,null,2):'这个片段不读任何外部数据。'
+ el('len').textContent=cfg.html.trim().length+' 字符';el('measure').textContent='正在排版'
+ el('draft').querySelector('textarea').value=''
+ const source="(()=>{\nlet describe\nconst send=(kind,detail={})=>parent.postMessage({kind,...detail},'*')\nwindow.ui=Object.freeze({data:payload,context(fn){describe=fn;send('available')}})\naddEventListener('message',ev=>{\n if(ev.source!==parent)return\n if(ev.data.kind==='request'&&describe)send('snapshot',{value:describe()})\n if(ev.data.kind==='theme')document.body.classList.toggle('dark',ev.data.dark)\n})\naddEventListener('error',event=>send('failure',{error:event.message}))\nfunction measure(){send('resize',{h:document.body.getBoundingClientRect().height,overflow:document.body.scrollWidth>document.body.clientWidth+1})}\naddEventListener('DOMContentLoaded',()=>{new ResizeObserver(measure).observe(document.body);measure()})\n})()\n"
+ frame=document.createElement('iframe')
+ frame.setAttribute('sandbox','allow-scripts');frame.title=cfg.prompt
+ frame.srcdoc='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data:; form-action \'none\'; base-uri \'none\'; frame-src \'none\'"><style>'+theme+' body{display:flow-root;font-family:var(--dsw-font-family)}</style><body class="'+(document.body.classList.contains('dark')?'dark':'')+'"><script>const payload='+JSON.stringify(cfg.data).replaceAll('<','\\u003c')+';'+source+'<\/script>'+cfg.html+'</body></html>'
+ el('mount').replaceChildren(frame)
+}
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>load(b.id)
+el('again').onclick=()=>load(current.id)
+el('night').onclick=()=>{const dark=document.body.classList.toggle('dark');el('night').setAttribute('aria-pressed',dark);el('night').textContent=dark?'浅色':'暗色';post('theme')}
+el('narrow').onclick=()=>{const on=el('response').classList.toggle('slim');el('narrow').setAttribute('aria-pressed',on);el('narrow').textContent=on?'恢复宽度':'试试窄屏'}
+el('use').onclick=()=>{requested=true;post('request')}
+el('remove').onclick=()=>{act({kind:'remove'})}
+load('experiment')
+</script></html>

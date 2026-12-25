@@ -1,0 +1,90 @@
+<style>
+  .reply-kit { display: grid; gap: 14px; margin-top: 4px; }
+  .reply-kit .lead { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.65; }
+  .draft { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; background: var(--paper); display: grid; gap: 10px; }
+  .draft-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .draft-head h3 { margin: 0; font-size: 15px; line-height: 1.4; }
+  .pill { font-size: 12px; line-height: 1; padding: 5px 9px; border-radius: 999px; border: 1px solid currentColor; font-weight: 600; white-space: nowrap; }
+  .pill.go { color: #1f9d63; background: color-mix(in srgb, #1f9d63 10%, transparent); }
+  .pill.mid { color: #3b6fe0; background: color-mix(in srgb, #3b6fe0 10%, transparent); }
+  .pill.stop { color: #c07a16; background: color-mix(in srgb, #c07a16 10%, transparent); }
+  .draft .why { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .draft blockquote { margin: 0; padding: 11px 14px; border-left: 3px solid var(--accent, #3b6fe0); background: var(--soft); border-radius: 0 10px 10px 0; line-height: 1.7; font-size: 15px; color: var(--ink); }
+  .draft .bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .draft .hint { font-size: 12px; color: var(--muted); }
+  .draft .copy { font-size: 13px; padding: 6px 14px; border-radius: 999px; }
+  .tip { border: 1px dashed var(--line); border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 1.65; color: var(--muted); }
+  .tip b { color: var(--ink); font-weight: 600; }
+</style>
+
+<div class="reply-kit">
+  <p class="lead">核心就一点：<b>现在就回</b>。要去就把时间给准，要取消就认账、给一个确定的新约。</p>
+
+  <section class="draft" data-label="出门版">
+    <div class="draft-head">
+      <span class="pill go">还能出门</span>
+      <h3>去，但把预期说清楚</h3>
+    </div>
+    <p class="why">如果你只是懒得动，就选这条。露个面、早点撤，比再鸽一次强得多。</p>
+    <blockquote>我大概 8 点前到！今天加班加得人有点懵，可能逛到 9 点半就得撤回去躺平，但肯定来。你想先逛哪边？我到了去找你。</blockquote>
+    <div class="bar"><span class="hint">时间按你的实际改</span><button type="button" class="copy">复制</button></div>
+  </section>
+
+  <section class="draft" data-label="折中版">
+    <div class="draft-head">
+      <span class="pill mid">想省点力气</span>
+      <h3>折中，把选择权给她</h3>
+    </div>
+    <p class="why">真撑不住但不想再取消，就缩短、换近的地方，或者改到确定的那天。</p>
+    <blockquote>我今天实在有点撑不住，今晚能不能折中一下：我过去找你，在附近吃个快的，坐半小时我就撤；或者直接改到这周六我请你，你选一个。对不起啊，我知道上回也鸽过你，这次真不想再让你失望。</blockquote>
+    <div class="bar"><span class="hint">“周六”换成你真的有空的哪天</span><button type="button" class="copy">复制</button></div>
+  </section>
+
+  <section class="draft" data-label="取消版">
+    <div class="draft-head">
+      <span class="pill stop">实在去不了</span>
+      <h3>诚实取消，带上下一次</h3>
+    </div>
+    <p class="why">别编新借口，“加班到现在”就够了，重点是认账 + 立刻说 + 给确定的下次。</p>
+    <blockquote>对不起啊，今晚我又要放你鸽子了……加班到现在整个人是空的，去了也是蔫蔫的扫你兴，不如不瞒你。我知道上回也是我临时取消，真的很不应该。现在赶紧跟你说，你别白跑一趟。这周我请你吃饭赔罪，时间地方我来定，你人来就行，这次保证不鸽。</blockquote>
+    <div class="bar"><span class="hint">“这周”最好落到具体某天</span><button type="button" class="copy">复制</button></div>
+  </section>
+
+  <div class="tip"><b>如果她已经出门了</b>：先问一句“你已经出发了吗”。要是已经出门了，你最好硬着头皮去露个面，或者马上说实话，别让她在夜市门口干等。</div>
+</div>
+
+<script>
+(function () {
+  var current = null;
+  document.querySelectorAll('.reply-kit .copy').forEach(function (btn) {
+    btn.addEventListener('click', async function () {
+      var card = btn.closest('.draft');
+      var text = card.querySelector('blockquote').innerText.trim();
+      var ok = false;
+      try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
+      if (!ok) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        ta.remove();
+      }
+      if (!ok) {
+        var range = document.createRange();
+        range.selectNodeContents(card.querySelector('blockquote'));
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+      var old = btn.textContent;
+      btn.textContent = ok ? '已复制' : '已选中';
+      current = card.dataset.label;
+      try { ui.context(function () { return { 话术选择: current }; }); } catch (e) {}
+      setTimeout(function () { btn.textContent = old; }, 1600);
+    });
+  });
+})();
+</script>

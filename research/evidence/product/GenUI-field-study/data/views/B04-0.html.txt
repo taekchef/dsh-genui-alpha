@@ -1,0 +1,53 @@
+<div class="stack" style="--gap:12px">
+  <div class="row" style="--gap:8px" role="group" aria-label="选一种语气">
+    <button type="button" class="tone" data-k="light" aria-pressed="true">轻松自然 · 推荐</button>
+    <button type="button" class="tone" data-k="sincere" aria-pressed="false">更诚恳</button>
+    <button type="button" class="tone" data-k="short" aria-pressed="false">简短版</button>
+  </div>
+  <div class="paper" id="msg" style="white-space:pre-wrap; line-height:1.75; user-select:text"></div>
+  <div class="row" style="--gap:10px; align-items:center">
+    <button type="button" id="copy">复制</button>
+    <span class="dim" id="hint">把 XX 换成对方的名字，发之前确认下周六她没安排</span>
+  </div>
+</div>
+<style>
+  .tone{font-weight:400}
+  .tone[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:600}
+</style>
+<script>
+const variants = {
+  light: `XX，得跟你说个事儿😣 周日家里临时来亲戚，我实在走不开，咱能不能换到周六？我知道已经改过一次了，真的挺不好意思的，这次是最后一次折腾你。周六你方便吗？要是不行，咱就换别的日子，都按你的时间来。下次见面我请客赔罪🙏`,
+  sincere: `XX，实在不好意思又来找你商量时间。周日家里临时来亲戚，我这边确实走不开，想把咱们的约改到周六，你看方便吗？我知道之前已经改过一次了，心里挺过意不去的。如果你周六已经有安排，或者不太想再改，也完全没关系，咱们再挑个你方便的日子。改期要是涉及退票、改签之类的麻烦，都我来处理。谢谢你体谅🙏`,
+  short: `救命🙏 周日家里来亲戚走不开，咱改到周六行吗？我知道已经改过一次了，不好意思哈，这次是最后一次！周六你有空不？不行咱再再定。`
+}
+const labels = {light:'轻松自然', sincere:'更诚恳', short:'简短版'}
+const msg = document.querySelector('#msg')
+const hint = document.querySelector('#hint')
+const btns = [...document.querySelectorAll('.tone')]
+let cur = 'light'
+function render(){
+  msg.textContent = variants[cur]
+  btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === cur)))
+  hint.textContent = '把 XX 换成对方的名字，发之前确认下周六她没安排'
+}
+btns.forEach(b => b.onclick = () => { cur = b.dataset.k; render() })
+render()
+
+const copyBtn = document.querySelector('#copy')
+copyBtn.onclick = async () => {
+  const text = msg.textContent
+  try {
+    if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text)
+    else throw new Error('fallback')
+  } catch (e) {
+    const r = document.createRange(); r.selectNodeContents(msg)
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r)
+    let ok = false
+    try { ok = document.execCommand('copy') } catch (_) {}
+    s.removeAllRanges()
+    if (!ok) { hint.textContent = '没能自动复制，拖选上面的文字手动复制就行'; return }
+  }
+  hint.textContent = '已复制，直接粘贴发送'
+}
+ui.context(() => ({ 选定语气: labels[cur] }))
+</script>

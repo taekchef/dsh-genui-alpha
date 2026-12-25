@@ -1,0 +1,99 @@
+<div class="rf" id="rf-root">
+  <style>
+    .rf { display: grid; gap: 12px; }
+    .rf-title { font-size: 13.5px; font-weight: 700; }
+    .rf-desc { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .rf-rows { display: grid; gap: 7px; }
+    .rf-row { display: grid; grid-template-columns: 2.4em minmax(0, 1fr) 3.2em; align-items: center; gap: 8px; }
+    .rf-week { font-size: 12px; color: var(--muted); }
+    .rf-track { height: 12px; border-radius: 6px; background: var(--soft); overflow: hidden; }
+    .rf-bar { height: 100%; border-radius: 6px; background: currentColor; }
+    .rf-num { font-size: 12.5px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+    .rf-rate { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--muted); }
+    .rf-rate b { font-weight: 700; }
+    .rf-calc { padding: 12px; border-radius: 12px; background: var(--soft); display: grid; gap: 8px; }
+    .rf-calc-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; }
+    .rf-calc-head label { font-size: 13px; font-weight: 600; }
+    .rf-calc-head output { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .rf-calc input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent, #4b6bfb); }
+    .rf-outs { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; }
+    .rf-out { display: grid; gap: 1px; }
+    .rf-out span { font-size: 11.5px; color: var(--muted); }
+    .rf-out strong { font-size: 19px; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; }
+    .rf-fine { margin: 0; font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+  </style>
+
+  <div class="rf-title">退款还没算进去，到手差距大概率更大</div>
+  <p class="rf-desc">上面的金额都是退款前的，退款每单退了多少钱也没有记录。退款单数从 6 单变成 15 单，是上周的 2.5 倍。</p>
+
+  <div class="rf-rows">
+    <div class="rf-row">
+      <span class="rf-week">上周</span>
+      <div class="rf-track"><div class="rf-bar" data-tone="danger" style="width:40%"></div></div>
+      <span class="rf-num">6 单</span>
+    </div>
+    <div class="rf-row">
+      <span class="rf-week">本周</span>
+      <div class="rf-track"><div class="rf-bar" data-tone="danger" style="width:100%"></div></div>
+      <span class="rf-num">15 单</span>
+    </div>
+  </div>
+
+  <p class="rf-rate">订单退款率 <b>4.8%</b> → <b data-tone="danger">10.9%</b>（每 100 单里退款从不到 5 单变成近 11 单）。只算没退款的单：上周 120 单，本周 123 单，只多 3 单。</p>
+
+  <div class="rf-calc">
+    <div class="rf-calc-head">
+      <label for="rf-r">每单退款按客单价的多少算？</label>
+      <output id="rf-rv" for="rf-r">100% · 整单全退</output>
+    </div>
+    <input id="rf-r" type="range" min="0" max="100" step="10" value="100">
+    <div class="rf-outs">
+      <div class="rf-out"><span>上周到手</span><strong id="rf-a">¥7,200</strong></div>
+      <div class="rf-out"><span>本周到手</span><strong id="rf-b">¥6,396</strong></div>
+      <div class="rf-out"><span>比上周少</span><strong id="rf-d" data-tone="danger">¥804</strong></div>
+    </div>
+    <p class="rf-fine">估算方法：每单退款 ≈ 当周客单价 × 上面比例，整单全退是影响最大的情况。实际到手以退款记录为准。</p>
+  </div>
+
+  <script>
+    (() => {
+      const root = document.getElementById('rf-root');
+      if (!root) return;
+      const slider = root.querySelector('#rf-r');
+      const outR = root.querySelector('#rf-rv');
+      const outA = root.querySelector('#rf-a');
+      const outB = root.querySelector('#rf-b');
+      const outD = root.querySelector('#rf-d');
+      const money = n => '¥' + Math.round(n).toLocaleString('en-US');
+      const read = el => {
+        try {
+          if (typeof ui !== 'undefined' && ui && typeof ui.value === 'function') {
+            const v = ui.value(el);
+            if (v !== undefined) return v;
+          }
+        } catch (e) {}
+        return el.value;
+      };
+      const update = (publish) => {
+        const pct = Math.max(0, Math.min(100, Number(read(slider)) || 0));
+        const r = pct / 100;
+        const last = 7560 - 6 * 60 * r;
+        const now = 7176 - 15 * 52 * r;
+        const gap = last - now;
+        outR.textContent = pct >= 100 ? '100% · 整单全退' : pct <= 0 ? '0% · 不扣退款' : pct + '% · 部分退款';
+        outA.textContent = money(last);
+        outB.textContent = money(now);
+        outD.textContent = money(gap);
+        if (publish) {
+          try {
+            if (typeof ui !== 'undefined' && ui && typeof ui.context === 'function') {
+              ui.context({ refundAssumptionPct: pct, netLastWeek: Math.round(last), netThisWeek: Math.round(now), netDelta: -Math.round(gap) });
+            }
+          } catch (e) {}
+        }
+      };
+      slider.addEventListener('input', () => update(true));
+      update(false);
+    })();
+  </script>
+</div>

@@ -1,0 +1,43 @@
+<style>
+.task{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.task .what{flex:1 1 180px}
+.gone{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px}
+.why{display:grid;grid-template-columns:4em 1fr;gap:6px 10px;margin-top:8px}
+.why s{opacity:.7}
+</style>
+<div class="stack" style="gap:14px">
+  <div class="stack" style="gap:10px">
+    <div class="task">
+      <span class="badge tint" data-tone="warning">今晚 22:00 前</span>
+      <span class="what"><strong>试一下签到码</strong> <span class="dim">· 小雨交代</span></span>
+      <span class="dim">现在 13:30，还剩约 8.5 小时</span>
+    </div>
+    <div class="task">
+      <span class="badge tint" data-tone="info">周六 12/19 09:40</span>
+      <span class="what"><strong>到西门集合</strong> <span class="dim">· 自己去，不用等车</span></span>
+      <span class="dim">老师两次确认</span>
+    </div>
+  </div>
+  <div class="soft" style="padding:10px 12px;border-radius:var(--radius)">
+    <div class="dim" style="font-size:.9em;margin-bottom:6px">已作废 / 不用做</div>
+    <ul class="gone">
+      <li><s class="dim">带两个插排</s> <span class="dim">— 小雨已借到</span></li>
+      <li><s class="dim">8:30 等阿哲接</s> <span class="dim">— 老师说不用接</span></li>
+      <li><s class="dim">9:00 东门集合</s> <span class="dim">— 改为 9:40 西门</span></li>
+      <li><s class="dim">印签到表</s> <span class="dim">— 老师自己印</span></li>
+    </ul>
+  </div>
+  <details>
+    <summary style="cursor:pointer">消息是怎么一条条覆盖的</summary>
+    <div class="why">
+      <span class="dim">集合</span>
+      <span><s>周六 9:00 东门</s> → <strong>9:40 西门</strong>（老师改的，刚才又确认“西门那条没变”）</span>
+      <span class="dim">交通</span>
+      <span><s>阿哲有车，8:30 接人</s> → <strong>不用接</strong>（老师）</span>
+      <span class="dim">插排</span>
+      <span><s>小孟带两个</s> → <strong>不用带</strong>（小雨已借到）</span>
+      <span class="dim">签到码</span>
+      <span><strong>今晚 10 点前试</strong>（小雨）→ 没有被后来的消息取消</span>
+    </div>
+  </details>
+</div>

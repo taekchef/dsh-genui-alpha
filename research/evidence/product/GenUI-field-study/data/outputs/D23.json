@@ -1,0 +1,39 @@
+{
+ "id": "23",
+ "v": "D",
+ "legacy": false,
+ "allSkills": 40,
+ "others": "b9844f09dd0824c98345f73b0681f75b06582708e11b835655ee45824b45c210",
+ "sec": 51.583,
+ "reason": "completed",
+ "asked": true,
+ "guide": true,
+ "guideSha": "a8d818cafc608f112ebca6bad705d61464c4863c7790301dda2921f95fd6dd6e",
+ "answers": [
+  "你的感觉和数据对得上：室友只看到了总播放量上涨，没有把多做的期数算进去。总播放确实多了 1,500，但期数多了 50%，总播放只多了 31%、总完播只多了 15%，新增关注反而少了 12 个。\n\n```dsh-ui\n<style>\n  .cmp{display:grid;gap:14px;max-width:660px;font-variant-numeric:tabular-nums}\n  .cmp-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}\n  .cmp-title{font-size:14px;font-weight:700;color:var(--ink)}\n  .cmp-note{font-size:11.5px;color:var(--muted)}\n  .cmp-bars{display:grid;gap:11px}\n  .m-item{display:grid;gap:4px}\n  .m-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}\n  .m-name{font-size:12.5px;font-weight:600;color:var(--ink)}\n  .m-name small{margin-left:4px;font-size:11px;font-weight:400;color:var(--muted)}\n  .m-change{font-size:12px;font-weight:700;white-space:nowrap}\n  .barline{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:7px;font-size:11px;line-height:1}\n  .tag{color:var(--muted);white-space:nowrap}\n  .track{height:8px;border-radius:99px;background:color-mix(in srgb,var(--muted) 14%,transparent);overflow:hidden}\n  .fill{display:block;height:100%;border-radius:99px}\n  .fill.prev{background:color-mix(in srgb,var(--muted) 55%,transparent)}\n  .fill.now{background:var(--accent)}\n  .val{min-width:52px;text-align:right;white-space:nowrap;color:var(--muted)}\n  .val strong{font-weight:650;color:var(--ink)}\n  .per{width:100%;border-collapse:collapse;font-size:12.5px}\n  .per th,.per td{padding:6px 0;border-bottom:1px solid var(--line);white-space:nowrap}\n  .per th{font-size:11.5px;font-weight:500;color:var(--muted)}\n  .per td:not(:first-child),.per th:not(:first-child){text-align:right}\n  .per tr:last-child td{border-bottom:0}\n  .per td:last-child{font-weight:650}\n  .bench{padding:8px 10px;border-left:2px solid var(--accent);border-radius:0 6px 6px 0;background:color-mix(in srgb,var(--accent) 7%,transparent);font-size:12px;line-height:1.6;color:var(--muted)}\n  .bench strong{color:var(--ink)}\n  .bench-label{font-weight:600;color:var(--ink)}\n</style>\n\n<div class=\"cmp\">\n  <div class=\"cmp-head\">\n    <div class=\"cmp-title\">总量涨幅，没追上多做的期数</div>\n    <div class=\"cmp-note\">以上月为 100，条长表示相对变化；数值为实际数</div>\n  </div>\n\n  <div class=\"cmp-bars\">\n    <div class=\"m-item\">\n      <div class=\"m-head\"><span class=\"m-name\">期数 <small>投入</small></span><span class=\"m-change\" data-tone=\"warning\">+50%</span></div>\n      <div class=\"barline\"><span class=\"tag\">上月</span><div class=\"track\"><span class=\"fill prev\" style=\"width:66.67%\"></span></div><span class=\"val\">4 期</span></div>\n      <div class=\"barline\"><span class=\"tag\">本月</span><div class=\"track\"><span class=\"fill now\" style=\"width:100%\"></span></div><span class=\"val\"><strong>6 期</strong></span></div>\n    </div>\n    <div class=\"m-item\">\n      <div class=\"m-head\"><span class=\"m-name\">总播放</span><span class=\"m-change\">+31%</span></div>\n      <div class=\"barline\"><span class=\"tag\">上月</span><div class=\"track\"><span class=\"fill prev\" style=\"width:66.67%\"></span></div><span class=\"val\">4,800</span></div>\n      <div class=\"barline\"><span class=\"tag\">本月</span><div class=\"track\"><span class=\"fill now\" style=\"width:87.50%\"></span></div><span class=\"val\"><strong>6,300</strong></span></div>\n    </div>\n    <div class=\"m-item\">\n      <div class=\"m-head\"><span class=\"m-name\">总完播</span><span class=\"m-change\">+15%</span></div>\n      <div class=\"barline\"><span class=\"tag\">上月</span><div class=\"track\"><span class=\"fill prev\" style=\"width:66.67%\"></span></div><span class=\"val\">1,920</span></div>\n      <div class=\"barline\"><span class=\"tag\">本月</span><div class=\"track\"><span class=\"fill now\" style=\"width:76.56%\"></span></div><span class=\"val\"><strong>2,205</strong></span></div>\n    </div>\n    <div class=\"m-item\">\n      <div class=\"m-head\"><span class=\"m-name\">新增关注</span><span class=\"m-change\" data-tone=\"danger\">−12.5%</span></div>\n      <div class=\"barline\"><span class=\"tag\">上月</span><div class=\"track\"><span class=\"fill prev\" style=\"width:66.67%\"></span></div><span class=\"val\">96</span></div>\n      <div class=\"barline\"><span class=\"tag\">本月</span><div class=\"track\"><span class=\"fill now\" style=\"width:58.33%\"></span></div><span class=\"val\"><strong>84</strong></span></div>\n    </div>\n  </div>\n\n  <table class=\"per\">\n    <thead>\n      <tr><th>摊到每期</th><th>上月</th><th>本月</th><th>变化</th></tr>\n    </thead>\n    <tbody>\n      <tr><td>每期播放</td><td>1,200</td><td>1,050</td><td data-tone=\"danger\">−12.5%</td></tr>\n      <tr><td>每期完播</td><td>480</td><td>367.5</td><td data-tone=\"danger\">−23.4%</td></tr>\n      <tr><td>每期新增关注</td><td>24</td><td>14</td><td data-tone=\"danger\">−41.7%</td></tr>\n      <tr><td>完播率</td><td>40.0%</td><td>35.0%</td><td data-tone=\"danger\">−5.0 个百分点</td></tr>\n      <tr><td>播放 → 关注</td><td>2.00%</td><td>1.33%</td><td data-tone=\"danger\">−33.3%</td></tr>\n    </tbody>\n  </table>\n\n  <div class=\"bench\">\n    <div class=\"bench-label\">按上月每期平均水平推算，6 期原本对应</div>\n    <div><strong>7,200</strong> 播放 · <strong>2,880</strong> 完播 · <strong>144</strong> 关注；实际分别少 <strong>900</strong>、<strong>675</strong>、<strong>60</strong>。</div>\n  </div>\n</div>\n```\n\n摊到每期看，播放、完播、新增关注全都在下降，连完播率和播放转化率也在下降。上月平均 1 期能换来 24 个关注，这个月 1 期只换来 14 个；要换来同样多的关注，需要的期数多了约 71%。所以“更累、还不如以前”不是错觉：如果每期投入差不多，这就是用多 50% 的工作量换来更低的单位回报。“多发有用”只对总播放成立，对新增关注和单位产出并不成立。\n\n不过，两个月的汇总还不能证明“多发一定变差”：这个月新发的节目可能还在继续增长，也可能是第 5、6 期的选题偏弱、宣发不足，或者平台流量波动。更稳妥的是：\n\n- 先把 10 期的逐期数据按同一时间窗口列出来。若只有新增的两期弱，问题是那两期，不是“每月 6 期”本身；若 6 期普遍低于上月，才更像多发把质量和宣发摊薄了。\n- 下个月别直接固定为 6 期，先用 4 或 5 期做对照；重点看每期新增关注、完播率和总投入工时，而不只看总播放。\n- 如果确实想保持 6 期，就得同时降低单期成本，比如缩短时长、换成更轻量的形式，或者补上宣发和分工，否则播放量涨得有限，人会更累。"
+ ],
+ "steps": [
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  }
+ ],
+ "usage": [
+  {
+   "inputTokens": 3038,
+   "outputTokens": 16140,
+   "cacheReadTokens": 9856,
+   "cacheWriteTokens": 0,
+   "totalTokens": 29034
+  }
+ ],
+ "totals": {
+  "inputTokens": 3038,
+  "outputTokens": 16140,
+  "cacheReadTokens": 9856,
+  "cacheWriteTokens": 0,
+  "totalTokens": 29034,
+  "reasoningTokens": null
+ },
+ "tools": []
+}

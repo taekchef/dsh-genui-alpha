@@ -1,0 +1,11 @@
+<dl class="overview">
+  <div><dt>集合时间</dt><dd>周六 <strong class="metric">9:30</strong></dd></div>
+  <div><dt>集合地点</dt><dd>地铁站 <strong>B 口</strong></dd></div>
+  <div><dt>要带的东西</dt><dd><strong>两块电池</strong></dd></div>
+</dl>
+<p class="dim">下面这几件事已经不用你操心了：</p>
+<ul>
+  <li><s>带相机</s>：阿宁已经借好了，他让你别背。</li>
+  <li><s>9:00 去仓库</s>：那是有车的人去的；你没车，所以仍按 9:30 集合。</li>
+  <li><s>今晚交名单</s>：班长已经替全班交了。</li>
+</ul>

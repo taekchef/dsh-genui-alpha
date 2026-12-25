@@ -1,0 +1,64 @@
+<style>
+  .plan{display:grid;gap:12px;max-width:680px}
+  .plan .panel{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .plan .head{gap:6px 12px;align-items:baseline;justify-content:space-between}
+  .plan .head strong{font-size:15px}
+  .plan .bars{display:grid;gap:8px;margin:14px 0 10px}
+  .plan .brow{display:grid;grid-template-columns:64px minmax(0,1fr) 58px;gap:10px;align-items:center;font-size:13px}
+  .plan .blabel{color:var(--muted)}
+  .plan .bval{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  .plan .btrack{height:22px;border-radius:6px;background:var(--line);position:relative;overflow:hidden}
+  .plan .bfill,.plan .bover{position:absolute;top:0;bottom:0}
+  .plan .bfill{border-radius:6px}
+  .plan .bover{background:#d64545}
+  .plan .callout{font-size:13px;line-height:1.55;padding:8px 10px;border-radius:8px;border-left:3px solid currentColor;background:color-mix(in srgb,currentColor 9%,transparent)}
+  .plan .chain{display:flex;align-items:center;gap:12px;margin:12px 0 10px}
+  .plan .stop{flex:none}
+  .plan .stop small{display:block;color:var(--muted);font-size:12px;margin-bottom:1px}
+  .plan .stop b{font-size:19px;font-variant-numeric:tabular-nums}
+  .plan .gap{flex:1;min-width:70px;text-align:center;color:var(--muted);font-size:12px}
+  .plan .gap i{display:block;height:2px;margin-top:4px;background:var(--line);position:relative}
+  .plan .gap i::after{content:"";position:absolute;right:-1px;top:-3px;border-left:6px solid var(--muted);border-top:4px solid transparent;border-bottom:4px solid transparent}
+</style>
+
+<div class="plan">
+  <section class="panel">
+    <div class="row head">
+      <div><span class="badge" data-tone="danger">不可行</span> <strong>周三 · 你更喜欢的老师</strong></div>
+      <span class="dim">15:05 东区下课 → 15:20 西区上课</span>
+    </div>
+    <div class="bars" aria-label="周三课间空档与通勤时间对比">
+      <div class="brow">
+        <span class="blabel">课间空档</span>
+        <div class="btrack"><span class="bfill" style="width:60%;background:var(--accent)"></span></div>
+        <span class="bval">15 分钟</span>
+      </div>
+      <div class="brow">
+        <span class="blabel">跨区通勤</span>
+        <div class="btrack">
+          <span class="bfill" style="width:100%;background:#d89000"></span>
+          <span class="bover" style="left:60%;width:40%"></span>
+        </div>
+        <span class="bval">25 分钟</span>
+      </div>
+    </div>
+    <div class="callout" data-tone="danger">
+      15:05 下课立刻出发，最早 <strong>15:30</strong> 到西区；摄影课已经上了 <strong>10 分钟</strong>。红色那一段就是来不及的时间。
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="row head">
+      <div><span class="badge" data-tone="success">可行</span> <strong>周一 · 另一个班</strong></div>
+      <span class="dim">东区，同一栋楼</span>
+    </div>
+    <div class="chain" aria-label="周一两节课的时间衔接">
+      <div class="stop"><small>必修下课</small><b>10:35</b></div>
+      <div class="gap">同楼换教室<span></span><i></i></div>
+      <div class="stop"><small>摄影上课</small><b>10:45</b></div>
+    </div>
+    <div class="callout" data-tone="success">
+      中间有 10 分钟，不用跨区；按你说的“同一栋楼”，正常换教室来得及。
+    </div>
+  </section>
+</div>

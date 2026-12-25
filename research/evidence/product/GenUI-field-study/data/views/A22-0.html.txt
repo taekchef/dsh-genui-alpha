@@ -1,0 +1,46 @@
+<style>
+.cmp{display:grid;gap:12px;margin-top:4px}
+.day{border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;background:var(--paper)}
+.head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.head strong{font-size:15px}
+.sub{font-size:13px;margin:2px 0 10px}
+.gline{display:grid;grid-template-columns:36px 1fr 76px;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+.lab{color:var(--muted)}
+.val{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.track{position:relative;height:14px;border-radius:4px;background:var(--soft)}
+.track .fill{position:absolute;top:0;height:100%;border-radius:4px}
+.track .fill:first-child{left:0}
+.track .empty{position:absolute;left:8px;top:0;line-height:14px;font-size:11px;color:var(--muted);white-space:nowrap}
+.marker{position:absolute;top:-3px;bottom:-3px;width:0;border-left:2px solid var(--ink);opacity:.45}
+.verdict{margin-top:9px;font-size:13px;font-weight:600;color:var(--tone)}
+.cap{font-size:12px}
+</style>
+<div class="cmp">
+  <div class="day" data-tone="danger">
+    <div class="head"><strong>周三班 · 西区</strong><span class="badge" data-tone="danger">时间冲突</span></div>
+    <div class="sub dim">你更喜欢的老师 ｜ 必修 13:30–15:05 → 摄影 15:20–16:55</div>
+    <div class="gline"><span class="lab">空档</span>
+      <div class="track"><span class="fill" style="width:60%" data-tone="info"></span></div>
+      <span class="val">15 分钟</span></div>
+    <div class="gline"><span class="lab">车程</span>
+      <div class="track">
+        <span class="fill" style="width:60%" data-tone="warning"></span>
+        <span class="fill" style="left:60%;width:40%;border-radius:0 4px 4px 0" data-tone="danger"></span>
+        <span class="marker" style="left:60%"></span>
+      </div>
+      <span class="val">25 分钟</span></div>
+    <div class="verdict">✗ 超出 10 分钟：最快 15:30 到西区，摄影课已开始 10 分钟</div>
+  </div>
+  <div class="day" data-tone="success">
+    <div class="head"><strong>周一班 · 东区同一栋楼</strong><span class="badge" data-tone="success">可行</span></div>
+    <div class="sub dim">必修 9:00–10:35 → 摄影 10:45–12:20</div>
+    <div class="gline"><span class="lab">空档</span>
+      <div class="track"><span class="fill" style="width:40%" data-tone="info"></span></div>
+      <span class="val">10 分钟</span></div>
+    <div class="gline"><span class="lab">车程</span>
+      <div class="track"><span class="empty">同楼，不用坐车</span></div>
+      <span class="val">0 分钟</span></div>
+    <div class="verdict">✓ 10 分钟同楼换教室足够，两节都能赶上</div>
+  </div>
+  <div class="cap dim">两个条形用同一把尺：满格 = 25 分钟。周三那行后半段红色就是“追不回来”的 10 分钟。</div>
+</div>

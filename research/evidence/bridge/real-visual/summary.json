@@ -1,0 +1,108 @@
+[
+  {
+    "tag": "scatter-create",
+    "model": "deepseek-flash",
+    "context": null,
+    "answer": "see scatter-create.out.json",
+    "requestSHA256": "bba2bb397b11f29a3cb9ef2c7f6ad1bccc8d891ae77e2951abd1d76b603cf652",
+    "elapsedMs": 7366
+  },
+  {
+    "tag": "scatter-ask0",
+    "model": "deepseek-flash",
+    "context": {
+      "title": "推理方案散点图与双方案对比",
+      "state": {
+        "selected": [
+          "B",
+          "C"
+        ],
+        "note": "周四复核 7042"
+      }
+    },
+    "answer": "选 **B**。\n\n原因：C 虽然准确率最高（95.5%），但单次时延 65ms，超过 50ms 的上线要求，不达标；B 时延 43ms 达标，准确率 93.7%，是所有达标方案里最高的。按“时延不超 50ms、达标后优先准确率”的规则，B 是唯一最优解。\n\n（F 49ms/94.3% 也达标且准确率略高于 B，但时延已贴近上限，余量只有 1ms；如果线上有抖动风险，B 的 7ms 余量更稳。若追求准确率且能接受贴线，F 可作为备选。）",
+    "requestSHA256": "bb895ce5c4437151e9dffbb1ff32dd6d3eefd74832e25fb89c85ec9cdd83a9bf",
+    "elapsedMs": 1106
+  },
+  {
+    "tag": "scatter-ask1",
+    "model": "deepseek-flash",
+    "context": {
+      "title": "推理方案散点图与双方案对比",
+      "state": {
+        "selected": [
+          "A",
+          "E"
+        ],
+        "note": "周四复核 7042"
+      }
+    },
+    "answer": "你选的是 A 和 E，两个都达标（≤50ms），按“达标后优先准确率”的规则，**选 E**。\n\n- **E**：35ms，91.8%\n- **A**：31ms，90.3%\n\nE 比 A 慢 4ms，但准确率高 1.5 个百分点；两者都远低于 50ms 上限，时延余量都够，所以准确率优先时 E 更优。\n\n补充：如果只看达标方案，准确率排序是 F(94.3%) > B(93.7%) > E(91.8%) > A(90.3%) > D(87.0%)，F 才是全局最优。你选 A/E 可能是想留更多时延余量；若余量不是硬约束，建议把 F 也纳入比较。",
+    "requestSHA256": "c46355bab098e84d218b3eb49a38d56fad52ffd59d0cd743886a0006e80958a5",
+    "elapsedMs": 1709
+  },
+  {
+    "tag": "scatter-ask2",
+    "model": "deepseek-flash",
+    "context": null,
+    "answer": "选 **F**（49ms，94.3%）。\n\n理由：\n- 上线硬约束是时延 ≤ 50ms，达标方案有 A、B、D、E、F；C（65ms）直接出局。\n- 达标后按准确率排序：**F 94.3% > B 93.7% > E 91.8% > A 90.3% > D 87.0%**。\n- F 的时延 49ms 虽贴近上限，但仍在约束内，且准确率是达标方案中最高的，符合“达标后优先准确率”的规则。\n\n补充：如果对时延余量有额外要求（比如要留缓冲防抖动），B（43ms，93.7%）是更稳的备选，只牺牲 0.6 个百分点准确率换 6ms 余量。",
+    "requestSHA256": "fd3aab66bf97310619dd287b5899bb4232a07c7c42ab1a13164706f4c774ac1b",
+    "elapsedMs": 1107
+  },
+  {
+    "tag": "budget-create",
+    "model": "deepseek-flash",
+    "context": null,
+    "answer": "see budget-create.out.json",
+    "requestSHA256": "ad4e081eb1fd01ee3f1bae1ccc336944807cc71838cf488e23fb35524bae3ca9",
+    "elapsedMs": 7665
+  },
+  {
+    "tag": "budget-ask0",
+    "model": "deepseek-flash",
+    "context": null,
+    "answer": "按你现在的安排（4 人、普通票 ¥85、包车 ¥180）：\n\n- 门票：4 × 85 = ¥340\n- 总花费：340 + 180 = ¥520\n- 余额：960 − 520 = **¥440**\n- 4 杯饮料：4 × 28 = ¥112\n\n**够买，买完还剩 ¥328。**（440 − 112 = 328）",
+    "requestSHA256": "a601a27ffff651afcbf83ec8657024cd1968a28e520b6ea551a5eafada46f4ba",
+    "elapsedMs": 918
+  },
+  {
+    "tag": "budget-ask1",
+    "model": "deepseek-flash",
+    "context": {
+      "title": "周末看展预算计算器",
+      "state": {
+        "budget": 960,
+        "people": 5,
+        "ticketPrice": 85,
+        "busFee": 210,
+        "ticketCost": 425,
+        "totalCost": 635,
+        "balance": 325,
+        "note": "现场取票 3157"
+      }
+    },
+    "answer": "按你现在的安排：5 人 × 85 元 = 425 元，包车 210 元，总花费 635 元，余额 325 元。\n\n5 杯饮料共 5 × 28 = 140 元，325 − 140 = **185 元**，所以**够买，还剩 185 元**。",
+    "requestSHA256": "b5ade3197c70e5213e82cfff14f6575b781a494023b806c85b7c5222c613dfc6",
+    "elapsedMs": 702
+  },
+  {
+    "tag": "budget-ask2",
+    "model": "deepseek-flash",
+    "context": {
+      "title": "周末看展预算计算器",
+      "state": {
+        "budget": 960,
+        "people": 5,
+        "ticketPrice": 145,
+        "busFee": 210,
+        "ticketCost": 725,
+        "totalCost": 935,
+        "balance": 25,
+        "note": "现场取票 3157"
+      }
+    },
+    "answer": "不够。按你现在的安排：5 人 × 145 元 = 725 元，包车 210 元，总花费 935 元，余额只剩 25 元。\n\n5 杯饮料需要 5 × 28 = 140 元，还差 **115 元**。",
+    "requestSHA256": "3aec9e49de85b41fe565bf9998b4c7412faf02a8706962f4249cc3b39533cd9c",
+    "elapsedMs": 1051
+  }
+]

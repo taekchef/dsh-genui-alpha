@@ -1,0 +1,39 @@
+{
+ "id": "22",
+ "v": "C",
+ "legacy": false,
+ "allSkills": 40,
+ "others": "b9844f09dd0824c98345f73b0681f75b06582708e11b835655ee45824b45c210",
+ "sec": 73.393,
+ "reason": "completed",
+ "asked": true,
+ "guide": true,
+ "guideSha": "4dbeb3c50c418de6b83ea603660b478e742b9741f4334c918db1f679a0da9cf8",
+ "answers": [
+  "```dsh-ui\n<style>\n  .plan { display: grid; gap: 20px; font-size: 13px; line-height: 1.45; }\n  .day { display: grid; gap: 5px; }\n  .day-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }\n  .day-head strong { font-size: 13.5px; }\n  .day-head .who { color: var(--muted); font-size: 12px; }\n  .plan .badge { font-size: 11px; font-weight: 650; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }\n  .track { position: relative; height: 50px; border-radius: 8px; background: rgba(127,127,127,.08); }\n  .hour { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(127,127,127,.18); }\n  .blk { position: absolute; top: 5px; bottom: 5px; border-radius: 6px; box-sizing: border-box; padding: 0 8px; display: flex; align-items: center; overflow: hidden; z-index: 1; }\n  .blk .txt { display: flex; flex-direction: column; justify-content: center; width: 100%; min-width: 0; }\n  .blk b { font-size: 12px; font-weight: 650; white-space: nowrap; }\n  .blk small { font-size: 10.5px; color: var(--muted); white-space: nowrap; }\n  .req { background: rgba(99,102,241,.14); border: 1px solid rgba(99,102,241,.3); border-left: 3px solid rgba(99,102,241,.75); }\n  .photo { background: rgba(16,185,129,.14); border: 1px solid rgba(16,185,129,.35); border-left: 3px solid rgba(16,185,129,.75); }\n  .late { position: absolute; top: 5px; bottom: 5px; border-radius: 6px 0 0 6px; background: repeating-linear-gradient(135deg, rgba(239,68,68,.42) 0 3px, rgba(239,68,68,.10) 3px 6px); border: 1px solid rgba(239,68,68,.5); border-right: 0; box-sizing: border-box; z-index: 2; }\n  .transfer { position: relative; height: 24px; margin-top: 2px; }\n  .tcap { position: absolute; top: 0; left: 0; text-align: right; padding-right: 6px; box-sizing: border-box; font-size: 10.5px; line-height: 22px; color: var(--muted); white-space: nowrap; overflow: hidden; }\n  .travel { position: absolute; top: 4px; height: 14px; border-radius: 7px; background: repeating-linear-gradient(45deg, rgba(245,158,11,.55) 0 4px, rgba(245,158,11,.18) 4px 8px); border: 1px solid rgba(245,158,11,.55); box-sizing: border-box; z-index: 1; }\n  .over { position: absolute; top: 4px; height: 14px; border-radius: 0 7px 7px 0; background: repeating-linear-gradient(135deg, rgba(239,68,68,.42) 0 3px, rgba(239,68,68,.10) 3px 6px); border: 1px solid rgba(239,68,68,.5); border-left: 0; box-sizing: border-box; z-index: 2; }\n  .arrive { position: absolute; top: 0; bottom: 0; border-left: 1px dashed rgba(239,68,68,.75); z-index: 3; }\n  .axis { position: relative; height: 15px; font-size: 10.5px; color: var(--muted); }\n  .axis span { position: absolute; top: 0; white-space: nowrap; }\n  .note { margin: 2px 0 0; font-size: 12px; line-height: 1.5; }\n</style>\n\n<div class=\"plan\">\n  <section class=\"day\">\n    <div class=\"day-head\">\n      <strong>周三</strong><span class=\"who\">你偏好的摄影班</span>\n      <span class=\"badge tint\" data-tone=\"danger\">赶不上 · 迟到 10 分钟</span>\n    </div>\n    <div class=\"track\">\n      <i class=\"hour\" style=\"left:25%\"></i>\n      <i class=\"hour\" style=\"left:50%\"></i>\n      <i class=\"hour\" style=\"left:75%\"></i>\n      <div class=\"blk req\" style=\"left:12.5%;width:39.583%\">\n        <div class=\"txt\"><b>必修 · 东区</b><small>13:30–15:05</small></div>\n      </div>\n      <div class=\"blk photo\" style=\"left:58.333%;width:39.583%\">\n        <div class=\"txt\" style=\"padding-left:11%\"><b>摄影 · 西区</b><small>15:20–16:55</small></div>\n      </div>\n      <i class=\"late\" style=\"left:58.333%;width:4.167%\" title=\"15:20–15:30 迟到 10 分钟\"></i>\n    </div>\n    <div class=\"transfer\">\n      <div class=\"tcap\" style=\"width:52.083%\">坐车 25 分钟 → 15:30 到</div>\n      <i class=\"travel\" style=\"left:52.083%;width:10.417%\"></i>\n      <i class=\"over\" style=\"left:58.333%;width:4.167%\"></i>\n      <i class=\"arrive\" style=\"left:62.5%\"></i>\n    </div>\n    <div class=\"axis\">\n      <span style=\"left:0\">13:00</span>\n      <span style=\"left:25%;transform:translateX(-50%)\">14:00</span>\n      <span style=\"left:50%;transform:translateX(-50%)\">15:00</span>\n      <span style=\"left:75%;transform:translateX(-50%)\">16:00</span>\n      <span style=\"right:0\">17:00</span>\n    </div>\n    <p class=\"note\">课间只有 15 分钟，比 25 分钟车程少 10 分钟；红色斜纹就是被迟到占掉的时间。</p>\n  </section>\n\n  <section class=\"day\">\n    <div class=\"day-head\">\n      <strong>周一</strong><span class=\"who\">备选摄影班</span>\n      <span class=\"badge tint\" data-tone=\"success\">可行 · 来得及</span>\n    </div>\n    <div class=\"track\">\n      <i class=\"hour\" style=\"left:28.571%\"></i>\n      <i class=\"hour\" style=\"left:57.143%\"></i>\n      <i class=\"hour\" style=\"left:85.714%\"></i>\n      <div class=\"blk req\" style=\"left:0;width:45.238%\">\n        <div class=\"txt\"><b>必修 · 东区</b><small>9:00–10:35</small></div>\n      </div>\n      <div class=\"blk photo\" style=\"left:50%;width:45.238%\">\n        <div class=\"txt\"><b>摄影 · 东区</b><small>10:45–12:20 · 同楼</small></div>\n      </div>\n    </div>\n    <div class=\"axis\">\n      <span style=\"left:0\">9:00</span>\n      <span style=\"left:28.571%;transform:translateX(-50%)\">10:00</span>\n      <span style=\"left:57.143%;transform:translateX(-50%)\">11:00</span>\n      <span style=\"left:85.714%;transform:translateX(-50%)\">12:00</span>\n    </div>\n    <p class=\"note\">课间 10 分钟，两门都在东区同一栋楼，不用赶车。</p>\n  </section>\n</div>\n```\n\n按正常上下课安排，周三这位老师不能选：两门课之间只有 15 分钟，比 25 分钟车程少 10 分钟，最早 15:30 才能到西区，会迟到 10 分钟。想上摄影，就选周一 10:45 东区班，课间 10 分钟，又在同一栋楼，来得及。\n\n唯一的办法是每周三提前 10 分钟离开必修（14:55 出发，15:20 准点到），但这要看必修课考勤允不允许；而且 25 分钟只是车程，没算等车和步行。不想冒这个险的话，建议选周一班。"
+ ],
+ "steps": [
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  }
+ ],
+ "usage": [
+  {
+   "inputTokens": 3351,
+   "outputTokens": 24255,
+   "cacheReadTokens": 9600,
+   "cacheWriteTokens": 0,
+   "totalTokens": 37206
+  }
+ ],
+ "totals": {
+  "inputTokens": 3351,
+  "outputTokens": 24255,
+  "cacheReadTokens": 9600,
+  "cacheWriteTokens": 0,
+  "totalTokens": 37206,
+  "reasoningTokens": null
+ },
+ "tools": []
+}

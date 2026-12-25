@@ -1,0 +1,68 @@
+{
+  "id": "01",
+  "v": "A",
+  "legacy": false,
+  "allSkills": 40,
+  "others": "b9844f09dd0824c98345f73b0681f75b06582708e11b835655ee45824b45c210",
+  "sec": 10.704,
+  "reason": "completed",
+  "asked": true,
+  "guide": true,
+  "guideSha": "bac239ea687fb68a38a162aef77e5880dd27e0ff17331dd250110660d3813b92",
+  "sysLength": 8573,
+  "guideCount": 1,
+  "answers": [
+    "你不想去，就别硬撑；但上次已经临时取消过，这次想少伤感情，最好同时做到两件事：**把真实原因说清楚**，以及**立刻给出一个具体的新安排**，让她知道你不是在敷衍她。\n\n可以先发这条：\n\n> 刚加完班，实在累得不行，今晚去了怕也是没精神，还扫你兴。上次也是我取消的，这次不想又让你白等。周六（或下周三）晚上我请你吃［你们之前提过的那家］，我来订位，这次我肯定到。你今晚要是还想逛，别等我，玩得开心点。\n\n这样说的好处：\n\n- 原因真实，不编“临时有事”，她不会觉得被敷衍。\n- “改天”换成具体哪天、你订位，她会觉得你是认真在补。\n- 不要求她今晚也取消，也不要求她必须接受改期，给她留了选择。\n\n如果其实还想勉强自己去，就换个方向，把丑话说在前面：\n\n> 我大概八点到！不过今天加班有点狠，可能逛一会儿就得回，提前跟你说一声，免得你嫌我扫兴。\n\n如果感觉她今晚其实也累，可以顺势把两边都解放：\n\n> 要不咱俩今晚都别硬撑了？各自回家躺着，周末补上，我请。\n\n发之前注意两点：别拖到最后一刻才说（她还在等具体时间）；别只发一句“去不了了”，否则她会觉得你连解释都懒得解释。"
+  ],
+  "steps": [
+    {
+      "keys": [
+        "provider",
+        "model"
+      ],
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "types": [
+        "reasoning",
+        "text"
+      ]
+    }
+  ],
+  "usage": [
+    {
+      "inputTokens": 3251,
+      "outputTokens": 1692,
+      "cacheReadTokens": 9984,
+      "cacheWriteTokens": 0,
+      "totalTokens": 14927
+    }
+  ],
+  "totals": {
+    "inputTokens": 3251,
+    "outputTokens": 1692,
+    "cacheReadTokens": 9984,
+    "cacheWriteTokens": 0,
+    "totalTokens": 14927,
+    "reasoningTokens": null
+  },
+  "tools": [],
+  "noncommits": 0,
+  "types": [
+    "permission/preset",
+    "sandbox/mode",
+    "approval/policy",
+    "agent/inbox/spliced",
+    "turn/start",
+    "step/start",
+    "system/message",
+    "user/message",
+    "request/header",
+    "request/context",
+    "session/title",
+    "session/title-llm-request",
+    "session-log-deepseek/delivery-accepted",
+    "assistant/message",
+    "step/end",
+    "turn/end"
+  ]
+}

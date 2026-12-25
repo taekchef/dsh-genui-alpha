@@ -1,0 +1,39 @@
+{
+ "id": "11",
+ "v": "B",
+ "legacy": false,
+ "allSkills": 40,
+ "others": "b9844f09dd0824c98345f73b0681f75b06582708e11b835655ee45824b45c210",
+ "sec": 23.719,
+ "reason": "completed",
+ "asked": true,
+ "guide": true,
+ "guideSha": "a8d818cafc608f112ebca6bad705d61464c4863c7790301dda2921f95fd6dd6e",
+ "answers": [
+  "```dsh-ui\n<style>\n  .flow { display:flex; flex-wrap:wrap; align-items:center; gap:6px 2px; margin:10px 0 12px; }\n  .step { display:inline-flex; align-items:baseline; gap:6px; padding:6px 9px; border:1px solid var(--line); border-radius:9px; background:transparent; white-space:nowrap; font-variant-numeric:tabular-nums; }\n  .step b { font-size:14px; }\n  .leg { font-size:12px; color:var(--muted); padding:0 3px; white-space:nowrap; }\n</style>\n\n<p style=\"margin:0 0 2px\"><strong style=\"font-size:16px\">来得及，自己去拿就行</strong> <span class=\"badge\" data-tone=\"success\">不用麻烦朋友</span></p>\n\n<div class=\"flow\" role=\"group\" aria-label=\"行程时间线\">\n  <span class=\"step\"><b>17:40</b> 下班</span>\n  <span class=\"leg\">25 分 →</span>\n  <span class=\"step\"><b>18:05</b> 到蛋糕店</span>\n  <span class=\"leg\">10 分 →</span>\n  <span class=\"step\"><b>18:15</b> 取完离开</span>\n  <span class=\"leg\">35 分 →</span>\n  <span class=\"step\"><b>18:50</b> 到餐厅</span>\n</div>\n\n<div class=\"grid\" style=\"--min:180px;--gap:10px\">\n  <div class=\"paper\">\n    <div class=\"dim\" style=\"font-size:12px\">蛋糕店 18:30 关门</div>\n    <div><strong class=\"metric\">15</strong><span class=\"dim\"> 分钟余量</span></div>\n    <div class=\"dim\" style=\"font-size:12px\">18:15 就取完，不用卡点</div>\n  </div>\n  <div class=\"paper\">\n    <div class=\"dim\" style=\"font-size:12px\">餐厅保留到 19:10</div>\n    <div><strong class=\"metric\">20</strong><span class=\"dim\"> 分钟余量</span></div>\n    <div class=\"dim\" style=\"font-size:12px\">18:50 到，比 19:00 预约还早 10 分钟</div>\n  </div>\n</div>\n\n<p class=\"dim\" style=\"font-size:12px;margin:10px 0 0\">按准点下班、路上不堵、取蛋糕不排队算。理论上最晚 17:55 离开公司（18:30 正好取完），但已经踩线；如果可能晚 10 分钟以上，再让朋友帮忙更稳妥。</p>\n```"
+ ],
+ "steps": [
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  }
+ ],
+ "usage": [
+  {
+   "inputTokens": 3279,
+   "outputTokens": 7141,
+   "cacheReadTokens": 9600,
+   "cacheWriteTokens": 0,
+   "totalTokens": 20020
+  }
+ ],
+ "totals": {
+  "inputTokens": 3279,
+  "outputTokens": 7141,
+  "cacheReadTokens": 9600,
+  "cacheWriteTokens": 0,
+  "totalTokens": 20020,
+  "reasoningTokens": null
+ },
+ "tools": []
+}

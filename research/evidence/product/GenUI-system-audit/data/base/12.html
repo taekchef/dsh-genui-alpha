@@ -1,0 +1,25 @@
+<style>
+.tl{display:grid;grid-template-columns:auto 1fr;column-gap:14px}
+.tl .when{color:var(--muted);font-size:.85em;padding:9px 0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tl .what{position:relative;padding:9px 0 9px 16px;border-left:2px solid var(--line)}
+.tl .what::before{content:"";position:absolute;left:-6px;top:14px;width:10px;height:10px;border-radius:50%;background:var(--line)}
+.tl .what.over{border-left-color:var(--tone)}
+.tl .what.over::before{background:var(--tone)}
+.tl .what.now::before{background:var(--accent);outline:3px solid var(--tint)}
+</style>
+<div class="tl">
+  <div class="when">周五 12:00</div>
+  <div class="what over"><strong>货梯名单截止</strong> <span class="badge" data-tone="danger">已过期</span><div class="dim">没进名单，周六货梯就约不上</div></div>
+  <div class="when">周五 13:33</div>
+  <div class="what now"><strong>现在</strong><div class="dim">先打物业，争取补交</div></div>
+  <div class="when">周五 今晚前</div>
+  <div class="what"><strong>旧房宽带停</strong><div class="dim">周一开视频会要用网</div></div>
+  <div class="when">周六 09:00 前</div>
+  <div class="what"><strong>猫送到姐姐家</strong><div class="dim">她 9 点出门，最好今晚就送</div></div>
+  <div class="when">周六 10:00</div>
+  <div class="what"><strong>搬家公司到</strong><div class="dim">货梯有没有着落，今晚前必须明确</div></div>
+  <div class="when">周一</div>
+  <div class="what"><strong>在家开视频会</strong><div class="dim">新房宽带最早周二，要备热点或换地方</div></div>
+  <div class="when">周二</div>
+  <div class="what"><strong>新房装宽带（最早）</strong></div>
+</div>

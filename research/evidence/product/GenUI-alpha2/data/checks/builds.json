@@ -1,0 +1,67 @@
+{
+  "tested": {
+    "A": {
+      "v": "A",
+      "version": "2.0.0-alpha.1",
+      "guide": "c2b78e860baca44f7dd2aae0875a68d8d5ef6bfadb8c7262f80df8f139001e16",
+      "client": "1eff714ac0fc6b11f8ca55442b4f6227ea9422400e11790564b3b8f987cdc715",
+      "server": "31ba15f282729a182fb59271dd4e3aab19547767be562f905d614f335ce86181",
+      "style": "417f8b8bf2dd79bae1ff1e620932efd33e7c9e1b09e32cbcd030cd9ba3ad8760"
+    },
+    "N": {
+      "v": "N",
+      "version": "2.0.0-alpha.2",
+      "guide": "92dd5f446e955a12096ad889fc66d5a449923a4426115a56a5089edeca54787e",
+      "client": "cbb99d56bfc9d21cd8e33e98f22f00bf7fd75d8e52ea4821c02870ff5e91120d",
+      "server": "91cc83fc9fd42d04f451e1c3c58a0a132625c0008a02362328ce7c3a40c3af60",
+      "style": "bc89447eb0a005e690bd227ab8758cdbbfb7a2f60a79ff37a1a5f1b68ea82f2f"
+    },
+    "R": {
+      "v": "R",
+      "version": "2.0.0-alpha.2",
+      "guide": "92dd5f446e955a12096ad889fc66d5a449923a4426115a56a5089edeca54787e",
+      "client": "cbb99d56bfc9d21cd8e33e98f22f00bf7fd75d8e52ea4821c02870ff5e91120d",
+      "server": "91cc83fc9fd42d04f451e1c3c58a0a132625c0008a02362328ce7c3a40c3af60",
+      "style": "bc89447eb0a005e690bd227ab8758cdbbfb7a2f60a79ff37a1a5f1b68ea82f2f"
+    },
+    "X": {
+      "v": "X",
+      "version": "2.0.0-alpha.2",
+      "guide": "c78708e47daf11802ca8a8ab59383993dece7174d8cb07c1c11c83891e684ee2",
+      "client": "cbb99d56bfc9d21cd8e33e98f22f00bf7fd75d8e52ea4821c02870ff5e91120d",
+      "server": "ff7fd029c6c83a27de2eb6ff549e858f936b2131f80f6c172a42450c4bdff1e5",
+      "style": "bc89447eb0a005e690bd227ab8758cdbbfb7a2f60a79ff37a1a5f1b68ea82f2f"
+    },
+    "Y": {
+      "v": "Y",
+      "version": "2.0.0-alpha.2",
+      "guide": "c78708e47daf11802ca8a8ab59383993dece7174d8cb07c1c11c83891e684ee2",
+      "client": "cbb99d56bfc9d21cd8e33e98f22f00bf7fd75d8e52ea4821c02870ff5e91120d",
+      "server": "ff7fd029c6c83a27de2eb6ff549e858f936b2131f80f6c172a42450c4bdff1e5",
+      "style": "bc89447eb0a005e690bd227ab8758cdbbfb7a2f60a79ff37a1a5f1b68ea82f2f"
+    },
+    "P": {
+      "v": "P",
+      "version": "2.0.0-alpha.2",
+      "guide": "bac239ea687fb68a38a162aef77e5880dd27e0ff17331dd250110660d3813b92",
+      "client": "cbb99d56bfc9d21cd8e33e98f22f00bf7fd75d8e52ea4821c02870ff5e91120d",
+      "server": "bd9d68d6dd8a6b33d6d5c03915a598a621b677a181f1e524118008d13f68db2f",
+      "style": "bc89447eb0a005e690bd227ab8758cdbbfb7a2f60a79ff37a1a5f1b68ea82f2f"
+    },
+    "Q": {
+      "v": "Q",
+      "version": "2.0.0-alpha.2",
+      "guide": "bac239ea687fb68a38a162aef77e5880dd27e0ff17331dd250110660d3813b92",
+      "client": "cbb99d56bfc9d21cd8e33e98f22f00bf7fd75d8e52ea4821c02870ff5e91120d",
+      "server": "bd9d68d6dd8a6b33d6d5c03915a598a621b677a181f1e524118008d13f68db2f",
+      "style": "bc89447eb0a005e690bd227ab8758cdbbfb7a2f60a79ff37a1a5f1b68ea82f2f"
+    }
+  },
+  "shipped": {
+    "lib/client.js": "3d2451f190c380ea30eaa7687b05b6ace5c187e5be62ab6a7aaf085604a239bf",
+    "lib/index.js": "bd9d68d6dd8a6b33d6d5c03915a598a621b677a181f1e524118008d13f68db2f",
+    "src/client/theme.css": "a9d99cdca8a882e2cbf79918153761421d833d9099ef7cc4329a607cb7afd763",
+    "SKILL.md": "ea84a601c5997e259d95ac38573a6a6ba2b782cd2d781bd75c89a281a12d0c0b"
+  },
+  "packageSha256": "fea0b2f405ae388dbeaec673b8b49c3f4b1536f48df8fe12511db5ad0933b8c9"
+}

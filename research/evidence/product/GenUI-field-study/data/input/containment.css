@@ -1,0 +1,4 @@
+/* Limit the minimum content width contributed by a local scroller to a grid or flex container. */
+@layer genui {
+  :where(body *:has(> .scroll)) { min-inline-size: 0; }
+}

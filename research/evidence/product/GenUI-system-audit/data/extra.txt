@@ -1,0 +1,1 @@
+概览用 .overview 并列 <dl><dt>标签</dt><dd>值<small>补充</small></dd></dl>。table.numbers 首列后右对齐。共用刻度用 .scale，--max 默认 100，span 用 --start、--size 表示起点和长度，i 标点，small 注释。

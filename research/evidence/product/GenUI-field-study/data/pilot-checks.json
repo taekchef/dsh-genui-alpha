@@ -1,0 +1,20 @@
+[
+  {
+    "tag": "LA03",
+    "skill": "genui",
+    "source": "user shared skills",
+    "characters": 27450,
+    "sha256": "03ddd3c0d416b0a9bef7630e38d074a66dffee86b889e9c2a7d794dbec345a0f",
+    "toolResultTokens": 11676,
+    "oldFence": true
+  },
+  {
+    "tag": "LB03",
+    "skill": "genui",
+    "source": "user shared skills",
+    "characters": 27450,
+    "sha256": "03ddd3c0d416b0a9bef7630e38d074a66dffee86b889e9c2a7d794dbec345a0f",
+    "toolResultTokens": 11676,
+    "oldFence": true
+  }
+]

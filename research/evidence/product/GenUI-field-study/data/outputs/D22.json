@@ -1,0 +1,39 @@
+{
+ "id": "22",
+ "v": "D",
+ "legacy": false,
+ "allSkills": 40,
+ "others": "b9844f09dd0824c98345f73b0681f75b06582708e11b835655ee45824b45c210",
+ "sec": 23.329,
+ "reason": "completed",
+ "asked": true,
+ "guide": true,
+ "guideSha": "a8d818cafc608f112ebca6bad705d61464c4863c7790301dda2921f95fd6dd6e",
+ "answers": [
+  "按正常上下课时间，**不能选周三这位老师**：两节课之间只有 15 分钟，而从东区到西区需要 25 分钟，会差 10 分钟。\n\n```dsh-ui\n<style>\n  .plan{display:grid;gap:12px;max-width:680px}\n  .plan .panel{border:1px solid var(--line);border-radius:12px;padding:14px 16px}\n  .plan .head{gap:6px 12px;align-items:baseline;justify-content:space-between}\n  .plan .head strong{font-size:15px}\n  .plan .bars{display:grid;gap:8px;margin:14px 0 10px}\n  .plan .brow{display:grid;grid-template-columns:64px minmax(0,1fr) 58px;gap:10px;align-items:center;font-size:13px}\n  .plan .blabel{color:var(--muted)}\n  .plan .bval{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}\n  .plan .btrack{height:22px;border-radius:6px;background:var(--line);position:relative;overflow:hidden}\n  .plan .bfill,.plan .bover{position:absolute;top:0;bottom:0}\n  .plan .bfill{border-radius:6px}\n  .plan .bover{background:#d64545}\n  .plan .callout{font-size:13px;line-height:1.55;padding:8px 10px;border-radius:8px;border-left:3px solid currentColor;background:color-mix(in srgb,currentColor 9%,transparent)}\n  .plan .chain{display:flex;align-items:center;gap:12px;margin:12px 0 10px}\n  .plan .stop{flex:none}\n  .plan .stop small{display:block;color:var(--muted);font-size:12px;margin-bottom:1px}\n  .plan .stop b{font-size:19px;font-variant-numeric:tabular-nums}\n  .plan .gap{flex:1;min-width:70px;text-align:center;color:var(--muted);font-size:12px}\n  .plan .gap i{display:block;height:2px;margin-top:4px;background:var(--line);position:relative}\n  .plan .gap i::after{content:\"\";position:absolute;right:-1px;top:-3px;border-left:6px solid var(--muted);border-top:4px solid transparent;border-bottom:4px solid transparent}\n</style>\n\n<div class=\"plan\">\n  <section class=\"panel\">\n    <div class=\"row head\">\n      <div><span class=\"badge\" data-tone=\"danger\">不可行</span> <strong>周三 · 你更喜欢的老师</strong></div>\n      <span class=\"dim\">15:05 东区下课 → 15:20 西区上课</span>\n    </div>\n    <div class=\"bars\" aria-label=\"周三课间空档与通勤时间对比\">\n      <div class=\"brow\">\n        <span class=\"blabel\">课间空档</span>\n        <div class=\"btrack\"><span class=\"bfill\" style=\"width:60%;background:var(--accent)\"></span></div>\n        <span class=\"bval\">15 分钟</span>\n      </div>\n      <div class=\"brow\">\n        <span class=\"blabel\">跨区通勤</span>\n        <div class=\"btrack\">\n          <span class=\"bfill\" style=\"width:100%;background:#d89000\"></span>\n          <span class=\"bover\" style=\"left:60%;width:40%\"></span>\n        </div>\n        <span class=\"bval\">25 分钟</span>\n      </div>\n    </div>\n    <div class=\"callout\" data-tone=\"danger\">\n      15:05 下课立刻出发，最早 <strong>15:30</strong> 到西区；摄影课已经上了 <strong>10 分钟</strong>。红色那一段就是来不及的时间。\n    </div>\n  </section>\n\n  <section class=\"panel\">\n    <div class=\"row head\">\n      <div><span class=\"badge\" data-tone=\"success\">可行</span> <strong>周一 · 另一个班</strong></div>\n      <span class=\"dim\">东区，同一栋楼</span>\n    </div>\n    <div class=\"chain\" aria-label=\"周一两节课的时间衔接\">\n      <div class=\"stop\"><small>必修下课</small><b>10:35</b></div>\n      <div class=\"gap\">同楼换教室<span></span><i></i></div>\n      <div class=\"stop\"><small>摄影上课</small><b>10:45</b></div>\n    </div>\n    <div class=\"callout\" data-tone=\"success\">\n      中间有 10 分钟，不用跨区；按你说的“同一栋楼”，正常换教室来得及。\n    </div>\n  </section>\n</div>\n```\n\n**建议选周一班。** 这样两门课都能完整上，代价只是换不成更喜欢的老师。\n\n如果一定要跟周三这位老师，就只能接受一种例外：每周提前 10 分钟离开必修课，或摄影课固定迟到 10 分钟，并事先征得任课老师同意。否则不要选周三班。"
+ ],
+ "steps": [
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  }
+ ],
+ "usage": [
+  {
+   "inputTokens": 3047,
+   "outputTokens": 7064,
+   "cacheReadTokens": 9856,
+   "cacheWriteTokens": 0,
+   "totalTokens": 19967
+  }
+ ],
+ "totals": {
+  "inputTokens": 3047,
+  "outputTokens": 7064,
+  "cacheReadTokens": 9856,
+  "cacheWriteTokens": 0,
+  "totalTokens": 19967,
+  "reasoningTokens": null
+ },
+ "tools": []
+}

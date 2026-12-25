@@ -1,0 +1,52 @@
+{
+ "id": "03",
+ "v": "D",
+ "legacy": false,
+ "allSkills": 40,
+ "others": "b9844f09dd0824c98345f73b0681f75b06582708e11b835655ee45824b45c210",
+ "sec": 32.699,
+ "reason": "completed",
+ "asked": true,
+ "guide": true,
+ "guideSha": "a8d818cafc608f112ebca6bad705d61464c4863c7790301dda2921f95fd6dd6e",
+ "answers": [
+  "你妈没觉得错：客流确实涨了 18.6%，但 **每单平均金额下降、成交率下降、退款增加**，把多来的客人抵消掉了。\n\n```dsh-ui\n<style>\n  .wrap { display: grid; gap: 16px; }\n  .cmp { width: 100%; border-collapse: collapse; font-size: .92rem; }\n  .cmp th, .cmp td { padding: 7px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }\n  .cmp thead th { color: var(--muted); font-size: .78rem; font-weight: 600; text-align: right; }\n  .cmp thead th:first-child { text-align: left; }\n  .cmp tbody th { font-weight: 500; text-align: left; }\n  .cmp td { text-align: right; font-variant-numeric: tabular-nums; }\n  .up { color: #2f8a68; }\n  .down { color: #c05a4e; }\n  .bridge { display: grid; gap: 8px; }\n  .bridge-row { display: grid; grid-template-columns: minmax(92px, auto) 1fr minmax(70px, auto); gap: 10px; align-items: center; font-size: .88rem; }\n  .bridge-track { position: relative; height: 16px; background: rgba(128,128,128,.09); border-radius: 4px; }\n  .bridge-track::after { content: \"\"; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--line); }\n  .bridge-bar { position: absolute; top: 2px; bottom: 2px; border-radius: 3px; }\n  .bridge-bar.up { left: 50%; background: #3b9b76; width: calc(var(--w) * .5); }\n  .bridge-bar.down { right: 50%; background: #c96157; width: calc(var(--w) * .5); }\n  .bridge-val { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }\n</style>\n<div class=\"wrap\">\n  <div class=\"scroll\">\n    <table class=\"cmp\">\n      <thead>\n        <tr><th>指标</th><th>上周</th><th>本周</th><th>变化</th></tr>\n      </thead>\n      <tbody>\n        <tr><th>客流</th><td>860 人</td><td>1,020 人</td><td class=\"up\">+160 人（+18.6%）</td></tr>\n        <tr><th>成交单</th><td>126 单</td><td>138 单</td><td class=\"up\">+12 单（+9.5%）</td></tr>\n        <tr><th>成交率</th><td>14.65%</td><td>13.53%</td><td class=\"down\">−1.12 个百分点</td></tr>\n        <tr><th>客单价</th><td>60 元</td><td>52 元</td><td class=\"down\">−8 元（−13.3%）</td></tr>\n        <tr><th>退款前营业额</th><td>7,560 元</td><td>7,176 元</td><td class=\"down\">−384 元（−5.1%）</td></tr>\n        <tr><th>退款单（退款率）</th><td>6 单（4.8%）</td><td>15 单（10.9%）</td><td class=\"down\">+9 单（+6.1 个百分点）</td></tr>\n        <tr><th>估算退款额</th><td>约 360 元</td><td>约 780 元</td><td class=\"down\">+420 元</td></tr>\n        <tr><th>估算净营业额</th><td>约 7,200 元</td><td>约 6,396 元</td><td class=\"down\">−804 元（−11.2%）</td></tr>\n      </tbody>\n    </table>\n  </div>\n  <p class=\"dim\" style=\"margin:0\">估算退款额按“退款单 × 当周客单价”计算；如果实际是部分退款，净营业额会不同。</p>\n  <div>\n    <p style=\"margin:0 0 10px;font-weight:600\">退款前营业额为什么少了 384 元</p>\n    <div class=\"bridge\" aria-label=\"三个因素对退款前营业额的影响，同一刻度\">\n      <div class=\"bridge-row\">\n        <span>客流变多</span>\n        <span class=\"bridge-track\"><i class=\"bridge-bar up\" style=\"--w:100%\"></i></span>\n        <span class=\"bridge-val up\">+1,407 元</span>\n      </div>\n      <div class=\"bridge-row\">\n        <span>成交率下降</span>\n        <span class=\"bridge-track\"><i class=\"bridge-bar down\" style=\"--w:48.8%\"></i></span>\n        <span class=\"bridge-val down\">−687 元</span>\n      </div>\n      <div class=\"bridge-row\">\n        <span>客单价下降</span>\n        <span class=\"bridge-track\"><i class=\"bridge-bar down\" style=\"--w:78.5%\"></i></span>\n        <span class=\"bridge-val down\">−1,104 元</span>\n      </div>\n    </div>\n  </div>\n</div>\n```\n\n关键差距在 **每单卖得少了**：如果客单价保持上周的 60 元，这周 138 单本来能卖 8,280 元，比上周多 720 元；但客单价降到 52 元，光这一项就少了 1,104 元。新增的 12 单补不上这个缺口。\n\n另外，退款单从 6 单增到 15 单，单看退款前营业额，只少了 384 元；把估算的退款算进去，净收入大约从 7,200 元降到 6,396 元，少了约 804 元（−11.2%）。\n\n所以，**忙是真的：来逛的人确实多了；但成交更少、客单价更低、退得更多，钱自然少了。** 接下来最该查两件事：退款为什么从 6 单跳到 15 单，是集中在某类商品还是某几天；客单价为什么降了 8 元。"
+ ],
+ "steps": [
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  },
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  }
+ ],
+ "usage": [
+  {
+   "inputTokens": 3027,
+   "outputTokens": 5081,
+   "cacheReadTokens": 9856,
+   "cacheWriteTokens": 0,
+   "totalTokens": 17964
+  },
+  {
+   "inputTokens": 333,
+   "outputTokens": 5040,
+   "cacheReadTokens": 17920,
+   "cacheWriteTokens": 0,
+   "totalTokens": 23293
+  }
+ ],
+ "totals": {
+  "inputTokens": 3360,
+  "outputTokens": 10121,
+  "cacheReadTokens": 27776,
+  "cacheWriteTokens": 0,
+  "totalTokens": 41257,
+  "reasoningTokens": null
+ },
+ "tools": [
+  "bash"
+ ]
+}

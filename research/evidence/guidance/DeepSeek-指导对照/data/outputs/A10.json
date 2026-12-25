@@ -1,0 +1,136 @@
+{
+  "id": "10",
+  "v": "A",
+  "legacy": false,
+  "allSkills": 40,
+  "others": "b9844f09dd0824c98345f73b0681f75b06582708e11b835655ee45824b45c210",
+  "sec": 375.213,
+  "reason": "completed",
+  "asked": true,
+  "guide": true,
+  "guideSha": "bac239ea687fb68a38a162aef77e5880dd27e0ff17331dd250110660d3813b92",
+  "sysLength": 8573,
+  "guideCount": 1,
+  "answers": [
+    "问题出在光在孔心交叉了，盒子里的车并没有倒着开。\n\n光沿直线传播。车上每一点都向四面八方发光，小孔只放行其中很窄的一束——大致是朝着孔心去的那条。车顶的光斜向下穿过小孔，落到屏幕下方；车底的光斜向上，落到屏幕上方；车头在右，落点却偏左。于是屏幕上的像相当于把车**转了 180°**：上下颠倒，左右也对调。这和照镜子不同，照镜子只反左右。车向右移，落在屏上的位置就向左移——“倒着”和“反向跑”其实是同一件事。\n\n没有镜头也能成像，靠的就是小孔只让每个物点的一小束光到达屏幕；代价是大部分光都被挡住了，所以画面很暗。\n\n下面这个小演示可以边拖边看：车会来回开，屏幕上的像反向走；拖动孔径，还能看它变亮、变糊或变清楚。\n\n```dsh-ui\n<div id=\"pc\" class=\"pc\">\n  <style>\n    #pc { display: grid; gap: 10px; margin: 12px 0 4px; color: var(--ink, #1f2328); }\n    #pc *, #pc *::before, #pc *::after { box-sizing: border-box; }\n    #pc .pc-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 6px 14px; }\n    #pc .pc-title { display: grid; gap: 2px; min-width: 0; }\n    #pc .pc-title strong { font-size: 1.05em; letter-spacing: .01em; }\n    #pc .pc-title span { font-size: .86em; line-height: 1.45; color: var(--muted, #6b7280); }\n    #pc .pc-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border: 1px solid var(--line, rgba(127,127,127,.25)); border-radius: 999px; background: var(--soft, rgba(127,127,127,.08)); font-size: .8em; font-weight: 700; white-space: nowrap; }\n    #pc .pc-badge::before { content: \"\"; display: block; width: 6px; height: 6px; border-radius: 50%; background: #3aa391; }\n    #pc .pc-stage { overflow: hidden; border: 1px solid var(--line, rgba(127,127,127,.25)); border-radius: 14px; background: var(--soft, rgba(127,127,127,.08)); }\n    #pc .pc-scene { display: block; width: 100%; height: auto; aspect-ratio: 600 / 320; }\n    #pc .pc-wire { fill: none; stroke: var(--muted, #6b7280); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }\n    #pc .pc-wire-front { stroke-dasharray: 4 5; }\n    #pc .pc-screen { fill: url(#pcScreenGrad); stroke: rgba(255,255,255,.18); stroke-width: 1.2; }\n    #pc .pc-screen-label { fill: #f4dcb4; font-size: 20px; font-weight: 600; letter-spacing: .01em; }\n    #pc .pc-screen-sub { fill: rgba(244,220,180,.72); font-size: 16px; font-weight: 500; letter-spacing: .03em; }\n    #pc .pc-svg-label { fill: var(--muted, #6b7280); font-size: 20px; font-weight: 600; }\n    #pc .pc-obj-body { fill: #6ea8ff; stroke: rgba(6,10,18,.55); stroke-width: 2; stroke-linejoin: round; }\n    #pc .pc-obj-glass { fill: #dbeafe; stroke: rgba(6,10,18,.22); stroke-width: 1; }\n    #pc .pc-obj-wheel { fill: #162033; }\n    #pc .pc-obj-hub { fill: #bfdbfe; }\n    #pc .pc-obj-light { fill: #ffe08a; }\n    #pc .pc-img-body { fill: #ffb547; stroke: rgba(28,14,0,.42); stroke-width: 2; stroke-linejoin: round; }\n    #pc .pc-img-glass { fill: #fff0cf; opacity: .9; }\n    #pc .pc-img-wheel { fill: #2b1b05; }\n    #pc .pc-img-hub { fill: #ffd58a; }\n    #pc .pc-img-light { fill: #fff3d6; }\n    #pc .pc-ray { stroke: #e59a2f; stroke-width: 1.8; opacity: .6; stroke-linecap: round; }\n    #pc .pc-ray--dash { opacity: .5; }\n    #pc .pc-dot--obj { fill: #b9d3ff; stroke: rgba(5,9,16,.55); stroke-width: 1; }\n    #pc .pc-dot--img { fill: #ffe0a6; stroke: rgba(36,20,0,.45); stroke-width: 1; }\n    #pc .pc-dirs { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }\n    #pc .pc-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--soft, rgba(127,127,127,.1)); font-size: .88em; font-weight: 600; white-space: nowrap; }\n    #pc .pc-chip b { color: #4c8bf5; font-size: 1.1em; line-height: 1; }\n    #pc .pc-chip--img b { color: #c98a25; }\n    #pc .pc-note { font-size: .82em; line-height: 1.45; color: var(--muted, #6b7280); }\n    #pc .pc-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }\n    #pc .pc-panel { display: grid; gap: 12px; padding: 12px 14px 11px; border: 1px solid var(--line, rgba(127,127,127,.25)); border-radius: 14px; }\n    #pc .pc-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }\n    #pc .pc-btn, #pc .pc-mini { appearance: none; -webkit-appearance: none; font: inherit; font-weight: 600; color: inherit; cursor: pointer; }\n    #pc .pc-btn { min-height: 38px; padding: 8px 14px; border: 1px solid var(--line, rgba(127,127,127,.35)); border-radius: 9px; background: var(--soft, rgba(127,127,127,.1)); font-size: .9em; line-height: 1; }\n    #pc .pc-btn:hover, #pc .pc-mini:hover { border-color: var(--accent, #3b82f6); }\n    #pc .pc-btn:active { transform: translateY(1px); }\n    #pc .pc-btn:focus-visible, #pc .pc-mini:focus-visible, #pc input[type=\"range\"]:focus-visible { outline: 2px solid var(--accent, #3b82f6); outline-offset: 2px; }\n    #pc .pc-pos { flex: 1 1 190px; display: flex; align-items: center; gap: 8px; min-width: 0; font-size: .86em; color: var(--muted, #6b7280); white-space: nowrap; }\n    #pc .pc-pos input { flex: 1 1 auto; min-width: 70px; height: 32px; margin: 0; }\n    #pc input[type=\"range\"] { accent-color: var(--accent, #3b82f6); cursor: pointer; }\n    #pc .pc-aperture { display: grid; gap: 4px; }\n    #pc .pc-aphead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }\n    #pc .pc-aphead label { font-size: .95em; font-weight: 600; }\n    #pc .pc-apval { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }\n    #pc .pc-apval output { min-width: 4.6em; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }\n    #pc .pc-mini { min-height: 30px; padding: 5px 10px; border: 1px solid var(--line, rgba(127,127,127,.35)); border-radius: 999px; background: transparent; font-size: .78em; line-height: 1.1; white-space: nowrap; }\n    #pc .pc-holeslider { display: block; width: 100%; height: 32px; margin: 0; }\n    #pc .pc-hints { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: .78em; line-height: 1.4; color: var(--muted, #6b7280); }\n    #pc .pc-metrics { display: grid; gap: 7px; }\n    #pc .pc-metric { display: grid; grid-template-columns: 3.4em minmax(50px, 1fr) 4.2em; align-items: center; gap: 8px; font-size: .86em; }\n    #pc .pc-metric-name { color: var(--muted, #6b7280); white-space: nowrap; }\n    #pc .pc-meter { display: block; height: 8px; overflow: hidden; border-radius: 999px; background: rgba(127,127,127,.2); }\n    #pc .pc-meter i { display: block; height: 100%; width: 0; border-radius: inherit; transition: width .12s linear; }\n    #pc #pcBrightFill { background: #e59a2d; }\n    #pc #pcSharpFill { background: #3aa391; }\n    #pc .pc-metric output { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }\n    #pc .pc-verdict { margin: 0; padding: 8px 11px; border-left: 3px solid var(--muted, #9ca3af); border-radius: 8px; background: var(--soft, rgba(127,127,127,.1)); font-size: .86em; line-height: 1.55; }\n    #pc .pc-verdict[data-state=\"good\"] { border-left-color: #3aa391; }\n    #pc .pc-verdict[data-state=\"small\"] { border-left-color: #d99a2b; }\n    #pc .pc-verdict[data-state=\"large\"] { border-left-color: #d97757; }\n    #pc .pc-foot { margin: 0; font-size: .76em; line-height: 1.5; color: var(--muted, #6b7280); }\n    @media (max-width: 420px) {\n      #pc .pc-panel { gap: 11px; padding: 11px 12px 10px; }\n      #pc .pc-metric { grid-template-columns: 3.3em minmax(36px, 1fr) 4em; gap: 6px; }\n    }\n  </style>\n\n  <div class=\"pc-head\">\n    <div class=\"pc-title\">\n      <strong>小孔相机 · 孔到屏 20 cm</strong>\n      <span>拖一拖小孔直径：会更清楚，还是只会更亮？</span>\n    </div>\n    <span class=\"pc-badge\">最佳 ≈ 0.63 mm</span>\n  </div>\n\n  <div class=\"pc-stage\">\n    <svg id=\"pcScene\" class=\"pc-scene\" viewBox=\"0 0 600 320\" role=\"img\" aria-labelledby=\"pcSceneTitle pcSceneDesc\">\n      <title id=\"pcSceneTitle\">小孔成像示意</title>\n      <desc id=\"pcSceneDesc\">从斜上方看纸盒：窗外的小车水平移动，盒内屏幕上的像上下颠倒、左右相反，并朝相反方向移动；三束光在孔心交叉。</desc>\n      <defs>\n        <filter id=\"pcBlur\" x=\"-80%\" y=\"-80%\" width=\"260%\" height=\"260%\" color-interpolation-filters=\"sRGB\">\n          <feGaussianBlur id=\"pcBlurPrim\" stdDeviation=\"2.9\"/>\n        </filter>\n        <radialGradient id=\"pcGlowGrad\">\n          <stop offset=\"0\" stop-color=\"#ffb547\" stop-opacity=\".55\"/>\n          <stop offset=\".55\" stop-color=\"#ffb547\" stop-opacity=\".18\"/>\n          <stop offset=\"1\" stop-color=\"#ffb547\" stop-opacity=\"0\"/>\n        </radialGradient>\n        <linearGradient id=\"pcScreenGrad\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n          <stop offset=\"0\" stop-color=\"#1d2331\"/>\n          <stop offset=\"1\" stop-color=\"#11151d\"/>\n        </linearGradient>\n      </defs>\n\n      <g class=\"pc-wire\">\n        <rect class=\"pc-wire-front\" x=\"188\" y=\"94\" width=\"184\" height=\"128\" rx=\"2\"/>\n        <path d=\"M 188 94 L 374 28 M 372 94 L 558 28 M 372 222 L 558 156 M 188 222 L 374 156\"/>\n      </g>\n\n      <rect class=\"pc-screen\" x=\"374\" y=\"28\" width=\"184\" height=\"128\" rx=\"5\"/>\n      <ellipse id=\"pcGlow\" cx=\"466\" cy=\"92\" rx=\"90\" ry=\"56\" fill=\"url(#pcGlowGrad)\" opacity=\".32\"/>\n\n      <g id=\"pcImgWrap\" filter=\"url(#pcBlur)\" opacity=\".78\">\n        <g id=\"pcImgCar\" transform=\"translate(466 92) scale(-1 -1)\">\n          <path class=\"pc-img-body\" d=\"M -46 13 L -46 0 Q -46 -5 -40 -6 L -31 -7 L -21 -22 Q -19 -25 -15 -25 L 8 -25 Q 12 -25 15 -22 L 26 -6 L 40 -2 Q 46 0 46 7 L 46 14 Q 46 19 41 19 L -41 19 Q -46 19 -46 14 Z\"/>\n          <path class=\"pc-img-glass\" d=\"M -28 -8 L -18 -20 Q -17 -21 -15 -21 L -4 -21 L -4 -8 Z\"/>\n          <path class=\"pc-img-glass\" d=\"M 2 -8 L 2 -21 L 7 -21 Q 10 -21 11 -19 L 19 -8 Z\"/>\n          <circle class=\"pc-img-wheel\" cx=\"-28\" cy=\"19\" r=\"10\"/>\n          <circle class=\"pc-img-wheel\" cx=\"27\" cy=\"19\" r=\"10\"/>\n          <circle class=\"pc-img-hub\" cx=\"-28\" cy=\"19\" r=\"4.2\"/>\n          <circle class=\"pc-img-hub\" cx=\"27\" cy=\"19\" r=\"4.2\"/>\n          <circle class=\"pc-img-light\" cx=\"42\" cy=\"5\" r=\"2.6\"/>\n        </g>\n      </g>\n\n      <text class=\"pc-screen-label\" x=\"386\" y=\"50\">屏幕上的像</text>\n      <text class=\"pc-screen-sub\" x=\"466\" y=\"142\" text-anchor=\"middle\">倒立 · 反向</text>\n\n      <g id=\"pcObjCar\" transform=\"translate(94 224)\">\n        <path class=\"pc-obj-body\" d=\"M -46 13 L -46 0 Q -46 -5 -40 -6 L -31 -7 L -21 -22 Q -19 -25 -15 -25 L 8 -25 Q 12 -25 15 -22 L 26 -6 L 40 -2 Q 46 0 46 7 L 46 14 Q 46 19 41 19 L -41 19 Q -46 19 -46 14 Z\"/>\n        <path class=\"pc-obj-glass\" d=\"M -28 -8 L -18 -20 Q -17 -21 -15 -21 L -4 -21 L -4 -8 Z\"/>\n        <path class=\"pc-obj-glass\" d=\"M 2 -8 L 2 -21 L 7 -21 Q 10 -21 11 -19 L 19 -8 Z\"/>\n        <circle class=\"pc-obj-wheel\" cx=\"-28\" cy=\"19\" r=\"10\"/>\n        <circle class=\"pc-obj-wheel\" cx=\"27\" cy=\"19\" r=\"10\"/>\n        <circle class=\"pc-obj-hub\" cx=\"-28\" cy=\"19\" r=\"4.2\"/>\n        <circle class=\"pc-obj-hub\" cx=\"27\" cy=\"19\" r=\"4.2\"/>\n        <circle class=\"pc-obj-light\" cx=\"42\" cy=\"5\" r=\"2.6\"/>\n      </g>\n\n      <text class=\"pc-svg-label\" x=\"22\" y=\"293\">窗外的车</text>\n      <text class=\"pc-svg-label\" x=\"280\" y=\"84\" text-anchor=\"middle\">小孔</text>\n\n      <rect x=\"263\" y=\"127\" width=\"34\" height=\"62\" rx=\"6\" fill=\"#1e2430\" stroke=\"rgba(255,255,255,.28)\" stroke-width=\"1.2\"/>\n      <g id=\"pcRays\">\n        <line class=\"pc-ray\" x1=\"88\" y1=\"199\" x2=\"472\" y2=\"117\"/>\n        <line class=\"pc-ray\" x1=\"94\" y1=\"243\" x2=\"466\" y2=\"73\"/>\n        <line class=\"pc-ray pc-ray--dash\" x1=\"137\" y1=\"228\" x2=\"423\" y2=\"88\" stroke-dasharray=\"5 4\"/>\n      </g>\n      <g id=\"pcDots\">\n        <circle class=\"pc-dot pc-dot--obj\" cx=\"88\" cy=\"199\" r=\"2.6\"/>\n        <circle class=\"pc-dot pc-dot--img\" cx=\"472\" cy=\"117\" r=\"2.6\"/>\n        <circle class=\"pc-dot pc-dot--obj\" cx=\"94\" cy=\"243\" r=\"2.6\"/>\n        <circle class=\"pc-dot pc-dot--img\" cx=\"466\" cy=\"73\" r=\"2.6\"/>\n        <circle class=\"pc-dot pc-dot--obj\" cx=\"137\" cy=\"228\" r=\"2.6\"/>\n        <circle class=\"pc-dot pc-dot--img\" cx=\"423\" cy=\"88\" r=\"2.6\"/>\n      </g>\n      <circle cx=\"280\" cy=\"158\" r=\"5.2\" fill=\"#ffcf87\"/>\n      <circle cx=\"280\" cy=\"158\" r=\"2.3\" fill=\"#fff6e3\"/>\n    </svg>\n  </div>\n\n  <div class=\"pc-dirs\">\n    <span class=\"pc-chip\">窗外：车 <b id=\"pcCarDir\" aria-hidden=\"true\">→</b></span>\n    <span class=\"pc-chip pc-chip--img\">屏上：像 <b id=\"pcImgDir\" aria-hidden=\"true\">←</b></span>\n    <span class=\"pc-sr\" id=\"pcDirSr\">窗外的小车向右，屏上的像向左。</span>\n    <span class=\"pc-note\">光在孔心交叉：上下、左右一起对调</span>\n  </div>\n\n  <div class=\"pc-panel\">\n    <div class=\"pc-controls\">\n      <button id=\"pcPlay\" class=\"pc-btn\" type=\"button\" aria-label=\"继续小车运动\">继续</button>\n      <label class=\"pc-pos\">小车位置\n        <input id=\"pcPos\" type=\"range\" min=\"0\" max=\"100\" step=\"0.5\" value=\"50\" aria-label=\"小车位置，从左到右\">\n      </label>\n    </div>\n\n    <div class=\"pc-aperture\">\n      <div class=\"pc-aphead\">\n        <label for=\"pcHole\">小孔直径</label>\n        <span class=\"pc-apval\">\n          <output id=\"pcHoleOut\" for=\"pcHole\">1.00 mm</output>\n          <button id=\"pcBest\" class=\"pc-mini\" type=\"button\">调到最佳 0.63 mm</button>\n        </span>\n      </div>\n      <input id=\"pcHole\" class=\"pc-holeslider\" type=\"range\" min=\"0.20\" max=\"2.50\" step=\"0.01\" value=\"1.00\" aria-describedby=\"pcHints\">\n      <div id=\"pcHints\" class=\"pc-hints\">\n        <span>← 太小：暗，还被衍射抹糊</span>\n        <span>太大：亮，但糊 →</span>\n      </div>\n    </div>\n\n    <div class=\"pc-metrics\">\n      <div class=\"pc-metric\">\n        <span class=\"pc-metric-name\">亮度</span>\n        <span class=\"pc-meter\" aria-hidden=\"true\" title=\"亮度按对数刻度显示；以最佳孔径为 1×\"><i id=\"pcBrightFill\" style=\"width:70.1%\"></i></span>\n        <output id=\"pcBrightOut\" for=\"pcHole\">2.5×</output>\n      </div>\n      <div class=\"pc-metric\">\n        <span class=\"pc-metric-name\">清晰度</span>\n        <span class=\"pc-meter\" aria-hidden=\"true\"><i id=\"pcSharpFill\" style=\"width:82.8%\"></i></span>\n        <output id=\"pcSharpOut\" for=\"pcHole\">83%</output>\n      </div>\n    </div>\n\n    <p id=\"pcVerdict\" class=\"pc-verdict\" data-state=\"large\">偏大：确实更亮了，但每个物点摊成的光斑更大，开始发糊。</p>\n    <p class=\"pc-foot\">按孔到屏 20 cm、光波长 550 nm 估算：最佳孔径 d ≈ 1.9√(λf)。亮度以最佳孔径为 1×，均为示意值。</p>\n  </div>\n</div>\n<script>\n(() => {\n  const root = document.getElementById('pc');\n  if (!root) return;\n  const $ = (sel) => root.querySelector(sel);\n\n  // 绘图用的斜投影，不按真实比例\n  const P = { x: 280, y: 158 };\n  const ZX = 0.62, ZY = -0.22;\n  const DRAW_F = 300, DRAW_D = 300;\n  const CX = P.x + ZX * DRAW_F;\n  const CY = P.y + ZY * DRAW_F;\n  const OX = P.x - ZX * DRAW_D;\n  const OY = P.y - ZY * DRAW_D;\n  const K = DRAW_F / DRAW_D;\n  const AMP = 32;\n  const SPEED = 16;\n\n  // 孔径估算：d ≈ 1.9√(λf)，f 为孔到屏的距离\n  const FOCAL_MM = 200;\n  const LAMBDA_MM = 0.00055;\n  const D_OPT = 1.9 * Math.sqrt(LAMBDA_MM * FOCAL_MM);\n\n  const imgWrap = $('#pcImgWrap');\n  const imgCar = $('#pcImgCar');\n  const objCar = $('#pcObjCar');\n  const blurPrim = $('#pcBlurPrim');\n  const glow = $('#pcGlow');\n  const hole = $('#pcHole');\n  const holeOut = $('#pcHoleOut');\n  const brightOut = $('#pcBrightOut');\n  const sharpOut = $('#pcSharpOut');\n  const brightFill = $('#pcBrightFill');\n  const sharpFill = $('#pcSharpFill');\n  const verdict = $('#pcVerdict');\n  const pos = $('#pcPos');\n  const playBtn = $('#pcPlay');\n  const bestBtn = $('#pcBest');\n  const carDirEl = $('#pcCarDir');\n  const imgDirEl = $('#pcImgDir');\n  const dirSr = $('#pcDirSr');\n\n  const anchors = [\n    { dx: -6, dy: -25 },  // 车顶\n    { dx: 0, dy: 19 },    // 车底\n    { dx: 43, dy: 4 }     // 车头：左右也对调\n  ];\n  const rayEls = Array.from(root.querySelectorAll('#pcRays .pc-ray'));\n  const objDots = Array.from(root.querySelectorAll('#pcDots .pc-dot--obj'));\n  const imgDots = Array.from(root.querySelectorAll('#pcDots .pc-dot--img'));\n  const rays = anchors.map((a, i) => ({ a, line: rayEls[i], od: objDots[i], id: imgDots[i] }));\n\n  let xc = 0;\n  let dir = 1;\n  let playing = false;\n  let raf = 0;\n  let lastTs = 0;\n\n  function renderCar() {\n    const ox = OX + xc;\n    const ix = CX - K * xc;\n    objCar.setAttribute('transform', `translate(${ox.toFixed(2)} ${OY})`);\n    imgCar.setAttribute('transform', `translate(${ix.toFixed(2)} ${CY}) scale(${-K} ${-K})`);\n    for (const r of rays) {\n      const a = r.a;\n      const x1 = ox + a.dx, y1 = OY + a.dy;\n      const x2 = ix - K * a.dx, y2 = CY - K * a.dy;\n      r.line.setAttribute('x1', x1.toFixed(2));\n      r.line.setAttribute('y1', y1.toFixed(2));\n      r.line.setAttribute('x2', x2.toFixed(2));\n      r.line.setAttribute('y2', y2.toFixed(2));\n      r.od.setAttribute('cx', x1.toFixed(2));\n      r.od.setAttribute('cy', y1.toFixed(2));\n      r.id.setAttribute('cx', x2.toFixed(2));\n      r.id.setAttribute('cy', y2.toFixed(2));\n    }\n    carDirEl.textContent = dir > 0 ? '→' : '←';\n    imgDirEl.textContent = dir > 0 ? '←' : '→';\n    dirSr.textContent = dir > 0 ? '窗外的小车向右，屏上的像向左。' : '窗外的小车向左，屏上的像向右。';\n    pos.value = (((xc + AMP) / (2 * AMP)) * 100).toFixed(1);\n  }\n\n  function step(dt) {\n    let nx = xc + dir * SPEED * dt;\n    if (nx >= AMP) { nx = AMP; dir = -1; }\n    else if (nx <= -AMP) { nx = -AMP; dir = 1; }\n    xc = nx;\n    renderCar();\n  }\n\n  function tick(now) {\n    if (!playing) return;\n    const dt = lastTs ? Math.min(0.05, (now - lastTs) / 1000) : 0;\n    lastTs = now;\n    step(dt);\n    raf = requestAnimationFrame(tick);\n  }\n\n  function setPlaying(next) {\n    if (next === playing) return;\n    playing = next;\n    playBtn.textContent = playing ? '暂停' : '继续';\n    playBtn.setAttribute('aria-label', playing ? '暂停小车运动' : '继续小车运动');\n    if (playing) {\n      lastTs = 0;\n      raf = requestAnimationFrame(tick);\n    } else if (raf) {\n      cancelAnimationFrame(raf);\n      raf = 0;\n    }\n  }\n\n  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }\n\n  function updateAperture() {\n    const d = parseFloat(hole.value);\n    const r = d / D_OPT;\n    const rel = r * r; // 相对进光量\n    const normBlur = Math.sqrt(r * r + 1 / (r * r)) / Math.SQRT2;\n    const clear = 100 / normBlur;\n\n    blurPrim.setAttribute('stdDeviation', (2.4 * normBlur).toFixed(2));\n    imgWrap.setAttribute('opacity', (0.22 + 0.78 * (rel / (rel + 1))).toFixed(3));\n    glow.setAttribute('opacity', (0.08 + 0.38 * (rel / (rel + 1.5))).toFixed(3));\n\n    holeOut.textContent = d.toFixed(2) + ' mm';\n    brightOut.textContent = (rel >= 10 ? rel.toFixed(0) : rel.toFixed(1)) + '×';\n    sharpOut.textContent = Math.round(clear) + '%';\n    brightFill.style.width = clamp(((Math.log10(rel) + 1) / 2) * 100, 0, 100).toFixed(1) + '%';\n    sharpFill.style.width = clamp(clear, 0, 100).toFixed(1) + '%';\n\n    let state, label, msg;\n    if (r < 0.5) {\n      state = 'small'; label = '太小';\n      msg = '太小了：进光少，衍射又把像抹糊——既暗又不清楚。';\n    } else if (r < 0.8) {\n      state = 'small'; label = '偏小';\n      msg = '偏小：有点暗，衍射还在拖后腿；往右调到约 0.63 mm 会更清楚。';\n    } else if (r <= 1.25) {\n      state = 'good'; label = '接近最佳';\n      msg = '接近最佳：这个盒深下，约 0.63 mm 时最清楚；再大只会更亮、更糊。';\n    } else if (r <= 1.9) {\n      state = 'large'; label = '偏大';\n      msg = '偏大：确实更亮了，但每个物点摊成的光斑更大，开始发糊。';\n    } else {\n      state = 'large'; label = '太大';\n      msg = '太大了：只换来亮度；光斑大到把细节糊掉，不会更清楚。';\n    }\n    verdict.textContent = msg;\n    verdict.dataset.state = state;\n    hole.setAttribute('aria-valuetext', d.toFixed(2) + ' 毫米，' + label);\n  }\n\n  pos.addEventListener('input', () => {\n    if (playing) setPlaying(false);\n    const nx = -AMP + (2 * AMP) * (parseFloat(pos.value) / 100);\n    if (Math.abs(nx - xc) > 1e-4) dir = nx > xc ? 1 : -1;\n    xc = nx;\n    if (xc >= AMP - 0.01) dir = -1;\n    else if (xc <= -AMP + 0.01) dir = 1;\n    renderCar();\n  });\n\n  playBtn.addEventListener('click', () => setPlaying(!playing));\n  hole.addEventListener('input', updateAperture);\n  bestBtn.addEventListener('click', () => {\n    hole.value = D_OPT.toFixed(2);\n    updateAperture();\n  });\n\n  renderCar();\n  updateAperture();\n\n  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;\n  if (!reduceMotion) setPlaying(true);\n})();\n</script>\n```\n\n**孔扎大一点，会更清楚吗？**\n\n不一定，清晰度有一个最佳点。\n\n- **孔偏大**：进光量随孔径平方增长，确实更亮；但每个物点在屏幕上不再是一个点，而是一个大致和孔径相当的光斑。孔越大，光斑越大，相邻细节互相覆盖，像就越糊。\n- **孔太小**：进光少，而且衍射明显——光会绕过孔缘散开，孔越小散得越开，像同样会糊，只是还更暗。\n\n所以：如果原来的孔明显太小、像又暗又糊，扩到最佳值附近，确实会**更亮也更清楚**；一旦超过最佳值，再扩就只增加亮度，清晰度只会下降。\n\n孔到屏幕的距离为 f 时，可见光（λ 取 550 nm）下可用瑞利经验式估算（[参考](https://ar5iv.labs.arxiv.org/html/1107.0820)）：\n\n$$d_{\\text{opt}} \\approx 1.9\\sqrt{\\lambda f}$$\n\nλ 与 f 用同一长度单位，算出的 d 就是该单位。20 cm 的盒子，最佳孔径约 0.63 mm：\n\n| 孔到屏的距离 f | 最佳孔径 d_opt（约） |\n|---|---|\n| 10 cm | 0.45 mm |\n| 20 cm | 0.63 mm |\n| 30 cm | 0.77 mm |\n\n想让像更清楚，除了孔径，还可以：把孔开在薄锡箔上，用针尖扎圆、去掉毛刺（厚纸板上的孔其实是个短通道，会让像更糊）；盒子内壁涂黑；屏幕绷平，尽量与孔平行；用描图纸或半透明塑料片当屏幕。\n\n一句话：小孔靠光线交叉成像，所以像倒立、反向移动；孔径取在“够亮”和“不糊”之间，20 cm 孔屏距大约 0.6 mm，并不是越大越清楚。"
+  ],
+  "steps": [
+    {
+      "keys": [
+        "provider",
+        "model"
+      ],
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "types": [
+        "reasoning",
+        "tool-call"
+      ]
+    },
+    {
+      "keys": [
+        "provider",
+        "model"
+      ],
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "types": [
+        "reasoning",
+        "tool-call"
+      ]
+    },
+    {
+      "keys": [
+        "provider",
+        "model"
+      ],
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "types": [
+        "reasoning",
+        "tool-call",
+        "tool-call"
+      ]
+    },
+    {
+      "keys": [
+        "provider",
+        "model"
+      ],
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "types": [
+        "reasoning",
+        "text"
+      ]
+    }
+  ],
+  "usage": [
+    {
+      "inputTokens": 3262,
+      "outputTokens": 10246,
+      "cacheReadTokens": 9984,
+      "cacheWriteTokens": 0,
+      "totalTokens": 23492
+    },
+    {
+      "inputTokens": 428,
+      "outputTokens": 79,
+      "cacheReadTokens": 23424,
+      "cacheWriteTokens": 0,
+      "totalTokens": 23931
+    },
+    {
+      "inputTokens": 3182,
+      "outputTokens": 67658,
+      "cacheReadTokens": 23808,
+      "cacheWriteTokens": 0,
+      "totalTokens": 94648
+    },
+    {
+      "inputTokens": 56881,
+      "outputTokens": 24874,
+      "cacheReadTokens": 38400,
+      "cacheWriteTokens": 0,
+      "totalTokens": 120155
+    }
+  ],
+  "totals": {
+    "inputTokens": 63753,
+    "outputTokens": 102857,
+    "cacheReadTokens": 95616,
+    "cacheWriteTokens": 0,
+    "totalTokens": 262226,
+    "reasoningTokens": null
+  },
+  "tools": [
+    "web_search",
+    "web_fetch",
+    "bash",
+    "bash"
+  ],
+  "noncommits": 0,
+  "types": [
+    "permission/preset",
+    "sandbox/mode",
+    "approval/policy",
+    "agent/inbox/spliced",
+    "turn/start",
+    "step/start",
+    "system/message",
+    "user/message",
+    "request/header",
+    "request/context",
+    "session/title",
+    "session/title-llm-request",
+    "session-log-deepseek/delivery-accepted",
+    "assistant/message",
+    "tool/call",
+    "web/deepseek-search-llm-request",
+    "tool/result",
+    "step/end",
+    "job/registered",
+    "job/settled",
+    "turn/end"
+  ]
+}

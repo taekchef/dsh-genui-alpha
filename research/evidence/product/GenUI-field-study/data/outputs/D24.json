@@ -1,0 +1,248 @@
+{
+ "id": "24",
+ "v": "D",
+ "legacy": false,
+ "allSkills": 40,
+ "others": "b9844f09dd0824c98345f73b0681f75b06582708e11b835655ee45824b45c210",
+ "sec": 156.365,
+ "reason": "completed",
+ "asked": true,
+ "guide": true,
+ "guideSha": "a8d818cafc608f112ebca6bad705d61464c4863c7790301dda2921f95fd6dd6e",
+ "answers": [
+  "时间够用，而且余量很大。\n\n```dsh-ui\n<style>\n  .tlwrap { display: grid; gap: 14px; }\n  .tl { --lab: 36px; display: grid; gap: 7px; font-size: 13px; }\n  .tl-row { display: grid; grid-template-columns: var(--lab) minmax(0, 1fr); gap: 6px; align-items: stretch; }\n  .tl-lab { display: flex; align-items: center; font-weight: 600; line-height: 1.2; color: var(--ink, #1f2328); }\n  .ruler { align-items: end; }\n  .hrs { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); padding-bottom: 3px; font-size: 10px; line-height: 1; color: var(--muted, #6b7280); font-variant-numeric: tabular-nums; }\n  .hrs span { transform: translateX(-0.15em); }\n  .hrs .end { position: absolute; right: 0; top: 0; transform: none; }\n  .track { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); min-height: 52px; border-radius: 6px;\n    background-color: rgba(128,128,128,0.06);\n    background-color: color-mix(in srgb, var(--ink, #555) 5%, transparent);\n    background-image: linear-gradient(to right, var(--line, #e3e5e8) 0 1px, transparent 1px);\n    background-size: 12.5% 100%;\n    box-shadow: inset -1px 0 0 var(--line, #e3e5e8);\n  }\n  .track > * { grid-row: 1; }\n  .blk, .ghost, .note { min-width: 0; margin: 3px 2px; border-radius: 5px; line-height: 1.2; overflow: hidden; }\n  .blk { display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 2px 4px 2px 6px;\n    background: rgba(128,128,128,0.12);\n    background: color-mix(in srgb, currentColor 16%, transparent);\n    box-shadow: inset 3px 0 0 currentColor;\n  }\n  .blk b { font-size: 12px; font-weight: 600; color: var(--ink, #1f2328); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n  .blk span { font-size: 10.5px; line-height: 1.15; }\n  .blk span em { font-style: normal; white-space: nowrap; }\n  .ghost { display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 2px 6px; color: var(--muted, #6b7280);\n    border: 1px dashed var(--line, #c9ced6);\n    border-color: color-mix(in srgb, var(--muted, #6b7280) 55%, transparent);\n  }\n  .ghost b { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n  .ghost span { font-size: 10.5px; }\n  .note { display: flex; flex-direction: column; justify-content: center; padding: 2px 6px; }\n  .note b { font-size: 11.5px; font-weight: 600; white-space: nowrap; }\n  .note span { font-size: 10.5px; color: var(--muted, #6b7280); }\n  .note.right { align-items: flex-end; text-align: right; }\n  .cap { margin: 0; font-size: 12px; line-height: 1.6; color: var(--muted, #6b7280); }\n</style>\n<div class=\"tlwrap\">\n  <div class=\"overview\">\n    <dl><dt>到货</dt><dd>周四 14:00</dd></dl>\n    <dl><dt>截止</dt><dd>周五 15:00</dd></dl>\n    <dl><dt>富余</dt><dd>25 小时</dd></dl>\n  </div>\n  <div class=\"tl\">\n    <div class=\"tl-row ruler\" aria-hidden=\"true\">\n      <div></div>\n      <div class=\"hrs\"><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span class=\"end\">17</span></div>\n    </div>\n    <div class=\"tl-row\">\n      <div class=\"tl-lab\">周一</div>\n      <div class=\"track\">\n        <div class=\"blk\" data-tone=\"info\" style=\"grid-column:1 / span 8\"><b>打样</b><span>8 <em>工作小时</em></span></div>\n      </div>\n    </div>\n    <div class=\"tl-row\">\n      <div class=\"tl-lab\">周二</div>\n      <div class=\"track\">\n        <div class=\"blk\" data-tone=\"warning\" style=\"grid-column:1 / span 2\"><b>核对</b><span>2 <em>工作小时</em></span></div>\n        <div class=\"blk\" data-tone=\"info\" style=\"grid-column:3 / span 6\"><b>印刷</b><span>6 <em>工作小时</em></span></div>\n      </div>\n    </div>\n    <div class=\"tl-row\">\n      <div class=\"tl-lab\">周三</div>\n      <div class=\"track\">\n        <div class=\"blk\" data-tone=\"info\" style=\"grid-column:1 / span 8\"><b>印刷</b><span>8 <em>工作小时</em></span></div>\n      </div>\n    </div>\n    <div class=\"tl-row\">\n      <div class=\"tl-lab\">周四</div>\n      <div class=\"track\">\n        <div class=\"blk\" data-tone=\"info\" style=\"grid-column:1 / span 2\"><b>印刷</b><span>2 <em>工作小时</em></span></div>\n        <div class=\"blk\" data-tone=\"success\" style=\"grid-column:3 / span 3\"><b>同城配送</b><span>3 <em>自然小时</em></span></div>\n        <div class=\"note\" data-tone=\"success\" style=\"grid-column:6 / span 3\"><b>14:00 到货 ✓</b></div>\n      </div>\n    </div>\n    <div class=\"tl-row\">\n      <div class=\"tl-lab\">周五</div>\n      <div class=\"track\">\n        <div class=\"ghost\" style=\"grid-column:1 / span 6\"><b>到货后富余</b><span>至 15:00 截止</span></div>\n        <div class=\"note right\" style=\"grid-column:7 / span 2\"><b>摆摊</b><span>16:00</span></div>\n      </div>\n    </div>\n  </div>\n  <p class=\"cap\">周一 9:00 定稿后立即开打样。每行是一天，横轴为当天 9:00–17:00；17:00 后停工，次日上午 9:00 接着算。周一至周四夜间因此把 26 工作小时的工序拉到了周四 11:00。</p>\n</div>\n```\n\n时间主要花在隔夜停工上：样品周一 17:00 才打完，你的 2 小时核对只能从周二 9:00 起算，16 小时印刷因此横跨周二到周四上午。余量也够大：哪怕定稿拖到周二 10:00，仍能在周五 15:00 送到；只要中间不是整段停工，小延迟都能吸收。"
+ ],
+ "steps": [
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  },
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  },
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  },
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  },
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  },
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  },
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  },
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  },
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  },
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  },
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  },
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  },
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  },
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  },
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  },
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  },
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  },
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  }
+ ],
+ "usage": [
+  {
+   "inputTokens": 3059,
+   "outputTokens": 28239,
+   "cacheReadTokens": 9856,
+   "cacheWriteTokens": 0,
+   "totalTokens": 41154
+  },
+  {
+   "inputTokens": 239,
+   "outputTokens": 156,
+   "cacheReadTokens": 40960,
+   "cacheWriteTokens": 0,
+   "totalTokens": 41355
+  },
+  {
+   "inputTokens": 148,
+   "outputTokens": 147,
+   "cacheReadTokens": 41344,
+   "cacheWriteTokens": 0,
+   "totalTokens": 41639
+  },
+  {
+   "inputTokens": 190,
+   "outputTokens": 824,
+   "cacheReadTokens": 41472,
+   "cacheWriteTokens": 0,
+   "totalTokens": 42486
+  },
+  {
+   "inputTokens": 208,
+   "outputTokens": 6515,
+   "cacheReadTokens": 42368,
+   "cacheWriteTokens": 0,
+   "totalTokens": 49091
+  },
+  {
+   "inputTokens": 226,
+   "outputTokens": 253,
+   "cacheReadTokens": 49024,
+   "cacheWriteTokens": 0,
+   "totalTokens": 49503
+  },
+  {
+   "inputTokens": 414,
+   "outputTokens": 254,
+   "cacheReadTokens": 49408,
+   "cacheWriteTokens": 0,
+   "totalTokens": 50076
+  },
+  {
+   "inputTokens": 206,
+   "outputTokens": 512,
+   "cacheReadTokens": 49920,
+   "cacheWriteTokens": 0,
+   "totalTokens": 50638
+  },
+  {
+   "inputTokens": 146,
+   "outputTokens": 122,
+   "cacheReadTokens": 50560,
+   "cacheWriteTokens": 0,
+   "totalTokens": 50828
+  },
+  {
+   "inputTokens": 277,
+   "outputTokens": 224,
+   "cacheReadTokens": 50816,
+   "cacheWriteTokens": 0,
+   "totalTokens": 51317
+  },
+  {
+   "inputTokens": 141,
+   "outputTokens": 117,
+   "cacheReadTokens": 51200,
+   "cacheWriteTokens": 0,
+   "totalTokens": 51458
+  },
+  {
+   "inputTokens": 1871,
+   "outputTokens": 2376,
+   "cacheReadTokens": 51456,
+   "cacheWriteTokens": 0,
+   "totalTokens": 55703
+  },
+  {
+   "inputTokens": 179,
+   "outputTokens": 160,
+   "cacheReadTokens": 55680,
+   "cacheWriteTokens": 0,
+   "totalTokens": 56019
+  },
+  {
+   "inputTokens": 2973,
+   "outputTokens": 1482,
+   "cacheReadTokens": 55936,
+   "cacheWriteTokens": 0,
+   "totalTokens": 60391
+  },
+  {
+   "inputTokens": 245,
+   "outputTokens": 110,
+   "cacheReadTokens": 60160,
+   "cacheWriteTokens": 0,
+   "totalTokens": 60515
+  },
+  {
+   "inputTokens": 1477,
+   "outputTokens": 259,
+   "cacheReadTokens": 60416,
+   "cacheWriteTokens": 0,
+   "totalTokens": 62152
+  },
+  {
+   "inputTokens": 2074,
+   "outputTokens": 492,
+   "cacheReadTokens": 62080,
+   "cacheWriteTokens": 0,
+   "totalTokens": 64646
+  },
+  {
+   "inputTokens": 148,
+   "outputTokens": 1872,
+   "cacheReadTokens": 64512,
+   "cacheWriteTokens": 0,
+   "totalTokens": 66532
+  }
+ ],
+ "totals": {
+  "inputTokens": 14221,
+  "outputTokens": 44114,
+  "cacheReadTokens": 887168,
+  "cacheWriteTokens": 0,
+  "totalTokens": 945503,
+  "reasoningTokens": null
+ },
+ "tools": [
+  "bash",
+  "bash",
+  "bash",
+  "bash",
+  "bash",
+  "bash",
+  "bash",
+  "bash",
+  "bash",
+  "bash",
+  "read_image",
+  "read_image",
+  "bash",
+  "read_image",
+  "read_image",
+  "read_image",
+  "bash",
+  "read_image",
+  "read_image",
+  "read",
+  "bash"
+ ]
+}

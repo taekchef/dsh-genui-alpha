@@ -1,0 +1,68 @@
+<style>
+.cost :is(th,td):nth-child(even){text-align:end}
+.cost :is(th,td){white-space:nowrap}
+</style>
+
+<div class="stack" style="gap: 20px">
+
+  <section>
+    <h3>费用怎么分</h3>
+    <div class="scroll" tabindex="0">
+      <table class="cost">
+        <thead>
+          <tr><th>项目</th><th>总额</th><th>分摊人</th><th>每人</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>住宿</td><td>480</td><td>4 人平分</td><td>120</td></tr>
+          <tr><td>吃饭</td><td>260</td><td>4 人平分</td><td>65</td></tr>
+          <tr><td>打车</td><td>96</td><td>你、小周、阿黎</td><td>32</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="dim" style="margin-top:8px">所以：你、小周、阿黎各承担 <strong>217 元</strong>；小何没坐打车，承担 <strong>185 元</strong>。</p>
+  </section>
+
+  <section>
+    <h3>算上垫付和小何已转的 100 元</h3>
+    <div class="scroll" tabindex="0">
+      <table class="numbers">
+        <thead>
+          <tr>
+            <th>人</th>
+            <th>应承担</th>
+            <th>已垫付</th>
+            <th>净额</th>
+            <th>小何已转</th>
+            <th>现在</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>你</td><td>217</td><td>480</td><td>应收 263</td><td>已收 100</td><td><strong>应收 163</strong></td></tr>
+          <tr><td>小周</td><td>217</td><td>260</td><td>应收 43</td><td>—</td><td><strong>应收 43</strong></td></tr>
+          <tr><td>阿黎</td><td>217</td><td>96</td><td>应付 121</td><td>—</td><td><strong>应付 121</strong></td></tr>
+          <tr><td>小何</td><td>185</td><td>0</td><td>应付 185</td><td>已付 100</td><td><strong>应付 85</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h3>剩余 3 笔，转完即结清</h3>
+    <div class="stack" style="--gap:7px">
+      <div class="row paper">
+        小何 → 你
+        <strong class="push">85 元</strong>
+      </div>
+      <div class="row paper">
+        阿黎 → 你
+        <strong class="push">78 元</strong>
+      </div>
+      <div class="row paper">
+        阿黎 → 小周
+        <strong class="push">43 元</strong>
+      </div>
+    </div>
+    <p class="dim" style="margin-top:8px">阿黎共付 121 元；你共收 163 元；小周收 43 元。让阿黎直接转给小周，就不用你再转手了。</p>
+  </section>
+
+</div>

@@ -1,0 +1,157 @@
+{
+  "events": [
+    {
+      "kind": "change",
+      "v": {
+        "title": "推理方案散点图与双方案对比",
+        "state": {
+          "selected": [],
+          "note": ""
+        }
+      },
+      "at": 1797529335490
+    },
+    {
+      "kind": "change",
+      "v": {
+        "title": "周末看展预算计算器",
+        "state": {
+          "budget": 960,
+          "people": 5,
+          "ticketPrice": 85,
+          "busFee": 180,
+          "ticketCost": 425,
+          "totalCost": 605,
+          "balance": 355,
+          "note": ""
+        }
+      },
+      "at": 1797529336976
+    },
+    {
+      "kind": "change",
+      "v": {
+        "title": "周末看展预算计算器",
+        "state": {
+          "budget": 960,
+          "people": 5,
+          "ticketPrice": 85,
+          "busFee": 210,
+          "ticketCost": 425,
+          "totalCost": 635,
+          "balance": 325,
+          "note": ""
+        }
+      },
+      "at": 1797529337086
+    },
+    {
+      "kind": "change",
+      "v": {
+        "title": "周末看展预算计算器",
+        "state": {
+          "budget": 960,
+          "people": 5,
+          "ticketPrice": 85,
+          "busFee": 210,
+          "ticketCost": 425,
+          "totalCost": 635,
+          "balance": 325,
+          "note": "现场取票 3157"
+        }
+      },
+      "at": 1797529337204
+    },
+    {
+      "kind": "freeze",
+      "v": {
+        "title": "周末看展预算计算器",
+        "state": {
+          "budget": 960,
+          "people": 5,
+          "ticketPrice": 85,
+          "busFee": 210,
+          "ticketCost": 425,
+          "totalCost": 635,
+          "balance": 325,
+          "note": "现场取票 3157"
+        }
+      },
+      "at": 1797529349061
+    },
+    {
+      "kind": "bind",
+      "v": {
+        "title": "周末看展预算计算器",
+        "state": {
+          "budget": 960,
+          "people": 5,
+          "ticketPrice": 85,
+          "busFee": 210,
+          "ticketCost": 425,
+          "totalCost": 635,
+          "balance": 325,
+          "note": "现场取票 3157"
+        }
+      },
+      "at": 1797529349090
+    },
+    {
+      "kind": "change",
+      "v": {
+        "title": "周末看展预算计算器",
+        "state": {
+          "budget": 960,
+          "people": 5,
+          "ticketPrice": 145,
+          "busFee": 210,
+          "ticketCost": 725,
+          "totalCost": 935,
+          "balance": 25,
+          "note": "现场取票 3157"
+        }
+      },
+      "at": 1797529351031
+    },
+    {
+      "kind": "freeze",
+      "v": {
+        "title": "周末看展预算计算器",
+        "state": {
+          "budget": 960,
+          "people": 5,
+          "ticketPrice": 145,
+          "busFee": 210,
+          "ticketCost": 725,
+          "totalCost": 935,
+          "balance": 25,
+          "note": "现场取票 3157"
+        }
+      },
+      "at": 1797529351483
+    },
+    {
+      "kind": "bind",
+      "v": {
+        "title": "周末看展预算计算器",
+        "state": {
+          "budget": 960,
+          "people": 5,
+          "ticketPrice": 145,
+          "busFee": 210,
+          "ticketCost": 725,
+          "totalCost": 935,
+          "balance": 25,
+          "note": "现场取票 3157"
+        }
+      },
+      "at": 1797529351499
+    }
+  ],
+  "bubbleHidden": true,
+  "cards": [
+    "推理方案散点图与双方案对比",
+    "周末看展预算计算器"
+  ],
+  "errors": 0
+}

@@ -1,0 +1,86 @@
+<style>
+  .tlwrap { display: grid; gap: 14px; }
+  .tl { --lab: 36px; display: grid; gap: 7px; font-size: 13px; }
+  .tl-row { display: grid; grid-template-columns: var(--lab) minmax(0, 1fr); gap: 6px; align-items: stretch; }
+  .tl-lab { display: flex; align-items: center; font-weight: 600; line-height: 1.2; color: var(--ink, #1f2328); }
+  .ruler { align-items: end; }
+  .hrs { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); padding-bottom: 3px; font-size: 10px; line-height: 1; color: var(--muted, #6b7280); font-variant-numeric: tabular-nums; }
+  .hrs span { transform: translateX(-0.15em); }
+  .hrs .end { position: absolute; right: 0; top: 0; transform: none; }
+  .track { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); min-height: 52px; border-radius: 6px;
+    background-color: rgba(128,128,128,0.06);
+    background-color: color-mix(in srgb, var(--ink, #555) 5%, transparent);
+    background-image: linear-gradient(to right, var(--line, #e3e5e8) 0 1px, transparent 1px);
+    background-size: 12.5% 100%;
+    box-shadow: inset -1px 0 0 var(--line, #e3e5e8);
+  }
+  .track > * { grid-row: 1; }
+  .blk, .ghost, .note { min-width: 0; margin: 3px 2px; border-radius: 5px; line-height: 1.2; overflow: hidden; }
+  .blk { display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 2px 4px 2px 6px;
+    background: rgba(128,128,128,0.12);
+    background: color-mix(in srgb, currentColor 16%, transparent);
+    box-shadow: inset 3px 0 0 currentColor;
+  }
+  .blk b { font-size: 12px; font-weight: 600; color: var(--ink, #1f2328); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .blk span { font-size: 10.5px; line-height: 1.15; }
+  .blk span em { font-style: normal; white-space: nowrap; }
+  .ghost { display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 2px 6px; color: var(--muted, #6b7280);
+    border: 1px dashed var(--line, #c9ced6);
+    border-color: color-mix(in srgb, var(--muted, #6b7280) 55%, transparent);
+  }
+  .ghost b { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ghost span { font-size: 10.5px; }
+  .note { display: flex; flex-direction: column; justify-content: center; padding: 2px 6px; }
+  .note b { font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+  .note span { font-size: 10.5px; color: var(--muted, #6b7280); }
+  .note.right { align-items: flex-end; text-align: right; }
+  .cap { margin: 0; font-size: 12px; line-height: 1.6; color: var(--muted, #6b7280); }
+</style>
+<div class="tlwrap">
+  <div class="overview">
+    <dl><dt>到货</dt><dd>周四 14:00</dd></dl>
+    <dl><dt>截止</dt><dd>周五 15:00</dd></dl>
+    <dl><dt>富余</dt><dd>25 小时</dd></dl>
+  </div>
+  <div class="tl">
+    <div class="tl-row ruler" aria-hidden="true">
+      <div></div>
+      <div class="hrs"><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span class="end">17</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-lab">周一</div>
+      <div class="track">
+        <div class="blk" data-tone="info" style="grid-column:1 / span 8"><b>打样</b><span>8 <em>工作小时</em></span></div>
+      </div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-lab">周二</div>
+      <div class="track">
+        <div class="blk" data-tone="warning" style="grid-column:1 / span 2"><b>核对</b><span>2 <em>工作小时</em></span></div>
+        <div class="blk" data-tone="info" style="grid-column:3 / span 6"><b>印刷</b><span>6 <em>工作小时</em></span></div>
+      </div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-lab">周三</div>
+      <div class="track">
+        <div class="blk" data-tone="info" style="grid-column:1 / span 8"><b>印刷</b><span>8 <em>工作小时</em></span></div>
+      </div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-lab">周四</div>
+      <div class="track">
+        <div class="blk" data-tone="info" style="grid-column:1 / span 2"><b>印刷</b><span>2 <em>工作小时</em></span></div>
+        <div class="blk" data-tone="success" style="grid-column:3 / span 3"><b>同城配送</b><span>3 <em>自然小时</em></span></div>
+        <div class="note" data-tone="success" style="grid-column:6 / span 3"><b>14:00 到货 ✓</b></div>
+      </div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-lab">周五</div>
+      <div class="track">
+        <div class="ghost" style="grid-column:1 / span 6"><b>到货后富余</b><span>至 15:00 截止</span></div>
+        <div class="note right" style="grid-column:7 / span 2"><b>摆摊</b><span>16:00</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="cap">周一 9:00 定稿后立即开打样。每行是一天，横轴为当天 9:00–17:00；17:00 后停工，次日上午 9:00 接着算。周一至周四夜间因此把 26 工作小时的工序拉到了周四 11:00。</p>
+</div>

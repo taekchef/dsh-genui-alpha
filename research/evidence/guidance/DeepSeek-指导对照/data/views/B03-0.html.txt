@@ -1,0 +1,132 @@
+<div class="wk" id="wk-root">
+  <style>
+    .wk { display: grid; gap: 16px; }
+    .wk-hero { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 6px 16px; }
+    .wk-hero-k { font-size: 12.5px; color: var(--muted); }
+    .wk-hero-v { font-size: 34px; font-weight: 700; line-height: 1.15; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+    .wk-hero-side { display: grid; gap: 5px; justify-items: start; padding-bottom: 3px; }
+    .wk-pill { display: inline-block; padding: 3px 9px; border-radius: 999px; background: var(--soft); font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+    .wk-last { font-size: 12px; color: var(--muted); }
+    .wk-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; }
+    .wk-card { padding: 10px 12px; border-radius: 12px; background: var(--soft); min-width: 0; }
+    .wk-k { font-size: 12px; color: var(--muted); line-height: 1.3; }
+    .wk-v { font-size: 22px; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
+    .wk-s { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+    .wk-note { padding: 9px 12px; border-radius: 10px; background: var(--soft); }
+    .wk-note-k { font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .wk-note-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+    .wk-note-row b { font-weight: 700; }
+    .wf-title { font-size: 13.5px; font-weight: 700; margin: 0 0 8px; }
+    .wf { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .wf-col { min-width: 0; }
+    .wf-track { position: relative; height: 210px; border-bottom: 1px solid var(--line); }
+    .wf-bar { position: absolute; left: 22%; width: 56%; z-index: 1; border-radius: 5px 5px 3px 3px; }
+    .wf-link { position: absolute; right: -22%; width: 44%; border-top: 1px dashed var(--line); z-index: 0; }
+    .wf-name { margin-top: 7px; font-size: 11.5px; line-height: 1.3; color: var(--muted); text-align: center; }
+    .wf-val { font-size: 12.5px; font-weight: 700; line-height: 1.4; text-align: center; font-variant-numeric: tabular-nums; }
+    .wk details { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+    .wk summary { cursor: pointer; }
+    .wk-detail { margin-top: 6px; display: grid; gap: 2px; font-variant-numeric: tabular-nums; }
+    .wk-detail b { color: var(--ink); font-weight: 600; }
+  </style>
+
+  <div class="wk-hero">
+    <div>
+      <div class="wk-hero-k">本周营业额（退款前）</div>
+      <div class="wk-hero-v">¥7,176</div>
+    </div>
+    <div class="wk-hero-side">
+      <span class="wk-pill" data-tone="danger">比上周少 ¥384 · −5.1%</span>
+      <span class="wk-last">上周 ¥7,560</span>
+    </div>
+  </div>
+
+  <div class="wk-cards">
+    <div class="wk-card">
+      <div class="wk-k">进店人数</div>
+      <div class="wk-v">1,020</div>
+      <div class="wk-s">上周 860 · <span data-tone="success">+18.6%</span></div>
+    </div>
+    <div class="wk-card">
+      <div class="wk-k">订单数</div>
+      <div class="wk-v">138</div>
+      <div class="wk-s">上周 126 · <span data-tone="success">+9.5%</span></div>
+    </div>
+    <div class="wk-card">
+      <div class="wk-k">成交率</div>
+      <div class="wk-v">13.53%</div>
+      <div class="wk-s">上周 14.65% · <span data-tone="danger">−1.12 个点</span></div>
+    </div>
+    <div class="wk-card">
+      <div class="wk-k">客单价</div>
+      <div class="wk-v">¥52</div>
+      <div class="wk-s">上周 ¥60 · <span data-tone="danger">−13.3%</span></div>
+    </div>
+    <div class="wk-card">
+      <div class="wk-k">退款单数</div>
+      <div class="wk-v">15</div>
+      <div class="wk-s">上周 6 单 · <span data-tone="danger">+150%</span></div>
+    </div>
+  </div>
+
+  <div class="wk-note">
+    <div class="wk-note-k">换个算法：每来 100 位客人带来的营业额</div>
+    <div class="wk-note-row">
+      <span>上周 <b>¥879</b></span><span class="dim">→</span><span>本周 <b>¥704</b></span><span data-tone="danger">少了近 20%</span>
+    </div>
+  </div>
+
+  <div>
+    <div class="wf-title">少的 384 块，是这样叠出来的</div>
+    <div class="wf">
+      <div class="wf-col">
+        <div class="wf-track">
+          <div class="wf-bar" style="height:84%; background:var(--ink); opacity:.8"></div>
+          <div class="wf-link" style="bottom:84%"></div>
+        </div>
+        <div class="wf-name">上周</div>
+        <div class="wf-val">¥7,560</div>
+      </div>
+      <div class="wf-col">
+        <div class="wf-track">
+          <div class="wf-bar" data-tone="success" style="bottom:84%; height:15.63%; background:currentColor"></div>
+          <div class="wf-link" style="bottom:99.63%"></div>
+        </div>
+        <div class="wf-name">人多了</div>
+        <div class="wf-val" data-tone="success">+¥1,407</div>
+      </div>
+      <div class="wf-col">
+        <div class="wf-track">
+          <div class="wf-bar" data-tone="danger" style="bottom:92%; height:7.63%; background:currentColor"></div>
+          <div class="wf-link" style="bottom:92%"></div>
+        </div>
+        <div class="wf-name">成交率降</div>
+        <div class="wf-val" data-tone="danger">−¥687</div>
+      </div>
+      <div class="wf-col">
+        <div class="wf-track">
+          <div class="wf-bar" data-tone="danger" style="bottom:79.73%; height:12.27%; background:currentColor"></div>
+          <div class="wf-link" style="bottom:79.73%"></div>
+        </div>
+        <div class="wf-name">客单价降</div>
+        <div class="wf-val" data-tone="danger">−¥1,104</div>
+      </div>
+      <div class="wf-col">
+        <div class="wf-track">
+          <div class="wf-bar" style="height:79.73%; background:var(--ink); opacity:.8"></div>
+        </div>
+        <div class="wf-name">本周</div>
+        <div class="wf-val">¥7,176</div>
+      </div>
+    </div>
+    <details style="margin-top:10px">
+      <summary>怎么算出来的</summary>
+      <div class="wk-detail">
+        <div>人流：多来 160 人 × 上周成交率 14.65% × 上周客单价 ¥60 ≈ <b>+¥1,407</b></div>
+        <div>成交率：(13.53% − 14.65%) × 1,020 人 × ¥60 ≈ <b>−¥687</b></div>
+        <div>客单价：(¥52 − ¥60) × 138 单 = <b>−¥1,104</b></div>
+        <div>合计：7,560 + 1,407 − 687 − 1,104 = <b>7,176</b></div>
+      </div>
+    </details>
+  </div>
+</div>

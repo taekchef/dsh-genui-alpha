@@ -1,0 +1,89 @@
+{
+ "id": "03",
+ "v": "C",
+ "legacy": false,
+ "allSkills": 40,
+ "others": "b9844f09dd0824c98345f73b0681f75b06582708e11b835655ee45824b45c210",
+ "sec": 101.506,
+ "reason": "completed",
+ "asked": true,
+ "guide": true,
+ "guideSha": "4dbeb3c50c418de6b83ea603660b478e742b9741f4334c918db1f679a0da9cf8",
+ "answers": [
+  "忙是真的，但钱不是因为“忙”而减少的：这周多来了 160 人、多下了 12 单，可是每单平均少卖 8 块，成交率也下降了，客流增加带来的增量全被这两项抵消；再算上退款，实际到手比“少 384”还要低。\n\n```dsh-ui\n<style>\n  .biz { display: flex; flex-direction: column; gap: 14px; }\n  .biz p { margin: 0; }\n  .biz__cap { color: var(--muted, #777); font-size: .84rem; margin: 0 0 5px; }\n  .biz table { width: 100%; font-variant-numeric: tabular-nums; font-size: .92rem; }\n  .biz th, .biz td { padding: .36rem .3rem; white-space: nowrap; }\n  .biz thead th { color: var(--muted, #777); font-weight: 500; }\n  .biz tbody th { font-weight: 500; }\n  .biz tr:last-child th, .biz tr:last-child td { border-bottom: 0; }\n  .biz-wf { display: grid; gap: 9px; }\n  .biz-wf__row { display: grid; grid-template-columns: 6.8em minmax(0, 1fr) auto; align-items: center; column-gap: 10px; font-size: .9rem; }\n  .biz-wf__label { line-height: 1.25; }\n  .biz-wf__label small { display: block; color: var(--muted, #777); font-size: .88em; }\n  .biz-wf__track { position: relative; height: 12px; border-radius: 3px; overflow: hidden; background: var(--line, rgba(128,128,128,.18)); }\n  .biz-wf__bar { position: absolute; inset-block: 0; left: var(--start); width: var(--size); border-radius: 2px; background: var(--accent, #3b82f6); }\n  .biz-wf__bar[data-tone] { background: currentColor; }\n  .biz-wf__bar.is-base { background: var(--muted, #8a8a8a); }\n  .biz-wf__val { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }\n  .biz-wf__row.is-total { font-weight: 600; }\n  .biz__note { color: var(--muted, #777); font-size: .84rem; }\n  @media (max-width: 380px) {\n    .biz-wf__row { grid-template-columns: 6.2em minmax(0, 1fr) auto; column-gap: 8px; }\n  }\n</style>\n<div class=\"biz\">\n  <section>\n    <p class=\"biz__cap\">两周对比</p>\n    <div class=\"scroll\">\n      <table class=\"numbers\">\n        <thead>\n          <tr><th scope=\"col\">指标</th><th scope=\"col\">上周</th><th scope=\"col\">本周</th><th scope=\"col\">变化</th></tr>\n        </thead>\n        <tbody>\n          <tr><th scope=\"row\">进店人数</th><td>860 人</td><td>1,020 人</td><td><span data-tone=\"success\">+160（+18.6%）</span></td></tr>\n          <tr><th scope=\"row\">下单数</th><td>126 单</td><td>138 单</td><td><span data-tone=\"success\">+12（+9.5%）</span></td></tr>\n          <tr><th scope=\"row\">成交率</th><td>14.65%</td><td>13.53%</td><td><span data-tone=\"danger\">−1.12 个百分点</span></td></tr>\n          <tr><th scope=\"row\">客单价（退款前）</th><td>60.0 元</td><td>52.0 元</td><td><span data-tone=\"danger\">−8.0 元（−13.3%）</span></td></tr>\n          <tr><th scope=\"row\">营业额（退款前）</th><td>7,560 元</td><td>7,176 元</td><td><span data-tone=\"danger\">−384 元（−5.1%）</span></td></tr>\n          <tr><th scope=\"row\">退款单数</th><td>6 单（4.8%）</td><td>15 单（10.9%）</td><td><span data-tone=\"danger\">+9 单</span></td></tr>\n        </tbody>\n      </table>\n    </div>\n  </section>\n\n  <section>\n    <p class=\"biz__cap\">退款前营业额少 384 元，拆开看（元）</p>\n    <div class=\"biz-wf\" role=\"group\" aria-label=\"退款前营业额变化拆解，单位元\">\n      <div class=\"biz-wf__row is-total\">\n        <span class=\"biz-wf__label\">上周<small>126 单 · 60 元</small></span>\n        <div class=\"biz-wf__track\" aria-hidden=\"true\"><span class=\"biz-wf__bar is-base\" style=\"--start:0%;--size:79.58%\"></span></div>\n        <span class=\"biz-wf__val\">7,560</span>\n      </div>\n      <div class=\"biz-wf__row\">\n        <span class=\"biz-wf__label\">客流增加<small>+160 人</small></span>\n        <div class=\"biz-wf__track\" aria-hidden=\"true\"><span class=\"biz-wf__bar\" data-tone=\"success\" style=\"--start:79.58%;--size:14.81%\"></span></div>\n        <span class=\"biz-wf__val\" data-tone=\"success\">+1,407</span>\n      </div>\n      <div class=\"biz-wf__row\">\n        <span class=\"biz-wf__label\">成交率下降<small>14.65% → 13.53%</small></span>\n        <div class=\"biz-wf__track\" aria-hidden=\"true\"><span class=\"biz-wf__bar\" data-tone=\"danger\" style=\"--start:87.16%;--size:7.23%\"></span></div>\n        <span class=\"biz-wf__val\" data-tone=\"danger\">−687</span>\n      </div>\n      <div class=\"biz-wf__row\">\n        <span class=\"biz-wf__label\">客单价下降<small>60 → 52 元</small></span>\n        <div class=\"biz-wf__track\" aria-hidden=\"true\"><span class=\"biz-wf__bar\" data-tone=\"danger\" style=\"--start:75.54%;--size:11.62%\"></span></div>\n        <span class=\"biz-wf__val\" data-tone=\"danger\">−1,104</span>\n      </div>\n      <div class=\"biz-wf__row is-total\">\n        <span class=\"biz-wf__label\">本周<small>138 单 · 52 元</small></span>\n        <div class=\"biz-wf__track\" aria-hidden=\"true\"><span class=\"biz-wf__bar\" style=\"--start:0%;--size:75.54%\"></span></div>\n        <span class=\"biz-wf__val\">7,176</span>\n      </div>\n    </div>\n    <p class=\"biz__note\" style=\"margin-top:8px\">客流、成交率两项按上周每单 60 元折算。</p>\n  </section>\n\n  <section class=\"notice\" data-tone=\"warning\">\n    <strong>还没算退款，实际到手更少。</strong>这周退款单占下单数的 10.9%（上周 4.8%）。若按“退款额 ≈ 当周客单价”粗估，上周到手约 7,200 元、本周约 6,396 元，差距会从 384 元扩大到约 804 元。\n    <p class=\"biz__note\" style=\"margin-top:5px\">这只是估算；把两周的实际退款总额告诉我，可以把到手金额算准。</p>\n  </section>\n</div>\n```\n\n最该先查的是客单价：仅这一项就少卖了 1,104 块，比成交率下降的影响还大。可以问问这周是不是做了促销、团购，或者卖得多的品类变便宜了。退款也要看看原因：15 单退款占下单数的 10.9%，是上周的两倍多。把两周的实际退款总额发我，我就能把“到手差多少”从估算改成准数。"
+ ],
+ "steps": [
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  },
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  },
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  },
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  },
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  }
+ ],
+ "usage": [
+  {
+   "inputTokens": 3331,
+   "outputTokens": 5526,
+   "cacheReadTokens": 9600,
+   "cacheWriteTokens": 0,
+   "totalTokens": 18457
+  },
+  {
+   "inputTokens": 5098,
+   "outputTokens": 223,
+   "cacheReadTokens": 18432,
+   "cacheWriteTokens": 0,
+   "totalTokens": 23753
+  },
+  {
+   "inputTokens": 1008,
+   "outputTokens": 274,
+   "cacheReadTokens": 23680,
+   "cacheWriteTokens": 0,
+   "totalTokens": 24962
+  },
+  {
+   "inputTokens": 651,
+   "outputTokens": 2222,
+   "cacheReadTokens": 24960,
+   "cacheWriteTokens": 0,
+   "totalTokens": 27833
+  },
+  {
+   "inputTokens": 216,
+   "outputTokens": 16720,
+   "cacheReadTokens": 27648,
+   "cacheWriteTokens": 0,
+   "totalTokens": 44584
+  }
+ ],
+ "totals": {
+  "inputTokens": 10304,
+  "outputTokens": 24965,
+  "cacheReadTokens": 104320,
+  "cacheWriteTokens": 0,
+  "totalTokens": 139589,
+  "reasoningTokens": null
+ },
+ "tools": [
+  "grep",
+  "grep",
+  "bash",
+  "bash",
+  "bash"
+ ]
+}

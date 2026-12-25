@@ -1,0 +1,51 @@
+<style>
+  .fig { display: grid; gap: 22px; }
+  .case-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .case-head strong { font-size: 13.5px; }
+  .case-head .when { color: var(--muted); font-size: 12.5px; }
+  .rail { position: relative; height: 34px; margin-top: 8px; border-radius: 8px; background: rgba(127,127,127,.12); }
+  .seg { position: absolute; top: 0; bottom: 0; box-sizing: border-box; border-radius: 8px; display: flex; align-items: center; padding: 0 7px; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+  .seg.must { background: color-mix(in srgb, var(--muted) 16%, transparent); border: 1.5px solid color-mix(in srgb, var(--muted) 42%, transparent); color: var(--ink); }
+  .seg.class { background: color-mix(in srgb, var(--accent) 14%, transparent); border: 1.5px solid var(--accent); color: var(--ink); }
+  .lane { position: relative; height: 22px; margin-top: 5px; }
+  .ride { position: absolute; top: 2px; bottom: 2px; box-sizing: border-box; border-radius: 5px; background: rgba(234,179,8,.30); border: 1px solid rgba(202,138,4,.7); }
+  .late { position: absolute; top: 2px; bottom: 2px; border-radius: 0 5px 5px 0; background: rgba(220,38,38,.62); }
+  .mark { position: absolute; top: -3px; bottom: -3px; border-left: 1.5px dashed var(--muted); opacity: .55; }
+  .lane .note { position: absolute; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .cap { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+  .cap b { color: var(--ink); font-weight: 600; }
+</style>
+
+<div class="fig">
+  <section>
+    <div class="case-head">
+      <strong>周三班（你偏好的老师）</strong>
+      <span class="when">摄影 15:20–16:55 · 西区</span>
+      <span class="badge tint" data-tone="danger">赶不上 · 迟到 10 分钟</span>
+    </div>
+    <div class="rail">
+      <div class="seg must" style="left:0;width:45.238%">必修 13:30–15:05</div>
+      <div class="seg class" style="left:52.381%;width:45.238%">摄影 15:20–16:55</div>
+    </div>
+    <div class="lane">
+      <div class="ride" style="left:45.238%;width:11.905%"></div>
+      <div class="late" style="left:52.381%;width:4.762%"></div>
+      <div class="mark" style="left:52.381%"></div>
+      <span class="note" style="left:58.5%">坐车 25 分钟</span>
+    </div>
+    <p class="cap">必修 <b>15:05</b> 下课，摄影 <b>15:20</b> 上课，中间只有 <b>15 分钟</b>；坐车要 <b>25 分钟</b>，最早 <b>15:30</b> 到。虚线处是上课时间，红色一段就是迟到的 <b>10 分钟</b>。</p>
+  </section>
+
+  <section>
+    <div class="case-head">
+      <strong>周一班</strong>
+      <span class="when">摄影 10:45–12:20 · 东区同一栋楼</span>
+      <span class="badge tint" data-tone="success">可行</span>
+    </div>
+    <div class="rail">
+      <div class="seg must" style="left:0;width:45.238%">必修 9:00–10:35</div>
+      <div class="seg class" style="left:50%;width:45.238%">摄影 10:45–12:20</div>
+    </div>
+    <p class="cap">必修 <b>10:35</b> 下课，摄影 <b>10:45</b> 上课，中间 <b>10 分钟</b>；两门课都在东区同一栋楼，不用坐车，时间够用。</p>
+  </section>
+</div>

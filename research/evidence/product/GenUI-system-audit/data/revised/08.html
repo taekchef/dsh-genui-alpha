@@ -1,0 +1,83 @@
+<style>
+.year{display:grid;align-items:center;grid-template-columns:auto 1fr 6.4em;gap:10px}
+.year output{text-align:right;font-variant-numeric:tabular-nums}
+.reg{background:var(--muted);opacity:.32}
+.att{inset-block:5px}
+</style>
+<div class="paper stack" style="--gap:8px">
+  <h3>同一条漏斗：报名 → 到场</h3>
+  <div class="year">
+    <small>去年</small>
+    <div class="scale" style="--max:70;--h:24px" role="img" aria-label="去年报名 45 人，到场 36 人">
+      <span class="reg" style="--size:45"></span>
+      <span class="att" style="--size:36"></span>
+    </div>
+    <output><b>45 → 36</b><br><small>到场率 80%</small></output>
+  </div>
+  <div class="year">
+    <small>这次</small>
+    <div class="scale" style="--max:70;--h:24px" role="img" aria-label="这次报名 68 人，到场 43 人，场地 50 座">
+      <span class="reg" style="--size:68"></span>
+      <span class="att" style="--size:43"></span>
+      <i style="--start:50"></i>
+    </div>
+    <output><b>68 → 43</b><br><small>到场率 63%</small></output>
+  </div>
+  <small class="row">
+    <span><b style="opacity:.55" aria-hidden="true">■</b> 报名</span>
+    <span><b style="color:var(--accent)" aria-hidden="true">■</b> 到场</span>
+    <span><b aria-hidden="true">│</b> 这次场地 50 座</span>
+  </small>
+  <div class="row">
+    <span>报名 <b>+51%</b></span>
+    <span>到场 <b>+19%</b></span>
+    <span>缺席 <b>9 → 25</b></span>
+  </div>
+  <hr>
+  <h3>问卷覆盖了谁</h3>
+  <div class="grid" style="--min:130px">
+    <div><b class="metric">17</b><small> / 43<br>到场者填写 · 全员受邀则回收约 40%</small></div>
+    <div><b class="metric">15</b><small> / 17<br>填写者说“还会来” · 88%</small></div>
+  </div>
+  <div>
+    <div class="scale" role="img" aria-label="95% 置信区间约 66% 到 97%，点估计 88%">
+      <span style="--start:65.7;--size:31.1;opacity:.35"></span>
+      <i style="--start:88.2;width:5px;inset-block:-3px"></i>
+    </div>
+    <small class="row" style="justify-content:space-between"><span>0%</span><span>50%</span><span>100%</span></small>
+  </div>
+  <small>若这 17 人算随机样本，真实“愿意再来”的比例大致落在 66%–97%（95% 置信区间）；实际上未填的 26 人没有信息，而且可能更不投入。15 人只相当于全体到场者的约 35%——所以 88% 是核心填写者的积极信号，不能外推到全场。</small>
+  <hr>
+  <h3>换场地的临界点</h3>
+  <label for="show-rate">若下次还是 68 人报名，到场率 <output id="rate">63</output>%</label>
+  <input id="show-rate" type="range" min="40" max="100" step="1" value="63">
+  <div id="verdict" aria-live="polite">预计到场 <strong>43</strong> 人：50 座够用，空 7 座。</div>
+  <small>50 座的临界到场率约 73.5%：74% 左右刚好坐满，75% 起会超出。按去年的 80%，预计来 54 人，那才需要加座。决定要不要换场地的不是 68 个报名，而是能不能把到场率提上去。</small>
+</div>
+<script>
+const slider = document.querySelector('#show-rate');
+const rateEl = document.querySelector('#rate');
+const verdict = document.querySelector('#verdict');
+
+function render(publish) {
+  const rate = Number(slider.value);
+  rateEl.textContent = rate;
+  const expected = Math.round(68 * rate / 100);
+
+  if (expected <= 50) {
+    const empty = 50 - expected;
+    verdict.innerHTML = '预计到场 <strong>' + expected + '</strong> 人：50 座够用' +
+      (empty ? '，空 ' + empty + ' 座。' : '，刚好坐满。');
+  } else {
+    verdict.innerHTML = '预计到场 <strong>' + expected + '</strong> 人：超出 50 座 ' +
+      (expected - 50) + ' 人，需要加座或控报名。';
+  }
+
+  if (publish && typeof ui !== 'undefined' && ui.context) {
+    ui.context(() => ({ 假设报名: 68, 假设到场率: rate, 预计到场: expected }));
+  }
+}
+
+slider.addEventListener('input', () => render(true));
+render(false);
+</script>

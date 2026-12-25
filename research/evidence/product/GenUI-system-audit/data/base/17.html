@@ -1,0 +1,56 @@
+<style>
+.todo{display:flex;flex-wrap:wrap;gap:10px}
+.card{flex:1 1 210px;background:var(--soft);border-radius:11px;padding:12px 14px}
+.lbl{font-size:12px;color:var(--muted)}
+.big{font-size:21px;font-weight:700;margin-top:3px;line-height:1.25}
+table{font-size:13.5px;border-collapse:collapse;width:100%;min-width:520px}
+th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.5}
+th{color:var(--muted);font-weight:600;font-size:12px}
+td:first-child{white-space:nowrap;font-weight:600}
+td.res{white-space:nowrap}
+</style>
+<div class="stack" style="gap:14px">
+  <div class="todo">
+    <div class="card">
+      <div class="lbl">今晚 22:00 前</div>
+      <div class="big">试一下签到码</div>
+    </div>
+    <div class="card">
+      <div class="lbl">周六 12/19 上午</div>
+      <div class="big">9:40 · 西门集合</div>
+    </div>
+  </div>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>事项</th><th>消息怎么改的</th><th>结果</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>集合</td>
+          <td>小雨：周六 9:00 东门 → 老师：修路，改 9:40 西门 → 老师：西门那条没变</td>
+          <td class="res"><strong>9:40 到西门</strong></td>
+        </tr>
+        <tr>
+          <td>插排</td>
+          <td>小雨：让你带两个 → 小雨：她自己借到了</td>
+          <td class="res dim">不用带</td>
+        </tr>
+        <tr>
+          <td>接人</td>
+          <td>阿哲：有车，8:30 接 → 老师：不用接</td>
+          <td class="res dim">不用等阿哲</td>
+        </tr>
+        <tr>
+          <td>签到码</td>
+          <td>小雨：今晚 10 点前试一下，之后没人再改</td>
+          <td class="res"><strong>今晚 22:00 前试</strong></td>
+        </tr>
+        <tr>
+          <td>签到表</td>
+          <td>老师：他来印</td>
+          <td class="res dim">不用管</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="dim" style="font-size:12px">签到码和签到表是两件事：老师只说到表他印，没有取消试码。以上是按你贴的这几条消息的先后顺序推断的。</div>
+</div>

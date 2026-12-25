@@ -1,0 +1,132 @@
+<style>
+  .shop { color: var(--ink, #1f2328); font-size: 14px; line-height: 1.6; padding: 2px 0; }
+  .shop *, .shop *::before, .shop *::after { box-sizing: border-box; }
+  .shop .lead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line, #d0d7de); }
+  .shop .pair { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 12px; }
+  .shop .wk { line-height: 1.1; }
+  .shop .cap { display: block; margin-bottom: 5px; font-size: 12px; font-weight: 400; line-height: 1.4; color: var(--muted, #6b7280); }
+  .shop .wk strong { font-size: 30px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .shop .unit { font-size: 13px; color: var(--muted, #6b7280); margin-left: 2px; }
+  .shop .arrow { font-size: 18px; line-height: 1; color: var(--muted, #6b7280); padding-bottom: 4px; }
+  .shop .chg { display: flex; align-items: baseline; gap: 8px; margin-left: auto; padding: 5px 10px; border-radius: 8px; white-space: nowrap; background: color-mix(in srgb, currentColor 9%, transparent); font-variant-numeric: tabular-nums; }
+  .shop .chg strong { font-size: 17px; line-height: 1.3; }
+  .shop .chg span { font-size: 12px; opacity: .85; }
+  .shop h3 { margin: 22px 0 8px; font-size: 15px; line-height: 1.4; font-weight: 650; }
+  .shop .hint { margin: 0 0 10px; font-size: 12px; line-height: 1.6; color: var(--muted, #6b7280); }
+  .shop .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .shop table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+  .shop th { padding: 0 4px 7px; text-align: right; font-size: 12px; font-weight: 500; color: var(--muted, #6b7280); border-bottom: 1px solid var(--line, #d0d7de); white-space: nowrap; }
+  .shop td { padding: 8px 4px; text-align: right; vertical-align: top; border-bottom: 1px solid color-mix(in srgb, var(--line, #d0d7de) 62%, transparent); white-space: nowrap; }
+  .shop th:first-child, .shop td:first-child { padding-left: 0; text-align: left; }
+  .shop th:last-child, .shop td:last-child { padding-right: 0; }
+  .shop tbody tr:last-child td { border-bottom: 1px solid var(--line, #d0d7de); }
+  .shop td.name { white-space: normal; font-weight: 550; }
+  .shop td small, .shop td.name small { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.35; font-weight: 400; color: var(--muted, #6b7280); }
+  .shop td .d { font-weight: 650; }
+  .shop .bars { margin-top: 2px; }
+  .shop .brow { display: grid; grid-template-columns: minmax(92px, 1.15fr) 72px minmax(90px, 1.7fr); align-items: center; gap: 10px; padding: 5px 0; }
+  .shop .blabel { line-height: 1.35; }
+  .shop .blabel b { display: block; font-size: 13px; font-weight: 550; }
+  .shop .blabel span { font-size: 11.5px; color: var(--muted, #6b7280); }
+  .shop .bval { text-align: right; font-size: 13px; font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .shop .track { position: relative; height: 20px; border-radius: 4px; background: color-mix(in srgb, var(--line, #d0d7de) 34%, transparent); }
+  .shop .track::before { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--muted, #6b7280); opacity: .4; }
+  .shop .bar { position: absolute; top: 5px; height: 10px; width: var(--w); max-width: 50%; background: currentColor; opacity: .8; }
+  .shop .bar.right { left: 50%; border-radius: 0 4px 4px 0; }
+  .shop .bar.left { right: 50%; border-radius: 4px 0 0 4px; }
+  .shop .total { margin-top: 2px; padding-top: 9px; border-top: 1px dashed var(--line, #d0d7de); }
+  .shop .note { margin-top: 18px; padding: 10px 12px; border-left: 3px solid currentColor; border-radius: 4px 8px 8px 4px; background: color-mix(in srgb, currentColor 8%, transparent); font-size: 12.5px; line-height: 1.65; }
+</style>
+<div class="shop">
+  <div class="lead">
+    <div class="pair">
+      <div class="wk">
+        <span class="cap">上周 · 退款前</span>
+        <strong>7,560</strong><span class="unit">元</span>
+      </div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div class="wk">
+        <span class="cap">本周 · 退款前</span>
+        <strong>7,176</strong><span class="unit">元</span>
+      </div>
+    </div>
+    <div class="chg" data-tone="danger" aria-label="比上周少 384 元，下降 5.1%">
+      <strong>−384 元</strong><span>−5.1%</span>
+    </div>
+  </div>
+
+  <h3>两周关键数字</h3>
+  <div class="scroll">
+    <table aria-label="上周与本周经营数据对比">
+      <thead>
+        <tr>
+          <th scope="col">指标</th>
+          <th scope="col">上周</th>
+          <th scope="col">本周</th>
+          <th scope="col">变化</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="name">进店人数</td>
+          <td>860</td>
+          <td>1,020</td>
+          <td><span class="d" data-tone="success">+160</span><small>+18.6%</small></td>
+        </tr>
+        <tr>
+          <td class="name">成交单数</td>
+          <td>126</td>
+          <td>138</td>
+          <td><span class="d" data-tone="success">+12</span><small>+9.5%</small></td>
+        </tr>
+        <tr>
+          <td class="name">下单率</td>
+          <td>14.65%</td>
+          <td>13.53%</td>
+          <td><span class="d" data-tone="danger">−1.12</span><small>个百分点</small></td>
+        </tr>
+        <tr>
+          <td class="name">平均每单</td>
+          <td>60.00 元</td>
+          <td>52.00 元</td>
+          <td><span class="d" data-tone="danger">−8 元</span><small>−13.3%</small></td>
+        </tr>
+        <tr>
+          <td class="name">退款单数<small>占成交单</small></td>
+          <td>6 单<small>4.8%</small></td>
+          <td>15 单<small>10.9%</small></td>
+          <td><span class="d" data-tone="danger">+9 单</span><small>为上周 2.5 倍</small></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>退款前收入为什么变少</h3>
+  <p class="hint">按「客流 → 下单率 → 每单金额」依次替换测算，三项相加就是总变化；条形为对退款前收入的影响（元）。</p>
+  <div class="bars" role="img" aria-label="退款前收入变化拆解：进店人数增加带来正 1407 元，下单率下降带来负 687 元，每单金额下降带来负 1104 元，合计负 384 元。">
+    <div class="brow">
+      <div class="blabel"><b>客流变多</b><span>+160 人</span></div>
+      <div class="bval" data-tone="success">+1,407</div>
+      <div class="track"><span class="bar right" data-tone="success" style="--w:46.9%"></span></div>
+    </div>
+    <div class="brow">
+      <div class="blabel"><b>下单率下降</b><span>−1.12 个百分点</span></div>
+      <div class="bval" data-tone="danger">−687</div>
+      <div class="track"><span class="bar left" data-tone="danger" style="--w:22.9%"></span></div>
+    </div>
+    <div class="brow">
+      <div class="blabel"><b>每单金额下降</b><span>60 → 52 元</span></div>
+      <div class="bval" data-tone="danger">−1,104</div>
+      <div class="track"><span class="bar left" data-tone="danger" style="--w:36.8%"></span></div>
+    </div>
+    <div class="brow total">
+      <div class="blabel"><b>合计</b><span>退款前收入</span></div>
+      <div class="bval" data-tone="danger">−384</div>
+      <div class="track"><span class="bar left" data-tone="danger" style="--w:12.8%"></span></div>
+    </div>
+  </div>
+
+  <div class="note" data-tone="warning">
+    <strong>退款后到手多少还不能确定。</strong>你给的销售额是退款前金额，退款只有单数、没有每单退款额。若假设每单按当周平均客单价全退：上周约 7,200 元，本周约 6,396 元，会少 804 元（−11.2%）。实际以退款记录为准。
+  </div>
+</div>

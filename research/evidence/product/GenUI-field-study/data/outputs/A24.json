@@ -1,0 +1,39 @@
+{
+ "id": "24",
+ "v": "A",
+ "legacy": false,
+ "allSkills": 40,
+ "others": "b9844f09dd0824c98345f73b0681f75b06582708e11b835655ee45824b45c210",
+ "sec": 52.676,
+ "reason": "completed",
+ "asked": true,
+ "guide": true,
+ "guideSha": "c2b78e860baca44f7dd2aae0875a68d8d5ef6bfadb8c7262f80df8f139001e16",
+ "answers": [
+  "够，而且富余不少。\n\n```dsh-ui\n<style>\n  .sb-wrap { display: grid; gap: 12px; }\n  .sb-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }\n  .sb-main { font-size: 19px; font-weight: 750; line-height: 1.3; letter-spacing: -.01em; }\n  .sb-chart { display: grid; grid-template-columns: 38px minmax(0, 1fr); column-gap: 8px; row-gap: 6px; align-items: center; }\n  .sb-axis { position: relative; height: 14px; color: var(--faint); font-size: 11px; font-variant-numeric: tabular-nums; }\n  .sb-axis span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }\n  .sb-axis span:nth-child(1) { left: 0; transform: none; }\n  .sb-axis span:nth-child(2) { left: 25%; }\n  .sb-axis span:nth-child(3) { left: 50%; }\n  .sb-axis span:nth-child(4) { left: 75%; }\n  .sb-axis span:nth-child(5) { right: 0; }\n  .sb-day { color: var(--muted); font-size: 12px; white-space: nowrap; }\n  .sb-track { position: relative; height: 36px; border-radius: 7px; overflow: hidden; background: var(--soft); box-shadow: inset 0 0 0 1px var(--line); }\n  .sb-grid { position: absolute; inset: 0; background-image: linear-gradient(to right, var(--line) 1px, transparent 1px); background-size: 12.5% 100%; opacity: .7; pointer-events: none; }\n  .sb-seg { position: absolute; top: 0; bottom: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: var(--tint); border-left: 3px solid var(--tone); color: var(--ink); font-size: 12px; font-weight: 650; white-space: nowrap; line-height: 1; }\n  .sb-mark { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); opacity: .55; }\n  .sb-flag { position: absolute; top: 50%; right: 25%; transform: translateY(-50%); padding-right: 7px; font-size: 11.5px; font-weight: 650; color: var(--ink); white-space: nowrap; }\n  .sb-note { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.55; }\n  @media (max-width: 380px) {\n    .sb-main { font-size: 17px; }\n    .sb-seg { font-size: 11px; }\n  }\n</style>\n\n<div class=\"sb-wrap\">\n  <div class=\"sb-top\">\n    <span class=\"badge\" data-tone=\"success\">来得及</span>\n    <span class=\"sb-main\">周四 14:00 到货，比周五 15:00 截止早 <span data-tone=\"success\" style=\"color: var(--tone)\">25 小时</span></span>\n  </div>\n\n  <div class=\"sb-chart\" role=\"img\" aria-label=\"排程时间线：周一 9 点到 17 点打样 8 小时；周二 9 点到 11 点核对 2 小时，11 点到 17 点印刷 6 小时；周三 9 点到 17 点印刷 8 小时；周四 9 点到 11 点印刷 2 小时，11 点到 14 点配送 3 小时，14 点到达；周五 15 点截止。\">\n    <span></span>\n    <div class=\"sb-axis\" aria-hidden=\"true\">\n      <span>09:00</span>\n      <span>11:00</span>\n      <span>13:00</span>\n      <span>15:00</span>\n      <span>17:00</span>\n    </div>\n\n    <span class=\"sb-day\">周一</span>\n    <div class=\"sb-track\">\n      <div class=\"sb-grid\"></div>\n      <div class=\"sb-seg tint\" data-tone=\"info\" style=\"left: 0; width: 100%\" title=\"打样 8 个工作小时：周一 09:00–17:00\">打样 8h</div>\n    </div>\n\n    <span class=\"sb-day\">周二</span>\n    <div class=\"sb-track\">\n      <div class=\"sb-grid\"></div>\n      <div class=\"sb-seg tint\" data-tone=\"warning\" style=\"left: 0; width: 25%\" title=\"核对 2 个工作小时：周二 09:00–11:00\">核对 2h</div>\n      <div class=\"sb-seg tint\" data-tone=\"info\" style=\"left: 25%; width: 75%\" title=\"印刷 6 个工作小时：周二 11:00–17:00\">印刷 6h</div>\n    </div>\n\n    <span class=\"sb-day\">周三</span>\n    <div class=\"sb-track\">\n      <div class=\"sb-grid\"></div>\n      <div class=\"sb-seg tint\" data-tone=\"info\" style=\"left: 0; width: 100%\" title=\"印刷 8 个工作小时：周三 09:00–17:00\">印刷 8h</div>\n    </div>\n\n    <span class=\"sb-day\">周四</span>\n    <div class=\"sb-track\">\n      <div class=\"sb-grid\"></div>\n      <div class=\"sb-seg tint\" data-tone=\"info\" style=\"left: 0; width: 25%\" title=\"印刷 2 个工作小时：周四 09:00–11:00\">印刷 2h</div>\n      <div class=\"sb-seg tint\" data-tone=\"success\" style=\"left: 25%; width: 37.5%\" title=\"同城配送 3 小时：周四 11:00–14:00\">配送 3h</div>\n    </div>\n\n    <span class=\"sb-day\">周五</span>\n    <div class=\"sb-track\">\n      <div class=\"sb-grid\"></div>\n      <div class=\"sb-mark\" style=\"left: 75%\"></div>\n      <span class=\"sb-flag\">15:00 截止</span>\n    </div>\n  </div>\n\n  <p class=\"sb-note\">图中只画每天的 9:00–17:00 工作时段，夜间不计工时；交接和配送都按不等待处理。</p>\n</div>\n```\n\n关键的一处时间顺延出在核对环节：周一 17:00 下班时才拿到样品，所以 2 小时核对只能等周二 9:00 上班后再开始。这一顺延并没有影响后续印刷和配送，仍然来得及。"
+ ],
+ "steps": [
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  }
+ ],
+ "usage": [
+  {
+   "inputTokens": 3317,
+   "outputTokens": 17248,
+   "cacheReadTokens": 9600,
+   "cacheWriteTokens": 0,
+   "totalTokens": 30165
+  }
+ ],
+ "totals": {
+  "inputTokens": 3317,
+  "outputTokens": 17248,
+  "cacheReadTokens": 9600,
+  "cacheWriteTokens": 0,
+  "totalTokens": 30165,
+  "reasoningTokens": null
+ },
+ "tools": []
+}

@@ -1,0 +1,38 @@
+<style>
+body{padding:4px;font-size:13px}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:10px}header strong{font-size:15px;font-weight:600}small,label{font-size:12px;color:var(--muted-foreground)}
+.row{padding:9px 0;border-top:1px solid color-mix(in srgb,currentColor 10%,transparent)}
+.row b{font-weight:500;flex:1}.row button{padding:3px 9px}output{font-variant-numeric:tabular-nums;display:inline-block;text-align:center;min-width:30px}
+button,input{border:1px solid color-mix(in srgb,currentColor 20%,transparent);background:transparent;padding:6px 12px;border-radius:8px;color:inherit}
+button{cursor:pointer}footer{margin:6px 0}input{width:38%;font-size:12px}#total{color:#8a5fc3;font-size:14px}#check{background:#7051ae;color:white}
+</style>
+<header><strong>分配样本量</strong><small>单次采集预算 600 元</small></header>
+<section></section>
+<footer><span id="total"></span><input aria-label="草稿" placeholder="草稿，不随方案提交"><button id="check">估算费用</button></footer>
+<script>
+(()=>{
+ const sites=[{name:'湿地',n:4,cost:25},{name:'林区',n:3,cost:60},{name:'河岸',n:2,cost:35}]
+ const section=document.querySelector('section'), total=document.querySelector('#total')
+ let epoch=0
+ for(const s of sites){
+   const row=document.createElement('div')
+   row.className='row';row.innerHTML='<b>'+s.name+'</b><small>'+s.cost+' 元 / 份</small><button aria-label="减少'+s.name+'">−</button><output>'+s.n+'</output><button aria-label="增加'+s.name+'">＋</button>'
+   row.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+     s.n=Math.max(0,s.n+(i?1:-1));row.querySelector('output').value=s.n
+     epoch++;total.textContent='待估算';ui.context(null)
+   })
+   section.append(row)
+ }
+ total.textContent='待估算'
+ document.querySelector('#check').onclick=()=>{
+  const rev=++epoch
+  total.textContent='正在计算…'
+  setTimeout(()=>{
+   if(rev!==epoch)return
+   const cost=sites.reduce((v,s)=>v+s.n*s.cost,0)
+   total.textContent=cost+' 元 · 剩余 '+(600-cost)+' 元'
+   ui.context({allocation:Object.fromEntries(sites.map(s=>[s.name,s.n])),budgetCNY:600,remainingCNY:600-cost})
+  },180)
+ }
+})()
+</script>

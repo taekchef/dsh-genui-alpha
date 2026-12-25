@@ -1,0 +1,81 @@
+<style>
+  .biz { display: flex; flex-direction: column; gap: 14px; }
+  .biz p { margin: 0; }
+  .biz__cap { color: var(--muted, #777); font-size: .84rem; margin: 0 0 5px; }
+  .biz table { width: 100%; font-variant-numeric: tabular-nums; font-size: .92rem; }
+  .biz th, .biz td { padding: .36rem .3rem; white-space: nowrap; }
+  .biz thead th { color: var(--muted, #777); font-weight: 500; }
+  .biz tbody th { font-weight: 500; }
+  .biz tr:last-child th, .biz tr:last-child td { border-bottom: 0; }
+  .biz-wf { display: grid; gap: 9px; }
+  .biz-wf__row { display: grid; grid-template-columns: 6.8em minmax(0, 1fr) auto; align-items: center; column-gap: 10px; font-size: .9rem; }
+  .biz-wf__label { line-height: 1.25; }
+  .biz-wf__label small { display: block; color: var(--muted, #777); font-size: .88em; }
+  .biz-wf__track { position: relative; height: 12px; border-radius: 3px; overflow: hidden; background: var(--line, rgba(128,128,128,.18)); }
+  .biz-wf__bar { position: absolute; inset-block: 0; left: var(--start); width: var(--size); border-radius: 2px; background: var(--accent, #3b82f6); }
+  .biz-wf__bar[data-tone] { background: currentColor; }
+  .biz-wf__bar.is-base { background: var(--muted, #8a8a8a); }
+  .biz-wf__val { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .biz-wf__row.is-total { font-weight: 600; }
+  .biz__note { color: var(--muted, #777); font-size: .84rem; }
+  @media (max-width: 380px) {
+    .biz-wf__row { grid-template-columns: 6.2em minmax(0, 1fr) auto; column-gap: 8px; }
+  }
+</style>
+<div class="biz">
+  <section>
+    <p class="biz__cap">两周对比</p>
+    <div class="scroll">
+      <table class="numbers">
+        <thead>
+          <tr><th scope="col">指标</th><th scope="col">上周</th><th scope="col">本周</th><th scope="col">变化</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">进店人数</th><td>860 人</td><td>1,020 人</td><td><span data-tone="success">+160（+18.6%）</span></td></tr>
+          <tr><th scope="row">下单数</th><td>126 单</td><td>138 单</td><td><span data-tone="success">+12（+9.5%）</span></td></tr>
+          <tr><th scope="row">成交率</th><td>14.65%</td><td>13.53%</td><td><span data-tone="danger">−1.12 个百分点</span></td></tr>
+          <tr><th scope="row">客单价（退款前）</th><td>60.0 元</td><td>52.0 元</td><td><span data-tone="danger">−8.0 元（−13.3%）</span></td></tr>
+          <tr><th scope="row">营业额（退款前）</th><td>7,560 元</td><td>7,176 元</td><td><span data-tone="danger">−384 元（−5.1%）</span></td></tr>
+          <tr><th scope="row">退款单数</th><td>6 单（4.8%）</td><td>15 单（10.9%）</td><td><span data-tone="danger">+9 单</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <p class="biz__cap">退款前营业额少 384 元，拆开看（元）</p>
+    <div class="biz-wf" role="group" aria-label="退款前营业额变化拆解，单位元">
+      <div class="biz-wf__row is-total">
+        <span class="biz-wf__label">上周<small>126 单 · 60 元</small></span>
+        <div class="biz-wf__track" aria-hidden="true"><span class="biz-wf__bar is-base" style="--start:0%;--size:79.58%"></span></div>
+        <span class="biz-wf__val">7,560</span>
+      </div>
+      <div class="biz-wf__row">
+        <span class="biz-wf__label">客流增加<small>+160 人</small></span>
+        <div class="biz-wf__track" aria-hidden="true"><span class="biz-wf__bar" data-tone="success" style="--start:79.58%;--size:14.81%"></span></div>
+        <span class="biz-wf__val" data-tone="success">+1,407</span>
+      </div>
+      <div class="biz-wf__row">
+        <span class="biz-wf__label">成交率下降<small>14.65% → 13.53%</small></span>
+        <div class="biz-wf__track" aria-hidden="true"><span class="biz-wf__bar" data-tone="danger" style="--start:87.16%;--size:7.23%"></span></div>
+        <span class="biz-wf__val" data-tone="danger">−687</span>
+      </div>
+      <div class="biz-wf__row">
+        <span class="biz-wf__label">客单价下降<small>60 → 52 元</small></span>
+        <div class="biz-wf__track" aria-hidden="true"><span class="biz-wf__bar" data-tone="danger" style="--start:75.54%;--size:11.62%"></span></div>
+        <span class="biz-wf__val" data-tone="danger">−1,104</span>
+      </div>
+      <div class="biz-wf__row is-total">
+        <span class="biz-wf__label">本周<small>138 单 · 52 元</small></span>
+        <div class="biz-wf__track" aria-hidden="true"><span class="biz-wf__bar" style="--start:0%;--size:75.54%"></span></div>
+        <span class="biz-wf__val">7,176</span>
+      </div>
+    </div>
+    <p class="biz__note" style="margin-top:8px">客流、成交率两项按上周每单 60 元折算。</p>
+  </section>
+
+  <section class="notice" data-tone="warning">
+    <strong>还没算退款，实际到手更少。</strong>这周退款单占下单数的 10.9%（上周 4.8%）。若按“退款额 ≈ 当周客单价”粗估，上周到手约 7,200 元、本周约 6,396 元，差距会从 384 元扩大到约 804 元。
+    <p class="biz__note" style="margin-top:5px">这只是估算；把两周的实际退款总额告诉我，可以把到手金额算准。</p>
+  </section>
+</div>

@@ -1,0 +1,68 @@
+{
+  "id": "09",
+  "v": "A",
+  "legacy": false,
+  "allSkills": 40,
+  "others": "b9844f09dd0824c98345f73b0681f75b06582708e11b835655ee45824b45c210",
+  "sec": 94.059,
+  "reason": "completed",
+  "asked": true,
+  "guide": true,
+  "guideSha": "bac239ea687fb68a38a162aef77e5880dd27e0ff17331dd250110660d3813b92",
+  "sysLength": 8573,
+  "guideCount": 1,
+  "answers": [
+    "你占便宜，而且赢面很大：**你先摸时，赢面是 70%；弟弟只有 30%。**\n\n```dsh-ui\n<style>\n.g5 {\n  --you: var(--accent, #2563eb);\n  --bro: var(--muted, #64748b);\n  --card: var(--soft, rgba(127,127,127,.08));\n  --border: var(--line, rgba(127,127,127,.22));\n  --text: var(--ink, #1f2328);\n  color: var(--text);\n  font-size: 14px;\n  line-height: 1.45;\n}\n.g5 *, .g5 *::before, .g5 *::after { box-sizing: border-box; }\n\n.g5-score {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 14px 16px;\n  border: 1px solid var(--border);\n  border-radius: 14px;\n  background: var(--card);\n}\n.g5-side { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px; }\n.g5-side.bro { text-align: right; align-items: flex-end; }\n.g5-who { font-size: 12px; color: var(--bro); }\n.g5-side strong {\n  font-size: clamp(30px, 8vw, 38px);\n  line-height: 1;\n  font-weight: 700;\n  letter-spacing: -.03em;\n  font-variant-numeric: tabular-nums;\n}\n.g5-side.you strong { color: var(--you); }\n.g5-side.bro strong { color: var(--bro); }\n.g5-side small { font-size: .5em; font-weight: 600; margin-left: 1px; letter-spacing: 0; }\n.g5-mid { flex: 0 0 auto; font-size: 11px; color: var(--bro); white-space: nowrap; }\n\n.g5-bar {\n  display: flex;\n  gap: 2px;\n  height: 22px;\n  margin: 12px 0 18px;\n  border-radius: 999px;\n  overflow: hidden;\n  background: var(--card);\n}\n.g5-bar .seg-you { flex: 0 0 70%; background: var(--you); }\n.g5-bar .seg-bro { flex: 1; background: var(--bro); }\n\n.g5-slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }\n.g5-slot {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 1px;\n  padding: 8px 2px 7px;\n  border: 1px solid var(--border);\n  border-radius: 10px;\n  background: var(--card);\n  line-height: 1.2;\n}\n.g5-slot .n { font-size: 10px; color: var(--bro); white-space: nowrap; }\n.g5-slot b { font-size: 13px; font-weight: 650; white-space: nowrap; }\n.g5-slot.you {\n  border-color: var(--you);\n  background: color-mix(in srgb, var(--you) 12%, transparent);\n}\n.g5-slot.you b { color: var(--you); }\n.g5-slot.bro b { color: var(--bro); }\n\n.g5-cap { margin: 10px 0 0; font-size: 12.5px; color: var(--bro); }\n\n.g5 details {\n  margin-top: 14px;\n  padding-top: 10px;\n  border-top: 1px solid var(--border);\n}\n.g5 summary {\n  cursor: pointer;\n  font-size: 12.5px;\n  font-weight: 600;\n  color: var(--bro);\n  user-select: none;\n}\n.g5 summary:hover { color: var(--text); }\n.g5-detail-body { margin-top: 10px; }\n.g5-case-note { margin: 0 0 8px; font-size: 11.5px; color: var(--bro); }\n.g5-cases {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));\n  gap: 6px 10px;\n}\n.g5-case { display: flex; align-items: center; gap: 7px; min-width: 0; }\n.g5-balls { display: inline-flex; gap: 3px; flex: 0 0 auto; }\n.g5-ball {\n  width: 17px;\n  height: 17px;\n  border-radius: 50%;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  color: #fff;\n  font-size: 9px;\n  font-weight: 700;\n  line-height: 1;\n  font-style: normal;\n}\n.g5-ball.r { background: #c62f3a; }\n.g5-ball.b { background: #2563eb; }\n.g5-win { margin-left: auto; font-size: 11px; font-weight: 650; white-space: nowrap; color: var(--you); }\n.g5-case.lose .g5-win { color: var(--bro); }\n</style>\n\n<div class=\"g5\">\n  <div class=\"g5-score\" role=\"group\" aria-label=\"你先摸时，你赢的概率 70%，弟弟赢的概率 30%\">\n    <div class=\"g5-side you\">\n      <span class=\"g5-who\">你先摸</span>\n      <strong>70<small>%</small></strong>\n    </div>\n    <div class=\"g5-mid\">赢面</div>\n    <div class=\"g5-side bro\">\n      <span class=\"g5-who\">弟弟</span>\n      <strong>30<small>%</small></strong>\n    </div>\n  </div>\n\n  <div class=\"g5-bar\" role=\"img\" aria-label=\"十种等可能排法中，你赢七种，弟弟赢三种\">\n    <div class=\"seg-you\"></div>\n    <div class=\"seg-bro\"></div>\n  </div>\n\n  <div class=\"g5-slots\" role=\"group\" aria-label=\"如果五颗球按顺序排好，各次摸球机会的归属\">\n    <div class=\"g5-slot you\"><span class=\"n\">第1次</span><b>你</b></div>\n    <div class=\"g5-slot bro\"><span class=\"n\">第2次</span><b>弟弟</b></div>\n    <div class=\"g5-slot you\"><span class=\"n\">第3次</span><b>你</b></div>\n    <div class=\"g5-slot bro\"><span class=\"n\">第4次</span><b>弟弟</b></div>\n    <div class=\"g5-slot you\"><span class=\"n\">第5次</span><b>你</b></div>\n  </div>\n  <p class=\"g5-cap\">5 个摸球位置，你占 3 个，弟弟只占 2 个。</p>\n\n  <details>\n    <summary>展开看 10 种等可能的排法（你赢 7 种，弟弟赢 3 种）</summary>\n    <div class=\"g5-detail-body\">\n      <p class=\"g5-case-note\">每行从左到右是第 1～5 次摸球。</p>\n      <div class=\"g5-cases\">\n        <div class=\"g5-case\"><span class=\"g5-balls\"><span class=\"g5-ball r\">红</span><span class=\"g5-ball r\">红</span><span class=\"g5-ball r\">红</span><span class=\"g5-ball b\">蓝</span><span class=\"g5-ball b\">蓝</span></span><span class=\"g5-win\">你赢</span></div>\n        <div class=\"g5-case\"><span class=\"g5-balls\"><span class=\"g5-ball r\">红</span><span class=\"g5-ball r\">红</span><span class=\"g5-ball b\">蓝</span><span class=\"g5-ball b\">蓝</span><span class=\"g5-ball r\">红</span></span><span class=\"g5-win\">你赢</span></div>\n        <div class=\"g5-case\"><span class=\"g5-balls\"><span class=\"g5-ball r\">红</span><span class=\"g5-ball b\">蓝</span><span class=\"g5-ball r\">红</span><span class=\"g5-ball r\">红</span><span class=\"g5-ball b\">蓝</span></span><span class=\"g5-win\">你赢</span></div>\n        <div class=\"g5-case\"><span class=\"g5-balls\"><span class=\"g5-ball r\">红</span><span class=\"g5-ball b\">蓝</span><span class=\"g5-ball r\">红</span><span class=\"g5-ball b\">蓝</span><span class=\"g5-ball r\">红</span></span><span class=\"g5-win\">你赢</span></div>\n        <div class=\"g5-case\"><span class=\"g5-balls\"><span class=\"g5-ball r\">红</span><span class=\"g5-ball b\">蓝</span><span class=\"g5-ball b\">蓝</span><span class=\"g5-ball r\">红</span><span class=\"g5-ball r\">红</span></span><span class=\"g5-win\">你赢</span></div>\n        <div class=\"g5-case\"><span class=\"g5-balls\"><span class=\"g5-ball b\">蓝</span><span class=\"g5-ball r\">红</span><span class=\"g5-ball r\">红</span><span class=\"g5-ball b\">蓝</span><span class=\"g5-ball r\">红</span></span><span class=\"g5-win\">你赢</span></div>\n        <div class=\"g5-case\"><span class=\"g5-balls\"><span class=\"g5-ball b\">蓝</span><span class=\"g5-ball b\">蓝</span><span class=\"g5-ball r\">红</span><span class=\"g5-ball r\">红</span><span class=\"g5-ball r\">红</span></span><span class=\"g5-win\">你赢</span></div>\n        <div class=\"g5-case lose\"><span class=\"g5-balls\"><span class=\"g5-ball r\">红</span><span class=\"g5-ball r\">红</span><span class=\"g5-ball b\">蓝</span><span class=\"g5-ball r\">红</span><span class=\"g5-ball b\">蓝</span></span><span class=\"g5-win\">弟弟赢</span></div>\n        <div class=\"g5-case lose\"><span class=\"g5-balls\"><span class=\"g5-ball b\">蓝</span><span class=\"g5-ball r\">红</span><span class=\"g5-ball r\">红</span><span class=\"g5-ball r\">红</span><span class=\"g5-ball b\">蓝</span></span><span class=\"g5-win\">弟弟赢</span></div>\n        <div class=\"g5-case lose\"><span class=\"g5-balls\"><span class=\"g5-ball b\">蓝</span><span class=\"g5-ball r\">红</span><span class=\"g5-ball b\">蓝</span><span class=\"g5-ball r\">红</span><span class=\"g5-ball r\">红</span></span><span class=\"g5-win\">弟弟赢</span></div>\n      </div>\n    </div>\n  </details>\n</div>\n```\n\n关键在于：**总共有 5 次摸球机会，其中你占 3 次，弟弟只占 2 次。**\n\n可以把 5 颗球的出场顺序提前排成一列；即使游戏提前结束，也不影响这个看法。位置 1、3、5 属于你，位置 2、4 属于弟弟。\n\n弟弟要赢，就必须在自己那两次机会里都摸到红球。第一次摸到红球的概率是 \\(3/5\\)，第二次摸到红球的概率是 \\(2/4\\)，所以：\n\n\\[\nP(\\text{弟弟赢})=\\frac35\\times\\frac24=\\frac3{10}\n\\]\n\n其他所有情况都是你赢，因此：\n\n\\[\nP(\\text{你赢})=1-\\frac3{10}=\\frac7{10}=70\\%\n\\]\n\n你弟弟说得没错，**确实总有人会摸到第二颗红球**，但这句话只说明两个人赢的概率加起来是 100%，并不表示双方各占一半。先摸的人多一次机会，这“便宜”就来自这里：如果让弟弟先摸，他也会有 70% 的赢面。"
+  ],
+  "steps": [
+    {
+      "keys": [
+        "provider",
+        "model"
+      ],
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "types": [
+        "reasoning",
+        "text"
+      ]
+    }
+  ],
+  "usage": [
+    {
+      "inputTokens": 3275,
+      "outputTokens": 24700,
+      "cacheReadTokens": 9984,
+      "cacheWriteTokens": 0,
+      "totalTokens": 37959
+    }
+  ],
+  "totals": {
+    "inputTokens": 3275,
+    "outputTokens": 24700,
+    "cacheReadTokens": 9984,
+    "cacheWriteTokens": 0,
+    "totalTokens": 37959,
+    "reasoningTokens": null
+  },
+  "tools": [],
+  "noncommits": 0,
+  "types": [
+    "permission/preset",
+    "sandbox/mode",
+    "approval/policy",
+    "agent/inbox/spliced",
+    "turn/start",
+    "step/start",
+    "system/message",
+    "user/message",
+    "request/header",
+    "request/context",
+    "session/title",
+    "session/title-llm-request",
+    "session-log-deepseek/delivery-accepted",
+    "assistant/message",
+    "step/end",
+    "turn/end"
+  ]
+}

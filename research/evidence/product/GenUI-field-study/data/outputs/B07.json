@@ -1,0 +1,39 @@
+{
+ "id": "07",
+ "v": "B",
+ "legacy": false,
+ "allSkills": 40,
+ "others": "b9844f09dd0824c98345f73b0681f75b06582708e11b835655ee45824b45c210",
+ "sec": 46.729,
+ "reason": "completed",
+ "asked": true,
+ "guide": true,
+ "guideSha": "a8d818cafc608f112ebca6bad705d61464c4863c7790301dda2921f95fd6dd6e",
+ "answers": [
+  "一个人吃，不用做两菜一汤，一锅做完最省事。\n\n```dsh-ui\n<style>\n.wrap{display:flex;flex-direction:column;gap:12px}\n.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border:1px solid var(--line);border-radius:12px;background:rgba(128,128,128,.06)}\n.seg button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 11px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--ink);font-family:inherit;text-align:left;cursor:pointer;transition:background .15s,border-color .15s,color .15s}\n.seg button span{font-size:14px;font-weight:600;line-height:1.35}\n.seg button small{font-size:12px;line-height:1.35;color:var(--muted)}\n.seg button[aria-pressed=\"true\"]{background:rgba(128,128,128,.1);background:color-mix(in srgb,var(--accent) 10%,transparent);border-color:var(--accent);color:var(--accent)}\n.seg button[aria-pressed=\"true\"] small{color:var(--muted)}\n.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}\n.meta{display:flex;flex-wrap:wrap;gap:8px;margin:0}\n.use{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}\n.note{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}\n.steps{list-style:none;margin:0;padding:0}\n.steps li{display:grid;grid-template-columns:26px 1fr;gap:11px;padding:11px 0;border-top:1px solid var(--line)}\n.steps li:first-child{border-top:0;padding-top:2px}\n.steps li:last-child{padding-bottom:0}\n.steps .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;line-height:1;color:var(--accent);background:rgba(128,128,128,.12)}\n.steps strong{display:block;font-size:14px;line-height:1.4}\n.steps .d{margin:3px 0 0;font-size:14px;line-height:1.6;color:var(--ink)}\n</style>\n<div class=\"wrap\">\n  <div class=\"seg\" role=\"group\" aria-label=\"选择做法\">\n    <button type=\"button\" data-m=\"fried\" aria-pressed=\"true\"><span>番茄青菜蛋炒饭</span><small>干香 · 约 10 分钟</small></button>\n    <button type=\"button\" data-m=\"saucy\" aria-pressed=\"false\"><span>番茄蛋花烩饭</span><small>热乎带汤 · 约 12 分钟</small></button>\n  </div>\n  <p class=\"meta\"><span class=\"badge\">只洗 1 口锅</span><span class=\"badge\">1 个打蛋碗</span></p>\n  <p class=\"use\">番茄半个 · 鸡蛋 2 个 · 青菜 1 小把 · 剩饭 1 碗，全部用上</p>\n  <p class=\"note\" id=\"note\"></p>\n  <ol class=\"steps\" id=\"steps\" role=\"list\"></ol>\n</div>\n<script>\nconst recipes = {\n  fried: {\n    note: '饭偏湿就多炒一会儿；偏干就沿锅边淋一小勺水。',\n    steps: [\n      ['备料', '青菜洗净切段，番茄切小块；剩饭用手压散。鸡蛋在碗里加一小撮盐打散。'],\n      ['炒蛋', '热锅倒油，倒蛋液，刚凝固就划散，推到锅边，不用盛出来。'],\n      ['炒番茄', '用锅空出的一边下番茄，中火炒到出汁变软，再放青菜梗和叶炒到断生。'],\n      ['下饭', '倒入剩饭，用铲子压散，和番茄、鸡蛋一起翻炒，让饭粒裹上汁。'],\n      ['调味', '加半勺生抽、一小撮盐，大火翻匀出锅。']\n    ]\n  },\n  saucy: {\n    note: '水多偏汤、水少偏稠；想更入味就多煮一分钟。',\n    steps: [\n      ['备料', '青菜洗净切段，番茄切小块；剩饭压散。鸡蛋在碗里加一小撮盐打散。'],\n      ['炒底', '热锅少油，下番茄炒软出汁，加青菜梗翻炒几下。'],\n      ['煮饭', '倒入半碗到一碗热水煮开，下剩饭压散，加半勺生抽和一小撮盐，煮 1–2 分钟。'],\n      ['淋蛋', '转中小火，蛋液画圈淋入，等几秒再轻推成蛋花，放青菜叶烫软。'],\n      ['收汁', '汤汁略稠就关火，尝一下咸淡。']\n    ]\n  }\n};\nconst tabs = Array.from(document.querySelectorAll('.seg button'));\nconst stepsEl = document.querySelector('#steps');\nconst noteEl = document.querySelector('#note');\nlet current = 'fried';\nfunction render() {\n  const r = recipes[current];\n  noteEl.textContent = r.note;\n  stepsEl.innerHTML = r.steps.map(([title, desc], i) =>\n    `<li><span class=\"n\" aria-hidden=\"true\">${i + 1}</span><div><strong>${title}</strong><p class=\"d\">${desc}</p></div></li>`\n  ).join('');\n  tabs.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.m === current)));\n}\nfunction publish() {\n  if (typeof ui !== 'undefined' && ui.context) {\n    ui.context({ 做法: current === 'fried' ? '番茄青菜蛋炒饭' : '番茄蛋花烩饭' });\n  }\n}\ntabs.forEach(btn => btn.addEventListener('click', () => {\n  current = btn.dataset.m;\n  render();\n  publish();\n}));\nrender();\npublish();\n</script>\n```\n\n没有生抽的话，用盐加一丁点糖，也能提番茄的鲜味。真要省到底，炒好直接端锅吃，连盘子都省了。"
+ ],
+ "steps": [
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  }
+ ],
+ "usage": [
+  {
+   "inputTokens": 3237,
+   "outputTokens": 14278,
+   "cacheReadTokens": 9600,
+   "cacheWriteTokens": 0,
+   "totalTokens": 27115
+  }
+ ],
+ "totals": {
+  "inputTokens": 3237,
+  "outputTokens": 14278,
+  "cacheReadTokens": 9600,
+  "cacheWriteTokens": 0,
+  "totalTokens": 27115,
+  "reasoningTokens": null
+ },
+ "tools": []
+}

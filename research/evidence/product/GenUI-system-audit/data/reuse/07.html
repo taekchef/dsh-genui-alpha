@@ -1,0 +1,56 @@
+<style>
+.pick{margin-bottom:10px}
+#facts b{color:var(--ink)}
+</style>
+<div class="pick row" role="group" aria-label="选择做法">
+  <button type="button" data-k="soup" aria-pressed="true">番茄蛋青菜泡饭（推荐）</button>
+  <button type="button" data-k="fry" aria-pressed="false">番茄青菜蛋炒饭</button>
+</div>
+<div class="row dim" id="facts"></div>
+<ol id="steps" aria-live="polite"></ol>
+<p class="dim" id="tip"></p>
+<script>
+const D={
+  soup:{
+    name:"番茄蛋青菜泡饭",
+    facts:["锅具 <b>1 口</b>","用时 <b>约 12 分钟</b>","口感 <b>汤饭暖胃</b>"],
+    steps:[
+      "番茄切小块，青菜冲净切段，鸡蛋加一小撮盐打散。",
+      "锅里放少许油，中火炒番茄至软烂出汁，加约<b>一碗半</b>水（用装饭的碗量）烧开。",
+      "倒入剩饭，用勺背压散，中小火煮 3–4 分钟至汤稠饭软。",
+      "转小火，蛋液绕圈淋入，等几秒定型再轻推；下青菜烫 1 分钟，加盐或半勺生抽，关火。"
+    ],
+    tip:"想少洗一个碗，直接端锅吃；打蛋的碗冲一下就行。"
+  },
+  fry:{
+    name:"番茄青菜蛋炒饭",
+    facts:["锅具 <b>1 口</b>","用时 <b>约 10 分钟</b>","口感 <b>干香粒粒分明</b>"],
+    steps:[
+      "番茄切小块，青菜洗净切段；鸡蛋加一小撮盐打散。",
+      "热锅少油，倒蛋液炒至半凝固，盛回打蛋的碗里。",
+      "补一点油，下番茄炒出汁，倒入剩饭炒散炒热。",
+      "倒回鸡蛋，最后放青菜，加盐或半勺生抽，青菜断生就关火。"
+    ],
+    tip:"番茄会出水，饭下锅后开大火、动作快一点，不然容易炒湿。"
+  }
+};
+const facts=document.querySelector('#facts');
+const steps=document.querySelector('#steps');
+const tip=document.querySelector('#tip');
+const btns=[...document.querySelectorAll('.pick button')];
+let cur='soup';
+function render(k){
+  cur=k;
+  const d=D[k];
+  facts.innerHTML=d.facts.map(f=>`<span>${f}</span>`).join('');
+  steps.innerHTML=d.steps.map(s=>`<li>${s}</li>`).join('');
+  tip.textContent=d.tip;
+  btns.forEach(b=>b.setAttribute('aria-pressed', b.dataset.k===k?'true':'false'));
+}
+btns.forEach(b=>b.addEventListener('click',()=>{
+  render(b.dataset.k);
+  ui.context(()=>({今晚做法:D[cur].name}));
+}));
+render('soup');
+ui.context(()=>({今晚做法:D[cur].name}));
+</script>

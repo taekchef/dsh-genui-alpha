@@ -1,0 +1,216 @@
+<style>
+  .review {
+    display: grid;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+  .review .sec { display: grid; gap: 0.6rem; }
+  .review .sec + .sec { border-top: 1px solid var(--line); padding-top: 0.95rem; }
+  .review .k { font-size: 0.78rem; color: var(--muted); letter-spacing: 0.04em; }
+  .review .funnel { display: grid; gap: 0.55rem; }
+  .review .yr {
+    display: grid;
+    grid-template-columns: 2.2rem minmax(0, 1fr) 6.2rem;
+    gap: 0.55rem;
+    align-items: center;
+  }
+  .review .yname { color: var(--muted); font-size: 0.82rem; }
+  .review .track {
+    position: relative;
+    height: 1.65rem;
+    border-radius: 4px;
+    background: var(--soft);
+  }
+  .review .bar { position: absolute; left: 0; border-radius: 0 4px 4px 0; }
+  .review .reg { top: 0; bottom: 0; background: var(--muted); opacity: 0.32; }
+  .review .att { top: 0.34rem; bottom: 0.34rem; background: var(--accent); }
+  .review .cap {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--ink);
+    opacity: 0.8;
+  }
+  .review .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+  }
+  .review .num b { font-size: 0.98rem; font-weight: 600; }
+  .review .dim { color: var(--muted); }
+  .review .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.85rem;
+    color: var(--muted);
+    font-size: 0.74rem;
+  }
+  .review .sw {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.5rem;
+    margin-right: 0.25rem;
+    vertical-align: middle;
+    border-radius: 2px;
+  }
+  .review .sw-reg { background: var(--muted); opacity: 0.32; }
+  .review .sw-att { background: var(--accent); }
+  .review .sw-cap { width: 2px; height: 0.8rem; background: var(--ink); opacity: 0.8; }
+  .review .delta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  .review .delta b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .review .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .review .metric {
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .review .metric small { font-size: 0.78rem; font-weight: 400; color: var(--muted); }
+  .review .sub { color: var(--muted); font-size: 0.76rem; line-height: 1.35; }
+  .review .ci { display: grid; gap: 0.25rem; }
+  .review .ci-track { position: relative; height: 0.55rem; border-radius: 3px; background: var(--soft); }
+  .review .ci-band {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--accent);
+    opacity: 0.35;
+  }
+  .review .ci-dot {
+    position: absolute;
+    top: -0.22rem;
+    width: 0.5rem;
+    height: 1rem;
+    margin-left: -0.25rem;
+    border-radius: 999px;
+    background: var(--ink);
+  }
+  .review .ci-ticks {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 0.68rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .review .note { margin: 0; color: var(--muted); font-size: 0.78rem; }
+  .review .ctrl { display: grid; gap: 0.35rem; }
+  .review .ctrl label { font-size: 0.85rem; }
+  .review input[type="range"] { width: 100%; accent-color: var(--accent); }
+  .review .verdict { font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+  .review .verdict strong { font-size: 1.15rem; }
+  @media (max-width: 420px) {
+    .review { padding: 0.85rem; }
+    .review .yr { grid-template-columns: 2rem minmax(0, 1fr) 5.3rem; }
+    .review .metric { font-size: 1.3rem; }
+  }
+</style>
+
+<div class="review">
+  <section class="sec">
+    <div class="k">同一条漏斗：报名 → 到场</div>
+    <div class="funnel">
+      <div class="yr">
+        <span class="yname">去年</span>
+        <div class="track" role="img" aria-label="去年报名 45 人，到场 36 人">
+          <div class="bar reg" style="width:64.3%"></div>
+          <div class="bar att" style="width:51.4%"></div>
+        </div>
+        <div class="num"><b>45 → 36</b><br><span class="dim">到场率 80%</span></div>
+      </div>
+      <div class="yr">
+        <span class="yname">这次</span>
+        <div class="track" role="img" aria-label="这次报名 68 人，到场 43 人，场地 50 座">
+          <div class="bar reg" style="width:97.1%"></div>
+          <div class="bar att" style="width:61.4%"></div>
+          <div class="cap" style="left:71.4%"></div>
+        </div>
+        <div class="num"><b>68 → 43</b><br><span class="dim">到场率 63%</span></div>
+      </div>
+    </div>
+    <div class="legend">
+      <span><i class="sw sw-reg"></i>报名</span>
+      <span><i class="sw sw-att"></i>到场</span>
+      <span><i class="sw sw-cap"></i>这次场地 50 座</span>
+    </div>
+    <div class="delta">
+      <span>报名 <b>+51%</b></span>
+      <span>到场 <b>+19%</b></span>
+      <span>缺席 <b>9 → 25</b></span>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="k">问卷覆盖了谁</div>
+    <div class="metrics">
+      <div>
+        <div class="metric">17<small> / 43</small></div>
+        <div class="sub">到场者填写 · 全员受邀则回收约 40%</div>
+      </div>
+      <div>
+        <div class="metric">15<small> / 17</small></div>
+        <div class="sub">填写者说“还会来” · 88%</div>
+      </div>
+    </div>
+    <div class="ci" role="img" aria-label="95% 置信区间约 66% 到 97%，点估计 88%">
+      <div class="ci-track">
+        <div class="ci-band" style="left:65.7%; width:31.1%"></div>
+        <div class="ci-dot" style="left:88.2%"></div>
+      </div>
+      <div class="ci-ticks"><span>0%</span><span>50%</span><span>100%</span></div>
+    </div>
+    <p class="note">若这 17 人算随机样本，真实“愿意再来”的比例大致落在 66%–97%（95% 置信区间）；实际上未填的 26 人没有信息，而且可能更不投入。15 人只相当于全体到场者的约 35%——所以 88% 是核心填写者的积极信号，不能外推到全场。</p>
+  </section>
+
+  <section class="sec">
+    <div class="k">换场地的临界点</div>
+    <div class="ctrl">
+      <label for="show-rate">若下次还是 68 人报名，到场率 <output id="rate">63</output>%</label>
+      <input id="show-rate" type="range" min="40" max="100" step="1" value="63">
+    </div>
+    <div class="verdict" id="verdict" aria-live="polite">预计到场 <strong>43</strong> 人：50 座够用，空 7 座。</div>
+    <p class="note">50 座的临界到场率约 73.5%：74% 左右刚好坐满，75% 起会超出。按去年的 80%，预计来 54 人，那才需要加座。决定要不要换场地的不是 68 个报名，而是能不能把到场率提上去。</p>
+  </section>
+</div>
+
+<script>
+const slider = document.querySelector('#show-rate');
+const rateEl = document.querySelector('#rate');
+const verdict = document.querySelector('#verdict');
+
+function render(publish) {
+  const rate = Number(slider.value);
+  rateEl.textContent = rate;
+  const expected = Math.round(68 * rate / 100);
+
+  if (expected <= 50) {
+    const empty = 50 - expected;
+    verdict.innerHTML = '预计到场 <strong>' + expected + '</strong> 人：50 座够用' +
+      (empty ? '，空 ' + empty + ' 座。' : '，刚好坐满。');
+  } else {
+    verdict.innerHTML = '预计到场 <strong>' + expected + '</strong> 人：超出 50 座 ' +
+      (expected - 50) + ' 人，需要加座或控报名。';
+  }
+
+  if (publish && typeof ui !== 'undefined' && ui.context) {
+    ui.context(() => ({ 假设报名: 68, 假设到场率: rate, 预计到场: expected }));
+  }
+}
+
+slider.addEventListener('input', () => render(true));
+render(false);
+</script>

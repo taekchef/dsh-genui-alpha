@@ -1,0 +1,4 @@
+/* Diagnostic only. Local units share the value line when they fit. */
+@layer genui {
+  .overview > dl > dd > small { display:inline; margin-inline-start:.28em; }
+}

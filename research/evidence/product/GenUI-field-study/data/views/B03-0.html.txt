@@ -1,0 +1,85 @@
+<style>
+  .wrap{display:grid;gap:14px;max-width:700px}
+  .verdict{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+  .verdict .metric{font-size:1.55rem;line-height:1.25}
+  .verdict .delta{font-weight:700}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px 18px;padding:12px 14px;border-radius:12px}
+  .kpi .k{font-size:.82em;color:var(--muted)}
+  .kpi .v{font-size:1.04em;font-weight:700;line-height:1.4;white-space:nowrap}
+  .kpi .c{font-size:.8em;white-space:nowrap}
+  .card{padding:14px 14px 12px;border:1px solid var(--line);border-radius:12px}
+  .card-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px;margin-bottom:12px}
+  .bridge{display:grid;gap:11px}
+  .blabel{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:.94em;margin-bottom:4px}
+  .track{height:9px;background:var(--line);border-radius:99px;overflow:hidden}
+  .fill{display:block;height:100%;width:var(--w,0);border-radius:99px}
+  .pos{color:#2f9d6c}
+  .neg{color:#d4584c}
+  .fill.pos{background:#2f9d6c}
+  .fill.neg{background:#d4584c}
+  .total{border-top:1px dashed var(--line);padding-top:10px;margin-top:1px}
+  .calc{margin:11px 0 0;font-size:.88em;line-height:1.6;color:var(--muted)}
+  table.numbers{min-width:360px}
+  table.numbers th:first-child,table.numbers td:first-child{text-align:left}
+</style>
+<div class="wrap">
+  <div class="verdict">
+    <span class="dim">营业额（退款前）</span>
+    <span class="metric">¥7,560 → ¥7,176</span>
+    <span class="delta neg">−¥384（−5.1%）</span>
+  </div>
+
+  <div class="kpis soft">
+    <div class="kpi"><div class="k">来客</div><div class="v">860 → 1,020</div><div class="c pos">+160 人（+18.6%）</div></div>
+    <div class="kpi"><div class="k">成交单</div><div class="v">126 → 138</div><div class="c pos">+12 单（+9.5%）</div></div>
+    <div class="kpi"><div class="k">成交率</div><div class="v">14.65% → 13.53%</div><div class="c neg">−1.12 个百分点</div></div>
+    <div class="kpi"><div class="k">每单均价</div><div class="v">¥60 → ¥52</div><div class="c neg">−¥8（−13.3%）</div></div>
+  </div>
+
+  <section class="card">
+    <div class="card-head">
+      <strong>营业额为什么少了 ¥384</strong>
+      <span class="dim" style="font-size:.85em">按“来客 → 成交率 → 客单价”依次替换</span>
+    </div>
+    <div class="bridge">
+      <div>
+        <div class="blabel"><span>多来 160 人</span><strong class="pos">+¥1,407</strong></div>
+        <div class="track" aria-hidden="true"><span class="fill pos" style="--w:100%"></span></div>
+      </div>
+      <div>
+        <div class="blabel"><span>成交率降 1.12 个百分点</span><strong class="neg">−¥687</strong></div>
+        <div class="track" aria-hidden="true"><span class="fill neg" style="--w:48.8%"></span></div>
+      </div>
+      <div>
+        <div class="blabel"><span>每单少花 ¥8</span><strong class="neg">−¥1,104</strong></div>
+        <div class="track" aria-hidden="true"><span class="fill neg" style="--w:78.5%"></span></div>
+      </div>
+      <div class="total">
+        <div class="blabel"><strong>营业额合计</strong><strong class="neg">−¥384</strong></div>
+        <div class="track" aria-hidden="true"><span class="fill neg" style="--w:27.3%"></span></div>
+      </div>
+    </div>
+    <p class="calc">+1,407 − 687 − 1,104 = −384（四舍五入到元）。客流带来的增量被成交率和客单价吃光，还倒亏 384。</p>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <strong>退款再补一刀</strong>
+      <span class="dim" style="font-size:.85em">退款金额没给，带“估算”的行不是实际数</span>
+    </div>
+    <div class="scroll">
+      <table class="numbers">
+        <thead>
+          <tr><th>指标</th><th>上周</th><th>本周</th><th>变化</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>退款单</td><td>6</td><td>15</td><td class="neg">+9 单</td></tr>
+          <tr><td>退款单占比</td><td>4.76%</td><td>10.87%</td><td class="neg">+6.11 个百分点</td></tr>
+          <tr><td>退款额（估算）</td><td>¥360</td><td>¥780</td><td class="neg">+¥420</td></tr>
+          <tr><td>退款后营业额（估算）</td><td>¥7,200</td><td>¥6,396</td><td class="neg">−¥804</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="calc">估算按“退款单数 × 当周每单均价”：6×60=360，15×52=780。实际退款额要是接近这个量级，这周会比上周少约 800 块，而不只是 384 块。</p>
+  </section>
+</div>

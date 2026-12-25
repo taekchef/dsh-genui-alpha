@@ -1,0 +1,47 @@
+<style>
+.ruler{min-width:615px;--max:120;--h:32px}
+.axis{display:flex;justify-content:space-between}
+</style>
+<div class="stack">
+  <div class="row">
+    <span class="badge" data-tone="success">来得及</span>
+    <strong>自己去取，不用麻烦朋友。</strong>
+  </div>
+  <div class="soft overview" style="--min:92px">
+    <dl><dt>到蛋糕店</dt><dd>18:05<small>关门 18:30</small></dd></dl>
+    <dl><dt>到餐厅</dt><dd>18:50<small>预订 19:00</small></dd></dl>
+    <dl><dt>最晚入座</dt><dd>19:10<small>余 20 分钟</small></dd></dl>
+  </div>
+  <div class="scroll" tabindex="0" aria-label="行程与营业时间">
+    <div class="ruler stack">
+      <small class="axis"><span>17:30</span><span>18:00</span><span>18:30</span><span>19:00</span><span>19:30</span></small>
+      <div>
+        <small>你的行程</small>
+        <div class="scale" style="--h:44px">
+          <span style="--start:10;--size:25">17:40–18:05<b>去蛋糕店 25′</b></span>
+          <span data-tone="warning" style="--start:35;--size:10">取蛋糕<b>10′</b></span>
+          <span style="--start:45;--size:35">18:15–18:50<b>去餐厅 35′</b></span>
+        </div>
+      </div>
+      <div>
+        <small>蛋糕店</small>
+        <div class="scale">
+          <span data-tone="success" style="--size:60;opacity:.22"></span>
+          <i data-tone="danger" style="--start:60"></i>
+          <small style="--start:63">18:30 关门</small>
+        </div>
+      </div>
+      <div>
+        <small>餐厅</small>
+        <div class="scale">
+          <small style="--start:78;transform:translateX(-100%)">18:50 到</small>
+          <i data-tone="info" style="--start:80"></i>
+          <span data-tone="warning" style="--start:90;--size:10">保留<br>10′</span>
+          <i data-tone="danger" style="--start:100"></i>
+          <small style="--start:102">19:10 截止</small>
+        </div>
+      </div>
+    </div>
+  </div>
+  <small>按你给的时间估算，未计排队和路况波动；餐厅最晚入座按 19:10 算。</small>
+</div>

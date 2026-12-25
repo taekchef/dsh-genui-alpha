@@ -1,0 +1,229 @@
+<div id="hang-stream" lang="zh-CN">
+  <style>
+    #hang-stream {container-type:inline-size; font-variant-numeric:tabular-nums}
+    #hang-stream .answer {
+      --ink:var(--dsw-alias-label-primary,light-dark(#0f1115,#f9fafb));
+      --sub:var(--dsw-alias-label-secondary,light-dark(#61666b,#b5b8bc));
+      --paper:var(--dsw-alias-bg-base,light-dark(#fff,#151517));
+      --edge:var(--dsw-alias-border-l2,light-dark(#0002,#fff2));
+      --accent:var(--dsw-alias-link,light-dark(#416fd4,#77a4f8));
+      --wall:light-dark(#f1eade,#5e584f);--lit:light-dark(#fff7e8,#837869);
+      --floor:light-dark(#d7b891,#8a6b53);--wool:light-dark(#f2dfbc,#ccb388);
+      --velvet:light-dark(#83928a,#607970);--seat:light-dark(#acb9ac,#889f94);
+      --seam:light-dark(#566d64,#354940);--timber:light-dark(#946444,#926443);
+      --wood:light-dark(#66422e,#4a352b);--dark:light-dark(#1c3535,#182d2e);
+      --red:light-dark(#cc6440,#cf6c49);--sand:light-dark(#f3bf6d,#f1b05c);
+      --ocean:light-dark(#307c79,#337574);--pale:light-dark(#fcf1d9,#eddfc0);
+      --sky:light-dark(#b0c6bf,#93b5b2);--olive:light-dark(#576c4b,#566b51);
+      --mark:light-dark(#ae4219,#b33f14);
+      color:var(--ink);font:var(--dsw-font-markdown-base,14px/1.65 system-ui,sans-serif);
+      background:var(--paper);padding:14px 16px;border-radius:15px;border:1px solid var(--edge)
+    }
+    #hang-stream .scene {position:relative;overflow:hidden;border-radius:10px;isolation:isolate}
+    #hang-stream .scene svg {display:block;width:100%;max-height:355px}
+    #hang-stream .drills {position:absolute;inset:0;pointer-events:none}
+    #hang-stream .pin {position:absolute;width:9px;height:9px;background:var(--mark);border:2px solid var(--pale);outline:1px solid var(--mark);border-radius:100%;transform:translate(-50%,-50%);box-sizing:border-box}
+    #hang-stream .pin b {position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:var(--mark);color:var(--pale);font:600 12px/20px system-ui;white-space:nowrap;border-radius:5px;padding:0 6px}
+    #hang-stream .pin b:after {content:"";position:absolute;top:100%;left:calc(50% - .5px);width:1px;height:10px;background:var(--mark)}
+    #hang-stream .choices {display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;justify-content:space-between;margin-top:12px}
+    #hang-stream .mode {display:inline-flex;background:color-mix(in srgb,var(--ink) 6%,var(--paper));padding:3px;border-radius:10px}
+    #hang-stream .mode button {border:0;border-radius:8px;background:transparent;color:var(--sub);padding:5px 12px;font:inherit;font-size:13px}
+    #hang-stream .mode button[aria-pressed="true"] {background:var(--paper);color:var(--ink);font-weight:600;box-shadow:0 1px 4px var(--edge)}
+    #hang-stream .metric {display:flex;align-items:baseline;justify-content:space-between;margin-top:10px}
+    #hang-stream .distance {color:var(--sub);font-size:13px}
+    #hang-stream .pos {display:block;width:100%;height:28px;accent-color:var(--accent);margin:0}
+    #hang-stream .later {margin-top:10px;border-top:1px solid var(--edge);padding-top:10px}
+    #hang-stream .demo {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-block:10px 2px}
+    @media (pointer:coarse){#hang-stream .mode button {min-height:44px} #hang-stream .pos{height:44px}}
+    @container (max-width:440px){#hang-stream .answer{padding:10px} #hang-stream .mode button{padding-inline:9px} #hang-stream .pin b {font-size:11px;padding-inline:4px;bottom:11px}}
+  </style>
+  <section class="answer" aria-label="三幅画的挂法">
+    <div class="scene">
+      <svg viewBox="-185 0 370 240" role="img" aria-label="宽 210 厘米的沙发和三幅画，中间的画宽 60 高 80，两侧宽 40 高 50，彼此隔 12 厘米">
+        <defs>
+          <linearGradient id="hs-wall" x2=".96" y2=".48"><stop stop-color="var(--lit)"/><stop offset="1" stop-color="var(--wall)"/></linearGradient>
+          <linearGradient id="hs-cushion" x2=".18" y2="1"><stop stop-color="var(--seat)"/><stop offset=".18" stop-color="var(--velvet)"/><stop offset="1" stop-color="var(--seam)"/></linearGradient>
+          <linearGradient id="hs-seat" x2="0" y2="1"><stop stop-color="var(--seat)"/><stop offset=".32" stop-color="var(--seat)"/><stop offset=".44" stop-color="var(--velvet)"/><stop offset="1" stop-color="var(--seam)"/></linearGradient>
+          <filter id="hs-sh" x="-35%" y="-35%" width="190%" height="200%"><feDropShadow dx="1.2" dy="2.4" stdDeviation="1.7" flood-color="var(--wood)" flood-opacity=".26"/></filter>
+          <filter id="hs-grain"><feTurbulence type="fractalNoise" baseFrequency=".79" numOctaves="3" stitchTiles="stitch"/></filter>
+        </defs>
+        <path d="M-420-14h840v254h-840z" fill="url(#hs-wall)"/>
+        <path d="M-248 162L-80-14H-23L-213 185ZM-168 180L-1-14h9L-159 183Z" fill="var(--lit)" opacity=".77"/>
+        <path d="M-350 203h700v37h-700z" fill="var(--floor)"/>
+        <path d="M-350 200h700" stroke="var(--lit)" stroke-width="5"/>
+        <path d="M-139 213h278l46 35h-370z" fill="var(--wool)"/>
+        <path d="M-142 225H142M-154 234h308" stroke="var(--wood)" opacity=".18"/>
+        <ellipse cy="213" rx="114" ry="7" fill="var(--wood)" opacity=".23"/>
+        <g filter="url(#hs-sh)">
+          <g data-frame="left" transform="translate(-62 73)">
+            <rect x="-20" y="-25" width="40" height="50" fill="var(--timber)"/>
+            <rect x="-18.7" y="-23.7" width="37.4" height="47.4" fill="var(--pale)"/>
+            <path fill="var(--sky)" d="M-14-19H14V19H-14Z"/>
+            <circle cx="-4" cy="-7" r="7" fill="var(--pale)"/>
+            <path fill="var(--ocean)" d="M-14 4 Q-3-4 14 2V19H-14Z"/>
+            <path fill="var(--sand)" d="M-14 3Q-6 8 4 7T14 11V19H-14Z"/>
+            <path fill="var(--red)" d="M-14 10Q-6 8 14 17V19H-14Z"/>
+          </g>
+          <g data-frame="main" transform="translate(0 73)">
+            <rect x="-30" y="-40" width="60" height="80" fill="var(--timber)"/>
+            <rect x="-28.6" y="-38.6" width="57.2" height="77.2" fill="var(--pale)"/>
+            <path fill="var(--wool)" d="M-24-34H24V34H-24Z"/>
+            <circle cx="7" cy="-13" r="12.5" fill="var(--red)"/>
+            <path d="M-24-6C-10-17 -4 8 24-5V34H-24Z" fill="var(--sky)"/>
+            <path d="M-24 5Q-8 3 5 6T24 2V34H-24Z" fill="var(--ocean)"/>
+            <path d="M-24-1Q-15 0-9 11T8 25Q-4 29-6 34H-24Z" fill="var(--dark)"/>
+            <path d="M24 11Q-7 19 18 23Q28 27 1 34H24Z" fill="var(--sand)"/>
+            <path d="M-17-21l3 1 3-2M-9-24l2 1 2-1M-5 10H5M2 13h9M-3 16h6" fill="none" stroke="var(--pale)" stroke-width=".7"/>
+          </g>
+          <g data-frame="right" transform="translate(62 73)">
+            <rect x="-20" y="-25" width="40" height="50" fill="var(--timber)"/>
+            <rect x="-18.7" y="-23.7" width="37.4" height="47.4" fill="var(--pale)"/>
+            <circle cx="4" cy="-4" r="11" fill="var(--sand)"/>
+            <path fill="none" stroke="var(--dark)" stroke-width=".9" d="M0 11Q-6-3 6-19M-2 5Q-7-7-12-9M-1 7Q1 1 11-4"/>
+            <path fill="var(--dark)" d="M1-10Q-8-18-2-20Q3-18 1-10M-2-2Q-11-15-5-14Q0-12-2-2M-1 0Q-1-11 9-10Q9-4-1 0M-3 5Q-15 6-15-3Q-9-6-3 5M0 8Q6-4 15 1Q13 7 0 8"/>
+            <path fill="var(--red)" d="M-9 8H9Q7 20 0 20Q-7 20-9 8"/>
+          </g>
+        </g>
+        <g transform="translate(135 202)">
+          <g stroke="var(--olive)" stroke-width="1" fill="none"><path d="M0-23Q-5-80 11-118M2-32Q4-71 32-90M-1-37Q-9-66-20-78"/></g>
+          <g fill="var(--olive)"><path d="M5-99Q-10-133 15-135Q27-124 5-99M2-82Q-29-99-13-111Q3-108 2-82M8-68Q15-102 42-97Q42-74 8-68M-8-53Q-39-54-26-88Q-9-89-8-53M0-38Q12-69 32-61Q31-41 0-38"/></g>
+          <path d="M-16-39H16L12 0H-12Z" fill="var(--timber)"/><path d="M-16-39H8L4 0H-12Z" fill="var(--sand)" opacity=".7"/>
+        </g>
+        <g transform="translate(-137 205)" fill="var(--wood)">
+          <path d="M-18-41h4L-16 4h-4ZM14-41h4l2 45h-4Z"/>
+          <rect x="-23" y="-44" width="46" height="4" rx="1.5" fill="var(--timber)"/>
+          <rect x="-11" y="-48" width="26" height="4" rx="1" fill="var(--red)"/>
+          <rect x="-14" y="-51" width="25" height="3" rx=".6" fill="var(--dark)"/>
+          <path fill="var(--pale)" d="M-10-51C-17-62-8-68-6-73V-79H2V-73Q14-58 6-51Z"/>
+          <path d="M-2-79Q-2-108-20-122M-2-79Q-1-94 9-107" stroke="var(--olive)" fill="none"/>
+          <path d="M-4-97Q-15-112-20-99Q-17-90-4-97M0-90Q4-106 16-101Q14-94 0-90" fill="var(--olive)"/>
+        </g>
+        <g>
+          <path d="M-97 202h7l-2 16h-4ZM90 202h7l-1 16h-4Z" fill="var(--wood)"/>
+          <rect x="-104" y="156" width="208" height="52" rx="6" fill="var(--seam)"/>
+          <g fill="url(#hs-cushion)">
+            <rect x="-94" y="133" width="93.6" height="57" rx="8"/>
+            <rect x=".4" y="133" width="93.6" height="57" rx="8"/>
+          </g>
+          <g fill="url(#hs-seat)">
+            <rect x="-91" y="176" width="90.6" height="22" rx="5"/>
+            <rect x=".4" y="176" width="90.6" height="22" rx="5"/>
+          </g>
+          <g filter="url(#hs-sh)">
+            <path fill="var(--sand)" d="M-88 139Q-67 145-48 149Q-54 162-57 181Q-77 178-91 178Z"/>
+            <path fill="var(--wool)" d="M-63 151Q-49 156-29 149L-24 179Q-44 176-60 181Z"/>
+            <path d="M-61 160L-29 157M-60 164L-28 161M-60 168L-28 165" stroke="var(--red)" fill="none" opacity=".6"/>
+            <path fill="var(--red)" d="M48 148Q69 148 85 140L89 177L57 180Z"/>
+          </g>
+          <rect x="-105" y="155" width="16" height="51" rx="5" fill="url(#hs-cushion)"/>
+          <rect x="89" y="155" width="16" height="51" rx="5" fill="url(#hs-cushion)"/>
+        </g>
+        <path d="M-350 0h700v240h-700z" filter="url(#hs-grain)" opacity=".065"/>
+      </svg>
+    </div>
+    <div class="choices">
+      <div class="mode" role="group" aria-label="画框对齐方式">
+        <button type="button" class="cursor-interaction" aria-pressed="true">中线对齐</button>
+        <button type="button" class="cursor-interaction" aria-pressed="false">顶边对齐</button>
+      </div>
+      <span class="distance"></span>
+    </div>
+    <label class="metric" for="hs-height">中间画心离地 <strong><output for="hs-height">145</output> cm</strong></label>
+    <input id="hs-height" class="pos cursor-interaction" type="range" min="135" max="155" step="1" value="145" aria-label="中间画心离地高度，单位厘米">
+    <div class="append" aria-live="polite"></div>
+  </section>
+  <div class="demo">
+    <span class="text-small text-muted" role="status">分段演示 · 已暂停</span>
+    <button class="btn" type="button">继续生成 <i data-lucide="arrow-right" aria-hidden="true"></i></button>
+  </div>
+  <script>
+    (()=>{
+      const root=document.getElementById("hang-stream")
+      const get=q=>root.querySelector(q)
+      const scene=get(".scene"), art=get("svg"), later=get(".append")
+      const range=get(".pos"), modes=Array.from(root.querySelectorAll(".mode button"))
+      const status=get('[role="status"]'), advance=get(".demo button")
+      let height=145,top=false,width=370,phase=0,timer,lastWidth=0
+      const readers=new Set()
+      function subscribe(fn){readers.add(fn);fn()}
+      function refresh(){for(const fn of readers)fn()}
+      const hooks=()=>[height+(top?35:20),height+35,height+(top?35:20)]
+      const save=()=>{
+        window.openai?.setWidgetState?.({modelContent:null,privateContent:{height,top,done:phase===2}})?.catch(()=>{})
+      }
+      subscribe(()=>{
+        const sideHeight=height+(top?15:0)
+        for(const [frame,x,y] of [["left",-62,sideHeight],["main",0,height],["right",62,sideHeight]]){
+          get('[data-frame="'+frame+'"]').setAttribute("transform","translate("+x+" "+(218-y)+")")
+        }
+        modes.forEach((button,i)=>button.setAttribute("aria-pressed",String(i===Number(top))))
+        get("output").textContent=height
+        get(".distance").textContent="画底距靠背 "+(height-125)+" cm"
+        range.setAttribute("aria-valuetext",height+" 厘米")
+      })
+      modes.forEach((b,i)=>b.onclick=()=>{top=i===1;refresh();save()})
+      range.oninput=()=>{height=Number(range.value);refresh()}
+      range.onchange=save
+      const resize=()=>{
+        const w=scene.clientWidth
+        if(!w||w===lastWidth)return
+        lastWidth=w
+        width=Math.max(285,w*252/355)
+        art.setAttribute("viewBox",[-width/2,-12,width,252].join(" "))
+        refresh()
+      }
+      new ResizeObserver(()=>requestAnimationFrame(resize)).observe(scene)
+      resize()
+      let pins=null,describe=null,paint=null
+      function appendMarks(){
+        phase=1
+        const group=document.createElement("div");group.className="drills";group.setAttribute("aria-hidden","true")
+        pins=[-62,0,62].map(x=>{
+          const pin=document.createElement("div");pin.className="pin"
+          const label=document.createElement("b")
+          pin.append(label);group.append(pin)
+          return h=>{pin.style.left=(50+x*100/width)+"%";pin.style.top=(230-h)*100/252+"%";label.textContent=h+" cm"}
+        })
+        scene.append(group)
+        paint=()=>hooks().forEach((h,i)=>pins[i](h))
+        subscribe(paint)
+        status.textContent="分段演示 · 正在补上孔位"
+      }
+      function appendText(){
+        phase=2
+        const note=document.createElement("div");note.className="later"
+        later.append(note)
+        describe=()=>{
+          const [edge,middle]=hooks()
+          note.textContent="从沙发正中向左右各量 62 cm。"+(top?"三个挂钩都离地 "+middle+" cm。":"中间的挂钩离地 "+middle+" cm，两侧各 "+edge+" cm。")
+        }
+        subscribe(describe)
+        status.textContent="分段演示 · 已完成"
+        advance.textContent="再试一次"
+        advance.disabled=false
+      }
+      function rewind(){
+        clearTimeout(timer);phase=0;readers.delete(paint);readers.delete(describe)
+        get(".drills")?.remove();later.replaceChildren()
+        status.textContent="分段演示 · 已暂停"
+        advance.textContent="继续生成";advance.disabled=false
+      }
+      advance.onclick=()=>{
+        if(phase===2){rewind();save();return}
+        if(phase!==0)return
+        advance.disabled=true;appendMarks()
+        timer=setTimeout(()=>{appendText();save()},850)
+      }
+      function restore(state){
+        const v=state?.privateContent
+        if(!v||typeof v.top!=="boolean"||!Number.isInteger(v.height)||v.height<135||v.height>155)return
+        height=v.height;range.value=String(height);top=v.top
+        if(v.done&&phase===0){appendMarks();appendText()}
+        if(!v.done&&phase===2)rewind()
+        refresh()
+      }
+      restore(window.openai?.widgetState)
+      window.addEventListener("openai:set_globals",e=>restore(e.detail?.globals?.widgetState))
+    })()
+  </script>
+</div>

@@ -1,0 +1,68 @@
+{
+  "id": "01",
+  "v": "B",
+  "legacy": false,
+  "allSkills": 40,
+  "others": "b9844f09dd0824c98345f73b0681f75b06582708e11b835655ee45824b45c210",
+  "sec": 28.145,
+  "reason": "completed",
+  "asked": true,
+  "guide": true,
+  "guideSha": "8c23c1f80119198540af721120a14b4a87501e30769a6f0c9260cc06b4e3be15",
+  "sysLength": 8287,
+  "guideCount": 1,
+  "answers": [
+    "先回她，别拖着不回。她多半不是介意你不去，真正介意的是你“临时”才说，以及说完“下次一定”之后就没下文。所以，你现在就回：要去，就把时间说具体，并说清会早点走；不去，就给一个具体的新日期。\n\n下面三条可以直接复制，选择最贴近你此刻状态的那条：\n\n```dsh-ui\n<style>\n  .reply-kit { display: grid; gap: 14px; margin-top: 4px; }\n  .reply-kit .lead { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.65; }\n  .draft { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; background: var(--paper); display: grid; gap: 10px; }\n  .draft-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }\n  .draft-head h3 { margin: 0; font-size: 15px; line-height: 1.4; }\n  .pill { font-size: 12px; line-height: 1; padding: 5px 9px; border-radius: 999px; border: 1px solid currentColor; font-weight: 600; white-space: nowrap; }\n  .pill.go { color: #1f9d63; background: color-mix(in srgb, #1f9d63 10%, transparent); }\n  .pill.mid { color: #3b6fe0; background: color-mix(in srgb, #3b6fe0 10%, transparent); }\n  .pill.stop { color: #c07a16; background: color-mix(in srgb, #c07a16 10%, transparent); }\n  .draft .why { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.6; }\n  .draft blockquote { margin: 0; padding: 11px 14px; border-left: 3px solid var(--accent, #3b6fe0); background: var(--soft); border-radius: 0 10px 10px 0; line-height: 1.7; font-size: 15px; color: var(--ink); }\n  .draft .bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }\n  .draft .hint { font-size: 12px; color: var(--muted); }\n  .draft .copy { font-size: 13px; padding: 6px 14px; border-radius: 999px; }\n  .tip { border: 1px dashed var(--line); border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 1.65; color: var(--muted); }\n  .tip b { color: var(--ink); font-weight: 600; }\n</style>\n\n<div class=\"reply-kit\">\n  <p class=\"lead\">核心就一点：<b>现在就回</b>。要去就把时间给准，要取消就认账、给一个确定的新约。</p>\n\n  <section class=\"draft\" data-label=\"出门版\">\n    <div class=\"draft-head\">\n      <span class=\"pill go\">还能出门</span>\n      <h3>去，但把预期说清楚</h3>\n    </div>\n    <p class=\"why\">如果你只是懒得动，就选这条。露个面、早点撤，比再鸽一次强得多。</p>\n    <blockquote>我大概 8 点前到！今天加班加得人有点懵，可能逛到 9 点半就得撤回去躺平，但肯定来。你想先逛哪边？我到了去找你。</blockquote>\n    <div class=\"bar\"><span class=\"hint\">时间按你的实际改</span><button type=\"button\" class=\"copy\">复制</button></div>\n  </section>\n\n  <section class=\"draft\" data-label=\"折中版\">\n    <div class=\"draft-head\">\n      <span class=\"pill mid\">想省点力气</span>\n      <h3>折中，把选择权给她</h3>\n    </div>\n    <p class=\"why\">真撑不住但不想再取消，就缩短、换近的地方，或者改到确定的那天。</p>\n    <blockquote>我今天实在有点撑不住，今晚能不能折中一下：我过去找你，在附近吃个快的，坐半小时我就撤；或者直接改到这周六我请你，你选一个。对不起啊，我知道上回也鸽过你，这次真不想再让你失望。</blockquote>\n    <div class=\"bar\"><span class=\"hint\">“周六”换成你真的有空的哪天</span><button type=\"button\" class=\"copy\">复制</button></div>\n  </section>\n\n  <section class=\"draft\" data-label=\"取消版\">\n    <div class=\"draft-head\">\n      <span class=\"pill stop\">实在去不了</span>\n      <h3>诚实取消，带上下一次</h3>\n    </div>\n    <p class=\"why\">别编新借口，“加班到现在”就够了，重点是认账 + 立刻说 + 给确定的下次。</p>\n    <blockquote>对不起啊，今晚我又要放你鸽子了……加班到现在整个人是空的，去了也是蔫蔫的扫你兴，不如不瞒你。我知道上回也是我临时取消，真的很不应该。现在赶紧跟你说，你别白跑一趟。这周我请你吃饭赔罪，时间地方我来定，你人来就行，这次保证不鸽。</blockquote>\n    <div class=\"bar\"><span class=\"hint\">“这周”最好落到具体某天</span><button type=\"button\" class=\"copy\">复制</button></div>\n  </section>\n\n  <div class=\"tip\"><b>如果她已经出门了</b>：先问一句“你已经出发了吗”。要是已经出门了，你最好硬着头皮去露个面，或者马上说实话，别让她在夜市门口干等。</div>\n</div>\n\n<script>\n(function () {\n  var current = null;\n  document.querySelectorAll('.reply-kit .copy').forEach(function (btn) {\n    btn.addEventListener('click', async function () {\n      var card = btn.closest('.draft');\n      var text = card.querySelector('blockquote').innerText.trim();\n      var ok = false;\n      try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}\n      if (!ok) {\n        var ta = document.createElement('textarea');\n        ta.value = text;\n        ta.style.position = 'fixed';\n        ta.style.opacity = '0';\n        document.body.appendChild(ta);\n        ta.select();\n        try { ok = document.execCommand('copy'); } catch (e) {}\n        ta.remove();\n      }\n      if (!ok) {\n        var range = document.createRange();\n        range.selectNodeContents(card.querySelector('blockquote'));\n        var sel = window.getSelection();\n        sel.removeAllRanges();\n        sel.addRange(range);\n      }\n      var old = btn.textContent;\n      btn.textContent = ok ? '已复制' : '已选中';\n      current = card.dataset.label;\n      try { ui.context(function () { return { 话术选择: current }; }); } catch (e) {}\n      setTimeout(function () { btn.textContent = old; }, 1600);\n    });\n  });\n})();\n</script>\n```\n\n我的建议是：如果只是“不想动”，选第一条，去逛一个小时就回家；如果真的是加班加到人发空，选后面两条，但一定要今晚就把新时间定下来。"
+  ],
+  "steps": [
+    {
+      "keys": [
+        "provider",
+        "model"
+      ],
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "types": [
+        "reasoning",
+        "text"
+      ]
+    }
+  ],
+  "usage": [
+    {
+      "inputTokens": 3303,
+      "outputTokens": 6854,
+      "cacheReadTokens": 9728,
+      "cacheWriteTokens": 0,
+      "totalTokens": 19885
+    }
+  ],
+  "totals": {
+    "inputTokens": 3303,
+    "outputTokens": 6854,
+    "cacheReadTokens": 9728,
+    "cacheWriteTokens": 0,
+    "totalTokens": 19885,
+    "reasoningTokens": null
+  },
+  "tools": [],
+  "noncommits": 0,
+  "types": [
+    "permission/preset",
+    "sandbox/mode",
+    "approval/policy",
+    "agent/inbox/spliced",
+    "turn/start",
+    "step/start",
+    "system/message",
+    "user/message",
+    "request/header",
+    "request/context",
+    "session/title",
+    "session/title-llm-request",
+    "session-log-deepseek/delivery-accepted",
+    "assistant/message",
+    "step/end",
+    "turn/end"
+  ]
+}

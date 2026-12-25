@@ -1,0 +1,72 @@
+<style>
+.trip .track { position: relative; display: flex; height: 42px; margin-top: 6px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--paper); }
+.trip .seg { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; padding: 0 2px; overflow: hidden; font-size: 12px; line-height: 1; white-space: nowrap; color: var(--muted); }
+.trip .seg + .seg::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--line); }
+.trip .seg.go { background: var(--soft); }
+.trip .seg.pick { background: color-mix(in srgb, #3b82f6 24%, var(--paper)); color: var(--ink); font-weight: 600; }
+.trip .seg.wait { background: var(--paper); }
+.trip .seg.hold { background: color-mix(in srgb, #d99a2b 26%, var(--paper)); color: var(--ink); font-weight: 600; }
+.trip .mark { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px dashed #d99a2b; z-index: 2; }
+.trip .tick { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px solid var(--muted); opacity: .55; z-index: 2; }
+.trip .flags { position: relative; height: 18px; }
+.trip .flag { position: absolute; top: 0; transform: translateX(-50%); font-size: 11px; line-height: 1; color: #d99a2b; white-space: nowrap; }
+.trip .ticks { position: relative; height: 16px; margin-top: 5px; font-size: 11px; color: var(--muted); }
+.trip .ticks span { position: absolute; top: 0; transform: translateX(-50%); font-variant-numeric: tabular-nums; }
+.trip .ticks span:first-child { transform: none; }
+.trip .ticks span:last-child { transform: none; }
+.trip .legend { display: none; gap: 10px; flex-wrap: wrap; margin-top: 8px; font-size: 11px; color: var(--muted); }
+.trip .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; }
+@media (max-width: 560px) {
+  .trip .seg span { display: none; }
+  .trip .legend { display: flex; }
+}
+</style>
+<div class="trip">
+  <div class="row" style="flex-wrap: wrap; align-items: baseline; gap: 8px 12px;">
+    <strong style="font-size: 17px;">自己去，来得及</strong>
+    <span class="badge" data-tone="success">不用麻烦朋友</span>
+  </div>
+
+  <div style="margin-top: 18px;">
+    <div class="flags"><span class="flag" style="left: 55.56%;">18:30 蛋糕店关门</span></div>
+    <div class="track" aria-hidden="true">
+      <div class="seg go" style="width: 27.78%;"><span>25′ 去蛋糕店</span></div>
+      <div class="seg pick" style="width: 11.11%;"><span>取 10′</span></div>
+      <div class="seg go" style="width: 38.89%;"><span>35′ 去餐厅</span></div>
+      <div class="seg wait" style="width: 11.11%;"><span>早到 10′</span></div>
+      <div class="seg hold" style="width: 11.11%;"><span>保留 10′</span></div>
+      <div class="mark" style="left: 55.56%;"></div>
+      <div class="tick" style="left: 77.78%;"></div>
+    </div>
+    <div class="ticks">
+      <span style="left: 0;">17:40</span>
+      <span style="left: 55.56%;">18:30</span>
+      <span style="left: 77.78%;">19:00</span>
+      <span style="right: 0;">19:10</span>
+    </div>
+    <div class="legend">
+      <span><i style="background: var(--soft); border: 1px solid var(--line);"></i>路上</span>
+      <span><i style="background: color-mix(in srgb, #3b82f6 40%, var(--paper));"></i>取蛋糕</span>
+      <span><i style="background: #d99a2b;"></i>桌位保留窗口</span>
+    </div>
+  </div>
+
+  <div class="grid" style="--min: 230px; --gap: 10px; margin-top: 14px;">
+    <div class="paper" style="padding: 10px 12px;">
+      <div class="row" style="align-items: baseline; gap: 8px;">
+        <strong>蛋糕店</strong>
+        <span class="badge" data-tone="success">余 15 分钟</span>
+      </div>
+      <p style="margin: 6px 0 0;">18:05 到店，18:15 取完；店 18:30 关门，中间留了 15 分钟。</p>
+    </div>
+    <div class="paper" style="padding: 10px 12px;">
+      <div class="row" style="align-items: baseline; gap: 8px;">
+        <strong>餐厅</strong>
+        <span class="badge" data-tone="success">余 20 分钟</span>
+      </div>
+      <p style="margin: 6px 0 0;">18:50 到，比订位 19:00 早 10 分钟；桌位保留到 19:10。</p>
+    </div>
+  </div>
+
+  <p class="dim" style="margin-top: 12px; font-size: 13px;">最紧的一环是蛋糕店，约 15 分钟余量；前两段路上总共多花 15 分钟以内，都还来得及。</p>
+</div>

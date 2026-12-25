@@ -1,0 +1,39 @@
+{
+ "id": "24",
+ "v": "B",
+ "legacy": false,
+ "allSkills": 40,
+ "others": "b9844f09dd0824c98345f73b0681f75b06582708e11b835655ee45824b45c210",
+ "sec": 64.969,
+ "reason": "completed",
+ "asked": true,
+ "guide": true,
+ "guideSha": "a8d818cafc608f112ebca6bad705d61464c4863c7790301dda2921f95fd6dd6e",
+ "answers": [
+  "够，而且余量不小：如果周一 9:00 定稿，**周四 14:00** 就能拿到袋子，比周五 15:00 的截止时间早 **25 小时**。\n\n```dsh-ui\n<style>\n  .tl{margin:0}\n  .tl-scroll{overflow-x:auto}\n  .tl-svg{display:block;width:100%;min-width:640px;height:auto}\n  .tl-svg text{font-family:inherit}\n  .tl-day{font-size:11px;fill:var(--muted,#6b7280)}\n  .tl-lane{font-size:11px;fill:var(--ink,#1f2328)}\n  .tl-anno{font-size:10px;fill:var(--muted,#6b7280)}\n  .tl-off{fill:var(--line,#d0d7de);opacity:.22}\n  .tl-grid{stroke:var(--line,#d0d7de);stroke-width:1;opacity:.55}\n  .tl-sample,.tl-print{fill:#3b82f6}\n  .tl-check{fill:#10b981}\n  .tl-deliver{fill:#f59e0b}\n  .tl-deadline{stroke:#e5484d;stroke-width:1.5;stroke-dasharray:4 3}\n  .tl-deadline-label{font-size:11px;font-weight:600;fill:#e5484d}\n  .tl-margin{font-size:10px;font-weight:600;fill:#3b82f6}\n  .tl-arrow{stroke:#3b82f6;stroke-width:1.2;fill:none}\n</style>\n<figure class=\"tl\">\n  <div class=\"tl-scroll\">\n    <svg class=\"tl-svg\" viewBox=\"0 0 720 198\" role=\"img\" aria-label=\"工时时间线：周一9:00定稿，周一9:00–17:00打样8工时；周二9:00–11:00核对2工时；周二11:00至周四11:00印刷16工时；周四11:00–14:00同城配送3小时，周四14:00送达；距周五15:00截止余25小时。\">\n      <rect class=\"tl-off\" x=\"130\" y=\"22\" width=\"96\" height=\"134\"/>\n      <rect class=\"tl-off\" x=\"274\" y=\"22\" width=\"96\" height=\"134\"/>\n      <rect class=\"tl-off\" x=\"418\" y=\"22\" width=\"96\" height=\"134\"/>\n      <rect class=\"tl-off\" x=\"562\" y=\"22\" width=\"96\" height=\"134\"/>\n      <line class=\"tl-grid\" x1=\"226\" y1=\"20\" x2=\"226\" y2=\"156\"/>\n      <line class=\"tl-grid\" x1=\"370\" y1=\"20\" x2=\"370\" y2=\"156\"/>\n      <line class=\"tl-grid\" x1=\"514\" y1=\"20\" x2=\"514\" y2=\"156\"/>\n      <line class=\"tl-grid\" x1=\"658\" y1=\"20\" x2=\"658\" y2=\"156\"/>\n      <text class=\"tl-day\" x=\"154\" y=\"13\" text-anchor=\"middle\">周一</text>\n      <text class=\"tl-day\" x=\"298\" y=\"13\" text-anchor=\"middle\">周二</text>\n      <text class=\"tl-day\" x=\"442\" y=\"13\" text-anchor=\"middle\">周三</text>\n      <text class=\"tl-day\" x=\"586\" y=\"13\" text-anchor=\"middle\">周四</text>\n      <text class=\"tl-day\" x=\"682\" y=\"13\" text-anchor=\"middle\">周五</text>\n      <text class=\"tl-lane\" x=\"74\" y=\"37\" text-anchor=\"end\" dominant-baseline=\"central\">打样 8h</text>\n      <text class=\"tl-lane\" x=\"74\" y=\"71\" text-anchor=\"end\" dominant-baseline=\"central\">我核对 2h</text>\n      <text class=\"tl-lane\" x=\"74\" y=\"105\" text-anchor=\"end\" dominant-baseline=\"central\">印刷 16h</text>\n      <text class=\"tl-lane\" x=\"74\" y=\"139\" text-anchor=\"end\" dominant-baseline=\"central\">配送 3h</text>\n      <rect class=\"tl-sample\" x=\"82\" y=\"24\" width=\"48\" height=\"26\" rx=\"4\"><title>打样（印厂）：周一 9:00–17:00，8 工时</title></rect>\n      <rect class=\"tl-check\" x=\"226\" y=\"58\" width=\"12\" height=\"26\" rx=\"3\"><title>核对（你）：周二 9:00–11:00，2 工时</title></rect>\n      <rect class=\"tl-print\" x=\"238\" y=\"92\" width=\"36\" height=\"26\" rx=\"4\"><title>印刷：周二 11:00–17:00</title></rect>\n      <rect class=\"tl-print\" x=\"370\" y=\"92\" width=\"48\" height=\"26\" rx=\"4\"><title>印刷：周三 9:00–17:00</title></rect>\n      <rect class=\"tl-print\" x=\"514\" y=\"92\" width=\"12\" height=\"26\" rx=\"3\"><title>印刷：周四 9:00–11:00</title></rect>\n      <rect class=\"tl-deliver\" x=\"526\" y=\"126\" width=\"18\" height=\"26\" rx=\"3\"><title>同城配送：周四 11:00–14:00（自然时间 3 小时）</title></rect>\n      <text class=\"tl-anno\" x=\"136\" y=\"37\" dominant-baseline=\"central\">周一 9–17</text>\n      <text class=\"tl-anno\" x=\"244\" y=\"71\" dominant-baseline=\"central\">周二 9–11</text>\n      <text class=\"tl-anno\" x=\"280\" y=\"105\" dominant-baseline=\"central\">周二 11–17</text>\n      <text class=\"tl-anno\" x=\"424\" y=\"105\" dominant-baseline=\"central\">周三 9–17</text>\n      <text class=\"tl-anno\" x=\"532\" y=\"105\" dominant-baseline=\"central\">周四 9–11</text>\n      <text class=\"tl-anno\" x=\"550\" y=\"139\" dominant-baseline=\"central\">周四 11–14 送达</text>\n      <text class=\"tl-margin\" x=\"619\" y=\"162\" text-anchor=\"middle\">余量 25 小时</text>\n      <line class=\"tl-arrow\" x1=\"544\" y1=\"172\" x2=\"694\" y2=\"172\"/>\n      <path class=\"tl-arrow\" d=\"M552 168 L544 172 L552 176\"/>\n      <path class=\"tl-arrow\" d=\"M686 168 L694 172 L686 176\"/>\n      <line class=\"tl-deadline\" x1=\"694\" y1=\"22\" x2=\"694\" y2=\"158\"/>\n      <text class=\"tl-deadline-label\" x=\"706\" y=\"190\" text-anchor=\"end\">截止 周五 15:00</text>\n    </svg>\n  </div>\n  <figcaption class=\"dim\" style=\"font-size:12px;margin-top:6px\">灰底为非工时（17:00–次日 9:00，不计工时）；配送 3 小时按自然时间连续计算。</figcaption>\n</figure>\n<p class=\"tint\" data-tone=\"warning\" style=\"margin-top:10px\">定稿一晚，余量几乎清零：周二 9:00 定稿只剩 1 小时余量，最晚 <strong>周二 10:00</strong> 定稿才能赶在周五 15:00 踩点拿到。</p>\n```\n\n唯一容易算错的地方是周一：打样 8 工时刚好占满 9:00–17:00，样品 17:00 才交到你手上，所以 2 小时核对只能等周二 9:00 开始，印刷也随之跨到周四上午。\n\n以上按“本周五即同周周五、期间无节假日”计算；如果摆摊不在同一周，时间只会更宽裕。真正的风险是定稿拖延，你可以把周二 10:00 当成最后期限往回想。"
+ ],
+ "steps": [
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  }
+ ],
+ "usage": [
+  {
+   "inputTokens": 3315,
+   "outputTokens": 21708,
+   "cacheReadTokens": 9600,
+   "cacheWriteTokens": 0,
+   "totalTokens": 34623
+  }
+ ],
+ "totals": {
+  "inputTokens": 3315,
+  "outputTokens": 21708,
+  "cacheReadTokens": 9600,
+  "cacheWriteTokens": 0,
+  "totalTokens": 34623,
+  "reasoningTokens": null
+ },
+ "tools": []
+}

@@ -1,0 +1,40 @@
+<style>
+.talk{display:grid;gap:12px}
+.step{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start}
+.n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--muted);font-size:13px;font-weight:600}
+.k{font-size:12px;color:var(--muted);margin-bottom:2px}
+.say{line-height:1.65}
+.cmp{display:grid;gap:8px}
+.row{display:grid;gap:8px;padding:10px;border-radius:10px;background:var(--soft)}
+@media (min-width:560px){.row{grid-template-columns:1fr 1fr;gap:14px}}
+.cell{line-height:1.55;font-size:14px}
+.lbl{font-size:11px;font-weight:600;margin-right:6px;vertical-align:1px}
+.hr{height:1px;background:var(--line);margin:4px 0}
+</style>
+<div class="talk">
+  <div>
+    <div class="dim" style="font-size:12px;margin-bottom:8px">开口顺序：照着说也不生硬</div>
+    <div class="stack" style="gap:12px">
+      <div class="step"><div class="n">1</div><div><div class="k">约时间 + 定调</div><div class="say">“想跟你聊下家里卫生，不是要吵，是希望咱俩都住得舒服点。现在方便吗？”</div></div></div>
+      <div class="step"><div class="n">2</div><div><div class="k">先接住他</div><div class="say">“你说全是你在打扫，我第一反应挺委屈的。但我也想先问问，是不是有些累我没注意到？”</div></div></div>
+      <div class="step"><div class="n">3</div><div><div class="k">再说你的感受和事实</div><div class="say">“我听到会觉得自己做的被抹掉了。我固定在做的是……不是想比多少，是想让你知道我也在这个家里出力。”</div></div></div>
+      <div class="step"><div class="n">4</div><div><div class="k">转到可执行的规则</div><div class="say">“‘打扫’太笼统了。我们按清单分：哪些事、多久一次、做到什么程度、谁负责，试两周再调。”</div></div></div>
+    </div>
+  </div>
+  <div class="hr"></div>
+  <div class="dim" style="font-size:12px">同样的事，换一种说法</div>
+  <div class="cmp">
+    <div class="row">
+      <div class="cell"><span class="lbl" data-tone="danger" style="color:var(--tone)">✕ 别说</span>“你从来都不打扫，凭什么说全是你干的？”</div>
+      <div class="cell"><span class="lbl" data-tone="success" style="color:var(--tone)">✓ 换成</span>“听你这么说，我感觉你挺累的。我也有点委屈，可能我们看到的不是同一部分。”</div>
+    </div>
+    <div class="row">
+      <div class="cell"><span class="lbl" data-tone="danger" style="color:var(--tone)">✕ 别说</span>“我天天洗碗倒垃圾你瞎了吗？”</div>
+      <div class="cell"><span class="lbl" data-tone="success" style="color:var(--tone)">✓ 换成</span>“我常做的是洗碗、倒垃圾、买日用品。要不我们把各自常做的列出来对一下？”</div>
+    </div>
+    <div class="row">
+      <div class="cell"><span class="lbl" data-tone="danger" style="color:var(--tone)">✕ 别说</span>“行行行，以后都你说了算。”</div>
+      <div class="cell"><span class="lbl" data-tone="success" style="color:var(--tone)">✓ 换成</span>“我不想争谁多谁少，我想写清楚谁负责什么，省得以后都凭感觉。”</div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,147 @@
+<section id="moving-light" lang="zh-CN" aria-labelledby="light-heading">
+  <style>
+    #moving-light {
+      --ray: var(--orange, var(--viz-series-1));
+      --ink: var(--foreground);
+      display: grid;
+      gap: calc(var(--font-size-base) * .5);
+      color: var(--ink);
+    }
+    #moving-light .optics { display: block; width: 100%; height: 192px; }
+    #moving-light .optics text { fill: var(--ink); font: inherit; }
+    #moving-light .optics .minor { fill: var(--muted-foreground); }
+    #moving-light .light-handle { cursor: grab; touch-action: none; }
+    #moving-light .light-handle:active { cursor: grabbing; }
+    #moving-light .control-labels { display: flex; align-items: baseline; justify-content: space-between; gap: .5em; }
+    #moving-light .control { display: grid; gap: .25em; }
+  </style>
+  <h3 id="light-heading">光源靠近，影子会有多高？</h3>
+  <svg class="optics" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 192"
+       role="img" aria-labelledby="light-caption light-detail">
+    <title id="light-caption">点光源、挡板和墙上影子的侧视图</title>
+    <desc id="light-detail">挡板高 10 厘米，离墙 20 厘米。光源离挡板 20 厘米，墙上的影子高 20 厘米。</desc>
+    <defs>
+      <pattern id="shadow-lines" width="5" height="5" patternUnits="userSpaceOnUse">
+        <path d="M-1 1L1 -1 M0 5L5 0 M4 6L6 4" fill="none" stroke="var(--ink)" stroke-opacity=".55"/>
+      </pattern>
+    </defs>
+    <g aria-hidden="true">
+      <polygon id="wall-face" points="524,13 536,7 536,165 524,171" fill="var(--ink)" fill-opacity=".09"/>
+      <line id="wall-edge" x1="524" y1="13" x2="524" y2="171" stroke="var(--muted-foreground)"/>
+      <polygon id="lit-region" points="195,92 359,68 359,116" fill="var(--ray)" fill-opacity=".13"/>
+      <polygon id="shade-region" points="359,68 524,44 524,140 359,116" fill="var(--ink)" fill-opacity=".06"/>
+      <path id="rays" d="M524 44L195 92L524 140" fill="none" stroke="var(--ray)" stroke-width="1.6"/>
+      <polygon id="shadow-face" points="524,44 536,38 536,134 524,140" fill="url(#shadow-lines)"/>
+      <line id="shadow-edge" x1="524" y1="44" x2="524" y2="140" stroke="var(--ink)" stroke-width="2.5"/>
+      <line id="blocker" x1="359" y1="68" x2="359" y2="116" stroke="var(--ink)" stroke-width="6"/>
+      <text id="blocker-label" x="359" y="139" text-anchor="middle">挡板 10 cm</text>
+      <text id="wall-label" class="minor" x="530" y="188" text-anchor="middle">墙面</text>
+      <g id="height-tag" transform="translate(549 92)">
+        <text class="minor" y="-3">影高</text>
+        <text id="shadow-value" class="tabular-nums" y="17">20 cm</text>
+      </g>
+    </g>
+    <g id="light-handle" class="light-handle cursor-interaction" transform="translate(195 92)" aria-hidden="true">
+      <circle r="23" fill="transparent"/>
+      <circle r="13" fill="var(--ray)" fill-opacity=".14"/>
+      <circle r="5" fill="var(--ray)"/>
+      <text class="minor" y="-24" text-anchor="middle">点光源</text>
+    </g>
+  </svg>
+  <div class="control">
+    <div class="control-labels">
+      <label class="form-label" for="light-position">光源位置</label>
+      <span id="light-value" class="tabular-nums">距挡板 20 cm</span>
+    </div>
+    <input class="form-range" id="light-position" type="range" min="0" max="30" step="1" value="20"
+           aria-valuetext="距挡板 20 厘米，影子高 20 厘米"/>
+  </div>
+</section>
+<script>
+(() => {
+  const root = document.getElementById('moving-light');
+  const byId = id => root.querySelector('#' + id);
+  const diagram = root.querySelector('.optics');
+  const slider = byId('light-position');
+  const handle = byId('light-handle');
+  const number = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 1 });
+  const boardHeight = 10, boardToWall = 20, furthestLight = 40, midY = 92;
+  let drag = null;
+
+  function dimensions() {
+    const width = diagram.clientWidth || 600;
+    const labelSize = parseFloat(getComputedStyle(byId('shadow-value')).fontSize);
+    const left = Math.max(27, labelSize * 1.7);
+    const wall = width - 29 - labelSize * 4.5;
+    const unit = (wall - left) / (furthestLight + boardToWall);
+    return { width, left, wall, unit, board: wall - boardToWall * unit };
+  }
+  function draw() {
+    const { width, left, wall, unit, board } = dimensions();
+    const position = slider.valueAsNumber;
+    const distance = furthestLight - position;
+    const height = boardHeight * (distance + boardToWall) / distance;
+    const source = left + position * unit;
+    const halfBoard = 24, halfShadow = halfBoard * height / boardHeight;
+    const top = midY - halfShadow, bottom = midY + halfShadow;
+    const high = midY - halfBoard, low = midY + halfBoard;
+    const edge = (id, x, y1, y2) => {
+      const node = byId(id);
+      node.setAttribute('x1', x); node.setAttribute('x2', x);
+      node.setAttribute('y1', y1); node.setAttribute('y2', y2);
+    };
+    diagram.setAttribute('viewBox', `0 0 ${width} 192`);
+    byId('wall-face').setAttribute('points', `${wall},13 ${wall+12},7 ${wall+12},165 ${wall},171`);
+    edge('wall-edge', wall, 13, 171);
+    byId('lit-region').setAttribute('points', `${source},${midY} ${board},${high} ${board},${low}`);
+    byId('shade-region').setAttribute('points', `${board},${high} ${wall},${top} ${wall},${bottom} ${board},${low}`);
+    byId('rays').setAttribute('d', `M${wall} ${top}L${source} ${midY}L${wall} ${bottom}`);
+    byId('shadow-face').setAttribute('points', `${wall},${top} ${wall+12},${top-6} ${wall+12},${bottom-6} ${wall},${bottom}`);
+    edge('shadow-edge', wall, top, bottom);
+    edge('blocker', board, high, low);
+    byId('blocker-label').setAttribute('x', board);
+    byId('wall-label').setAttribute('x', wall + 6);
+    byId('height-tag').setAttribute('transform', `translate(${wall+25} ${midY})`);
+    handle.setAttribute('transform', `translate(${source} ${midY})`);
+    const displayedHeight = number.format(height);
+    byId('light-value').textContent = `距挡板 ${distance} cm`;
+    byId('shadow-value').textContent = `${displayedHeight} cm`;
+    const summary = `距挡板 ${distance} 厘米，影子高 ${displayedHeight} 厘米`;
+    slider.setAttribute('aria-valuetext', summary);
+    byId('light-detail').textContent = `挡板高 10 厘米，离墙 20 厘米。光源${summary}。`;
+  }
+  function save() {
+    window.openai?.setWidgetState?.({ privateContent: { position: slider.valueAsNumber } })?.catch(() => {});
+  }
+  function restore(state) {
+    const value = state?.privateContent?.position;
+    if (Number.isInteger(value) && value >= Number(slider.min) && value <= Number(slider.max)) {
+      slider.value = String(value);
+    }
+    draw();
+  }
+  slider.addEventListener('input', draw);
+  slider.addEventListener('change', save);
+  handle.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    const { left, unit } = dimensions();
+    const pointerX = event.clientX - diagram.getBoundingClientRect().left;
+    drag = { id: event.pointerId, offset: pointerX - left - slider.valueAsNumber * unit };
+    handle.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+  handle.addEventListener('pointermove', event => {
+    if (drag?.id !== event.pointerId) return;
+    const { left, unit } = dimensions();
+    const pointerX = event.clientX - diagram.getBoundingClientRect().left;
+    slider.value = String(Math.round((pointerX - left - drag.offset) / unit));
+    draw();
+  });
+  handle.addEventListener('lostpointercapture', () => { drag = null; save(); });
+  window.addEventListener('openai:set_globals', event => {
+    if (event.detail?.globals && 'widgetState' in event.detail.globals) restore(event.detail.globals.widgetState);
+  });
+  restore(window.openai?.widgetState);
+  new ResizeObserver(draw).observe(diagram);
+})();
+</script>

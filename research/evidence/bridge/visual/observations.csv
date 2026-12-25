@@ -1,0 +1,29 @@
+﻿序号,消息或编号,分类,操作,该条发给模型的新增状态,前置额外等待 ms,快速测试中状态到达至发送 ms,模型请求含测试用私有标记
+1,UIX-ASK,生成卡片,生成测试卡,,0,,否
+2,帮我分析一下,收到声明内容,选中 B 和 D，并填写不分享的标记,"{""title"": ""实验组对照"", ""state"": {""experiments"": [{""id"": ""B"", ""latencyMs"": 28, ""accuracyPct"": 91}, {""id"": ""D"", ""latencyMs"": 58, ""accuracyPct"": 95}]}}",0,,否
+3,UIX-NOTE,无新增状态,仅修改本地笔记,,0,,否
+4,UIX-EMPTY,收到声明内容,取消 B、D，传空选集,"{""title"": ""实验组对照"", ""state"": {""experiments"": []}}",0,,否
+5,UIX-TIME,生成卡片,生成测试卡,,1,,否
+6,这段用了多少电,收到声明内容,拖选 9 至 14 点,"{""title"": ""用电时段"", ""state"": {""interval"": {""from"": ""09:00"", ""until"": ""14:00""}, ""energy"": {""value"": 51, ""unit"": ""kWh""}}}",0,,否
+7,UIX-BR1,排除的拖动尝试,首次尝试改选，第一段完成,"{""title"": ""用电时段"", ""state"": {""interval"": {""from"": ""18:00"", ""until"": ""22:00""}, ""energy"": {""value"": 27, ""unit"": ""kWh""}}}",260,,否
+8,UIX-BR2,排除的拖动尝试,自动滚动后第二次鼠标拖动未命中画布，本轮排除,,0,,否
+9,UIX-DRAG1,收到声明内容,重测，反向拖选 18 至 22 点，延迟上传,"{""title"": ""用电时段"", ""state"": {""interval"": {""from"": ""18:00"", ""until"": ""22:00""}, ""energy"": {""value"": 27, ""unit"": ""kWh""}}}",854,,否
+10,UIX-DRAG2,收到声明内容,前条发送后，改选 1 至 4 点,"{""title"": ""用电时段"", ""state"": {""interval"": {""from"": ""01:00"", ""until"": ""04:00""}, ""energy"": {""value"": 4, ""unit"": ""kWh""}}}",0,,否
+11,UIX-BR3,无新增状态,拖选后取消，撤销待发状态,,1,,否
+12,UIX-PLAN,生成卡片,生成测试卡,,1,,否
+13,按这个方案继续,收到声明内容,异步估算完成后发送，草稿保留在界面内,"{""title"": ""野外采样方案"", ""state"": {""allocation"": {""湿地"": 5, ""林区"": 4, ""河岸"": 2}, ""budgetCNY"": 600, ""remainingCNY"": 165}}",0,,否
+14,UIX-PENDING,无新增状态,重新估算没完成便发送,,0,,否
+15,UIX-READY,收到声明内容,估算完成后再次发送,"{""title"": ""野外采样方案"", ""state"": {""allocation"": {""湿地"": 5, ""林区"": 4, ""河岸"": 3}, ""budgetCNY"": 600, ""remainingCNY"": 130}}",1,,否
+16,UIX-BLANK,生成卡片,生成测试卡,,0,,否
+17,UIX-LOCAL,无新增状态,无共享声明的草稿卡，输入并统计字数,,0,,否
+18,UIX-PAIR,生成卡片,生成测试卡,,0,,否
+19,UIX-BOTH1,收到声明内容,同一回复，先散点图后用电图,"{""title"": ""用电时段"", ""state"": {""interval"": {""from"": ""06:00"", ""until"": ""10:00""}, ""energy"": {""value"": 29, ""unit"": ""kWh""}}}",1,,否
+20,UIX-BOTH2,收到声明内容,同一回复，先用电图后散点图,"{""title"": ""实验组对照"", ""state"": {""experiments"": [{""id"": ""F"", ""latencyMs"": 84, ""accuracyPct"": 96}]}}",0,,否
+21,UIX-ASK-2,生成卡片,生成测试卡,,0,,否
+22,帮我分析一下,收到声明内容,另生成一张散点图并选择 B、D，另填一条中文笔记,"{""title"": ""实验组对照"", ""state"": {""experiments"": [{""id"": ""B"", ""latencyMs"": 28, ""accuracyPct"": 91}, {""id"": ""D"", ""latencyMs"": 58, ""accuracyPct"": 95}]}}",0,,否
+23,UIX-RAPID0,收到声明内容,切换点位后立即按回车,"{""title"": ""实验组对照"", ""state"": {""experiments"": [{""id"": ""A"", ""latencyMs"": 18, ""accuracyPct"": 84}, {""id"": ""B"", ""latencyMs"": 28, ""accuracyPct"": 91}, {""id"": ""D"", ""latencyMs"": 58, ""accuracyPct"": 95}]}}",1,9,否
+24,UIX-RAPID1,收到声明内容,切换点位后立即按回车,"{""title"": ""实验组对照"", ""state"": {""experiments"": [{""id"": ""A"", ""latencyMs"": 18, ""accuracyPct"": 84}, {""id"": ""B"", ""latencyMs"": 28, ""accuracyPct"": 91}, {""id"": ""C"", ""latencyMs"": 46, ""accuracyPct"": 87}, {""id"": ""D"", ""latencyMs"": 58, ""accuracyPct"": 95}]}}",0,9,否
+25,UIX-RAPID2,收到声明内容,切换点位后立即按回车,"{""title"": ""实验组对照"", ""state"": {""experiments"": [{""id"": ""A"", ""latencyMs"": 18, ""accuracyPct"": 84}, {""id"": ""B"", ""latencyMs"": 28, ""accuracyPct"": 91}, {""id"": ""C"", ""latencyMs"": 46, ""accuracyPct"": 87}, {""id"": ""D"", ""latencyMs"": 58, ""accuracyPct"": 95}, {""id"": ""F"", ""latencyMs"": 84, ""accuracyPct"": 96}]}}",0,8,否
+26,UIX-RAPID3,收到声明内容,切换点位后立即按回车,"{""title"": ""实验组对照"", ""state"": {""experiments"": [{""id"": ""A"", ""latencyMs"": 18, ""accuracyPct"": 84}, {""id"": ""B"", ""latencyMs"": 28, ""accuracyPct"": 91}, {""id"": ""C"", ""latencyMs"": 46, ""accuracyPct"": 87}, {""id"": ""F"", ""latencyMs"": 84, ""accuracyPct"": 96}]}}",0,8,否
+27,UIX-RAPID4,收到声明内容,切换点位后立即按回车,"{""title"": ""实验组对照"", ""state"": {""experiments"": [{""id"": ""A"", ""latencyMs"": 18, ""accuracyPct"": 84}, {""id"": ""C"", ""latencyMs"": 46, ""accuracyPct"": 87}, {""id"": ""F"", ""latencyMs"": 84, ""accuracyPct"": 96}]}}",0,9,否
+28,UIX-RAPID5,收到声明内容,切换点位后立即按回车,"{""title"": ""实验组对照"", ""state"": {""experiments"": [{""id"": ""A"", ""latencyMs"": 18, ""accuracyPct"": 84}, {""id"": ""C"", ""latencyMs"": 46, ""accuracyPct"": 87}, {""id"": ""E"", ""latencyMs"": 70, ""accuracyPct"": 92}, {""id"": ""F"", ""latencyMs"": 84, ""accuracyPct"": 96}]}}",0,8,否

@@ -1,0 +1,132 @@
+{
+  "03": {
+    "base": {
+      "total": 1469,
+      "normalized": 1369,
+      "css": 511,
+      "js": 0,
+      "rules": 16,
+      "inline": 11
+    },
+    "reuse": {
+      "total": 867,
+      "normalized": 823,
+      "css": 111,
+      "js": 0,
+      "rules": 5,
+      "inline": 2
+    },
+    "revised": {
+      "total": 779,
+      "normalized": 740,
+      "css": 23,
+      "js": 0,
+      "rules": 0,
+      "inline": 3
+    }
+  },
+  "07": {
+    "base": {
+      "total": 854,
+      "normalized": 818,
+      "css": 157,
+      "js": 585,
+      "rules": 6,
+      "inline": 1
+    },
+    "reuse": {
+      "total": 723,
+      "normalized": 693,
+      "css": 24,
+      "js": 585,
+      "rules": 2,
+      "inline": 0
+    },
+    "revised": {
+      "total": 723,
+      "normalized": 693,
+      "css": 24,
+      "js": 585,
+      "rules": 2,
+      "inline": 0
+    }
+  },
+  "08": {
+    "base": {
+      "total": 2608,
+      "normalized": 2371,
+      "css": 1410,
+      "js": 250,
+      "rules": 40,
+      "inline": 7
+    },
+    "reuse": {
+      "total": 1356,
+      "normalized": 1267,
+      "css": 283,
+      "js": 250,
+      "rules": 7,
+      "inline": 13
+    },
+    "revised": {
+      "total": 1296,
+      "normalized": 1207,
+      "css": 223,
+      "js": 250,
+      "rules": 4,
+      "inline": 14
+    }
+  },
+  "10": {
+    "base": {
+      "total": 1185,
+      "normalized": 1086,
+      "css": 259,
+      "js": 0,
+      "rules": 8,
+      "inline": 7
+    },
+    "reuse": {
+      "total": 869,
+      "normalized": 781,
+      "css": 89,
+      "js": 0,
+      "rules": 2,
+      "inline": 4
+    },
+    "revised": {
+      "total": 850,
+      "normalized": 762,
+      "css": 70,
+      "js": 0,
+      "rules": 2,
+      "inline": 4
+    }
+  },
+  "11": {
+    "base": {
+      "total": 1511,
+      "normalized": 1420,
+      "css": 937,
+      "js": 0,
+      "rules": 0,
+      "inline": 31
+    },
+    "reuse": {
+      "total": 872,
+      "normalized": 809,
+      "css": 318,
+      "js": 0,
+      "rules": 8,
+      "inline": 12
+    },
+    "revised": {
+      "total": 684,
+      "normalized": 624,
+      "css": 165,
+      "js": 0,
+      "rules": 2,
+      "inline": 13
+    }
+  }
+}

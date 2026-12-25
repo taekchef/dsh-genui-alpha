@@ -1,0 +1,29 @@
+<div class="stack" style="--gap:12px">
+  <div class="paper stack" style="--gap:8px">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <span class="badge tint" data-tone="warning">今晚 22:00 前</span>
+      <span class="dim">现在 15:07，约剩 7 小时</span>
+    </div>
+    <strong style="font-size:1.08em">试一下签到码</strong>
+    <span class="dim">小雨交代的事里，只有这一条还没被取消。老师刚说的是“签到表他来印”，指的是纸质签到表，不是签到码。</span>
+  </div>
+
+  <div class="paper stack" style="--gap:8px">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <span class="badge tint" data-tone="info">周六 09:40</span>
+      <span class="dim">地点：西门</span>
+    </div>
+    <strong style="font-size:1.08em">到西门集合</strong>
+    <span class="dim">老师已经两次确认，以“九点四十、西门”为准。</span>
+  </div>
+</div>
+
+<details style="margin-top:12px">
+  <summary>这些不用做了</summary>
+  <ul>
+    <li><s>带两个插排</s>：小雨已经借到了。</li>
+    <li><s>九点到东门集合</s>：改成九点四十西门。</li>
+    <li><s>等阿哲八点半接</s>：老师明确说不用接。</li>
+    <li><s>印签到表</s>：老师说他来印。</li>
+  </ul>
+</details>

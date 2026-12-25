@@ -1,0 +1,42 @@
+<div class="paper stack" style="--gap:14px">
+  <div class="row" style="justify-content:space-between">
+    <label for="skip"><strong>除已定出差外，还会再缺几次？</strong></label>
+    <output id="skipOut" for="skip" class="badge">1 次</output>
+  </div>
+  <input id="skip" type="range" min="0" max="3" step="1" value="1" style="width:100%">
+  <div class="overview">
+    <dl><dt>实际去</dt><dd id="visits">7<small>次</small></dd></dl>
+    <dl><dt>单次票</dt><dd id="single">252<small>元</small></dd></dl>
+    <dl><dt>月卡</dt><dd>269<small>元</small></dd></dl>
+    <dl><dt>办卡对比单次</dt><dd id="delta" data-tone="danger">亏 17<small>元</small></dd></dl>
+  </div>
+  <p id="verdict" class="notice" data-tone="danger" style="margin:0">差 1 次才回本，单次票省 17 元</p>
+  <p class="dim" style="margin:0">回本线是 8 次：7 次花 252 元，8 次花 288 元。月卡月底清零，用不完不结转。</p>
+</div>
+<script>
+const skip = document.querySelector('#skip');
+function render() {
+  const k = +skip.value;
+  const n = 8 - k;
+  const single = 36 * n;
+  const gain = single - 269; // >0 表示月卡更省
+  document.querySelector('#skipOut').value = k + ' 次';
+  document.querySelector('#visits').innerHTML = n + '<small>次</small>';
+  document.querySelector('#single').innerHTML = single + '<small>元</small>';
+  const delta = document.querySelector('#delta');
+  if (gain > 0) delta.innerHTML = '省 ' + gain + '<small>元</small>';
+  else if (gain < 0) delta.innerHTML = '亏 ' + Math.abs(gain) + '<small>元</small>';
+  else delta.innerHTML = '持平';
+  delta.dataset.tone = gain >= 0 ? 'success' : 'danger';
+  const v = document.querySelector('#verdict');
+  if (gain >= 0) {
+    v.dataset.tone = 'success';
+    v.textContent = '刚过回本线，月卡比单次票省 ' + gain + ' 元';
+  } else {
+    v.dataset.tone = 'danger';
+    v.textContent = '差 ' + (8 - n) + ' 次才回本，单次票省 ' + Math.abs(gain) + ' 元';
+  }
+}
+skip.addEventListener('input', render);
+render();
+</script>

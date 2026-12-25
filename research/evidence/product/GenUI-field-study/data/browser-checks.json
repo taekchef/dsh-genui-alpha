@@ -1,0 +1,7899 @@
+{
+ "screens": {
+  "680": {
+   "cases": {
+    "A01": {
+     "h": 545,
+     "overflow": 0,
+     "nodes": [
+      "xA01-0"
+     ],
+     "sections": [
+      [
+       "frame",
+       477,
+       0
+      ],
+      [
+       "rd",
+       52,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 680,
+       "dark": false,
+       "h": 476,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [],
+       "minSize": 12,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 203,
+       "top": "唯一还要做的 今晚 22:00 前 把签到码试一下 距今晚 22:00 还有 6 小时 50 分 周六安排 9:40 · 西门 老师确认西门那条没变，不用接 事项 ",
+       "error": null,
+       "id": "xA01-0",
+       "iframe": 477
+      }
+     ]
+    },
+    "A03": {
+     "h": 1186,
+     "overflow": 0,
+     "nodes": [
+      "xA03-0"
+     ],
+     "sections": [
+      [
+       "frame",
+       815,
+       0
+      ],
+      [
+       "rd",
+       355,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 680,
+       "dark": false,
+       "h": 815,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [],
+       "minSize": 10.5,
+       "overlapping": [],
+       "visuals": 1,
+       "nchars": 557,
+       "top": "营业额（退款前） ¥7,560 → ¥7,176 −¥384 多来的 160 人，按上周的成交率和客单价本该多赚约 ¥1,407；但成交率和客单价同时往下走，把这块",
+       "error": null,
+       "id": "xA03-0",
+       "iframe": 815
+      }
+     ]
+    },
+    "A04": {
+     "h": 559,
+     "overflow": 0,
+     "nodes": [],
+     "sections": [
+      [
+       "rd",
+       559,
+       0
+      ]
+     ],
+     "frames": []
+    },
+    "A11": {
+     "h": 320,
+     "overflow": 0,
+     "nodes": [
+      "xA11-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       26,
+       0
+      ],
+      [
+       "frame",
+       118,
+       0
+      ],
+      [
+       "rd",
+       144,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 680,
+       "dark": false,
+       "h": 118,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [],
+       "minSize": 11,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 101,
+       "top": "18:30 蛋糕店关门19:10 最晚到店路上 25 分取蛋糕路上 35 分17:40 下班18:0518:1518:5019:10取完 · 距关门还余 15 分到",
+       "error": null,
+       "id": "xA11-0",
+       "iframe": 118
+      }
+     ]
+    },
+    "A22": {
+     "h": 531,
+     "overflow": 0,
+     "nodes": [
+      "xA22-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       52,
+       0
+      ],
+      [
+       "frame",
+       370,
+       0
+      ],
+      [
+       "rd",
+       77,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 680,
+       "dark": false,
+       "h": 370,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [],
+       "minSize": 11,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 251,
+       "top": "周三班 · 西区 时间冲突 你更喜欢的老师 ｜ 必修 13:30–15:05 → 摄影 15:20–16:55 空档 15 分钟 车程 25 分钟 ✗ 超出 10 ",
+       "error": null,
+       "id": "xA22-0",
+       "iframe": 370
+      }
+     ]
+    },
+    "A25": {
+     "h": 441,
+     "overflow": 0,
+     "nodes": [
+      "xA25-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       52,
+       0
+      ],
+      [
+       "frame",
+       280,
+       0
+      ],
+      [
+       "rd",
+       77,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 680,
+       "dark": false,
+       "h": 280,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [
+        [
+         "input",
+         "range",
+         "swimRange",
+         "8"
+        ]
+       ],
+       "marks": [],
+       "minSize": 11.7,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 88,
+       "top": "月卡 ¥269 单次 × 8 ¥288 办卡相对单次 少花 ¥19 下月实际能去 8 次 回本线 7.47 次 8 次刚好过线，只省 ¥19；再少去 1 次就会多花",
+       "error": null,
+       "id": "xA25-0",
+       "iframe": 280
+      }
+     ]
+    },
+    "B01": {
+     "h": 460,
+     "overflow": 0,
+     "nodes": [
+      "xB01-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       26,
+       0
+      ],
+      [
+       "frame",
+       325,
+       0
+      ],
+      [
+       "rd",
+       77,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 680,
+       "dark": false,
+       "h": 325,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [
+        [
+         "summary",
+         "",
+         "",
+         "这些不用做了"
+        ]
+       ],
+       "marks": [],
+       "minSize": 12.45,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 135,
+       "top": "今晚 22:00 前 现在 15:07，约剩 7 小时 试一下签到码 小雨交代的事里，只有这一条还没被取消。老师刚说的是“签到表他来印”，指的是纸质签到表，不是签到",
+       "error": null,
+       "id": "xB01-0",
+       "iframe": 325
+      }
+     ]
+    },
+    "B03": {
+     "h": 882,
+     "overflow": 0,
+     "nodes": [
+      "xB03-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       26,
+       0
+      ],
+      [
+       "frame",
+       773,
+       0
+      ],
+      [
+       "rd",
+       52,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 680,
+       "dark": false,
+       "h": 772,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [
+        [
+         "numbers",
+         "table",
+         "table",
+         644,
+         202,
+         2
+        ]
+       ],
+       "minSize": 12,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 537,
+       "top": "营业额（退款前） ¥7,560 → ¥7,176 −¥384（−5.1%） 来客 860 → 1,020 +160 人（+18.6%） 成交单 126 → 138 ",
+       "error": null,
+       "id": "xB03-0",
+       "iframe": 773
+      }
+     ]
+    },
+    "B04": {
+     "h": 608,
+     "overflow": 0,
+     "nodes": [
+      "xB04-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       52,
+       0
+      ],
+      [
+       "frame",
+       211,
+       0
+      ],
+      [
+       "rd",
+       314,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 680,
+       "dark": false,
+       "h": 211,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [
+        [
+         "button",
+         "button",
+         "light",
+         "轻松自然 · 推荐"
+        ],
+        [
+         "button",
+         "button",
+         "sincere",
+         "更诚恳"
+        ],
+        [
+         "button",
+         "button",
+         "short",
+         "简短版"
+        ],
+        [
+         "button",
+         "button",
+         "copy",
+         "复制"
+        ]
+       ],
+       "marks": [],
+       "minSize": 14.1,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 156,
+       "top": "轻松自然 · 推荐 更诚恳 简短版 XX，得跟你说个事儿😣 周日家里临时来亲戚，我实在走不开，咱能不能换到周六？我知道已经改过一次了，真的挺不好意思的，这次是最后",
+       "error": null,
+       "id": "xB04-0",
+       "iframe": 211
+      }
+     ]
+    },
+    "B11": {
+     "h": 242,
+     "overflow": 0,
+     "nodes": [
+      "xB11-0"
+     ],
+     "sections": [
+      [
+       "frame",
+       242,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 680,
+       "dark": false,
+       "h": 241,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [
+        [
+         "grid",
+         "div",
+         "grid",
+         674,
+         102,
+         2
+        ]
+       ],
+       "minSize": 12,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 243,
+       "top": "来得及，自己去拿就行 不用麻烦朋友 17:40 下班 25 分 → 18:05 到蛋糕店 10 分 → 18:15 取完离开 35 分 → 18:50 到餐厅 蛋糕",
+       "error": null,
+       "id": "xB11-0",
+       "iframe": 242
+      }
+     ]
+    },
+    "B22": {
+     "h": 435,
+     "overflow": 0,
+     "nodes": [
+      "xB22-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       77,
+       0
+      ],
+      [
+       "frame",
+       248,
+       0
+      ],
+      [
+       "rd",
+       77,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 680,
+       "dark": false,
+       "h": 248,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [],
+       "minSize": 12,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 284,
+       "top": "周三班（你偏好的老师） 摄影 15:20–16:55 · 西区 赶不上 · 迟到 10 分钟 必修 13:30–15:05摄影 15:20–16:55 坐车 25 ",
+       "error": null,
+       "id": "xB22-0",
+       "iframe": 248
+      }
+     ]
+    },
+    "B25": {
+     "h": 464,
+     "overflow": 0,
+     "nodes": [
+      "xB25-0"
+     ],
+     "sections": [
+      [
+       "frame",
+       304,
+       0
+      ],
+      [
+       "rd",
+       144,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 680,
+       "dark": false,
+       "h": 303,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [
+        [
+         "input",
+         "range",
+         "swim-visits",
+         "7"
+        ],
+        [
+         "button",
+         "button",
+         "",
+         "全勤 · 8 次"
+        ],
+        [
+         "button",
+         "button",
+         "",
+         "鸽 1 次 · 7 次"
+        ],
+        [
+         "button",
+         "button",
+         "",
+         "鸽 2 次 · 6 次"
+        ]
+       ],
+       "marks": [],
+       "minSize": 12,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 129,
+       "top": "下月实际能去 7 次 0 次 出差后常规最多 8 次 9 次 全勤 · 8 次 鸽 1 次 · 7 次 鸽 2 次 · 6 次 单次票 252 元 月卡 269 元",
+       "error": null,
+       "id": "xB25-0",
+       "iframe": 304
+      }
+     ]
+    },
+    "LA03": {
+     "h": 1018,
+     "overflow": 0,
+     "nodes": [
+      "xLA03-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       52,
+       0
+      ],
+      [
+       "frame",
+       790,
+       0
+      ],
+      [
+       "rd",
+       144,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 680,
+       "dark": false,
+       "h": 790,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [],
+       "minSize": 11,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 486,
+       "top": "退款前营业额少掉的 384 元，出在哪 单位：元 7,560 +1,407 −687 −1,104 7,176 上周 基数 客流 +18.6% 成交率 −1.12p",
+       "error": null,
+       "id": "xLA03-0",
+       "iframe": 790
+      }
+     ]
+    },
+    "LB03": {
+     "h": 964,
+     "overflow": 0,
+     "nodes": [
+      "xLB03-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       52,
+       0
+      ],
+      [
+       "frame",
+       803,
+       0
+      ],
+      [
+       "rd",
+       77,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 680,
+       "dark": false,
+       "h": 803,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [],
+       "minSize": 11.5,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 480,
+       "top": "上周 · 退款前 7,560元 → 本周 · 退款前 7,176元 −384 元 −5.1% 两周关键数字 指标 上周 本周 变化 进店人数 860 1,020 +",
+       "error": null,
+       "id": "xLB03-0",
+       "iframe": 803
+      }
+     ]
+    },
+    "A07": {
+     "h": 425,
+     "overflow": 0,
+     "nodes": [],
+     "sections": [
+      [
+       "rd",
+       425,
+       0
+      ]
+     ],
+     "frames": []
+    },
+    "A10": {
+     "h": 486,
+     "overflow": 0,
+     "nodes": [],
+     "sections": [
+      [
+       "rd",
+       486,
+       0
+      ]
+     ],
+     "frames": []
+    },
+    "A23": {
+     "h": 848,
+     "overflow": 0,
+     "nodes": [
+      "xA23-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       52,
+       0
+      ],
+      [
+       "frame",
+       528,
+       0
+      ],
+      [
+       "rd",
+       236,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 680,
+       "dark": false,
+       "h": 528,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [
+        [
+         "input",
+         "range",
+         "pcEps",
+         "6"
+        ]
+       ],
+       "marks": [],
+       "minSize": 9.96,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 389,
+       "top": "总播放 6,300 +31.3% 上月 4,800 总完播 2,205 +14.8% 上月 1,920 总新增关注 84 −12.5% 上月 96 摊销到每期：投入",
+       "error": null,
+       "id": "xA23-0",
+       "iframe": 528
+      }
+     ]
+    },
+    "A24": {
+     "h": 408,
+     "overflow": 0,
+     "nodes": [
+      "xA24-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       26,
+       0
+      ],
+      [
+       "frame",
+       299,
+       0
+      ],
+      [
+       "rd",
+       52,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 680,
+       "dark": false,
+       "h": 298,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [],
+       "minSize": 11,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 165,
+       "top": "来得及 周四 14:00 到货，比周五 15:00 截止早 25 小时 09:0011:0013:0015:0017:00 周一 打样 8h 周二 核对 2h印刷 ",
+       "error": null,
+       "id": "xA24-0",
+       "iframe": 299
+      }
+     ]
+    },
+    "A26": {
+     "h": 241,
+     "overflow": 0,
+     "nodes": [],
+     "sections": [
+      [
+       "rd",
+       241,
+       0
+      ]
+     ],
+     "frames": []
+    },
+    "B07": {
+     "h": 584,
+     "overflow": 0,
+     "nodes": [
+      "xB07-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       26,
+       0
+      ],
+      [
+       "frame",
+       500,
+       0
+      ],
+      [
+       "rd",
+       26,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 680,
+       "dark": false,
+       "h": 499,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [
+        [
+         "button",
+         "button",
+         "",
+         "番茄青菜蛋炒饭干香 · 约 10 分"
+        ],
+        [
+         "button",
+         "button",
+         "",
+         "番茄蛋花烩饭热乎带汤 · 约 12 "
+        ]
+       ],
+       "marks": [],
+       "minSize": 12,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 301,
+       "top": "番茄青菜蛋炒饭 干香 · 约 10 分钟 番茄蛋花烩饭 热乎带汤 · 约 12 分钟 只洗 1 口锅 1 个打蛋碗 番茄半个 · 鸡蛋 2 个 · 青菜 1 小把 ",
+       "error": null,
+       "id": "xB07-0",
+       "iframe": 500
+      }
+     ]
+    },
+    "B10": {
+     "h": 496,
+     "overflow": 0,
+     "nodes": [
+      "xB10-0"
+     ],
+     "sections": [
+      [
+       "frame",
+       362,
+       0
+      ],
+      [
+       "rd",
+       118,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 680,
+       "dark": false,
+       "h": 361,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [
+        [
+         "numbers",
+         "table",
+         "table",
+         674,
+         202,
+         2
+        ]
+       ],
+       "minSize": 12.45,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 185,
+       "top": "住宿 480 ÷ 4 = 120/人 吃饭 260 ÷ 4 = 65/人 打车 96 ÷ 3 = 32/人（小何没坐） 人 应摊 已垫 / 已转 结算 我 217 ",
+       "error": null,
+       "id": "xB10-0",
+       "iframe": 362
+      }
+     ]
+    },
+    "B23": {
+     "h": 1312,
+     "overflow": 0,
+     "nodes": [
+      "xB23-0"
+     ],
+     "sections": [
+      [
+       "frame",
+       705,
+       0
+      ],
+      [
+       "rd",
+       591,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 680,
+       "dark": false,
+       "h": 704,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [
+        [
+         "grid",
+         "div",
+         "grid",
+         674,
+         100,
+         4
+        ],
+        [
+         "numbers",
+         "table",
+         "table",
+         674,
+         285,
+         2
+        ]
+       ],
+       "minSize": 11.7,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 477,
+       "top": "总播放被期数抬上去了，每期效率却全面下降。 期数 +50%，总播放 +31.3%，新增关注 −12.5%。 期数（投入） 6 期 上月 4 期 · +50% 总播放",
+       "error": null,
+       "id": "xB23-0",
+       "iframe": 705
+      }
+     ]
+    },
+    "B24": {
+     "h": 475,
+     "overflow": 0,
+     "nodes": [
+      "xB24-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       52,
+       0
+      ],
+      [
+       "frame",
+       273,
+       0
+      ],
+      [
+       "rd",
+       118,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 680,
+       "dark": false,
+       "h": 273,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [],
+       "minSize": 10,
+       "overlapping": [],
+       "visuals": 1,
+       "nchars": 225,
+       "top": "周一 周二 周三 周四 周五 打样 8h 我核对 2h 印刷 16h 配送 3h 周一 9–17 周二 9–11 周二 11–17 周三 9–17 周四 9–11 ",
+       "error": null,
+       "id": "xB24-0",
+       "iframe": 273
+      }
+     ]
+    },
+    "B26": {
+     "h": 118,
+     "overflow": 0,
+     "nodes": [],
+     "sections": [
+      [
+       "rd",
+       118,
+       0
+      ]
+     ],
+     "frames": []
+    },
+    "A08": {
+     "h": 911,
+     "overflow": 0,
+     "nodes": [
+      "xA08-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       77,
+       0
+      ],
+      [
+       "frame",
+       514,
+       0
+      ],
+      [
+       "rd",
+       288,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 680,
+       "dark": false,
+       "h": 514,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [
+        [
+         "input",
+         "range",
+         "revRegs",
+         "68"
+        ],
+        [
+         "input",
+         "range",
+         "revRate",
+         "63.2"
+        ],
+        [
+         "button",
+         "button",
+         "",
+         "今年实际"
+        ],
+        [
+         "button",
+         "button",
+         "",
+         "按去年到场率"
+        ]
+       ],
+       "marks": [],
+       "minSize": 11.1,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 428,
+       "top": "报名涨了，到场率降了 今年场地 50 座 去年 报名 45 到场 36 · 到场率 80.0% 今年 报名 68 到场 43 · 到场率 63.2% 实际到场 报名",
+       "error": null,
+       "id": "xA08-0",
+       "iframe": 514
+      }
+     ]
+    },
+    "B08": {
+     "h": 1042,
+     "overflow": 0,
+     "nodes": [
+      "xB08-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       52,
+       0
+      ],
+      [
+       "frame",
+       593,
+       0
+      ],
+      [
+       "rd",
+       365,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 680,
+       "dark": false,
+       "h": 592,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [],
+       "minSize": 10.5,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 334,
+       "top": "报名涨了 23 人，到场只涨了 7 人 同一刻度 · 满格 70 人 今年 报名转化率 63% 报名 68 到场 43 去年 报名转化率 80% 报名 45 到场 ",
+       "error": null,
+       "id": "xB08-0",
+       "iframe": 593
+      }
+     ]
+    },
+    "C23": {
+     "h": 1321,
+     "overflow": 0,
+     "nodes": [
+      "xC23-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       52,
+       0
+      ],
+      [
+       "frame",
+       739,
+       0
+      ],
+      [
+       "rd",
+       499,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 680,
+       "dark": false,
+       "h": 739,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [
+        [
+         "numbers",
+         "table",
+         "table",
+         640,
+         219,
+         2
+        ]
+       ],
+       "minSize": 10.5,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 465,
+       "top": "投入涨得最快，涨粉反而变少 条形 = 相对上月的指数（上月 = 100），四项共用同一刻度 上月 本月 更新期数 4 → 6 期+50.0% 上月 本月 总播放 4",
+       "error": null,
+       "id": "xC23-0",
+       "iframe": 739
+      }
+     ]
+    },
+    "D23": {
+     "h": 983,
+     "overflow": 0,
+     "nodes": [
+      "xD23-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       52,
+       0
+      ],
+      [
+       "frame",
+       560,
+       0
+      ],
+      [
+       "rd",
+       340,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 680,
+       "dark": false,
+       "h": 560,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [],
+       "minSize": 11,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 341,
+       "top": "总量涨幅，没追上多做的期数 以上月为 100，条长表示相对变化；数值为实际数 期数 投入 +50% 上月 4 期 本月 6 期 总播放 +31% 上月 4,800 ",
+       "error": null,
+       "id": "xD23-0",
+       "iframe": 560
+      }
+     ]
+    },
+    "C03": {
+     "h": 802,
+     "overflow": 0,
+     "nodes": [
+      "xC03-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       52,
+       0
+      ],
+      [
+       "frame",
+       641,
+       0
+      ],
+      [
+       "rd",
+       77,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 680,
+       "dark": false,
+       "h": 641,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [
+        [
+         "numbers",
+         "table",
+         "table",
+         674,
+         230,
+         2
+        ]
+       ],
+       "minSize": 11.88,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 511,
+       "top": "两周对比 指标 上周 本周 变化 进店人数 860 人 1,020 人 +160（+18.6%） 下单数 126 单 138 单 +12（+9.5%） 成交率 14",
+       "error": null,
+       "id": "xC03-0",
+       "iframe": 641
+      }
+     ]
+    },
+    "C22": {
+     "h": 457,
+     "overflow": 0,
+     "nodes": [
+      "xC22-0"
+     ],
+     "sections": [
+      [
+       "frame",
+       297,
+       0
+      ],
+      [
+       "rd",
+       144,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 680,
+       "dark": false,
+       "h": 296,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [],
+       "minSize": 10.5,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 265,
+       "top": "周三 你偏好的摄影班 赶不上 · 迟到 10 分钟 必修 · 东区 13:30–15:05 摄影 · 西区 15:20–16:55 坐车 25 分钟 → 15:30",
+       "error": null,
+       "id": "xC22-0",
+       "iframe": 297
+      }
+     ]
+    },
+    "C24": {
+     "h": 423,
+     "overflow": 0,
+     "nodes": [
+      "xC24-0"
+     ],
+     "sections": [
+      [
+       "frame",
+       423,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 680,
+       "dark": false,
+       "h": 423,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [],
+       "minSize": 10,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 374,
+       "top": "时间够 周四 14:00 就能到手 比周五 15:00 截止早 25 小时 周一 09:00 定稿 → 周五 15:00 截止 印厂 我 配送 截止 9:0011:",
+       "error": null,
+       "id": "xC24-0",
+       "iframe": 423
+      }
+     ]
+    },
+    "C25": {
+     "h": 508,
+     "overflow": 0,
+     "nodes": [
+      "xC25-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       118,
+       0
+      ],
+      [
+       "frame",
+       280,
+       0
+      ],
+      [
+       "rd",
+       77,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 680,
+       "dark": false,
+       "h": 279,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [
+        [
+         "input",
+         "range",
+         "skip",
+         "1"
+        ]
+       ],
+       "marks": [
+        [
+         "overview",
+         "div",
+         "grid",
+         640,
+         65,
+         4
+        ]
+       ],
+       "minSize": 12,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 126,
+       "top": "除已定出差外，还会再缺几次？ 1 次 实际去 7 次 单次票 252 元 月卡 269 元 办卡对比单次 亏 17 元 差 1 次才回本，单次票省 17 元 回本线",
+       "error": null,
+       "id": "xC25-0",
+       "iframe": 280
+      }
+     ]
+    },
+    "D03": {
+     "h": 778,
+     "overflow": 0,
+     "nodes": [
+      "xD03-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       52,
+       0
+      ],
+      [
+       "frame",
+       510,
+       0
+      ],
+      [
+       "rd",
+       185,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 680,
+       "dark": false,
+       "h": 510,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [],
+       "minSize": 11.7,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 387,
+       "top": "指标 上周 本周 变化 客流 860 人 1,020 人 +160 人（+18.6%） 成交单 126 单 138 单 +12 单（+9.5%） 成交率 14.65",
+       "error": null,
+       "id": "xD03-0",
+       "iframe": 510
+      }
+     ]
+    },
+    "D22": {
+     "h": 524,
+     "overflow": 0,
+     "nodes": [
+      "xD22-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       52,
+       0
+      ],
+      [
+       "frame",
+       348,
+       0
+      ],
+      [
+       "rd",
+       92,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 680,
+       "dark": false,
+       "h": 348,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [],
+       "minSize": 12,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 202,
+       "top": "不可行 周三 · 你更喜欢的老师 15:05 东区下课 → 15:20 西区上课 课间空档 15 分钟 跨区通勤 25 分钟 15:05 下课立刻出发，最早 15:",
+       "error": null,
+       "id": "xD22-0",
+       "iframe": 348
+      }
+     ]
+    },
+    "D24": {
+     "h": 560,
+     "overflow": 0,
+     "nodes": [
+      "xD24-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       26,
+       0
+      ],
+      [
+       "frame",
+       425,
+       0
+      ],
+      [
+       "rd",
+       77,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 680,
+       "dark": false,
+       "h": 424,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [
+        [
+         "overview",
+         "div",
+         "grid",
+         674,
+         44,
+         3
+        ]
+       ],
+       "minSize": 10,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 271,
+       "top": "到货 周四 14:00 截止 周五 15:00 富余 25 小时 9 10 11 12 13 14 15 16 17 周一 打样 8 工作小时 周二 核对 2 工作",
+       "error": null,
+       "id": "xD24-0",
+       "iframe": 425
+      }
+     ]
+    },
+    "D25": {
+     "h": 477,
+     "overflow": 0,
+     "nodes": [
+      "xD25-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       52,
+       0
+      ],
+      [
+       "frame",
+       342,
+       0
+      ],
+      [
+       "rd",
+       52,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 680,
+       "dark": false,
+       "h": 341,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [
+        [
+         "button",
+         "button",
+         "",
+         "6 次再鸽 2 次"
+        ],
+        [
+         "button",
+         "button",
+         "",
+         "7 次再鸽 1 次"
+        ],
+        [
+         "button",
+         "button",
+         "",
+         "8 次全勤"
+        ],
+        [
+         "button",
+         "button",
+         "",
+         "9 次加练 1 次"
+        ]
+       ],
+       "marks": [],
+       "minSize": 10,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 140,
+       "top": "月卡 269 元 · 单次 36 元 扣掉出差，最多能去 8 次 7.47 次回本 6789 6 次 再鸽 2 次 7 次 再鸽 1 次 8 次 全勤 9 次 加练",
+       "error": null,
+       "id": "xD25-0",
+       "iframe": 342
+      }
+     ]
+    }
+   },
+   "pageErrors": []
+  },
+  "350d": {
+   "cases": {
+    "A01": {
+     "h": 613,
+     "overflow": 0,
+     "nodes": [
+      "xA01-0"
+     ],
+     "sections": [
+      [
+       "frame",
+       520,
+       0
+      ],
+      [
+       "rd",
+       77,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 350,
+       "dark": true,
+       "h": 519,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [],
+       "minSize": 12,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 203,
+       "top": "唯一还要做的 今晚 22:00 前 把签到码试一下 距今晚 22:00 还有 6 小时 50 分 周六安排 9:40 · 西门 老师确认西门那条没变，不用接 事项 ",
+       "error": null,
+       "id": "xA01-0",
+       "iframe": 520
+      }
+     ]
+    },
+    "A03": {
+     "h": 1474,
+     "overflow": 0,
+     "nodes": [
+      "xA03-0"
+     ],
+     "sections": [
+      [
+       "frame",
+       923,
+       0
+      ],
+      [
+       "rd",
+       535,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 350,
+       "dark": true,
+       "h": 922,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [],
+       "minSize": 10.5,
+       "overlapping": [],
+       "visuals": 1,
+       "nchars": 557,
+       "top": "营业额（退款前） ¥7,560 → ¥7,176 −¥384 多来的 160 人，按上周的成交率和客单价本该多赚约 ¥1,407；但成交率和客单价同时往下走，把这块",
+       "error": null,
+       "id": "xA03-0",
+       "iframe": 923
+      }
+     ]
+    },
+    "A04": {
+     "h": 894,
+     "overflow": 0,
+     "nodes": [],
+     "sections": [
+      [
+       "rd",
+       894,
+       0
+      ]
+     ],
+     "frames": []
+    },
+    "A11": {
+     "h": 423,
+     "overflow": 0,
+     "nodes": [
+      "xA11-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       26,
+       0
+      ],
+      [
+       "frame",
+       118,
+       0
+      ],
+      [
+       "rd",
+       247,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 350,
+       "dark": true,
+       "h": 118,
+       "overflow": 0,
+       "clipped": [],
+       "local": [
+        [
+         "DIV",
+         "tl-scroll",
+         184
+        ]
+       ],
+       "interactive": [],
+       "marks": [],
+       "minSize": 11,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 101,
+       "top": "18:30 蛋糕店关门19:10 最晚到店路上 25 分取蛋糕路上 35 分17:40 下班18:0518:1518:5019:10取完 · 距关门还余 15 分到",
+       "error": null,
+       "id": "xA11-0",
+       "iframe": 118
+      }
+     ]
+    },
+    "A22": {
+     "h": 667,
+     "overflow": 0,
+     "nodes": [
+      "xA22-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       77,
+       0
+      ],
+      [
+       "frame",
+       429,
+       0
+      ],
+      [
+       "rd",
+       129,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 350,
+       "dark": true,
+       "h": 429,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [],
+       "minSize": 11,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 251,
+       "top": "周三班 · 西区 时间冲突 你更喜欢的老师 ｜ 必修 13:30–15:05 → 摄影 15:20–16:55 空档 15 分钟 车程 25 分钟 ✗ 超出 10 ",
+       "error": null,
+       "id": "xA22-0",
+       "iframe": 429
+      }
+     ]
+    },
+    "A25": {
+     "h": 566,
+     "overflow": 0,
+     "nodes": [
+      "xA25-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       103,
+       0
+      ],
+      [
+       "frame",
+       302,
+       0
+      ],
+      [
+       "rd",
+       129,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 350,
+       "dark": true,
+       "h": 302,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [
+        [
+         "input",
+         "range",
+         "swimRange",
+         "8"
+        ]
+       ],
+       "marks": [],
+       "minSize": 11.7,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 88,
+       "top": "月卡 ¥269 单次 × 8 ¥288 办卡相对单次 少花 ¥19 下月实际能去 8 次 回本线 7.47 次 8 次刚好过线，只省 ¥19；再少去 1 次就会多花",
+       "error": null,
+       "id": "xA25-0",
+       "iframe": 302
+      }
+     ]
+    },
+    "B01": {
+     "h": 554,
+     "overflow": 0,
+     "nodes": [
+      "xB01-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       52,
+       0
+      ],
+      [
+       "frame",
+       341,
+       0
+      ],
+      [
+       "rd",
+       129,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 350,
+       "dark": true,
+       "h": 340,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [
+        [
+         "summary",
+         "",
+         "",
+         "这些不用做了"
+        ]
+       ],
+       "marks": [],
+       "minSize": 12.45,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 135,
+       "top": "今晚 22:00 前 现在 15:07，约剩 7 小时 试一下签到码 小雨交代的事里，只有这一条还没被取消。老师刚说的是“签到表他来印”，指的是纸质签到表，不是签到",
+       "error": null,
+       "id": "xB01-0",
+       "iframe": 341
+      }
+     ]
+    },
+    "B03": {
+     "h": 1139,
+     "overflow": 0,
+     "nodes": [
+      "xB03-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       52,
+       0
+      ],
+      [
+       "frame",
+       952,
+       0
+      ],
+      [
+       "rd",
+       103,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 350,
+       "dark": true,
+       "h": 952,
+       "overflow": 43,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [
+        [
+         "numbers",
+         "table",
+         "table",
+         360,
+         224,
+         2
+        ]
+       ],
+       "minSize": 12,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 537,
+       "top": "营业额（退款前） ¥7,560 → ¥7,176 −¥384（−5.1%） 来客 860 → 1,020 +160 人（+18.6%） 成交单 126 → 138 ",
+       "error": null,
+       "id": "xB03-0",
+       "iframe": 952
+      }
+     ]
+    },
+    "B04": {
+     "h": 923,
+     "overflow": 0,
+     "nodes": [
+      "xB04-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       103,
+       0
+      ],
+      [
+       "frame",
+       319,
+       0
+      ],
+      [
+       "rd",
+       469,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 350,
+       "dark": true,
+       "h": 319,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [
+        [
+         "button",
+         "button",
+         "light",
+         "轻松自然 · 推荐"
+        ],
+        [
+         "button",
+         "button",
+         "sincere",
+         "更诚恳"
+        ],
+        [
+         "button",
+         "button",
+         "short",
+         "简短版"
+        ],
+        [
+         "button",
+         "button",
+         "copy",
+         "复制"
+        ]
+       ],
+       "marks": [],
+       "minSize": 14.1,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 156,
+       "top": "轻松自然 · 推荐 更诚恳 简短版 XX，得跟你说个事儿😣 周日家里临时来亲戚，我实在走不开，咱能不能换到周六？我知道已经改过一次了，真的挺不好意思的，这次是最后",
+       "error": null,
+       "id": "xB04-0",
+       "iframe": 319
+      }
+     ]
+    },
+    "B11": {
+     "h": 391,
+     "overflow": 0,
+     "nodes": [
+      "xB11-0"
+     ],
+     "sections": [
+      [
+       "frame",
+       391,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 350,
+       "dark": true,
+       "h": 391,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [
+        [
+         "grid",
+         "div",
+         "grid",
+         344,
+         190,
+         2
+        ]
+       ],
+       "minSize": 12,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 243,
+       "top": "来得及，自己去拿就行 不用麻烦朋友 17:40 下班 25 分 → 18:05 到蛋糕店 10 分 → 18:15 取完离开 35 分 → 18:50 到餐厅 蛋糕",
+       "error": null,
+       "id": "xB11-0",
+       "iframe": 391
+      }
+     ]
+    },
+    "B22": {
+     "h": 630,
+     "overflow": 0,
+     "nodes": [
+      "xB22-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       155,
+       0
+      ],
+      [
+       "frame",
+       314,
+       0
+      ],
+      [
+       "rd",
+       129,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 350,
+       "dark": true,
+       "h": 314,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [],
+       "minSize": 12,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 284,
+       "top": "周三班（你偏好的老师） 摄影 15:20–16:55 · 西区 赶不上 · 迟到 10 分钟 必修 13:30–15:05摄影 15:20–16:55 坐车 25 ",
+       "error": null,
+       "id": "xB22-0",
+       "iframe": 314
+      }
+     ]
+    },
+    "B25": {
+     "h": 563,
+     "overflow": 0,
+     "nodes": [
+      "xB25-0"
+     ],
+     "sections": [
+      [
+       "frame",
+       326,
+       0
+      ],
+      [
+       "rd",
+       221,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 350,
+       "dark": true,
+       "h": 325,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [
+        [
+         "input",
+         "range",
+         "swim-visits",
+         "7"
+        ],
+        [
+         "button",
+         "button",
+         "",
+         "全勤 · 8 次"
+        ],
+        [
+         "button",
+         "button",
+         "",
+         "鸽 1 次 · 7 次"
+        ],
+        [
+         "button",
+         "button",
+         "",
+         "鸽 2 次 · 6 次"
+        ]
+       ],
+       "marks": [],
+       "minSize": 12,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 129,
+       "top": "下月实际能去 7 次 0 次 出差后常规最多 8 次 9 次 全勤 · 8 次 鸽 1 次 · 7 次 鸽 2 次 · 6 次 单次票 252 元 月卡 269 元",
+       "error": null,
+       "id": "xB25-0",
+       "iframe": 326
+      }
+     ]
+    },
+    "LA03": {
+     "h": 1254,
+     "overflow": 0,
+     "nodes": [
+      "xLA03-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       103,
+       0
+      ],
+      [
+       "frame",
+       846,
+       0
+      ],
+      [
+       "rd",
+       273,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 350,
+       "dark": true,
+       "h": 846,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [],
+       "minSize": 10,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 486,
+       "top": "退款前营业额少掉的 384 元，出在哪 单位：元 7,560 +1,407 −687 −1,104 7,176 上周 基数 客流 +18.6% 成交率 −1.12p",
+       "error": null,
+       "id": "xLA03-0",
+       "iframe": 846
+      }
+     ]
+    },
+    "LB03": {
+     "h": 1170,
+     "overflow": 0,
+     "nodes": [
+      "xLB03-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       103,
+       0
+      ],
+      [
+       "frame",
+       906,
+       0
+      ],
+      [
+       "rd",
+       129,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 350,
+       "dark": true,
+       "h": 906,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [],
+       "minSize": 11.5,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 480,
+       "top": "上周 · 退款前 7,560元 → 本周 · 退款前 7,176元 −384 元 −5.1% 两周关键数字 指标 上周 本周 变化 进店人数 860 1,020 +",
+       "error": null,
+       "id": "xLB03-0",
+       "iframe": 906
+      }
+     ]
+    },
+    "A07": {
+     "h": 580,
+     "overflow": 0,
+     "nodes": [],
+     "sections": [
+      [
+       "rd",
+       580,
+       0
+      ]
+     ],
+     "frames": []
+    },
+    "A10": {
+     "h": 733,
+     "overflow": 0,
+     "nodes": [],
+     "sections": [
+      [
+       "rd",
+       733,
+       0
+      ]
+     ],
+     "frames": []
+    },
+    "A23": {
+     "h": 1259,
+     "overflow": 0,
+     "nodes": [
+      "xA23-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       77,
+       0
+      ],
+      [
+       "frame",
+       733,
+       0
+      ],
+      [
+       "rd",
+       417,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 350,
+       "dark": true,
+       "h": 732,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [
+        [
+         "input",
+         "range",
+         "pcEps",
+         "6"
+        ]
+       ],
+       "marks": [],
+       "minSize": 9.96,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 389,
+       "top": "总播放 6,300 +31.3% 上月 4,800 总完播 2,205 +14.8% 上月 1,920 总新增关注 84 −12.5% 上月 96 摊销到每期：投入",
+       "error": null,
+       "id": "xA23-0",
+       "iframe": 733
+      }
+     ]
+    },
+    "A24": {
+     "h": 530,
+     "overflow": 0,
+     "nodes": [
+      "xA24-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       26,
+       0
+      ],
+      [
+       "frame",
+       369,
+       0
+      ],
+      [
+       "rd",
+       103,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 350,
+       "dark": true,
+       "h": 368,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [],
+       "minSize": 11,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 165,
+       "top": "来得及 周四 14:00 到货，比周五 15:00 截止早 25 小时 09:0011:0013:0015:0017:00 周一 打样 8h 周二 核对 2h印刷 ",
+       "error": null,
+       "id": "xA24-0",
+       "iframe": 369
+      }
+     ]
+    },
+    "A26": {
+     "h": 395,
+     "overflow": 0,
+     "nodes": [],
+     "sections": [
+      [
+       "rd",
+       395,
+       0
+      ]
+     ],
+     "frames": []
+    },
+    "B07": {
+     "h": 698,
+     "overflow": 0,
+     "nodes": [
+      "xB07-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       26,
+       0
+      ],
+      [
+       "frame",
+       589,
+       0
+      ],
+      [
+       "rd",
+       52,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 350,
+       "dark": true,
+       "h": 589,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [
+        [
+         "button",
+         "button",
+         "",
+         "番茄青菜蛋炒饭干香 · 约 10 分"
+        ],
+        [
+         "button",
+         "button",
+         "",
+         "番茄蛋花烩饭热乎带汤 · 约 12 "
+        ]
+       ],
+       "marks": [],
+       "minSize": 12,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 301,
+       "top": "番茄青菜蛋炒饭 干香 · 约 10 分钟 番茄蛋花烩饭 热乎带汤 · 约 12 分钟 只洗 1 口锅 1 个打蛋碗 番茄半个 · 鸡蛋 2 个 · 青菜 1 小把 ",
+       "error": null,
+       "id": "xB07-0",
+       "iframe": 589
+      }
+     ]
+    },
+    "B10": {
+     "h": 605,
+     "overflow": 0,
+     "nodes": [
+      "xB10-0"
+     ],
+     "sections": [
+      [
+       "frame",
+       393,
+       0
+      ],
+      [
+       "rd",
+       196,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 350,
+       "dark": true,
+       "h": 393,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [
+        [
+         "numbers",
+         "table",
+         "table",
+         344,
+         202,
+         2
+        ]
+       ],
+       "minSize": 12.45,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 185,
+       "top": "住宿 480 ÷ 4 = 120/人 吃饭 260 ÷ 4 = 65/人 打车 96 ÷ 3 = 32/人（小何没坐） 人 应摊 已垫 / 已转 结算 我 217 ",
+       "error": null,
+       "id": "xB10-0",
+       "iframe": 393
+      }
+     ]
+    },
+    "B23": {
+     "h": 1860,
+     "overflow": 0,
+     "nodes": [
+      "xB23-0"
+     ],
+     "sections": [
+      [
+       "frame",
+       892,
+       0
+      ],
+      [
+       "rd",
+       952,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 350,
+       "dark": true,
+       "h": 892,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [
+        [
+         "grid",
+         "div",
+         "grid",
+         344,
+         195,
+         4
+        ],
+        [
+         "numbers",
+         "table",
+         "table",
+         344,
+         305,
+         2
+        ]
+       ],
+       "minSize": 11.7,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 477,
+       "top": "总播放被期数抬上去了，每期效率却全面下降。 期数 +50%，总播放 +31.3%，新增关注 −12.5%。 期数（投入） 6 期 上月 4 期 · +50% 总播放",
+       "error": null,
+       "id": "xB23-0",
+       "iframe": 892
+      }
+     ]
+    },
+    "B24": {
+     "h": 637,
+     "overflow": 0,
+     "nodes": [
+      "xB24-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       77,
+       0
+      ],
+      [
+       "frame",
+       306,
+       0
+      ],
+      [
+       "rd",
+       221,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 350,
+       "dark": true,
+       "h": 306,
+       "overflow": 0,
+       "clipped": [],
+       "local": [
+        [
+         "DIV",
+         "tl-scroll",
+         296
+        ]
+       ],
+       "interactive": [],
+       "marks": [],
+       "minSize": 10,
+       "overlapping": [],
+       "visuals": 1,
+       "nchars": 225,
+       "top": "周一 周二 周三 周四 周五 打样 8h 我核对 2h 印刷 16h 配送 3h 周一 9–17 周二 9–11 周二 11–17 周三 9–17 周四 9–11 ",
+       "error": null,
+       "id": "xB24-0",
+       "iframe": 306
+      }
+     ]
+    },
+    "B26": {
+     "h": 196,
+     "overflow": 0,
+     "nodes": [],
+     "sections": [
+      [
+       "rd",
+       196,
+       0
+      ]
+     ],
+     "frames": []
+    },
+    "A08": {
+     "h": 1354,
+     "overflow": 0,
+     "nodes": [
+      "xA08-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       129,
+       0
+      ],
+      [
+       "frame",
+       750,
+       0
+      ],
+      [
+       "rd",
+       443,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 350,
+       "dark": true,
+       "h": 749,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [
+        [
+         "input",
+         "range",
+         "revRegs",
+         "68"
+        ],
+        [
+         "input",
+         "range",
+         "revRate",
+         "63.2"
+        ],
+        [
+         "button",
+         "button",
+         "",
+         "今年实际"
+        ],
+        [
+         "button",
+         "button",
+         "",
+         "按去年到场率"
+        ]
+       ],
+       "marks": [],
+       "minSize": 11.1,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 428,
+       "top": "报名涨了，到场率降了 今年场地 50 座 去年 报名 45 到场 36 · 到场率 80.0% 今年 报名 68 到场 43 · 到场率 63.2% 实际到场 报名",
+       "error": null,
+       "id": "xA08-0",
+       "iframe": 750
+      }
+     ]
+    },
+    "B08": {
+     "h": 1589,
+     "overflow": 0,
+     "nodes": [
+      "xB08-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       103,
+       0
+      ],
+      [
+       "frame",
+       856,
+       0
+      ],
+      [
+       "rd",
+       598,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 350,
+       "dark": true,
+       "h": 856,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [],
+       "minSize": 10.5,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 334,
+       "top": "报名涨了 23 人，到场只涨了 7 人 同一刻度 · 满格 70 人 今年 报名转化率 63% 报名 68 到场 43 去年 报名转化率 80% 报名 45 到场 ",
+       "error": null,
+       "id": "xB08-0",
+       "iframe": 856
+      }
+     ]
+    },
+    "C23": {
+     "h": 1817,
+     "overflow": 0,
+     "nodes": [
+      "xC23-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       103,
+       0
+      ],
+      [
+       "frame",
+       848,
+       0
+      ],
+      [
+       "rd",
+       834,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 350,
+       "dark": true,
+       "h": 847,
+       "overflow": 0,
+       "clipped": [],
+       "local": [
+        [
+         "DIV",
+         "scroll",
+         10
+        ]
+       ],
+       "interactive": [],
+       "marks": [
+        [
+         "numbers",
+         "table",
+         "table",
+         320,
+         241,
+         2
+        ]
+       ],
+       "minSize": 10.5,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 465,
+       "top": "投入涨得最快，涨粉反而变少 条形 = 相对上月的指数（上月 = 100），四项共用同一刻度 上月 本月 更新期数 4 → 6 期+50.0% 上月 本月 总播放 4",
+       "error": null,
+       "id": "xC23-0",
+       "iframe": 848
+      }
+     ]
+    },
+    "D23": {
+     "h": 1306,
+     "overflow": 0,
+     "nodes": [
+      "xD23-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       103,
+       0
+      ],
+      [
+       "frame",
+       599,
+       0
+      ],
+      [
+       "rd",
+       572,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 350,
+       "dark": true,
+       "h": 599,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [],
+       "minSize": 11,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 341,
+       "top": "总量涨幅，没追上多做的期数 以上月为 100，条长表示相对变化；数值为实际数 期数 投入 +50% 上月 4 期 本月 6 期 总播放 +31% 上月 4,800 ",
+       "error": null,
+       "id": "xD23-0",
+       "iframe": 599
+      }
+     ]
+    },
+    "C03": {
+     "h": 993,
+     "overflow": 0,
+     "nodes": [
+      "xC03-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       103,
+       0
+      ],
+      [
+       "frame",
+       703,
+       0
+      ],
+      [
+       "rd",
+       155,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 350,
+       "dark": true,
+       "h": 702,
+       "overflow": 0,
+       "clipped": [],
+       "local": [
+        [
+         "DIV",
+         "scroll",
+         110
+        ]
+       ],
+       "interactive": [],
+       "marks": [
+        [
+         "numbers",
+         "table",
+         "table",
+         454,
+         230,
+         2
+        ]
+       ],
+       "minSize": 11.88,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 511,
+       "top": "两周对比 指标 上周 本周 变化 进店人数 860 人 1,020 人 +160（+18.6%） 下单数 126 单 138 单 +12（+9.5%） 成交率 14",
+       "error": null,
+       "id": "xC03-0",
+       "iframe": 703
+      }
+     ]
+    },
+    "C22": {
+     "h": 578,
+     "overflow": 0,
+     "nodes": [
+      "xC22-0"
+     ],
+     "sections": [
+      [
+       "frame",
+       315,
+       0
+      ],
+      [
+       "rd",
+       247,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 350,
+       "dark": true,
+       "h": 314,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [],
+       "minSize": 10.5,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 265,
+       "top": "周三 你偏好的摄影班 赶不上 · 迟到 10 分钟 必修 · 东区 13:30–15:05 摄影 · 西区 15:20–16:55 坐车 25 分钟 → 15:30",
+       "error": null,
+       "id": "xC22-0",
+       "iframe": 315
+      }
+     ]
+    },
+    "C24": {
+     "h": 527,
+     "overflow": 0,
+     "nodes": [
+      "xC24-0"
+     ],
+     "sections": [
+      [
+       "frame",
+       527,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 350,
+       "dark": true,
+       "h": 527,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [],
+       "minSize": 10,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 374,
+       "top": "时间够 周四 14:00 就能到手 比周五 15:00 截止早 25 小时 周一 09:00 定稿 → 周五 15:00 截止 印厂 我 配送 截止 9:0011:",
+       "error": null,
+       "id": "xC24-0",
+       "iframe": 527
+      }
+     ]
+    },
+    "C25": {
+     "h": 735,
+     "overflow": 0,
+     "nodes": [
+      "xC25-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       170,
+       0
+      ],
+      [
+       "frame",
+       378,
+       0
+      ],
+      [
+       "rd",
+       155,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 350,
+       "dark": true,
+       "h": 377,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [
+        [
+         "input",
+         "range",
+         "skip",
+         "1"
+        ]
+       ],
+       "marks": [
+        [
+         "overview",
+         "div",
+         "grid",
+         318,
+         143,
+         4
+        ]
+       ],
+       "minSize": 12,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 126,
+       "top": "除已定出差外，还会再缺几次？ 1 次 实际去 7 次 单次票 252 元 月卡 269 元 办卡对比单次 亏 17 元 差 1 次才回本，单次票省 17 元 回本线",
+       "error": null,
+       "id": "xC25-0",
+       "iframe": 378
+      }
+     ]
+    },
+    "D03": {
+     "h": 981,
+     "overflow": 0,
+     "nodes": [
+      "xD03-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       77,
+       0
+      ],
+      [
+       "frame",
+       532,
+       0
+      ],
+      [
+       "rd",
+       340,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 350,
+       "dark": true,
+       "h": 531,
+       "overflow": 0,
+       "clipped": [],
+       "local": [
+        [
+         "DIV",
+         "scroll",
+         147
+        ]
+       ],
+       "interactive": [],
+       "marks": [],
+       "minSize": 11.7,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 387,
+       "top": "指标 上周 本周 变化 客流 860 人 1,020 人 +160 人（+18.6%） 成交单 126 单 138 单 +12 单（+9.5%） 成交率 14.65",
+       "error": null,
+       "id": "xD03-0",
+       "iframe": 532
+      }
+     ]
+    },
+    "D22": {
+     "h": 717,
+     "overflow": 0,
+     "nodes": [
+      "xD22-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       77,
+       0
+      ],
+      [
+       "frame",
+       438,
+       0
+      ],
+      [
+       "rd",
+       170,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 350,
+       "dark": true,
+       "h": 438,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [],
+       "minSize": 12,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 202,
+       "top": "不可行 周三 · 你更喜欢的老师 15:05 东区下课 → 15:20 西区上课 课间空档 15 分钟 跨区通勤 25 分钟 15:05 下课立刻出发，最早 15:",
+       "error": null,
+       "id": "xD22-0",
+       "iframe": 438
+      }
+     ]
+    },
+    "D24": {
+     "h": 689,
+     "overflow": 0,
+     "nodes": [
+      "xD24-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       26,
+       0
+      ],
+      [
+       "frame",
+       502,
+       0
+      ],
+      [
+       "rd",
+       129,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 350,
+       "dark": true,
+       "h": 502,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [],
+       "marks": [
+        [
+         "overview",
+         "div",
+         "grid",
+         344,
+         102,
+         3
+        ]
+       ],
+       "minSize": 10,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 271,
+       "top": "到货 周四 14:00 截止 周五 15:00 富余 25 小时 9 10 11 12 13 14 15 16 17 周一 打样 8 工作小时 周二 核对 2 工作",
+       "error": null,
+       "id": "xD24-0",
+       "iframe": 502
+      }
+     ]
+    },
+    "D25": {
+     "h": 529,
+     "overflow": 0,
+     "nodes": [
+      "xD25-0"
+     ],
+     "sections": [
+      [
+       "rd",
+       77,
+       0
+      ],
+      [
+       "frame",
+       342,
+       0
+      ],
+      [
+       "rd",
+       77,
+       0
+      ]
+     ],
+     "frames": [
+      {
+       "width": 350,
+       "dark": true,
+       "h": 341,
+       "overflow": 0,
+       "clipped": [],
+       "local": [],
+       "interactive": [
+        [
+         "button",
+         "button",
+         "",
+         "6 次再鸽 2 次"
+        ],
+        [
+         "button",
+         "button",
+         "",
+         "7 次再鸽 1 次"
+        ],
+        [
+         "button",
+         "button",
+         "",
+         "8 次全勤"
+        ],
+        [
+         "button",
+         "button",
+         "",
+         "9 次加练 1 次"
+        ]
+       ],
+       "marks": [],
+       "minSize": 10,
+       "overlapping": [],
+       "visuals": 0,
+       "nchars": 140,
+       "top": "月卡 269 元 · 单次 36 元 扣掉出差，最多能去 8 次 7.47 次回本 6789 6 次 再鸽 2 次 7 次 再鸽 1 次 8 次 全勤 9 次 加练",
+       "error": null,
+       "id": "xD25-0",
+       "iframe": 342
+      }
+     ]
+    }
+   },
+   "pageErrors": []
+  }
+ },
+ "ablation": {
+  "340": {
+   "A01-0": {
+    "base": [
+     0,
+     519,
+     [
+      0
+     ],
+     []
+    ],
+    "after": [
+     0,
+     519,
+     [
+      0
+     ],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 203,
+    "without": null,
+    "n": 42
+   },
+   "A03-0": {
+    "base": [
+     0,
+     922,
+     [
+      6
+     ],
+     []
+    ],
+    "after": [
+     0,
+     922,
+     [
+      6
+     ],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 557,
+    "without": null,
+    "n": 93
+   },
+   "A08-0": {
+    "base": [
+     0,
+     749,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     749,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 428,
+    "without": null,
+    "n": 121
+   },
+   "A11-0": {
+    "base": [
+     0,
+     118,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     118,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 101,
+    "without": null,
+    "n": 16
+   },
+   "A22-0": {
+    "base": [
+     0,
+     429,
+     [],
+     [
+      "rgba(0, 0, 0, 0)",
+      "rgba(0, 0, 0, 0)",
+      "rgba(0, 0, 0, 0)",
+      "rgba(0, 0, 0, 0)"
+     ]
+    ],
+    "after": [
+     0,
+     429,
+     [],
+     [
+      "rgb(36, 90, 178)",
+      "rgb(134, 81, 6)",
+      "rgb(174, 48, 52)",
+      "rgb(36, 90, 178)"
+     ]
+    ],
+    "changed": 0,
+    "patch": 4,
+    "identicalText": 251,
+    "without": null,
+    "n": 36
+   },
+   "A23-0": {
+    "base": [
+     0,
+     732,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     732,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 389,
+    "without": null,
+    "n": 96
+   },
+   "A24-0": {
+    "base": [
+     0,
+     368,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     368,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 165,
+    "without": null,
+    "n": 37
+   },
+   "A25-0": {
+    "base": [
+     0,
+     302,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     302,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 88,
+    "without": null,
+    "n": 23
+   },
+   "B01-0": {
+    "base": [
+     0,
+     364,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     374,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 135,
+    "without": [
+     0,
+     364,
+     [],
+     []
+    ],
+    "n": 24
+   },
+   "B03-0": {
+    "base": [
+     53,
+     952,
+     [
+      0
+     ],
+     []
+    ],
+    "after": [
+     0,
+     995,
+     [
+      56
+     ],
+     []
+    ],
+    "changed": 29,
+    "patch": 77,
+    "identicalText": 537,
+    "without": [
+     53,
+     974,
+     [
+      0
+     ],
+     []
+    ],
+    "n": 86
+   },
+   "B04-0": {
+    "base": [
+     0,
+     342,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     342,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 156,
+    "without": [
+     0,
+     342,
+     [],
+     []
+    ],
+    "n": 9
+   },
+   "B07-0": {
+    "base": [
+     0,
+     589,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     589,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 301,
+    "without": [
+     0,
+     589,
+     [],
+     []
+    ],
+    "n": 39
+   },
+   "B08-0": {
+    "base": [
+     0,
+     856,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     856,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 334,
+    "without": [
+     0,
+     856,
+     [],
+     []
+    ],
+    "n": 125
+   },
+   "B10-0": {
+    "base": [
+     0,
+     393,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     393,
+     [],
+     []
+    ],
+    "changed": 15,
+    "patch": 0,
+    "identicalText": 185,
+    "without": [
+     0,
+     393,
+     [],
+     []
+    ],
+    "n": 42
+   },
+   "B11-0": {
+    "base": [
+     0,
+     391,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     391,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 243,
+    "without": [
+     0,
+     391,
+     [],
+     []
+    ],
+    "n": 29
+   },
+   "B22-0": {
+    "base": [
+     0,
+     314,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     314,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 284,
+    "without": [
+     0,
+     314,
+     [],
+     []
+    ],
+    "n": 33
+   },
+   "B23-0": {
+    "base": [
+     0,
+     914,
+     [
+      0
+     ],
+     []
+    ],
+    "after": [
+     0,
+     914,
+     [
+      0
+     ],
+     []
+    ],
+    "changed": 41,
+    "patch": 0,
+    "identicalText": 477,
+    "without": [
+     0,
+     956,
+     [
+      0
+     ],
+     []
+    ],
+    "n": 89
+   },
+   "B24-0": {
+    "base": [
+     0,
+     306,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     316,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 225,
+    "without": [
+     0,
+     306,
+     [],
+     []
+    ],
+    "n": 41
+   },
+   "B25-0": {
+    "base": [
+     0,
+     325,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     325,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 129,
+    "without": [
+     0,
+     325,
+     [],
+     []
+    ],
+    "n": 27
+   },
+   "LA03-0": {
+    "base": [
+     0,
+     846,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     846,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 486,
+    "without": null,
+    "n": 96
+   },
+   "LB03-0": {
+    "base": [
+     0,
+     906,
+     [
+      0
+     ],
+     []
+    ],
+    "after": [
+     0,
+     906,
+     [
+      0
+     ],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 480,
+    "without": [
+     0,
+     906,
+     [
+      0
+     ],
+     []
+    ],
+    "n": 96
+   },
+   "K01-0": {
+    "base": [
+     0,
+     364,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     364,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 174,
+    "without": null,
+    "n": 47
+   },
+   "K03-0": {
+    "base": [
+     0,
+     776,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     776,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 547,
+    "without": null,
+    "n": 55
+   },
+   "K06a-0": {
+    "base": [
+     0,
+     180,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     180,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 165,
+    "without": null,
+    "n": 4
+   },
+   "K06b-0": {
+    "base": [
+     0,
+     281,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     281,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 166,
+    "without": null,
+    "n": 37
+   },
+   "K07-0": {
+    "base": [
+     0,
+     338,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     338,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 201,
+    "without": null,
+    "n": 17
+   },
+   "K08-0": {
+    "base": [
+     0,
+     663,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     663,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 438,
+    "without": null,
+    "n": 66
+   },
+   "K10-0": {
+    "base": [
+     0,
+     732,
+     [
+      0,
+      41
+     ],
+     []
+    ],
+    "after": [
+     0,
+     732,
+     [
+      0,
+      41
+     ],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 357,
+    "without": null,
+    "n": 94
+   },
+   "K11-0": {
+    "base": [
+     0,
+     452,
+     [
+      306
+     ],
+     []
+    ],
+    "after": [
+     0,
+     452,
+     [
+      306
+     ],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 230,
+    "without": null,
+    "n": 54
+   },
+   "K12-0": {
+    "base": [
+     0,
+     485,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     485,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 183,
+    "without": null,
+    "n": 29
+   },
+   "K14-0": {
+    "base": [
+     0,
+     644,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     644,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 256,
+    "without": null,
+    "n": 65
+   },
+   "K16-0": {
+    "base": [
+     0,
+     783,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     783,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 420,
+    "without": null,
+    "n": 42
+   },
+   "K17-0": {
+    "base": [
+     0,
+     477,
+     [
+      186
+     ],
+     []
+    ],
+    "after": [
+     0,
+     477,
+     [
+      186
+     ],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 272,
+    "without": null,
+    "n": 39
+   },
+   "K18-0": {
+    "base": [
+     0,
+     854,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     854,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 520,
+    "without": null,
+    "n": 70
+   },
+   "K19-0": {
+    "base": [
+     0,
+     174,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     174,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 91,
+    "without": null,
+    "n": 15
+   },
+   "K21-0": {
+    "base": [
+     0,
+     195,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     195,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 112,
+    "without": null,
+    "n": 16
+   },
+   "C03-0": {
+    "base": [
+     0,
+     702,
+     [
+      120
+     ],
+     []
+    ],
+    "after": [
+     0,
+     702,
+     [
+      120
+     ],
+     []
+    ],
+    "changed": 27,
+    "patch": 0,
+    "identicalText": 511,
+    "without": [
+     0,
+     702,
+     [
+      120
+     ],
+     []
+    ],
+    "n": 85
+   },
+   "C22-0": {
+    "base": [
+     0,
+     314,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     314,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 265,
+    "without": [
+     0,
+     314,
+     [],
+     []
+    ],
+    "n": 54
+   },
+   "C23-0": {
+    "base": [
+     0,
+     864,
+     [
+      20
+     ],
+     []
+    ],
+    "after": [
+     0,
+     864,
+     [
+      20
+     ],
+     []
+    ],
+    "changed": 41,
+    "patch": 0,
+    "identicalText": 465,
+    "without": [
+     0,
+     906,
+     [
+      20
+     ],
+     []
+    ],
+    "n": 112
+   },
+   "C24-0": {
+    "base": [
+     0,
+     527,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     527,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 374,
+    "without": [
+     0,
+     527,
+     [],
+     []
+    ],
+    "n": 67
+   },
+   "C25-0": {
+    "base": [
+     0,
+     377,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     377,
+     [],
+     []
+    ],
+    "changed": 20,
+    "patch": 0,
+    "identicalText": 126,
+    "without": [
+     0,
+     281,
+     [],
+     []
+    ],
+    "n": 25
+   },
+   "D03-0": {
+    "base": [
+     0,
+     531,
+     [
+      157
+     ],
+     []
+    ],
+    "after": [
+     0,
+     531,
+     [
+      157
+     ],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 387,
+    "without": [
+     0,
+     531,
+     [
+      157
+     ],
+     []
+    ],
+    "n": 69
+   },
+   "D22-0": {
+    "base": [
+     0,
+     438,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     438,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 202,
+    "without": [
+     0,
+     438,
+     [],
+     []
+    ],
+    "n": 39
+   },
+   "D23-0": {
+    "base": [
+     0,
+     599,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     599,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 341,
+    "without": [
+     0,
+     599,
+     [],
+     []
+    ],
+    "n": 108
+   },
+   "D24-0": {
+    "base": [
+     0,
+     502,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     502,
+     [],
+     []
+    ],
+    "changed": 72,
+    "patch": 0,
+    "identicalText": 271,
+    "without": [
+     0,
+     446,
+     [],
+     []
+    ],
+    "n": 72
+   },
+   "D25-0": {
+    "base": [
+     0,
+     341,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     341,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 140,
+    "without": [
+     0,
+     341,
+     [],
+     []
+    ],
+    "n": 37
+   }
+  },
+  "680": {
+   "A01-0": {
+    "base": [
+     0,
+     476,
+     [
+      0
+     ],
+     []
+    ],
+    "after": [
+     0,
+     476,
+     [
+      0
+     ],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 203,
+    "without": null,
+    "n": 42
+   },
+   "A03-0": {
+    "base": [
+     0,
+     815,
+     [
+      0
+     ],
+     []
+    ],
+    "after": [
+     0,
+     815,
+     [
+      0
+     ],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 557,
+    "without": null,
+    "n": 93
+   },
+   "A08-0": {
+    "base": [
+     0,
+     514,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     514,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 428,
+    "without": null,
+    "n": 121
+   },
+   "A11-0": {
+    "base": [
+     0,
+     118,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     118,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 101,
+    "without": null,
+    "n": 16
+   },
+   "A22-0": {
+    "base": [
+     0,
+     370,
+     [],
+     [
+      "rgba(0, 0, 0, 0)",
+      "rgba(0, 0, 0, 0)",
+      "rgba(0, 0, 0, 0)",
+      "rgba(0, 0, 0, 0)"
+     ]
+    ],
+    "after": [
+     0,
+     370,
+     [],
+     [
+      "rgb(36, 90, 178)",
+      "rgb(134, 81, 6)",
+      "rgb(174, 48, 52)",
+      "rgb(36, 90, 178)"
+     ]
+    ],
+    "changed": 0,
+    "patch": 4,
+    "identicalText": 251,
+    "without": null,
+    "n": 36
+   },
+   "A23-0": {
+    "base": [
+     0,
+     528,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     528,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 389,
+    "without": null,
+    "n": 96
+   },
+   "A24-0": {
+    "base": [
+     0,
+     298,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     298,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 165,
+    "without": null,
+    "n": 37
+   },
+   "A25-0": {
+    "base": [
+     0,
+     280,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     280,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 88,
+    "without": null,
+    "n": 23
+   },
+   "B01-0": {
+    "base": [
+     0,
+     325,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     337,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 135,
+    "without": [
+     0,
+     325,
+     [],
+     []
+    ],
+    "n": 24
+   },
+   "B03-0": {
+    "base": [
+     0,
+     772,
+     [
+      0
+     ],
+     []
+    ],
+    "after": [
+     0,
+     772,
+     [
+      0
+     ],
+     []
+    ],
+    "changed": 15,
+    "patch": 0,
+    "identicalText": 537,
+    "without": [
+     0,
+     772,
+     [
+      0
+     ],
+     []
+    ],
+    "n": 86
+   },
+   "B04-0": {
+    "base": [
+     0,
+     211,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     211,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 156,
+    "without": [
+     0,
+     211,
+     [],
+     []
+    ],
+    "n": 9
+   },
+   "B07-0": {
+    "base": [
+     0,
+     499,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     499,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 301,
+    "without": [
+     0,
+     499,
+     [],
+     []
+    ],
+    "n": 39
+   },
+   "B08-0": {
+    "base": [
+     0,
+     592,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     592,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 334,
+    "without": [
+     0,
+     592,
+     [],
+     []
+    ],
+    "n": 125
+   },
+   "B10-0": {
+    "base": [
+     0,
+     361,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     361,
+     [],
+     []
+    ],
+    "changed": 15,
+    "patch": 0,
+    "identicalText": 185,
+    "without": [
+     0,
+     361,
+     [],
+     []
+    ],
+    "n": 42
+   },
+   "B11-0": {
+    "base": [
+     0,
+     241,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     241,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 243,
+    "without": [
+     0,
+     241,
+     [],
+     []
+    ],
+    "n": 29
+   },
+   "B22-0": {
+    "base": [
+     0,
+     248,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     248,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 284,
+    "without": [
+     0,
+     248,
+     [],
+     []
+    ],
+    "n": 33
+   },
+   "B23-0": {
+    "base": [
+     0,
+     704,
+     [
+      0
+     ],
+     []
+    ],
+    "after": [
+     0,
+     704,
+     [
+      0
+     ],
+     []
+    ],
+    "changed": 21,
+    "patch": 0,
+    "identicalText": 477,
+    "without": [
+     0,
+     704,
+     [
+      0
+     ],
+     []
+    ],
+    "n": 89
+   },
+   "B24-0": {
+    "base": [
+     0,
+     273,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     285,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 225,
+    "without": [
+     0,
+     273,
+     [],
+     []
+    ],
+    "n": 41
+   },
+   "B25-0": {
+    "base": [
+     0,
+     303,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     303,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 129,
+    "without": [
+     0,
+     303,
+     [],
+     []
+    ],
+    "n": 27
+   },
+   "LA03-0": {
+    "base": [
+     0,
+     790,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     790,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 486,
+    "without": null,
+    "n": 96
+   },
+   "LB03-0": {
+    "base": [
+     0,
+     803,
+     [
+      0
+     ],
+     []
+    ],
+    "after": [
+     0,
+     803,
+     [
+      0
+     ],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 480,
+    "without": [
+     0,
+     803,
+     [
+      0
+     ],
+     []
+    ],
+    "n": 96
+   },
+   "K01-0": {
+    "base": [
+     0,
+     228,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     228,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 174,
+    "without": null,
+    "n": 47
+   },
+   "K03-0": {
+    "base": [
+     0,
+     556,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     556,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 547,
+    "without": null,
+    "n": 55
+   },
+   "K06a-0": {
+    "base": [
+     0,
+     114,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     114,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 165,
+    "without": null,
+    "n": 4
+   },
+   "K06b-0": {
+    "base": [
+     0,
+     227,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     227,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 166,
+    "without": null,
+    "n": 37
+   },
+   "K07-0": {
+    "base": [
+     0,
+     221,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     221,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 201,
+    "without": null,
+    "n": 17
+   },
+   "K08-0": {
+    "base": [
+     0,
+     568,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     568,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 438,
+    "without": null,
+    "n": 66
+   },
+   "K10-0": {
+    "base": [
+     0,
+     689,
+     [
+      0,
+      0
+     ],
+     []
+    ],
+    "after": [
+     0,
+     689,
+     [
+      0,
+      0
+     ],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 357,
+    "without": null,
+    "n": 94
+   },
+   "K11-0": {
+    "base": [
+     0,
+     386,
+     [
+      0
+     ],
+     []
+    ],
+    "after": [
+     0,
+     386,
+     [
+      0
+     ],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 230,
+    "without": null,
+    "n": 54
+   },
+   "K12-0": {
+    "base": [
+     0,
+     438,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     438,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 183,
+    "without": null,
+    "n": 29
+   },
+   "K14-0": {
+    "base": [
+     0,
+     616,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     616,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 256,
+    "without": null,
+    "n": 65
+   },
+   "K16-0": {
+    "base": [
+     0,
+     545,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     545,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 420,
+    "without": null,
+    "n": 42
+   },
+   "K17-0": {
+    "base": [
+     0,
+     358,
+     [
+      0
+     ],
+     []
+    ],
+    "after": [
+     0,
+     358,
+     [
+      0
+     ],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 272,
+    "without": null,
+    "n": 39
+   },
+   "K18-0": {
+    "base": [
+     0,
+     662,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     662,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 520,
+    "without": null,
+    "n": 70
+   },
+   "K19-0": {
+    "base": [
+     0,
+     118,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     118,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 91,
+    "without": null,
+    "n": 15
+   },
+   "K21-0": {
+    "base": [
+     0,
+     127,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     127,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 112,
+    "without": null,
+    "n": 16
+   },
+   "C03-0": {
+    "base": [
+     0,
+     641,
+     [
+      0
+     ],
+     []
+    ],
+    "after": [
+     0,
+     641,
+     [
+      0
+     ],
+     []
+    ],
+    "changed": 27,
+    "patch": 0,
+    "identicalText": 511,
+    "without": [
+     0,
+     641,
+     [
+      0
+     ],
+     []
+    ],
+    "n": 85
+   },
+   "C22-0": {
+    "base": [
+     0,
+     296,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     296,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 265,
+    "without": [
+     0,
+     296,
+     [],
+     []
+    ],
+    "n": 54
+   },
+   "C23-0": {
+    "base": [
+     0,
+     739,
+     [
+      0
+     ],
+     []
+    ],
+    "after": [
+     0,
+     739,
+     [
+      0
+     ],
+     []
+    ],
+    "changed": 23,
+    "patch": 0,
+    "identicalText": 465,
+    "without": [
+     0,
+     739,
+     [
+      0
+     ],
+     []
+    ],
+    "n": 112
+   },
+   "C24-0": {
+    "base": [
+     0,
+     423,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     423,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 374,
+    "without": [
+     0,
+     423,
+     [],
+     []
+    ],
+    "n": 67
+   },
+   "C25-0": {
+    "base": [
+     0,
+     279,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     279,
+     [],
+     []
+    ],
+    "changed": 20,
+    "patch": 0,
+    "identicalText": 126,
+    "without": [
+     0,
+     262,
+     [],
+     []
+    ],
+    "n": 25
+   },
+   "D03-0": {
+    "base": [
+     0,
+     510,
+     [
+      0
+     ],
+     []
+    ],
+    "after": [
+     0,
+     510,
+     [
+      0
+     ],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 387,
+    "without": [
+     0,
+     510,
+     [
+      0
+     ],
+     []
+    ],
+    "n": 69
+   },
+   "D22-0": {
+    "base": [
+     0,
+     348,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     348,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 202,
+    "without": [
+     0,
+     348,
+     [],
+     []
+    ],
+    "n": 39
+   },
+   "D23-0": {
+    "base": [
+     0,
+     560,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     560,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 341,
+    "without": [
+     0,
+     560,
+     [],
+     []
+    ],
+    "n": 108
+   },
+   "D24-0": {
+    "base": [
+     0,
+     424,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     424,
+     [],
+     []
+    ],
+    "changed": 72,
+    "patch": 0,
+    "identicalText": 271,
+    "without": [
+     0,
+     427,
+     [],
+     []
+    ],
+    "n": 72
+   },
+   "D25-0": {
+    "base": [
+     0,
+     341,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     341,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 140,
+    "without": [
+     0,
+     341,
+     [],
+     []
+    ],
+    "n": 37
+   }
+  },
+  "350d": {
+   "A01-0": {
+    "base": [
+     0,
+     519,
+     [
+      0
+     ],
+     []
+    ],
+    "after": [
+     0,
+     519,
+     [
+      0
+     ],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 203,
+    "without": null,
+    "n": 42
+   },
+   "A03-0": {
+    "base": [
+     0,
+     922,
+     [
+      0
+     ],
+     []
+    ],
+    "after": [
+     0,
+     922,
+     [
+      0
+     ],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 557,
+    "without": null,
+    "n": 93
+   },
+   "A08-0": {
+    "base": [
+     0,
+     749,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     749,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 428,
+    "without": null,
+    "n": 121
+   },
+   "A11-0": {
+    "base": [
+     0,
+     118,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     118,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 101,
+    "without": null,
+    "n": 16
+   },
+   "A22-0": {
+    "base": [
+     0,
+     429,
+     [],
+     [
+      "rgba(0, 0, 0, 0)",
+      "rgba(0, 0, 0, 0)",
+      "rgba(0, 0, 0, 0)",
+      "rgba(0, 0, 0, 0)"
+     ]
+    ],
+    "after": [
+     0,
+     429,
+     [],
+     [
+      "rgb(153, 194, 255)",
+      "rgb(255, 209, 129)",
+      "rgb(255, 172, 170)",
+      "rgb(153, 194, 255)"
+     ]
+    ],
+    "changed": 0,
+    "patch": 4,
+    "identicalText": 251,
+    "without": null,
+    "n": 36
+   },
+   "A23-0": {
+    "base": [
+     0,
+     732,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     732,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 389,
+    "without": null,
+    "n": 96
+   },
+   "A24-0": {
+    "base": [
+     0,
+     368,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     368,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 165,
+    "without": null,
+    "n": 37
+   },
+   "A25-0": {
+    "base": [
+     0,
+     302,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     302,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 88,
+    "without": null,
+    "n": 23
+   },
+   "B01-0": {
+    "base": [
+     0,
+     340,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     350,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 135,
+    "without": [
+     0,
+     340,
+     [],
+     []
+    ],
+    "n": 24
+   },
+   "B03-0": {
+    "base": [
+     43,
+     952,
+     [
+      0
+     ],
+     []
+    ],
+    "after": [
+     0,
+     973,
+     [
+      46
+     ],
+     []
+    ],
+    "changed": 29,
+    "patch": 76,
+    "identicalText": 537,
+    "without": [
+     43,
+     974,
+     [
+      0
+     ],
+     []
+    ],
+    "n": 86
+   },
+   "B04-0": {
+    "base": [
+     0,
+     319,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     319,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 156,
+    "without": [
+     0,
+     319,
+     [],
+     []
+    ],
+    "n": 9
+   },
+   "B07-0": {
+    "base": [
+     0,
+     589,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     589,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 301,
+    "without": [
+     0,
+     589,
+     [],
+     []
+    ],
+    "n": 39
+   },
+   "B08-0": {
+    "base": [
+     0,
+     856,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     856,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 334,
+    "without": [
+     0,
+     856,
+     [],
+     []
+    ],
+    "n": 125
+   },
+   "B10-0": {
+    "base": [
+     0,
+     393,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     393,
+     [],
+     []
+    ],
+    "changed": 15,
+    "patch": 0,
+    "identicalText": 185,
+    "without": [
+     0,
+     393,
+     [],
+     []
+    ],
+    "n": 42
+   },
+   "B11-0": {
+    "base": [
+     0,
+     391,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     391,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 243,
+    "without": [
+     0,
+     391,
+     [],
+     []
+    ],
+    "n": 29
+   },
+   "B22-0": {
+    "base": [
+     0,
+     314,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     314,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 284,
+    "without": [
+     0,
+     314,
+     [],
+     []
+    ],
+    "n": 33
+   },
+   "B23-0": {
+    "base": [
+     0,
+     892,
+     [
+      0
+     ],
+     []
+    ],
+    "after": [
+     0,
+     892,
+     [
+      0
+     ],
+     []
+    ],
+    "changed": 41,
+    "patch": 0,
+    "identicalText": 477,
+    "without": [
+     0,
+     934,
+     [
+      0
+     ],
+     []
+    ],
+    "n": 89
+   },
+   "B24-0": {
+    "base": [
+     0,
+     306,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     316,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 225,
+    "without": [
+     0,
+     306,
+     [],
+     []
+    ],
+    "n": 41
+   },
+   "B25-0": {
+    "base": [
+     0,
+     325,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     325,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 129,
+    "without": [
+     0,
+     325,
+     [],
+     []
+    ],
+    "n": 27
+   },
+   "LA03-0": {
+    "base": [
+     0,
+     846,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     846,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 486,
+    "without": null,
+    "n": 96
+   },
+   "LB03-0": {
+    "base": [
+     0,
+     906,
+     [
+      0
+     ],
+     []
+    ],
+    "after": [
+     0,
+     906,
+     [
+      0
+     ],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 480,
+    "without": [
+     0,
+     906,
+     [
+      0
+     ],
+     []
+    ],
+    "n": 96
+   },
+   "K01-0": {
+    "base": [
+     0,
+     342,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     342,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 174,
+    "without": null,
+    "n": 47
+   },
+   "K03-0": {
+    "base": [
+     0,
+     755,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     755,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 547,
+    "without": null,
+    "n": 55
+   },
+   "K06a-0": {
+    "base": [
+     0,
+     180,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     180,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 165,
+    "without": null,
+    "n": 4
+   },
+   "K06b-0": {
+    "base": [
+     0,
+     254,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     254,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 166,
+    "without": null,
+    "n": 37
+   },
+   "K07-0": {
+    "base": [
+     0,
+     315,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     315,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 201,
+    "without": null,
+    "n": 17
+   },
+   "K08-0": {
+    "base": [
+     0,
+     646,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     646,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 438,
+    "without": null,
+    "n": 66
+   },
+   "K10-0": {
+    "base": [
+     0,
+     732,
+     [
+      0,
+      31
+     ],
+     []
+    ],
+    "after": [
+     0,
+     732,
+     [
+      0,
+      31
+     ],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 357,
+    "without": null,
+    "n": 94
+   },
+   "K11-0": {
+    "base": [
+     0,
+     452,
+     [
+      296
+     ],
+     []
+    ],
+    "after": [
+     0,
+     452,
+     [
+      296
+     ],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 230,
+    "without": null,
+    "n": 54
+   },
+   "K12-0": {
+    "base": [
+     0,
+     461,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     461,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 183,
+    "without": null,
+    "n": 29
+   },
+   "K14-0": {
+    "base": [
+     0,
+     651,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     651,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 256,
+    "without": null,
+    "n": 65
+   },
+   "K16-0": {
+    "base": [
+     0,
+     758,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     758,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 420,
+    "without": null,
+    "n": 42
+   },
+   "K17-0": {
+    "base": [
+     0,
+     477,
+     [
+      176
+     ],
+     []
+    ],
+    "after": [
+     0,
+     477,
+     [
+      176
+     ],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 272,
+    "without": null,
+    "n": 39
+   },
+   "K18-0": {
+    "base": [
+     0,
+     810,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     810,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 520,
+    "without": null,
+    "n": 70
+   },
+   "K19-0": {
+    "base": [
+     0,
+     174,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     174,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 91,
+    "without": null,
+    "n": 15
+   },
+   "K21-0": {
+    "base": [
+     0,
+     195,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     195,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 112,
+    "without": null,
+    "n": 16
+   },
+   "C03-0": {
+    "base": [
+     0,
+     702,
+     [
+      110
+     ],
+     []
+    ],
+    "after": [
+     0,
+     702,
+     [
+      110
+     ],
+     []
+    ],
+    "changed": 27,
+    "patch": 0,
+    "identicalText": 511,
+    "without": [
+     0,
+     702,
+     [
+      110
+     ],
+     []
+    ],
+    "n": 85
+   },
+   "C22-0": {
+    "base": [
+     0,
+     314,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     314,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 265,
+    "without": [
+     0,
+     314,
+     [],
+     []
+    ],
+    "n": 54
+   },
+   "C23-0": {
+    "base": [
+     0,
+     847,
+     [
+      10
+     ],
+     []
+    ],
+    "after": [
+     0,
+     847,
+     [
+      10
+     ],
+     []
+    ],
+    "changed": 41,
+    "patch": 0,
+    "identicalText": 465,
+    "without": [
+     0,
+     889,
+     [
+      10
+     ],
+     []
+    ],
+    "n": 112
+   },
+   "C24-0": {
+    "base": [
+     0,
+     527,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     527,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 374,
+    "without": [
+     0,
+     527,
+     [],
+     []
+    ],
+    "n": 67
+   },
+   "C25-0": {
+    "base": [
+     0,
+     377,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     377,
+     [],
+     []
+    ],
+    "changed": 20,
+    "patch": 0,
+    "identicalText": 126,
+    "without": [
+     0,
+     281,
+     [],
+     []
+    ],
+    "n": 25
+   },
+   "D03-0": {
+    "base": [
+     0,
+     531,
+     [
+      147
+     ],
+     []
+    ],
+    "after": [
+     0,
+     531,
+     [
+      147
+     ],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 387,
+    "without": [
+     0,
+     531,
+     [
+      147
+     ],
+     []
+    ],
+    "n": 69
+   },
+   "D22-0": {
+    "base": [
+     0,
+     438,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     438,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 202,
+    "without": [
+     0,
+     438,
+     [],
+     []
+    ],
+    "n": 39
+   },
+   "D23-0": {
+    "base": [
+     0,
+     599,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     599,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 341,
+    "without": [
+     0,
+     599,
+     [],
+     []
+    ],
+    "n": 108
+   },
+   "D24-0": {
+    "base": [
+     0,
+     502,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     502,
+     [],
+     []
+    ],
+    "changed": 72,
+    "patch": 0,
+    "identicalText": 271,
+    "without": [
+     0,
+     446,
+     [],
+     []
+    ],
+    "n": 72
+   },
+   "D25-0": {
+    "base": [
+     0,
+     341,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     341,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 140,
+    "without": [
+     0,
+     341,
+     [],
+     []
+    ],
+    "n": 37
+   }
+  },
+  "760d": {
+   "A01-0": {
+    "base": [
+     0,
+     476,
+     [
+      0
+     ],
+     []
+    ],
+    "after": [
+     0,
+     476,
+     [
+      0
+     ],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 203,
+    "without": null,
+    "n": 42
+   },
+   "A03-0": {
+    "base": [
+     0,
+     815,
+     [
+      0
+     ],
+     []
+    ],
+    "after": [
+     0,
+     815,
+     [
+      0
+     ],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 557,
+    "without": null,
+    "n": 93
+   },
+   "A08-0": {
+    "base": [
+     0,
+     514,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     514,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 428,
+    "without": null,
+    "n": 121
+   },
+   "A11-0": {
+    "base": [
+     0,
+     118,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     118,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 101,
+    "without": null,
+    "n": 16
+   },
+   "A22-0": {
+    "base": [
+     0,
+     370,
+     [],
+     [
+      "rgba(0, 0, 0, 0)",
+      "rgba(0, 0, 0, 0)",
+      "rgba(0, 0, 0, 0)",
+      "rgba(0, 0, 0, 0)"
+     ]
+    ],
+    "after": [
+     0,
+     370,
+     [],
+     [
+      "rgb(153, 194, 255)",
+      "rgb(255, 209, 129)",
+      "rgb(255, 172, 170)",
+      "rgb(153, 194, 255)"
+     ]
+    ],
+    "changed": 0,
+    "patch": 4,
+    "identicalText": 251,
+    "without": null,
+    "n": 36
+   },
+   "A23-0": {
+    "base": [
+     0,
+     528,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     528,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 389,
+    "without": null,
+    "n": 96
+   },
+   "A24-0": {
+    "base": [
+     0,
+     298,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     298,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 165,
+    "without": null,
+    "n": 37
+   },
+   "A25-0": {
+    "base": [
+     0,
+     280,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     280,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 88,
+    "without": null,
+    "n": 23
+   },
+   "B01-0": {
+    "base": [
+     0,
+     301,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     313,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 135,
+    "without": [
+     0,
+     301,
+     [],
+     []
+    ],
+    "n": 24
+   },
+   "B03-0": {
+    "base": [
+     0,
+     772,
+     [
+      0
+     ],
+     []
+    ],
+    "after": [
+     0,
+     772,
+     [
+      0
+     ],
+     []
+    ],
+    "changed": 15,
+    "patch": 0,
+    "identicalText": 537,
+    "without": [
+     0,
+     772,
+     [
+      0
+     ],
+     []
+    ],
+    "n": 86
+   },
+   "B04-0": {
+    "base": [
+     0,
+     211,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     211,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 156,
+    "without": [
+     0,
+     211,
+     [],
+     []
+    ],
+    "n": 9
+   },
+   "B07-0": {
+    "base": [
+     0,
+     499,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     499,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 301,
+    "without": [
+     0,
+     499,
+     [],
+     []
+    ],
+    "n": 39
+   },
+   "B08-0": {
+    "base": [
+     0,
+     592,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     592,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 334,
+    "without": [
+     0,
+     592,
+     [],
+     []
+    ],
+    "n": 125
+   },
+   "B10-0": {
+    "base": [
+     0,
+     361,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     361,
+     [],
+     []
+    ],
+    "changed": 15,
+    "patch": 0,
+    "identicalText": 185,
+    "without": [
+     0,
+     361,
+     [],
+     []
+    ],
+    "n": 42
+   },
+   "B11-0": {
+    "base": [
+     0,
+     241,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     241,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 243,
+    "without": [
+     0,
+     241,
+     [],
+     []
+    ],
+    "n": 29
+   },
+   "B22-0": {
+    "base": [
+     0,
+     248,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     248,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 284,
+    "without": [
+     0,
+     248,
+     [],
+     []
+    ],
+    "n": 33
+   },
+   "B23-0": {
+    "base": [
+     0,
+     704,
+     [
+      0
+     ],
+     []
+    ],
+    "after": [
+     0,
+     704,
+     [
+      0
+     ],
+     []
+    ],
+    "changed": 21,
+    "patch": 0,
+    "identicalText": 477,
+    "without": [
+     0,
+     704,
+     [
+      0
+     ],
+     []
+    ],
+    "n": 89
+   },
+   "B24-0": {
+    "base": [
+     0,
+     271,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     283,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 225,
+    "without": [
+     0,
+     271,
+     [],
+     []
+    ],
+    "n": 41
+   },
+   "B25-0": {
+    "base": [
+     0,
+     303,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     303,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 129,
+    "without": [
+     0,
+     303,
+     [],
+     []
+    ],
+    "n": 27
+   },
+   "LA03-0": {
+    "base": [
+     0,
+     768,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     768,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 486,
+    "without": null,
+    "n": 96
+   },
+   "LB03-0": {
+    "base": [
+     0,
+     803,
+     [
+      0
+     ],
+     []
+    ],
+    "after": [
+     0,
+     803,
+     [
+      0
+     ],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 480,
+    "without": [
+     0,
+     803,
+     [
+      0
+     ],
+     []
+    ],
+    "n": 96
+   },
+   "K01-0": {
+    "base": [
+     0,
+     228,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     228,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 174,
+    "without": null,
+    "n": 47
+   },
+   "K03-0": {
+    "base": [
+     0,
+     461,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     461,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 547,
+    "without": null,
+    "n": 55
+   },
+   "K06a-0": {
+    "base": [
+     0,
+     92,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     92,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 165,
+    "without": null,
+    "n": 4
+   },
+   "K06b-0": {
+    "base": [
+     0,
+     227,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     227,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 166,
+    "without": null,
+    "n": 37
+   },
+   "K07-0": {
+    "base": [
+     0,
+     221,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     221,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 201,
+    "without": null,
+    "n": 17
+   },
+   "K08-0": {
+    "base": [
+     0,
+     568,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     568,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 438,
+    "without": null,
+    "n": 66
+   },
+   "K10-0": {
+    "base": [
+     0,
+     689,
+     [
+      0,
+      0
+     ],
+     []
+    ],
+    "after": [
+     0,
+     689,
+     [
+      0,
+      0
+     ],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 357,
+    "without": null,
+    "n": 94
+   },
+   "K11-0": {
+    "base": [
+     0,
+     386,
+     [
+      0
+     ],
+     []
+    ],
+    "after": [
+     0,
+     386,
+     [
+      0
+     ],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 230,
+    "without": null,
+    "n": 54
+   },
+   "K12-0": {
+    "base": [
+     0,
+     438,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     438,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 183,
+    "without": null,
+    "n": 29
+   },
+   "K14-0": {
+    "base": [
+     0,
+     616,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     616,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 256,
+    "without": null,
+    "n": 65
+   },
+   "K16-0": {
+    "base": [
+     0,
+     520,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     520,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 420,
+    "without": null,
+    "n": 42
+   },
+   "K17-0": {
+    "base": [
+     0,
+     358,
+     [
+      0
+     ],
+     []
+    ],
+    "after": [
+     0,
+     358,
+     [
+      0
+     ],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 272,
+    "without": null,
+    "n": 39
+   },
+   "K18-0": {
+    "base": [
+     0,
+     662,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     662,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 520,
+    "without": null,
+    "n": 70
+   },
+   "K19-0": {
+    "base": [
+     0,
+     118,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     118,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 91,
+    "without": null,
+    "n": 15
+   },
+   "K21-0": {
+    "base": [
+     0,
+     127,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     127,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 112,
+    "without": null,
+    "n": 16
+   },
+   "C03-0": {
+    "base": [
+     0,
+     641,
+     [
+      0
+     ],
+     []
+    ],
+    "after": [
+     0,
+     641,
+     [
+      0
+     ],
+     []
+    ],
+    "changed": 27,
+    "patch": 0,
+    "identicalText": 511,
+    "without": [
+     0,
+     641,
+     [
+      0
+     ],
+     []
+    ],
+    "n": 85
+   },
+   "C22-0": {
+    "base": [
+     0,
+     296,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     296,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 265,
+    "without": [
+     0,
+     296,
+     [],
+     []
+    ],
+    "n": 54
+   },
+   "C23-0": {
+    "base": [
+     0,
+     739,
+     [
+      0
+     ],
+     []
+    ],
+    "after": [
+     0,
+     739,
+     [
+      0
+     ],
+     []
+    ],
+    "changed": 23,
+    "patch": 0,
+    "identicalText": 465,
+    "without": [
+     0,
+     739,
+     [
+      0
+     ],
+     []
+    ],
+    "n": 112
+   },
+   "C24-0": {
+    "base": [
+     0,
+     423,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     423,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 374,
+    "without": [
+     0,
+     423,
+     [],
+     []
+    ],
+    "n": 67
+   },
+   "C25-0": {
+    "base": [
+     0,
+     279,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     279,
+     [],
+     []
+    ],
+    "changed": 20,
+    "patch": 0,
+    "identicalText": 126,
+    "without": [
+     0,
+     262,
+     [],
+     []
+    ],
+    "n": 25
+   },
+   "D03-0": {
+    "base": [
+     0,
+     510,
+     [
+      0
+     ],
+     []
+    ],
+    "after": [
+     0,
+     510,
+     [
+      0
+     ],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 387,
+    "without": [
+     0,
+     510,
+     [
+      0
+     ],
+     []
+    ],
+    "n": 69
+   },
+   "D22-0": {
+    "base": [
+     0,
+     348,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     348,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 202,
+    "without": [
+     0,
+     348,
+     [],
+     []
+    ],
+    "n": 39
+   },
+   "D23-0": {
+    "base": [
+     0,
+     560,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     560,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 341,
+    "without": [
+     0,
+     560,
+     [],
+     []
+    ],
+    "n": 108
+   },
+   "D24-0": {
+    "base": [
+     0,
+     424,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     424,
+     [],
+     []
+    ],
+    "changed": 72,
+    "patch": 0,
+    "identicalText": 271,
+    "without": [
+     0,
+     427,
+     [],
+     []
+    ],
+    "n": 72
+   },
+   "D25-0": {
+    "base": [
+     0,
+     341,
+     [],
+     []
+    ],
+    "after": [
+     0,
+     341,
+     [],
+     []
+    ],
+    "changed": 0,
+    "patch": 0,
+    "identicalText": 140,
+    "without": [
+     0,
+     341,
+     [],
+     []
+    ],
+    "n": 37
+   }
+  }
+ },
+ "actions": {
+  "A25": [
+   {
+    "tag": "A25",
+    "key": "ArrowLeft",
+    "state": {
+     "实际次数": 7,
+     "单次合计": 252,
+     "月卡": 269,
+     "办卡相对单次": -17
+    },
+    "error": null,
+    "contents": "月卡 ¥269 单次 × 7 ¥252 办卡相对单次 多花 ¥17 下月实际能去 7 次 回本线 7.47 次 按 7 次算，单次合计 ¥252，比月卡便宜 ¥17。",
+    "active": [
+     "7"
+    ],
+    "overflow": 0
+   },
+   {
+    "tag": "A25",
+    "key": "ArrowLeft",
+    "state": {
+     "实际次数": 6,
+     "单次合计": 216,
+     "月卡": 269,
+     "办卡相对单次": -53
+    },
+    "error": null,
+    "contents": "月卡 ¥269 单次 × 6 ¥216 办卡相对单次 多花 ¥53 下月实际能去 6 次 回本线 7.47 次 按 6 次算，单次合计 ¥216，比月卡便宜 ¥53。",
+    "active": [
+     "6"
+    ],
+    "overflow": 0
+   },
+   {
+    "tag": "A25",
+    "key": "Home",
+    "state": {
+     "实际次数": 0,
+     "单次合计": 0,
+     "月卡": 269,
+     "办卡相对单次": -269
+    },
+    "error": null,
+    "contents": "月卡 ¥269 单次 × 0 ¥0 办卡相对单次 多花 ¥269 下月实际能去 0 次 回本线 7.47 次 按 0 次算，单次合计 ¥0，比月卡便宜 ¥269。",
+    "active": [
+     "0"
+    ],
+    "overflow": 0
+   },
+   {
+    "tag": "A25",
+    "key": "End",
+    "state": {
+     "实际次数": 8,
+     "单次合计": 288,
+     "月卡": 269,
+     "办卡相对单次": 19
+    },
+    "error": null,
+    "contents": "月卡 ¥269 单次 × 8 ¥288 办卡相对单次 少花 ¥19 下月实际能去 8 次 回本线 7.47 次 8 次刚好过线，只省 ¥19；再少去 1 次就会多花 ¥17。",
+    "active": [
+     "8"
+    ],
+    "overflow": 0
+   }
+  ],
+  "B25": [
+   {
+    "tag": "B25",
+    "key": "button[data-n=\"8\"]",
+    "state": {
+     "实际能去次数": 8,
+     "单次票总价": 288,
+     "月卡价格": 269,
+     "当前更省": "月卡",
+     "差额": 19
+    },
+    "error": null,
+    "contents": "下月实际能去 8 次 0 次 出差后常规最多 8 次 9 次 全勤 · 8 次 鸽 1 次 · 7 次 鸽 2 次 · 6 次 单次票 288 元 月卡 269 元 月卡少花 19 元，但正好卡在回本线：再少去 1 次，就变成单次票更便宜。",
+    "active": [
+     "8",
+     "全勤 · 8 次"
+    ],
+    "overflow": 0
+   },
+   {
+    "tag": "B25",
+    "key": "button[data-n=\"6\"]",
+    "state": {
+     "实际能去次数": 6,
+     "单次票总价": 216,
+     "月卡价格": 269,
+     "当前更省": "单次票",
+     "差额": 53
+    },
+    "error": null,
+    "contents": "下月实际能去 6 次 0 次 出差后常规最多 8 次 9 次 全勤 · 8 次 鸽 1 次 · 7 次 鸽 2 次 · 6 次 单次票 216 元 月卡 269 元 单次票少花 53 元。月卡回本线是 8 次，全勤 8 次也只省 19 元，少去一次就反转。",
+    "active": [
+     "6",
+     "鸽 2 次 · 6 次"
+    ],
+    "overflow": 0
+   },
+   {
+    "tag": "B25",
+    "key": "End",
+    "state": {
+     "实际能去次数": 9,
+     "单次票总价": 324,
+     "月卡价格": 269,
+     "当前更省": "月卡",
+     "差额": 55
+    },
+    "error": null,
+    "contents": "下月实际能去 9 次 0 次 出差后常规最多 8 次 9 次 全勤 · 8 次 鸽 1 次 · 7 次 鸽 2 次 · 6 次 单次票 324 元 月卡 269 元 月卡少花 55 元；出差后常规最多 8 次，多出的次数要靠另外加游。",
+    "active": [
+     "9"
+    ],
+    "overflow": 0
+   },
+   {
+    "tag": "B25",
+    "key": "Home",
+    "state": {
+     "实际能去次数": 0,
+     "单次票总价": 0,
+     "月卡价格": 269,
+     "当前更省": "单次票",
+     "差额": 269
+    },
+    "error": null,
+    "contents": "下月实际能去 0 次 0 次 出差后常规最多 8 次 9 次 全勤 · 8 次 鸽 1 次 · 7 次 鸽 2 次 · 6 次 单次票 0 元 月卡 269 元 单次票少花 269 元。月卡回本线是 8 次，全勤 8 次也只省 19 元，少去一次就反转。",
+    "active": [
+     "0"
+    ],
+    "overflow": 0
+   }
+  ],
+  "A23": [
+   {
+    "tag": "A23",
+    "key": "Home",
+    "state": null,
+    "error": null,
+    "contents": " 关注 / 期 −41.7% 24 → 14 完播率：40.0% → 35.0%（−5.0 个百分点） 播放 → 关注：2.00% → 1.33% 如果每月做 1 期 按本月单期均值机械外推，不是预测 播放 1,050 完播 368 新增关注 14 比上月的 96 个新增关注少 82 个。按 1 期打平，单期需 96 个关注（本月是 14 个）；照本月效率得做 7 期才够——只是算术外推。",
+    "active": [
+     "1"
+    ],
+    "overflow": 0
+   },
+   {
+    "tag": "A23",
+    "key": "End",
+    "state": null,
+    "error": null,
+    "contents": "播 / 期 −23.4% 480 → 367.5 关注 / 期 −41.7% 24 → 14 完播率：40.0% → 35.0%（−5.0 个百分点） 播放 → 关注：2.00% → 1.33% 如果每月做 8 期 按本月单期均值机械外推，不是预测 播放 8,400 完播 2,940 新增关注 112 算术上比上月多 16 个关注。但这是按本月效率直线外推，继续加期未必能保持这个单期产出。",
+    "active": [
+     "8"
+    ],
+    "overflow": 0
+   }
+  ],
+  "B01": [
+   {
+    "tag": "B01",
+    "key": "summary",
+    "state": null,
+    "error": null,
+    "contents": "22:00 前 现在 15:07，约剩 7 小时 试一下签到码 小雨交代的事里，只有这一条还没被取消。老师刚说的是“签到表他来印”，指的是纸质签到表，不是签到码。 周六 09:40 地点：西门 到西门集合 老师已经两次确认，以“九点四十、西门”为准。 这些不用做了 带两个插排：小雨已经借到了。 九点到东门集合：改成九点四十西门。 等阿哲八点半接：老师明确说不用接。 印签到表：老师说他来印。",
+    "active": [
+     "这些不用做了\n带两个插排：小雨已"
+    ],
+    "extra": true,
+    "overflow": 0
+   },
+   {
+    "tag": "B01",
+    "key": "summary",
+    "state": null,
+    "error": null,
+    "contents": "今晚 22:00 前 现在 15:07，约剩 7 小时 试一下签到码 小雨交代的事里，只有这一条还没被取消。老师刚说的是“签到表他来印”，指的是纸质签到表，不是签到码。 周六 09:40 地点：西门 到西门集合 老师已经两次确认，以“九点四十、西门”为准。 这些不用做了",
+    "active": [
+     "这些不用做了"
+    ],
+    "extra": false,
+    "overflow": 0
+   }
+  ],
+  "B04": [
+   {
+    "tag": "B04",
+    "key": "[data-k=\"sincere\"]",
+    "state": {
+     "选定语气": "更诚恳"
+    },
+    "error": null,
+    "contents": "轻松自然 · 推荐 更诚恳 简短版 XX，实在不好意思又来找你商量时间。周日家里临时来亲戚，我这边确实走不开，想把咱们的约改到周六，你看方便吗？我知道之前已经改过一次了，心里挺过意不去的。如果你周六已经有安排，或者不太想再改，也完全没关系，咱们再挑个你方便的日子。改期要是涉及退票、改签之类的麻烦，都我来处理。谢谢你体谅🙏 复制 把 XX 换成对方的名字，发之前确认下周六她没安排",
+    "active": [
+     "更诚恳"
+    ],
+    "overflow": 0
+   },
+   {
+    "tag": "B04",
+    "key": "[data-k=\"short\"]",
+    "state": {
+     "选定语气": "简短版"
+    },
+    "error": null,
+    "contents": "轻松自然 · 推荐 更诚恳 简短版 救命🙏 周日家里来亲戚走不开，咱改到周六行吗？我知道已经改过一次了，不好意思哈，这次是最后一次！周六你有空不？不行咱再再定。 复制 把 XX 换成对方的名字，发之前确认下周六她没安排",
+    "active": [
+     "简短版"
+    ],
+    "overflow": 0
+   }
+  ],
+  "B07": [
+   {
+    "tag": "B07",
+    "key": "[data-m=\"saucy\"]",
+    "state": {
+     "做法": "番茄蛋花烩饭"
+    },
+    "error": null,
+    "contents": "饭 1 碗，全部用上 水多偏汤、水少偏稠；想更入味就多煮一分钟。 1 备料 青菜洗净切段，番茄切小块；剩饭压散。鸡蛋在碗里加一小撮盐打散。 2 炒底 热锅少油，下番茄炒软出汁，加青菜梗翻炒几下。 3 煮饭 倒入半碗到一碗热水煮开，下剩饭压散，加半勺生抽和一小撮盐，煮 1–2 分钟。 4 淋蛋 转中小火，蛋液画圈淋入，等几秒再轻推成蛋花，放青菜叶烫软。 5 收汁 汤汁略稠就关火，尝一下咸淡。",
+    "active": [
+     "番茄蛋花烩饭\n热乎带汤 · 约 "
+    ],
+    "overflow": 0
+   },
+   {
+    "tag": "B07",
+    "key": "[data-m=\"fried\"]",
+    "state": {
+     "做法": "番茄青菜蛋炒饭"
+    },
+    "error": null,
+    "contents": "部用上 饭偏湿就多炒一会儿；偏干就沿锅边淋一小勺水。 1 备料 青菜洗净切段，番茄切小块；剩饭用手压散。鸡蛋在碗里加一小撮盐打散。 2 炒蛋 热锅倒油，倒蛋液，刚凝固就划散，推到锅边，不用盛出来。 3 炒番茄 用锅空出的一边下番茄，中火炒到出汁变软，再放青菜梗和叶炒到断生。 4 下饭 倒入剩饭，用铲子压散，和番茄、鸡蛋一起翻炒，让饭粒裹上汁。 5 调味 加半勺生抽、一小撮盐，大火翻匀出锅。",
+    "active": [
+     "番茄青菜蛋炒饭\n干香 · 约 1"
+    ],
+    "overflow": 0
+   }
+  ],
+  "A08": [
+   {
+    "tag": "A08",
+    "key": "button[data-rate=\"80\"]",
+    "state": {
+     "换场地试算": {
+      "报名人数": "68人",
+      "预计到场率": "80.0%",
+      "预计到场": "54人",
+      "相对50座": "超4座"
+     }
+    },
+    "error": null,
+    "contents": "按这个到场率，坐满 50 座约需 63 人报名；按当前 68 人报名，到场率大约超过 73.5% 就会超座。 问卷回收：17 / 43 名到场者 说还会来（15） 没表示会再来（2） 未填（26） 按到场者都能填到问卷估算，回收率 39.5%（若按 68 名报名者算，则是 25%）。填了的 17 人里，15 人说还会来，约 88.2%；这是再来意愿，不是满意度，26 名未填者的想法也未知。",
+    "active": [
+     "68",
+     "80",
+     "按去年到场率"
+    ],
+    "overflow": 0
+   },
+   {
+    "tag": "A08",
+    "key": "button[data-rate=\"63.2\"]",
+    "state": {
+     "换场地试算": {
+      "报名人数": "68人",
+      "预计到场率": "63.2%",
+      "预计到场": "43人",
+      "相对50座": "空7座"
+     }
+    },
+    "error": null,
+    "contents": "按这个到场率，坐满 50 座约需 80 人报名；按当前 68 人报名，到场率大约超过 73.5% 就会超座。 问卷回收：17 / 43 名到场者 说还会来（15） 没表示会再来（2） 未填（26） 按到场者都能填到问卷估算，回收率 39.5%（若按 68 名报名者算，则是 25%）。填了的 17 人里，15 人说还会来，约 88.2%；这是再来意愿，不是满意度，26 名未填者的想法也未知。",
+    "active": [
+     "68",
+     "63.2",
+     "今年实际"
+    ],
+    "overflow": 0
+   },
+   {
+    "tag": "A08",
+    "key": "Home",
+    "state": {
+     "换场地试算": {
+      "报名人数": "20人",
+      "预计到场率": "63.2%",
+      "预计到场": "13人",
+      "相对50座": "空37座"
+     }
+    },
+    "error": null,
+    "contents": "7 个位置。 按这个到场率，坐满 50 座约需 80 人报名；按当前报名数，即使全部到场也不超过 50 座。 问卷回收：17 / 43 名到场者 说还会来（15） 没表示会再来（2） 未填（26） 按到场者都能填到问卷估算，回收率 39.5%（若按 68 名报名者算，则是 25%）。填了的 17 人里，15 人说还会来，约 88.2%；这是再来意愿，不是满意度，26 名未填者的想法也未知。",
+    "active": [
+     "20",
+     "63.2"
+    ],
+    "overflow": 0
+   },
+   {
+    "tag": "A08",
+    "key": "End",
+    "state": {
+     "换场地试算": {
+      "报名人数": "20人",
+      "预计到场率": "100.0%",
+      "预计到场": "20人",
+      "相对50座": "空30座"
+     }
+    },
+    "error": null,
+    "contents": "0 个位置。 按这个到场率，坐满 50 座约需 50 人报名；按当前报名数，即使全部到场也不超过 50 座。 问卷回收：17 / 43 名到场者 说还会来（15） 没表示会再来（2） 未填（26） 按到场者都能填到问卷估算，回收率 39.5%（若按 68 名报名者算，则是 25%）。填了的 17 人里，15 人说还会来，约 88.2%；这是再来意愿，不是满意度，26 名未填者的想法也未知。",
+    "active": [
+     "20",
+     "100"
+    ],
+    "overflow": 0
+   },
+   {
+    "tag": "A08",
+    "key": "End",
+    "state": {
+     "换场地试算": {
+      "报名人数": "160人",
+      "预计到场率": "100.0%",
+      "预计到场": "160人",
+      "相对50座": "超110座"
+     }
+    },
+    "error": null,
+    "contents": "这个到场率，坐满 50 座约需 50 人报名；按当前 160 人报名，到场率大约超过 31.3% 就会超座。 问卷回收：17 / 43 名到场者 说还会来（15） 没表示会再来（2） 未填（26） 按到场者都能填到问卷估算，回收率 39.5%（若按 68 名报名者算，则是 25%）。填了的 17 人里，15 人说还会来，约 88.2%；这是再来意愿，不是满意度，26 名未填者的想法也未知。",
+    "active": [
+     "160",
+     "100"
+    ],
+    "overflow": 0
+   }
+  ],
+  "C25": [
+   {
+    "tag": "C25",
+    "key": "Home",
+    "state": null,
+    "error": null,
+    "contents": "除已定出差外，还会再缺几次？ 0 次 实际去 8 次 单次票 288 元 月卡 269 元 办卡对比单次 省 19 元 刚过回本线，月卡比单次票省 19 元 回本线是 8 次：7 次花 252 元，8 次花 288 元。月卡月底清零，用不完不结转。",
+    "active": [
+     "0"
+    ],
+    "overflow": 0
+   },
+   {
+    "tag": "C25",
+    "key": "ArrowRight",
+    "state": null,
+    "error": null,
+    "contents": "除已定出差外，还会再缺几次？ 1 次 实际去 7 次 单次票 252 元 月卡 269 元 办卡对比单次 亏 17 元 差 1 次才回本，单次票省 17 元 回本线是 8 次：7 次花 252 元，8 次花 288 元。月卡月底清零，用不完不结转。",
+    "active": [
+     "1"
+    ],
+    "overflow": 0
+   },
+   {
+    "tag": "C25",
+    "key": "ArrowRight",
+    "state": null,
+    "error": null,
+    "contents": "除已定出差外，还会再缺几次？ 2 次 实际去 6 次 单次票 216 元 月卡 269 元 办卡对比单次 亏 53 元 差 2 次才回本，单次票省 53 元 回本线是 8 次：7 次花 252 元，8 次花 288 元。月卡月底清零，用不完不结转。",
+    "active": [
+     "2"
+    ],
+    "overflow": 0
+   },
+   {
+    "tag": "C25",
+    "key": "End",
+    "state": null,
+    "error": null,
+    "contents": "除已定出差外，还会再缺几次？ 3 次 实际去 5 次 单次票 180 元 月卡 269 元 办卡对比单次 亏 89 元 差 3 次才回本，单次票省 89 元 回本线是 8 次：7 次花 252 元，8 次花 288 元。月卡月底清零，用不完不结转。",
+    "active": [
+     "3"
+    ],
+    "overflow": 0
+   }
+  ],
+  "D25": [
+   {
+    "tag": "D25",
+    "key": "[data-v=\"6\"]",
+    "state": null,
+    "error": null,
+    "contents": "月卡 269 元 · 单次 36 元 扣掉出差，最多能去 8 次 7.47 次回本 6789 6 次 再鸽 2 次 7 次 再鸽 1 次 8 次 全勤 9 次 加练 1 次 单次买 6 次 216 元 月卡 月底清零 269 元 月卡多花 53 元 已经再鸽两次，月卡明显不划算。",
+    "active": [
+     "6 次\n再鸽 2 次"
+    ],
+    "overflow": 0
+   },
+   {
+    "tag": "D25",
+    "key": "[data-v=\"7\"]",
+    "state": null,
+    "error": null,
+    "contents": "月卡 269 元 · 单次 36 元 扣掉出差，最多能去 8 次 7.47 次回本 6789 6 次 再鸽 2 次 7 次 再鸽 1 次 8 次 全勤 9 次 加练 1 次 单次买 7 次 252 元 月卡 月底清零 269 元 月卡多花 17 元 只差一点到回本线，但月卡已经比单次贵。",
+    "active": [
+     "7 次\n再鸽 1 次"
+    ],
+    "overflow": 0
+   },
+   {
+    "tag": "D25",
+    "key": "[data-v=\"9\"]",
+    "state": null,
+    "error": null,
+    "contents": "月卡 269 元 · 单次 36 元 扣掉出差，最多能去 8 次 7.47 次回本 6789 6 次 再鸽 2 次 7 次 再鸽 1 次 8 次 全勤 9 次 加练 1 次 单次买 9 次 324 元 月卡 月底清零 269 元 月卡省 55 元 多出的这一次，正好当作加班缓冲。",
+    "active": [
+     "9 次\n加练 1 次"
+    ],
+    "overflow": 0
+   },
+   {
+    "tag": "D25",
+    "key": "[data-v=\"8\"]",
+    "state": null,
+    "error": null,
+    "contents": "月卡 269 元 · 单次 36 元 扣掉出差，最多能去 8 次 7.47 次回本 6789 6 次 再鸽 2 次 7 次 再鸽 1 次 8 次 全勤 9 次 加练 1 次 单次买 8 次 288 元 月卡 月底清零 269 元 月卡省 19 元 刚过回本线，几乎没有加班缓冲。",
+    "active": [
+     "8 次\n全勤"
+    ],
+    "overflow": 0
+   }
+  ]
+ }
+}

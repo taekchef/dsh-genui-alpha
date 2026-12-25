@@ -1,0 +1,205 @@
+<div class="review">
+<style>
+  .review, .review *, .review *::before, .review *::after { box-sizing: border-box; }
+  .review { display: grid; gap: 22px; width: 100%; }
+  .review section { display: grid; gap: 10px; align-content: start; min-width: 0; }
+  .review .duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 22px 28px; align-items: start; }
+  .review h3 { margin: 0; font-size: 0.95rem; font-weight: 600; line-height: 1.4; }
+  .review .sub { margin: 0; font-size: 0.8rem; line-height: 1.55; color: var(--muted); }
+  .review .sub b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .review .dim { color: var(--faint); }
+  .review .chart { display: grid; gap: 10px; }
+  .review .ruler { position: relative; height: 16px; }
+  .review .cap-label { position: absolute; top: 0; transform: translateX(-50%); font-size: 0.74rem; line-height: 16px; color: var(--muted); white-space: nowrap; }
+  .review .bar-row { display: grid; gap: 5px; }
+  .review .bar-head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.83rem; line-height: 1.3; }
+  .review .bar-head b { font-weight: 600; }
+  .review .bar-track { position: relative; height: 20px; border: 1px solid var(--line); border-radius: 5px; background: var(--soft); overflow: hidden; }
+  .review .bar-fill { display: flex; height: 100%; overflow: hidden; }
+  .review .bar-fill > span { display: block; height: 100%; }
+  .review .seg-yes { background: var(--accent); }
+  .review .seg-miss { background: repeating-linear-gradient(135deg, transparent 0 3px, var(--line) 3px 4px); }
+  .review .cap-line { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--ink); opacity: 0.7; pointer-events: none; }
+  .review .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 0.78rem; line-height: 1.4; color: var(--muted); }
+  .review .swatch { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .review .swatch.att { background: var(--accent); }
+  .review .swatch.miss { border: 1px solid var(--line); background: repeating-linear-gradient(135deg, transparent 0 3px, var(--line) 3px 4px); }
+  .review .deltas { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.82rem; color: var(--muted); }
+  .review .deltas b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .review .controls { display: grid; gap: 10px; }
+  .review .control { display: grid; gap: 5px; font-size: 0.84rem; }
+  .review .control-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .review output { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .review input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); }
+  .review .presets { display: flex; flex-wrap: wrap; gap: 8px; }
+  .review .rev-preset { font: inherit; font-size: 0.78rem; line-height: 1.3; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); cursor: pointer; }
+  .review .rev-preset:hover { background: var(--soft); }
+  .review .rev-preset[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--soft); }
+  .review .status { padding: 9px 12px; border-left: 3px solid var(--tone, var(--accent)); border-radius: var(--radius, 8px); background: var(--tint, var(--soft)); font-size: 0.86rem; line-height: 1.5; }
+  .review .status b { color: var(--tone, var(--accent)); font-variant-numeric: tabular-nums; }
+  .review .dot-grid { display: grid; grid-template-columns: repeat(auto-fill, 12px); gap: 5px; padding: 2px 0; }
+  .review .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
+  .review .dot.yes { background: var(--accent); }
+  .review .dot.other { background: var(--muted); border-radius: 3px; }
+  .review .dot.blank { background: transparent; border: 1px dashed var(--faint); }
+  .review .legend .dot { margin-right: 5px; vertical-align: -1px; }
+</style>
+
+<section>
+  <h3>报名涨了，到场率降了</h3>
+  <div class="chart">
+    <div class="ruler"><span class="cap-label" style="left:73.53%">今年场地 50 座</span></div>
+    <div class="bar-row">
+      <div class="bar-head">
+        <span><b>去年</b> 报名 45</span>
+        <span>到场 36 · 到场率 <span class="dim">80.0%</span></span>
+      </div>
+      <div class="bar-track" role="img" aria-label="去年报名 45 人，到场 36 人，到场率 80%">
+        <div class="bar-fill" style="width:66.176%">
+          <span class="seg-yes" style="width:80%"></span>
+          <span class="seg-miss" style="width:20%"></span>
+        </div>
+        <span class="cap-line" style="left:73.53%"></span>
+      </div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-head">
+        <span><b>今年</b> 报名 68</span>
+        <span>到场 43 · 到场率 <span class="dim">63.2%</span></span>
+      </div>
+      <div class="bar-track" role="img" aria-label="今年报名 68 人，到场 43 人，到场率 63.2%，报名数超过 50 座">
+        <div class="bar-fill" style="width:100%">
+          <span class="seg-yes" style="width:63.235%"></span>
+          <span class="seg-miss" style="width:36.765%"></span>
+        </div>
+        <span class="cap-line" style="left:73.53%"></span>
+      </div>
+    </div>
+  </div>
+  <div class="legend">
+    <span><i class="swatch att" aria-hidden="true"></i>实际到场</span>
+    <span><i class="swatch miss" aria-hidden="true"></i>报名未到</span>
+    <span>条长 = 报名数，统一按 68 人刻度</span>
+  </div>
+  <div class="deltas">
+    <span>报名 <b>+23</b>（+51.1%）</span>
+    <span>到场 <b>+7</b>（+19.4%）</span>
+    <span>未到 <b>+16</b>（9→25）</span>
+    <span>到场率 <b>−16.8</b> 个百分点</span>
+  </div>
+</section>
+
+<div class="duo">
+  <section>
+    <h3>换场地试算</h3>
+    <div class="controls">
+      <label class="control" for="revRegs">
+        <span class="control-top"><span>下次报名人数</span><output id="revOutRegs" for="revRegs">68 人</output></span>
+        <input id="revRegs" type="range" min="20" max="160" step="1" value="68">
+      </label>
+      <label class="control" for="revRate">
+        <span class="control-top"><span>预计到场率</span><output id="revOutRate" for="revRate">63.2%</output></span>
+        <input id="revRate" type="range" min="40" max="100" step="0.1" value="63.2">
+      </label>
+    </div>
+    <div class="presets" role="group" aria-label="试算预设">
+      <button type="button" class="rev-preset" data-reg="68" data-rate="63.2">今年实际</button>
+      <button type="button" class="rev-preset" data-reg="68" data-rate="80">按去年到场率</button>
+    </div>
+    <div class="status tint" id="revStatus" data-tone="success" role="status" aria-live="polite"></div>
+    <p class="sub" id="revHint"></p>
+  </section>
+
+  <section>
+    <h3>问卷回收：17 / 43 名到场者</h3>
+    <div class="dot-grid" id="revDots" role="img" aria-label="43 名到场者中，15 人说还会来，2 人没表示会再来，26 人未填问卷"></div>
+    <div class="legend">
+      <span><i class="dot yes" aria-hidden="true"></i>说还会来（15）</span>
+      <span><i class="dot other" aria-hidden="true"></i>没表示会再来（2）</span>
+      <span><i class="dot blank" aria-hidden="true"></i>未填（26）</span>
+    </div>
+    <p class="sub">按到场者都能填到问卷估算，回收率 <b>39.5%</b>（若按 68 名报名者算，则是 25%）。填了的 17 人里，<b>15</b> 人说还会来，约 <b>88.2%</b>；这是再来意愿，不是满意度，26 名未填者的想法也未知。</p>
+  </section>
+</div>
+</div>
+<script>
+(() => {
+  const regsInput = document.getElementById('revRegs');
+  const rateInput = document.getElementById('revRate');
+  const outRegs = document.getElementById('revOutRegs');
+  const outRate = document.getElementById('revOutRate');
+  const statusEl = document.getElementById('revStatus');
+  const hintEl = document.getElementById('revHint');
+  const presets = Array.from(document.querySelectorAll('.rev-preset'));
+
+  const dots = document.getElementById('revDots');
+  [['yes', 15], ['other', 2], ['blank', 26]].forEach(([kind, n]) => {
+    for (let i = 0; i < n; i++) {
+      const d = document.createElement('span');
+      d.className = 'dot ' + kind;
+      d.setAttribute('aria-hidden', 'true');
+      dots.appendChild(d);
+    }
+  });
+
+  function update(publish) {
+    const regs = Number(regsInput.value);
+    const rate = Number(rateInput.value);
+    outRegs.textContent = regs + ' 人';
+    outRate.textContent = rate.toFixed(1) + '%';
+
+    const exact = regs * rate / 100;
+    const est = Math.round(exact);
+    const diff = est - 50;
+
+    if (diff > 0) {
+      statusEl.dataset.tone = 'danger';
+      statusEl.innerHTML = '预计到场约 <b>' + est + '</b> 人，50 座会超 <b>' + diff + '</b> 个位置。';
+    } else if (diff === 0) {
+      statusEl.dataset.tone = 'warning';
+      statusEl.innerHTML = '预计到场约 <b>' + est + '</b> 人，50 座刚好坐满，没有余量。';
+    } else {
+      statusEl.dataset.tone = 'success';
+      statusEl.innerHTML = '预计到场约 <b>' + est + '</b> 人，50 座还空 <b>' + (-diff) + '</b> 个位置。';
+    }
+
+    const needRegs = Math.ceil(50 / (rate / 100) - 1e-9);
+    const threshold = 50 / regs * 100;
+    let seatNote;
+    if (regs < 50) {
+      seatNote = '按当前报名数，即使全部到场也不超过 50 座。';
+    } else if (regs === 50) {
+      seatNote = '按当前报名数，全部到场刚好坐满 50 座。';
+    } else {
+      seatNote = '按当前 ' + regs + ' 人报名，到场率大约超过 ' + threshold.toFixed(1) + '% 就会超座。';
+    }
+    hintEl.textContent = '按这个到场率，坐满 50 座约需 ' + needRegs + ' 人报名；' + seatNote;
+
+    presets.forEach(btn => {
+      const active = Number(btn.dataset.reg) === regs && Math.abs(Number(btn.dataset.rate) - rate) < 0.05;
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+
+    if (publish && typeof ui !== 'undefined' && typeof ui.context === 'function') {
+      ui.context({
+        换场地试算: {
+          报名人数: regs + '人',
+          预计到场率: rate.toFixed(1) + '%',
+          预计到场: est + '人',
+          相对50座: diff > 0 ? '超' + diff + '座' : (diff < 0 ? '空' + (-diff) + '座' : '刚好坐满')
+        }
+      });
+    }
+  }
+
+  regsInput.addEventListener('input', () => update(true));
+  rateInput.addEventListener('input', () => update(true));
+  presets.forEach(btn => btn.addEventListener('click', () => {
+    regsInput.value = btn.dataset.reg;
+    rateInput.value = btn.dataset.rate;
+    update(true);
+  }));
+
+  update(false);
+})();
+</script>

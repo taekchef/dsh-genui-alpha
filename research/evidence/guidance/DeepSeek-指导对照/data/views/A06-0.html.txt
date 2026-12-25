@@ -1,0 +1,366 @@
+<div class="coin-widget" id="coinWidget">
+  <style>
+    .coin-widget {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 500px;
+      color: var(--ink, currentColor);
+    }
+    .coin-widget * { box-sizing: border-box; }
+    .coin-stage {
+      border: 1px solid var(--line, rgba(128,128,128,.25));
+      border-radius: 16px;
+      background: var(--soft, rgba(128,128,128,.06));
+      padding: 4px 8px;
+    }
+    .coin-stage svg {
+      display: block;
+      width: 100%;
+      max-width: 400px;
+      height: auto;
+      margin: 0 auto;
+    }
+    .coin-orbit {
+      fill: none;
+      stroke: var(--muted, #6b7280);
+      stroke-width: 1.6;
+      stroke-dasharray: 3.5 5.5;
+      opacity: .75;
+    }
+    .coin-fixed-body { fill: var(--paper, #fff); stroke: var(--line, #c9c9c9); stroke-width: 1.8; }
+    .coin-fixed-inner { fill: none; stroke: var(--line, #c9c9c9); stroke-width: 1; opacity: .8; }
+    .coin-fixed-label {
+      fill: var(--muted, #6b7280);
+      font-family: inherit;
+      font-weight: 600;
+      letter-spacing: 1px;
+      user-select: none;
+    }
+    .coin-moving-body { fill: var(--paper, #fff); stroke: var(--ink, #1f2937); stroke-width: 2.4; }
+    .coin-moving-inner { fill: none; stroke: var(--line, #c9c9c9); stroke-width: 1; opacity: .8; }
+    .coin-wedge { fill: var(--accent, #0f766e); }
+    .coin-contact { fill: var(--ink, #1f2937); stroke: var(--paper, #fff); stroke-width: 1.6; }
+    .coin-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 14px;
+      padding: 0 2px;
+      font-size: 12px;
+      color: var(--muted, #6b7280);
+    }
+    .coin-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .coin-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+    .coin-swatch.orbit { border: 1.5px dashed var(--muted, #6b7280); background: transparent; }
+    .coin-swatch.dot { background: var(--ink, #1f2937); }
+    .coin-stats { display: grid; grid-template-columns: 1fr 1.15fr; gap: 8px; }
+    .coin-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+      padding: 7px 10px;
+      border: 1px solid var(--line, rgba(128,128,128,.22));
+      border-radius: 10px;
+    }
+    .coin-k { font-size: 12px; color: var(--muted, #6b7280); }
+    .coin-v {
+      font-size: 14px;
+      color: var(--ink, currentColor);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .coin-v strong { font-size: 22px; font-weight: 700; line-height: 1.15; }
+    .coin-dim { font-size: 12px; font-weight: 400; color: var(--muted, #6b7280); }
+    .coin-status {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--soft, rgba(128,128,128,.08));
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .coin-slider { display: flex; flex-direction: column; gap: 2px; }
+    .coin-slider input[type="range"] {
+      width: 100%;
+      height: 30px;
+      margin: 0;
+      accent-color: var(--accent, #0f766e);
+    }
+    .coin-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .coin-play {
+      min-height: 38px;
+      padding: 6px 14px;
+      border: 1px solid var(--ink, #111);
+      border-radius: 9px;
+      background: var(--ink, #111);
+      color: var(--paper, #fff);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .coin-play:hover { opacity: .9; }
+    .coin-ratio { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .coin-seg {
+      display: inline-flex;
+      overflow: hidden;
+      border: 1px solid var(--line, rgba(128,128,128,.3));
+      border-radius: 8px;
+    }
+    .coin-seg button {
+      min-height: 34px;
+      margin: 0;
+      padding: 6px 10px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: var(--ink, currentColor);
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .coin-seg button + button { border-left: 1px solid var(--line, rgba(128,128,128,.3)); }
+    .coin-seg button[aria-pressed="true"] { background: var(--ink, #111); color: var(--paper, #fff); }
+    .coin-widget button:focus-visible { outline: 2px solid var(--accent, #0f766e); outline-offset: 2px; }
+    .coin-seg button:focus-visible { outline-offset: -3px; }
+    .coin-hint { font-size: 12px; color: var(--muted, #6b7280); }
+    .coin-hint strong { color: var(--ink, currentColor); font-weight: 700; }
+  </style>
+
+  <div class="coin-stage">
+    <svg id="coinSvg" viewBox="0 0 380 320" role="img" aria-label="一枚硬币绕另一枚同样大的硬币滚动：绕到对面时自转一圈，绕完一圈时自转两圈。">
+      <circle class="coin-orbit" cx="190" cy="160" r="68"/>
+      <circle id="fixedBody" class="coin-fixed-body" cx="190" cy="160" r="34"/>
+      <circle id="fixedInner" class="coin-fixed-inner" cx="190" cy="160" r="23.8"/>
+      <text id="fixedLabel" class="coin-fixed-label" x="190" y="163.5" font-size="10.5" text-anchor="middle">固定</text>
+      <g id="movingCoin">
+        <circle class="coin-moving-body" cx="0" cy="0" r="34"/>
+        <circle class="coin-moving-inner" cx="0" cy="0" r="26.5"/>
+        <path class="coin-wedge" d="M 0 0 L -18.35 -26.21 A 32 32 0 0 1 18.35 -26.21 Z"/>
+      </g>
+      <circle id="contactDot" class="coin-contact" cx="224" cy="160" r="3.8"/>
+    </svg>
+  </div>
+
+  <div class="coin-legend">
+    <span><i class="coin-swatch orbit"></i>虚线：滚动币圆心的轨道</span>
+    <span><i class="coin-swatch dot"></i>圆点：不打滑的接触点</span>
+  </div>
+
+  <div class="coin-stats">
+    <div class="coin-stat">
+      <span class="coin-k">绕行角度</span>
+      <span class="coin-v"><span id="orbitDeg">0°</span><small id="orbitPct" class="coin-dim"> · 0%</small></span>
+    </div>
+    <div class="coin-stat">
+      <span class="coin-k">自转（相对地面）</span>
+      <span class="coin-v"><strong id="spinTurns">0.00</strong> 圈<small id="spinDeg" class="coin-dim"> · 0°</small></span>
+    </div>
+  </div>
+
+  <div class="coin-status" id="coinStatus">起点：高亮扇区朝上。拖动滑块或点「滚一圈」。</div>
+
+  <label class="coin-slider">
+    <span class="coin-k">拖动看过程</span>
+    <input id="orbitRange" type="range" min="0" max="360" step="1" value="0" aria-label="绕行角度">
+  </label>
+
+  <div class="coin-controls">
+    <button id="playBtn" class="coin-play" type="button">滚一圈 ▶</button>
+    <div class="coin-ratio">
+      <span class="coin-k">固定币大小</span>
+      <span class="coin-seg" role="group" aria-label="固定币相对滚动币的大小">
+        <button type="button" data-ratio="0.5" aria-pressed="false">½×</button>
+        <button type="button" data-ratio="1" aria-pressed="true">1×</button>
+        <button type="button" data-ratio="2" aria-pressed="false">2×</button>
+      </span>
+    </div>
+  </div>
+
+  <div class="coin-hint" id="ratioResult">固定币 1×：绕完一整圈，自转 <strong>2</strong> 圈</div>
+
+  <script>
+  (function () {
+    const CX = 190, CY = 160, R0 = 34;
+    const SPEED = 360 / 6000;
+    const DWELL = 750;
+    const root = document.getElementById('coinWidget');
+    const $ = (id) => root.querySelector('#' + id);
+    const svg = $('coinSvg');
+    const fixedBody = $('fixedBody');
+    const fixedInner = $('fixedInner');
+    const fixedLabel = $('fixedLabel');
+    const orbit = svg.querySelector('.coin-orbit');
+    const moving = $('movingCoin');
+    const contact = $('contactDot');
+    const orbitRange = $('orbitRange');
+    const orbitDeg = $('orbitDeg');
+    const orbitPct = $('orbitPct');
+    const spinTurns = $('spinTurns');
+    const spinDeg = $('spinDeg');
+    const statusEl = $('coinStatus');
+    const playBtn = $('playBtn');
+    const ratioResult = $('ratioResult');
+    const ratioButtons = Array.from(root.querySelectorAll('.coin-seg button'));
+
+    let ratio = 1;
+    let R = R0;
+    let theta = 0;
+    let playing = false;
+    let raf = 0;
+    let lastTs = 0;
+    let dwellUntil = 0;
+    let halfReached = false;
+
+    const fmt = (n) => (Math.round(n * 100) / 100).toFixed(2);
+
+    function layout() {
+      R = R0 * ratio;
+      fixedBody.setAttribute('r', R);
+      const showDetails = R >= 30;
+      fixedInner.style.display = showDetails ? '' : 'none';
+      fixedLabel.style.display = showDetails ? '' : 'none';
+      fixedInner.setAttribute('r', R * 0.7);
+      fixedLabel.setAttribute('font-size', R >= 60 ? '12' : '10.5');
+      fixedLabel.setAttribute('y', R >= 60 ? '164' : '163.5');
+      orbit.setAttribute('r', R + R0);
+      const label = ratio === 0.5 ? '½×' : ratio + '×';
+      ratioResult.innerHTML = '固定币 ' + label + '：绕完一整圈，自转 <strong>' + (ratio + 1) + '</strong> 圈';
+    }
+
+    function render() {
+      const rad = theta * Math.PI / 180;
+      const d = R + R0;
+      const mx = CX + d * Math.cos(rad);
+      const my = CY + d * Math.sin(rad);
+      const spin = theta * d / R0;
+      moving.setAttribute('transform', 'translate(' + mx.toFixed(2) + ' ' + my.toFixed(2) + ') rotate(' + (spin % 360).toFixed(2) + ')');
+      contact.setAttribute('cx', (CX + R * Math.cos(rad)).toFixed(2));
+      contact.setAttribute('cy', (CY + R * Math.sin(rad)).toFixed(2));
+
+      const turns = spin / 360;
+      orbitDeg.textContent = Math.round(theta) + '°';
+      orbitPct.textContent = ' · ' + Math.round(theta / 3.6) + '%';
+      spinTurns.textContent = fmt(turns);
+      spinDeg.textContent = ' · ' + Math.round(spin) + '°';
+      orbitRange.value = String(theta);
+      orbitRange.setAttribute('aria-valuetext', '绕行 ' + Math.round(theta) + ' 度，自转 ' + fmt(turns) + ' 圈');
+
+      if (theta <= 0.01) {
+        statusEl.textContent = '起点：高亮扇区朝上。拖动滑块或点「滚一圈」。';
+      } else if (theta >= 359.99) {
+        statusEl.innerHTML = '绕完一整圈：自转 <strong>' + fmt(turns) + ' 圈</strong>。';
+      } else if (Math.abs(theta - 180) < 0.25) {
+        if (ratio === 1) {
+          statusEl.innerHTML = '才绕到对面（一半路）：它已经转满 <strong>1 圈</strong>，扇区又朝上了。';
+        } else {
+          statusEl.innerHTML = '才绕到对面（一半路）：已自转 <strong>' + fmt(turns) + ' 圈</strong>。';
+        }
+      } else {
+        statusEl.innerHTML = '已绕行 ' + Math.round(theta / 3.6) + '%，自转 <strong>' + fmt(turns) + ' 圈</strong>。';
+      }
+
+      if (playing) {
+        playBtn.textContent = '暂停';
+      } else if (theta >= 359.99) {
+        playBtn.textContent = '再滚一次 ▶';
+      } else if (theta > 0.01) {
+        playBtn.textContent = '继续 ▶';
+      } else {
+        playBtn.textContent = '滚一圈 ▶';
+      }
+    }
+
+    function stop() {
+      playing = false;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      lastTs = 0;
+    }
+
+    function tick(ts) {
+      if (!playing) return;
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(ts - lastTs, 60);
+      lastTs = ts;
+
+      if (ratio === 1 && theta < 180) {
+        const next = theta + SPEED * dt;
+        if (next >= 180) {
+          theta = 180;
+          halfReached = true;
+          dwellUntil = ts + DWELL;
+        } else {
+          theta = next;
+        }
+      } else if (ratio === 1 && halfReached && theta >= 180 && ts < dwellUntil) {
+        theta = 180;
+      } else {
+        theta = Math.min(360, theta + SPEED * dt);
+        if (theta >= 360) {
+          theta = 360;
+          stop();
+          render();
+          return;
+        }
+      }
+      render();
+      raf = requestAnimationFrame(tick);
+    }
+
+    function togglePlay() {
+      if (playing) {
+        stop();
+        render();
+        return;
+      }
+      if (theta >= 359.99) theta = 0;
+      halfReached = theta >= 180;
+      dwellUntil = 0;
+      lastTs = 0;
+      playing = true;
+      render();
+      raf = requestAnimationFrame(tick);
+    }
+
+    playBtn.addEventListener('click', togglePlay);
+
+    orbitRange.addEventListener('input', function () {
+      stop();
+      theta = Number(orbitRange.value);
+      halfReached = theta >= 180;
+      dwellUntil = 0;
+      render();
+    });
+
+    ratioButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const next = Number(btn.dataset.ratio);
+        if (next === ratio) return;
+        ratio = next;
+        ratioButtons.forEach(function (b) {
+          b.setAttribute('aria-pressed', String(Number(b.dataset.ratio) === ratio));
+        });
+        stop();
+        theta = 0;
+        halfReached = false;
+        dwellUntil = 0;
+        layout();
+        render();
+      });
+    });
+
+    layout();
+    render();
+  })();
+  </script>
+</div>

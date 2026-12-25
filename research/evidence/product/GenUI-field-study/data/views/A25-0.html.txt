@@ -1,0 +1,92 @@
+<style>
+  .swim { display: grid; gap: 16px; }
+  .swim .figures { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: flex-end; }
+  .swim .lab { font-size: .82rem; color: var(--muted); }
+  .swim .num { font-size: 1.55rem; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
+  .swim .track { position: relative; height: 26px; margin: 12px 0 34px; }
+  .swim .rail { position: absolute; inset: 0; border-radius: 6px; background: var(--soft); border: 1px solid var(--line); }
+  .swim .fill { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 6px 0 0 6px; background: var(--accent); opacity: .38; transition: width .15s ease; }
+  .swim .marker { position: absolute; left: 93.4%; top: -5px; bottom: -5px; width: 2px; background: var(--ink); opacity: .7; }
+  .swim .marker-label { position: absolute; left: 93.4%; top: 34px; transform: translateX(-100%); white-space: nowrap; font-size: .78rem; color: var(--muted); padding-right: 3px; }
+  .swim input[type="range"] { width: 100%; }
+</style>
+<div class="swim">
+  <div class="figures">
+    <div>
+      <div class="lab">月卡</div>
+      <div class="num">¥269</div>
+    </div>
+    <div>
+      <div class="lab">单次 × <span id="swimVisits">8</span></div>
+      <div class="num">¥<span id="swimDropin">288</span></div>
+    </div>
+    <div>
+      <div class="lab">办卡相对单次</div>
+      <div class="num" id="swimDiff" data-tone="success" style="color: var(--tone);">少花 ¥19</div>
+    </div>
+  </div>
+
+  <label style="display: grid; gap: 6px;">
+    <span>下月实际能去 <output id="swimOut">8</output> 次</span>
+    <input id="swimRange" type="range" min="0" max="8" step="1" value="8">
+  </label>
+
+  <div class="track" aria-hidden="true">
+    <div class="rail"></div>
+    <div class="fill" id="swimFill"></div>
+    <div class="marker"></div>
+    <div class="marker-label">回本线 7.47 次</div>
+  </div>
+
+  <p class="notice" id="swimNote" data-tone="success" style="margin: 0;"></p>
+</div>
+<script>
+  const range = document.querySelector('#swimRange');
+  const out = document.querySelector('#swimOut');
+  const visits = document.querySelector('#swimVisits');
+  const dropin = document.querySelector('#swimDropin');
+  const diff = document.querySelector('#swimDiff');
+  const fill = document.querySelector('#swimFill');
+  const note = document.querySelector('#swimNote');
+  const CARD = 269, SINGLE = 36, MAX = 8;
+
+  function render() {
+    const n = Number(range.value);
+    const singles = n * SINGLE;
+    const delta = singles - CARD; // 正数表示办卡更省
+
+    out.value = n;
+    visits.textContent = n;
+    dropin.textContent = singles;
+    fill.style.width = (n / MAX * 100) + '%';
+
+    if (delta > 0) {
+      diff.textContent = '少花 ¥' + delta;
+      diff.dataset.tone = 'success';
+      note.dataset.tone = 'success';
+      note.textContent = n === 8
+        ? '8 次刚好过线，只省 ¥19；再少去 1 次就会多花 ¥17。'
+        : '按 ' + n + ' 次算，办卡比单次省 ¥' + delta + '。';
+    } else if (delta < 0) {
+      diff.textContent = '多花 ¥' + (-delta);
+      diff.dataset.tone = 'warning';
+      note.dataset.tone = 'warning';
+      note.textContent = '按 ' + n + ' 次算，单次合计 ¥' + singles + '，比月卡便宜 ¥' + (-delta) + '。';
+    } else {
+      diff.textContent = '刚好持平';
+      diff.dataset.tone = 'info';
+      note.dataset.tone = 'info';
+      note.textContent = '按 ' + n + ' 次算，两种方式花费相同。';
+    }
+
+    ui.context(() => ({
+      实际次数: n,
+      单次合计: singles,
+      月卡: CARD,
+      办卡相对单次: delta
+    }));
+  }
+
+  range.addEventListener('input', render);
+  render();
+</script>

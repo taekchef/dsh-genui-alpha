@@ -1,0 +1,53 @@
+<style>
+.times{font-variant-numeric:tabular-nums}
+.times small {display:block}
+.ruler {min-width:615px;font-variant-numeric:tabular-nums}
+.axis {display:flex;justify-content:space-between}
+.lane {position:relative;background:var(--soft);height:32px;border-radius:5px;margin-top:4px}
+.lane>* {position:absolute;top:0;bottom:0;display:grid;align-content:center;text-align:center;font-size:12px}
+.lane span {font-size:11px;line-height:1.24;box-shadow:inset 0 0 0 1px var(--paper);border-radius:5px}
+.lane i {background:currentColor;width:2px;transform:translateX(-50%)}
+</style>
+<div class="stack">
+  <div class="row">
+    <span class="badge" data-tone="success">来得及</span>
+    <strong>自己去取，不用麻烦朋友。</strong>
+  </div>
+  <div class="soft overview times">
+    <div><small>到蛋糕店</small><b class="metric">18:05</b><small>关门 18:30</small></div>
+    <div><small>到餐厅</small><b class="metric">18:50</b><small>预订 19:00</small></div>
+    <div><small>最晚入座</small><b class="metric">19:10</b><small>余 20 分钟</small></div>
+  </div>
+  <div class="scroll" tabindex="0" aria-label="行程与营业时间">
+    <div class="ruler stack">
+      <small class="axis"><span>17:30</span><span>18:00</span><span>18:30</span><span>19:00</span><span>19:30</span></small>
+      <div>
+        <small>你的行程</small>
+        <div class="lane" style="height:44px">
+          <span class="tint" style="left:8.3333%;width:20.8333%">17:40–18:05<b>去蛋糕店 25′</b></span>
+          <span class="tint" data-tone="warning" style="left:29.1667%;width:8.3333%">取蛋糕<b>10′</b></span>
+          <span class="tint" style="left:37.5%;width:29.1667%">18:15–18:50<b>去餐厅 35′</b></span>
+        </div>
+      </div>
+      <div>
+        <small>蛋糕店</small>
+        <div class="lane">
+          <span class="tint" data-tone="success" style="left:0;width:50%"></span>
+          <i data-tone="danger" style="left:50%"></i>
+          <small style="left:52%">18:30 关门</small>
+        </div>
+      </div>
+      <div>
+        <small>餐厅</small>
+        <div class="lane">
+          <small style="right:35%">18:50 到</small>
+          <i data-tone="info" style="left:66.6667%"></i>
+          <span class="tint" data-tone="warning" style="left:75%;width:8.3333%">保留<br>10′</span>
+          <i data-tone="danger" style="left:83.3333%"></i>
+          <small style="left:85%">19:10 截止</small>
+        </div>
+      </div>
+    </div>
+  </div>
+  <small>按你给的时间估算，未计排队和路况波动；餐厅最晚入座按 19:10 算。</small>
+</div>

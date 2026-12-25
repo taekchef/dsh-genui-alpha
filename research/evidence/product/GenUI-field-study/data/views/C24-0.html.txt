@@ -1,0 +1,207 @@
+<style>
+  .bag-plan {
+    --shop: #2f6feb;
+    --me: #b86e00;
+    --ship: #16805c;
+    --due: #cf3f3f;
+    color: var(--ink);
+  }
+  .bag-plan * { box-sizing: border-box; }
+
+  .bag-plan .verdict {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px;
+    margin: 0 0 14px; padding: 11px 13px;
+    border-left: 3px solid var(--ship);
+    border-radius: 0 10px 10px 0;
+    background: color-mix(in srgb, var(--ship) 11%, transparent);
+    line-height: 1.5;
+  }
+  .bag-plan .verdict .big { font-weight: 700; }
+  .bag-plan .verdict .slack { color: var(--muted); }
+  .bag-plan .verdict .slack b {
+    color: var(--ink); font-size: 1.35rem; font-weight: 750;
+    font-variant-numeric: tabular-nums; margin: 0 2px; line-height: 1.2;
+  }
+
+  .bag-plan .topline {
+    display: flex; flex-wrap: wrap; justify-content: space-between;
+    align-items: center; gap: 6px 14px; margin-bottom: 10px;
+  }
+  .bag-plan .range { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  .bag-plan .range b { color: var(--ink); font-weight: 600; }
+  .bag-plan .legend {
+    display: flex; flex-wrap: wrap; gap: 4px 10px;
+    font-size: 10.5px; color: var(--muted);
+  }
+  .bag-plan .legend span {
+    display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+  }
+  .bag-plan .legend i {
+    width: 11px; height: 8px; border-radius: 2px;
+    background: color-mix(in srgb, var(--c) 20%, transparent);
+    box-shadow: inset 2px 0 0 var(--c);
+  }
+  .bag-plan .legend i.due {
+    width: 8px; height: 11px; background: transparent; border-radius: 0;
+    box-shadow: none; border-left: 2px dashed var(--due);
+  }
+
+  .bag-plan .axis-row,
+  .bag-plan .day {
+    display: grid; grid-template-columns: 46px minmax(0, 1fr);
+    column-gap: 8px; align-items: center;
+  }
+  .bag-plan .axis-row { margin-bottom: 4px; }
+  .bag-plan .axis { position: relative; height: 15px; }
+  .bag-plan .axis span {
+    position: absolute; top: 0; transform: translateX(-50%);
+    font-size: 10px; line-height: 1; color: var(--muted);
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .bag-plan .axis span:first-child { transform: none; }
+  .bag-plan .axis span:last-child { transform: translateX(-100%); }
+
+  .bag-plan .day + .day { margin-top: 8px; }
+  .bag-plan .daylabel strong {
+    display: block; font-size: 12px; line-height: 1.2; font-weight: 650;
+  }
+  .bag-plan .daylabel small {
+    display: block; margin-top: 2px; font-size: 10px; line-height: 1.2;
+    color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+
+  .bag-plan .track {
+    position: relative; height: 34px; border-radius: 8px; overflow: hidden;
+    background-color: color-mix(in srgb, var(--ink) 4%, transparent);
+    background-image: repeating-linear-gradient(
+      to right,
+      transparent 0, transparent calc(12.5% - 1px),
+      color-mix(in srgb, var(--ink) 7%, transparent) calc(12.5% - 1px),
+      color-mix(in srgb, var(--ink) 7%, transparent) 12.5%
+    );
+  }
+  .bag-plan .bar {
+    position: absolute; top: 4px; bottom: 4px;
+    display: flex; align-items: center; padding: 0 6px;
+    border-radius: 6px; overflow: hidden; white-space: nowrap;
+    font-size: 10.5px; font-weight: 650; line-height: 1; color: var(--ink);
+    background: color-mix(in srgb, var(--c) 20%, transparent);
+    box-shadow: inset 3px 0 0 var(--c);
+  }
+  .bag-plan .bar.shop { --c: var(--shop); }
+  .bag-plan .bar.me { --c: var(--me); }
+  .bag-plan .bar.ship { --c: var(--ship); }
+
+  .bag-plan .arrival {
+    position: absolute; left: calc(62.5% + 7px); top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 10.5px; font-weight: 650; color: var(--ink); white-space: nowrap;
+  }
+  .bag-plan .arrival::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--ship);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ship) 20%, transparent);
+  }
+
+  .bag-plan .deadline {
+    position: absolute; left: 75%; top: 3px; bottom: 3px;
+    width: 0; border-left: 2px dashed var(--due);
+  }
+  .bag-plan .deadline span {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    padding: 3px 7px; border-radius: 999px;
+    background: color-mix(in srgb, var(--due) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--due) 35%, transparent);
+    font-size: 10.5px; font-weight: 650; line-height: 1.2; color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .bag-plan .note {
+    margin: 13px 0 0; padding: 9px 11px; border-radius: 8px;
+    background: color-mix(in srgb, var(--me) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--me) 24%, transparent);
+    font-size: 11.5px; line-height: 1.55;
+  }
+  .bag-plan .foot {
+    margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line);
+    font-size: 11px; line-height: 1.65; color: var(--muted);
+  }
+  .bag-plan .foot b { color: var(--ink); font-weight: 600; }
+</style>
+
+<div class="bag-plan">
+  <p class="verdict">
+    <span class="badge" data-tone="success">时间够</span>
+    <span class="big">周四 14:00 就能到手</span>
+    <span class="slack">比周五 15:00 截止早 <b>25</b> 小时</span>
+  </p>
+
+  <div class="topline">
+    <span class="range"><b>周一 09:00</b> 定稿 → <b>周五 15:00</b> 截止</span>
+    <div class="legend" aria-label="图例">
+      <span><i style="--c:var(--shop)"></i>印厂</span>
+      <span><i style="--c:var(--me)"></i>我</span>
+      <span><i style="--c:var(--ship)"></i>配送</span>
+      <span><i class="due"></i>截止</span>
+    </div>
+  </div>
+
+  <div class="axis-row">
+    <span aria-hidden="true"></span>
+    <div class="axis" aria-hidden="true">
+      <span style="left:0">9:00</span>
+      <span style="left:25%">11:00</span>
+      <span style="left:50%">13:00</span>
+      <span style="left:75%">15:00</span>
+      <span style="left:100%">17:00</span>
+    </div>
+  </div>
+
+  <div class="day">
+    <div class="daylabel"><strong>周一</strong><small>12/21</small></div>
+    <div class="track">
+      <div class="bar shop" style="left:0;width:100%" title="周一 09:00–17:00 打样 8 个工作小时">打样 8h</div>
+    </div>
+  </div>
+
+  <div class="day">
+    <div class="daylabel"><strong>周二</strong><small>12/22</small></div>
+    <div class="track">
+      <div class="bar me" style="left:0;width:25%" title="周二 09:00–11:00 核对 2 个工作小时">核对 2h</div>
+      <div class="bar shop" style="left:25%;width:75%" title="周二 11:00–17:00 印刷 6 个工作小时">印刷 6h</div>
+    </div>
+  </div>
+
+  <div class="day">
+    <div class="daylabel"><strong>周三</strong><small>12/23</small></div>
+    <div class="track">
+      <div class="bar shop" style="left:0;width:100%" title="周三 09:00–17:00 印刷 8 个工作小时">印刷 8h</div>
+    </div>
+  </div>
+
+  <div class="day">
+    <div class="daylabel"><strong>周四</strong><small>12/24</small></div>
+    <div class="track">
+      <div class="bar shop" style="left:0;width:25%" title="周四 09:00–11:00 印刷 2 个工作小时">印刷 2h</div>
+      <div class="bar ship" style="left:25%;width:37.5%" title="周四 11:00–14:00 同城配送 3 小时">配送 3h</div>
+      <span class="arrival" title="周四 14:00 到手">14:00 到手</span>
+    </div>
+  </div>
+
+  <div class="day">
+    <div class="daylabel"><strong>周五</strong><small>12/25</small></div>
+    <div class="track">
+      <div class="deadline" title="周五 15:00 截止"><span>截止 15:00</span></div>
+    </div>
+  </div>
+
+  <p class="note">
+    <strong>唯一跨天：</strong>样品周一 17:00 才出，而你的工时段已结束，核对只能顺延到周二 09:00；其余交接都无缝衔接。
+  </p>
+
+  <div class="foot">
+    <b>工时账</b>：打样 8 + 核对 2 + 印刷 16 = 26 个工作小时；周四 11:00 印完，配送 3 小时，14:00 到手。<br>
+    <b>余量</b>：整条链就算顺延一整天（周二 09:00 才定稿），也能周五 14:00 到手，仍赶在 15:00 前。
+  </div>
+</div>

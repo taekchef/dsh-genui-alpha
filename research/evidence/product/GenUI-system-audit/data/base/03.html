@@ -1,0 +1,84 @@
+<style>
+.wk-wrap{display:flex;flex-direction:column;gap:14px}
+.wk-lead{font-size:17px;font-weight:650;line-height:1.45}
+.wk-sub{font-size:13px;color:var(--muted);line-height:1.55;margin-top:4px}
+.wk-kpis{display:flex;flex-wrap:wrap;gap:10px 24px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.wk-kpi{min-width:100px}
+.wk-lbl{font-size:12px;color:var(--muted);margin-bottom:2px}
+.wk-now{font-size:17px;font-weight:650;line-height:1.35}
+.wk-old{font-size:12px;color:var(--muted);margin-top:2px}
+.wk-title{font-weight:650;font-size:14px;margin-bottom:7px}
+.wk-flow{display:flex;flex-direction:column;gap:10px}
+.wk-flow-head{display:flex;justify-content:space-between;gap:12px;font-size:13px;margin-bottom:3px}
+.wk-track{height:9px;border-radius:999px;background:var(--soft);overflow:hidden}
+.wk-bar{height:100%;border-radius:999px;background:var(--tone)}
+.wk-foot{font-size:12px;color:var(--muted);line-height:1.5;margin-top:7px}
+.wk-note{padding:12px 14px;border-radius:var(--radius);font-size:13px;line-height:1.6}
+.wk-check{font-size:13px;line-height:1.6}
+</style>
+
+<div class="wk-wrap">
+  <div>
+    <div class="wk-lead">这周确实更忙，但退款前成交额反而少了 <span data-tone="danger" style="color:var(--tone)">384 元（−5.1%）</span>。</div>
+    <div class="wk-sub">人更多、单更多，但每单卖得更便宜了；退款单也多了不少。</div>
+  </div>
+
+  <div class="wk-kpis">
+    <div class="wk-kpi">
+      <div class="wk-lbl">到店人数</div>
+      <div class="wk-now">1,020 人</div>
+      <div class="wk-old">上周 860 人 · <span data-tone="success" style="color:var(--tone)">+18.6%</span></div>
+    </div>
+    <div class="wk-kpi">
+      <div class="wk-lbl">订单数</div>
+      <div class="wk-now">138 单</div>
+      <div class="wk-old">上周 126 单 · <span data-tone="success" style="color:var(--tone)">+9.5%</span></div>
+    </div>
+    <div class="wk-kpi">
+      <div class="wk-lbl">下单率</div>
+      <div class="wk-now">13.5%</div>
+      <div class="wk-old">上周 14.7% · <span data-tone="danger" style="color:var(--tone)">−1.1 个百分点</span></div>
+    </div>
+    <div class="wk-kpi">
+      <div class="wk-lbl">客单价（退款前）</div>
+      <div class="wk-now">52 元</div>
+      <div class="wk-old">上周 60 元 · <span data-tone="danger" style="color:var(--tone)">−13.3%</span></div>
+    </div>
+    <div class="wk-kpi">
+      <div class="wk-lbl">退款单</div>
+      <div class="wk-now">15 单</div>
+      <div class="wk-old">上周 6 单 · 占订单 <span data-tone="danger" style="color:var(--tone)">10.9%</span></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="wk-title">少掉的 384 元，差在哪</div>
+    <div class="wk-flow">
+      <div>
+        <div class="wk-flow-head">
+          <span>多做了 12 单 × 60 元</span>
+          <span data-tone="success" style="color:var(--tone)">+720 元</span>
+        </div>
+        <div class="wk-track"><div class="wk-bar" data-tone="success" style="width:65%"></div></div>
+      </div>
+      <div>
+        <div class="wk-flow-head">
+          <span>每单少卖 8 元 × 138 单</span>
+          <span data-tone="danger" style="color:var(--tone)">−1,104 元</span>
+        </div>
+        <div class="wk-track"><div class="wk-bar" data-tone="danger" style="width:100%"></div></div>
+      </div>
+    </div>
+    <div class="wk-foot">7,560 + 720 − 1,104 = 7,176 元。多出来的 12 单补不上每单少卖的 8 元。</div>
+  </div>
+
+  <div class="wk-note tint" data-tone="warning">
+    <div style="font-weight:650;margin-bottom:3px">退款还会让“到手”更低，但具体低多少现在算不出来</div>
+    你给的是退款前金额，而且只有退款单数、没有每笔退款金额。退款单从 6 单涨到 15 单，占订单比例从 4.8% 升到 10.9%。<br>
+    如果每笔退款金额大致等于当周客单价，到手约从 <strong>7,200 元</strong> 降到 <strong>6,396 元</strong>，少约 <strong>804 元（−11.2%）</strong>。这是估算，实际要把 15 笔退款金额逐笔加总。
+  </div>
+
+  <div class="wk-check">
+    <strong>先查两件事：</strong>这周有没有多打折、满减，或者客人单次买得更少；15 笔退款分别为什么退、各退了多少。
+  </div>
+</div>

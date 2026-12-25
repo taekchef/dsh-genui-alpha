@@ -1,0 +1,32 @@
+<style>
+*{box-sizing:border-box}body{padding:4px 3px 7px;font-size:13px;color:var(--foreground)}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}strong{font-size:15px;font-weight:600}
+small,output{color:var(--muted-foreground);font-size:12px}svg{display:block;width:100%;margin:6px auto 9px}
+.grid{stroke:currentColor;opacity:.1;stroke-dasharray:4 4}.axis{fill:currentColor;font-size:11px;opacity:.65}
+g[role]{cursor:pointer;outline:none}g[role] text{fill:currentColor;font-size:12px;font-weight:500}g[role] circle{fill:#8b9fb4;stroke:transparent;stroke-width:6}g[role]:hover circle,g[role]:focus circle{stroke:#2d74ca44}
+g[aria-pressed=true] circle{fill:#1867cc;stroke:#2d74ca2b}g[aria-pressed=true] text{fill:#2477dd;font-weight:700}
+button,input{color:inherit;background:transparent;border:1px solid color-mix(in srgb,currentColor 17%,transparent);padding:5px 10px;border-radius:8px;font-size:12px}button{cursor:pointer}input{width:42%}#summary{color:#2276d4;font-weight:500}
+</style>
+<header><strong>推理时延与准确率</strong><small>点选实验组进行对比</small></header>
+<svg viewBox="0 0 600 186" aria-label="实验结果散点图"></svg>
+<footer><span id="summary">尚未选择</span><input aria-label="本地笔记" placeholder="仅本地笔记"><button id="clear">清空选择</button></footer>
+<script>
+(()=>{
+ const data=[['A',18,84],['B',28,91],['C',46,87],['D',58,95],['E',70,92],['F',84,96]]
+ const chosen=new Set(), plot=document.querySelector('svg'), summary=document.querySelector('#summary')
+ const x=v=>v*5.8+39,y=v=>152-(v-80)*7.3
+ plot.innerHTML=[80,85,90,95].map(v=>'<path class="grid" d="M41 '+y(v)+' H586"/><text class="axis" x="5" y="'+(y(v)+4)+'">'+v+'%</text>').join('')+
+ [20,40,60,80].map(v=>'<text class="axis" text-anchor="middle" x="'+x(v)+'" y="177">'+v+' ms</text>').join('')+
+ data.map(([id,t,s])=>'<g role="button" aria-label="实验 '+id+'" tabindex="0" aria-pressed="false" transform="translate('+x(t)+' '+y(s)+')"><circle r="7"/><text x="13" y="4">'+id+'</text></g>').join('')
+ const dots=[...plot.querySelectorAll('g')]
+ function draw(){dots.forEach((dot,i)=>dot.setAttribute('aria-pressed',chosen.has(data[i][0])));summary.textContent=chosen.size?'已选择  '+[...chosen].join('  ·  '):'尚未选择'}
+ dots.forEach((dot,i)=>{
+  const select=()=>{const id=data[i][0];if(chosen.has(id))chosen.delete(id);else chosen.add(id);draw()}
+  dot.onclick=select;dot.onkeydown=e=>{if(e.key==='Enter')select()}
+ })
+ document.querySelector('#clear').onclick=()=>{chosen.clear();draw()}
+ ui.context(()=>({
+   experiments:data.filter(([id])=>chosen.has(id)).map(([id,latencyMs,accuracyPct])=>({id,latencyMs,accuracyPct}))
+ }))
+})()
+</script>

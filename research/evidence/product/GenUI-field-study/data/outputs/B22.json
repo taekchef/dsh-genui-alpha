@@ -1,0 +1,39 @@
+{
+ "id": "22",
+ "v": "B",
+ "legacy": false,
+ "allSkills": 40,
+ "others": "b9844f09dd0824c98345f73b0681f75b06582708e11b835655ee45824b45c210",
+ "sec": 32.282,
+ "reason": "completed",
+ "asked": true,
+ "guide": true,
+ "guideSha": "a8d818cafc608f112ebca6bad705d61464c4863c7790301dda2921f95fd6dd6e",
+ "answers": [
+  "按正常上下课安排，**不能选周三那位偏好的老师**：周三必修课 15:05 在东区下课，摄影课 15:20 在西区上课，中间只有 15 分钟；坐车需要 25 分钟，最早 15:30 才能到，因此会迟到 10 分钟。**建议选周一 10:45 的那个班**：它在东区同一栋楼，10:35 下必修后有 10 分钟课间，足够换教室。\n\n```dsh-ui\n<style>\n  .fig { display: grid; gap: 22px; }\n  .case-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }\n  .case-head strong { font-size: 13.5px; }\n  .case-head .when { color: var(--muted); font-size: 12.5px; }\n  .rail { position: relative; height: 34px; margin-top: 8px; border-radius: 8px; background: rgba(127,127,127,.12); }\n  .seg { position: absolute; top: 0; bottom: 0; box-sizing: border-box; border-radius: 8px; display: flex; align-items: center; padding: 0 7px; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; }\n  .seg.must { background: color-mix(in srgb, var(--muted) 16%, transparent); border: 1.5px solid color-mix(in srgb, var(--muted) 42%, transparent); color: var(--ink); }\n  .seg.class { background: color-mix(in srgb, var(--accent) 14%, transparent); border: 1.5px solid var(--accent); color: var(--ink); }\n  .lane { position: relative; height: 22px; margin-top: 5px; }\n  .ride { position: absolute; top: 2px; bottom: 2px; box-sizing: border-box; border-radius: 5px; background: rgba(234,179,8,.30); border: 1px solid rgba(202,138,4,.7); }\n  .late { position: absolute; top: 2px; bottom: 2px; border-radius: 0 5px 5px 0; background: rgba(220,38,38,.62); }\n  .mark { position: absolute; top: -3px; bottom: -3px; border-left: 1.5px dashed var(--muted); opacity: .55; }\n  .lane .note { position: absolute; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--muted); white-space: nowrap; }\n  .cap { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.55; }\n  .cap b { color: var(--ink); font-weight: 600; }\n</style>\n\n<div class=\"fig\">\n  <section>\n    <div class=\"case-head\">\n      <strong>周三班（你偏好的老师）</strong>\n      <span class=\"when\">摄影 15:20–16:55 · 西区</span>\n      <span class=\"badge tint\" data-tone=\"danger\">赶不上 · 迟到 10 分钟</span>\n    </div>\n    <div class=\"rail\">\n      <div class=\"seg must\" style=\"left:0;width:45.238%\">必修 13:30–15:05</div>\n      <div class=\"seg class\" style=\"left:52.381%;width:45.238%\">摄影 15:20–16:55</div>\n    </div>\n    <div class=\"lane\">\n      <div class=\"ride\" style=\"left:45.238%;width:11.905%\"></div>\n      <div class=\"late\" style=\"left:52.381%;width:4.762%\"></div>\n      <div class=\"mark\" style=\"left:52.381%\"></div>\n      <span class=\"note\" style=\"left:58.5%\">坐车 25 分钟</span>\n    </div>\n    <p class=\"cap\">必修 <b>15:05</b> 下课，摄影 <b>15:20</b> 上课，中间只有 <b>15 分钟</b>；坐车要 <b>25 分钟</b>，最早 <b>15:30</b> 到。虚线处是上课时间，红色一段就是迟到的 <b>10 分钟</b>。</p>\n  </section>\n\n  <section>\n    <div class=\"case-head\">\n      <strong>周一班</strong>\n      <span class=\"when\">摄影 10:45–12:20 · 东区同一栋楼</span>\n      <span class=\"badge tint\" data-tone=\"success\">可行</span>\n    </div>\n    <div class=\"rail\">\n      <div class=\"seg must\" style=\"left:0;width:45.238%\">必修 9:00–10:35</div>\n      <div class=\"seg class\" style=\"left:50%;width:45.238%\">摄影 10:45–12:20</div>\n    </div>\n    <p class=\"cap\">必修 <b>10:35</b> 下课，摄影 <b>10:45</b> 上课，中间 <b>10 分钟</b>；两门课都在东区同一栋楼，不用坐车，时间够用。</p>\n  </section>\n</div>\n```\n\n这个结论的前提是必修课必须上满、不能提前走。如果周三必修能稳定提前 10 分钟以上离开，同时校车 15 分钟就能到，才勉强可行；但一般课程做不到，而且校车还要等，实际只会更晚，所以还是选周一班更稳妥。"
+ ],
+ "steps": [
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  }
+ ],
+ "usage": [
+  {
+   "inputTokens": 3303,
+   "outputTokens": 9887,
+   "cacheReadTokens": 9600,
+   "cacheWriteTokens": 0,
+   "totalTokens": 22790
+  }
+ ],
+ "totals": {
+  "inputTokens": 3303,
+  "outputTokens": 9887,
+  "cacheReadTokens": 9600,
+  "cacheWriteTokens": 0,
+  "totalTokens": 22790,
+  "reasoningTokens": null
+ },
+ "tools": []
+}

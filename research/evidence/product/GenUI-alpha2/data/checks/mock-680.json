@@ -1,0 +1,311 @@
+{
+  "ordinary": {
+    "subscriptions": [
+      0,
+      0
+    ],
+    "frames": 0,
+    "views": 0,
+    "loading": 0,
+    "posts": 0,
+    "code": [
+      ""
+    ],
+    "alert": "",
+    "state": null
+  },
+  "partial": {
+    "subscriptions": [
+      0,
+      0
+    ],
+    "frames": 0,
+    "views": 0,
+    "loading": 1,
+    "posts": 0,
+    "code": [
+      "",
+      "none"
+    ],
+    "alert": "正在生成视图…",
+    "state": null
+  },
+  "static": {
+    "subscriptions": [
+      1,
+      1
+    ],
+    "frames": 1,
+    "views": 1,
+    "loading": 0,
+    "posts": 0,
+    "code": [
+      "",
+      "none"
+    ],
+    "alert": "",
+    "state": null
+  },
+  "layout": {
+    "width": 680,
+    "overflow": 0,
+    "local": 0,
+    "head": "end",
+    "first": "start",
+    "second": "end",
+    "colors": [
+      "rgb(24, 122, 101)",
+      "rgb(15, 17, 21)",
+      "rgb(128, 82, 8)"
+    ],
+    "overview": "216.65625px 216.671875px 216.65625px 0px",
+    "unit": "inline",
+    "tone": "success",
+    "dark": false
+  },
+  "untouched": {
+    "subscriptions": [
+      1,
+      1
+    ],
+    "frames": 1,
+    "views": 1,
+    "loading": 0,
+    "posts": 0,
+    "code": [
+      "",
+      "none"
+    ],
+    "alert": "",
+    "state": null
+  },
+  "change": {
+    "subscriptions": [
+      1,
+      1
+    ],
+    "frames": 1,
+    "views": 1,
+    "loading": 0,
+    "posts": 1,
+    "code": [
+      "",
+      "none"
+    ],
+    "alert": "",
+    "state": "{\n  \"extra\": 8,\n  \"left\": -3\n}"
+  },
+  "dark": {
+    "width": 680,
+    "overflow": 0,
+    "local": 0,
+    "head": "end",
+    "first": "start",
+    "second": "end",
+    "colors": [
+      "rgb(24, 122, 101)",
+      "rgb(236, 238, 241)",
+      "rgb(255, 209, 129)"
+    ],
+    "overview": "216.65625px 216.671875px 216.65625px 0px",
+    "unit": "inline",
+    "tone": "danger",
+    "dark": true
+  },
+  "hide": {
+    "subscriptions": [
+      1,
+      1
+    ],
+    "frames": 1,
+    "views": 1,
+    "loading": 0,
+    "posts": 1,
+    "code": [
+      "",
+      "none"
+    ],
+    "alert": "",
+    "state": null
+  },
+  "show": {
+    "subscriptions": [
+      1,
+      1
+    ],
+    "frames": 1,
+    "views": 1,
+    "loading": 0,
+    "posts": 1,
+    "code": [
+      "",
+      "none"
+    ],
+    "alert": "",
+    "state": "{\n  \"extra\": 8,\n  \"left\": -3\n}"
+  },
+  "disable": {
+    "subscriptions": [
+      1,
+      1
+    ],
+    "frames": 1,
+    "views": 1,
+    "loading": 0,
+    "posts": 1,
+    "code": [
+      "",
+      "none"
+    ],
+    "alert": "",
+    "state": null
+  },
+  "enable": {
+    "subscriptions": [
+      1,
+      1
+    ],
+    "frames": 1,
+    "views": 1,
+    "loading": 0,
+    "posts": 1,
+    "code": [
+      "",
+      "none"
+    ],
+    "alert": "",
+    "state": "{\n  \"extra\": 8,\n  \"left\": -3\n}"
+  },
+  "clear": {
+    "subscriptions": [
+      1,
+      1
+    ],
+    "frames": 1,
+    "views": 1,
+    "loading": 0,
+    "posts": 1,
+    "code": [
+      "",
+      "none"
+    ],
+    "alert": "",
+    "state": null
+  },
+  "afterClear": {
+    "subscriptions": [
+      1,
+      1
+    ],
+    "frames": 1,
+    "views": 1,
+    "loading": 0,
+    "posts": 1,
+    "code": [
+      "",
+      "none"
+    ],
+    "alert": "",
+    "state": null
+  },
+  "rearm": {
+    "subscriptions": [
+      1,
+      1
+    ],
+    "frames": 1,
+    "views": 1,
+    "loading": 0,
+    "posts": 1,
+    "code": [
+      "",
+      "none"
+    ],
+    "alert": "",
+    "state": "{\n  \"extra\": 0,\n  \"left\": 5\n}"
+  },
+  "source": {
+    "subscriptions": [
+      1,
+      1
+    ],
+    "frames": 1,
+    "views": 1,
+    "loading": 0,
+    "posts": 1,
+    "code": [
+      "",
+      ""
+    ],
+    "alert": "",
+    "state": null
+  },
+  "return": {
+    "subscriptions": [
+      1,
+      1
+    ],
+    "frames": 1,
+    "views": 1,
+    "loading": 0,
+    "posts": 1,
+    "code": [
+      "",
+      "none"
+    ],
+    "alert": "",
+    "state": null
+  },
+  "reset": {
+    "subscriptions": [
+      1,
+      1
+    ],
+    "frames": 1,
+    "views": 1,
+    "loading": 0,
+    "posts": 1,
+    "code": [
+      "",
+      "none"
+    ],
+    "alert": "",
+    "state": null
+  },
+  "sent": {
+    "subscriptions": [
+      1,
+      1
+    ],
+    "frames": 1,
+    "views": 1,
+    "loading": 0,
+    "posts": 2,
+    "code": [
+      "",
+      "none"
+    ],
+    "alert": "",
+    "state": null
+  },
+  "dispose": {
+    "subscriptions": [
+      0,
+      0
+    ],
+    "frames": 0,
+    "views": 0,
+    "loading": 0,
+    "posts": 2,
+    "code": [
+      "",
+      ""
+    ],
+    "alert": "",
+    "state": null
+  },
+  "sentValues": {
+    "extra": 8,
+    "left": -3
+  }
+}

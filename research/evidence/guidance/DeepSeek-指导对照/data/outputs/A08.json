@@ -1,0 +1,133 @@
+{
+  "id": "08",
+  "v": "A",
+  "legacy": false,
+  "allSkills": 40,
+  "others": "b9844f09dd0824c98345f73b0681f75b06582708e11b835655ee45824b45c210",
+  "sec": 248.67,
+  "reason": "completed",
+  "asked": true,
+  "guide": true,
+  "guideSha": "bac239ea687fb68a38a162aef77e5880dd27e0ff17331dd250110660d3813b92",
+  "sysLength": 8573,
+  "guideCount": 1,
+  "answers": [
+    "建议**三幅画的水平中线对齐**：共同中线离地 **145 cm**，三幅画之间留 **12 cm 净空**。\n\n按“画框背面正中、距顶边 5 cm”直接充当挂钩挂点来算，打孔位置是：\n\n- **横向位置**（以沙发中线为 0，向右为正）：中间 **0**，左右两边 **−62 cm、+62 cm**\n- **离地高度**：中间挂钩 **180 cm**，两边挂钩 **165 cm**\n\n实际操作时，先画出沙发中线的竖线，在离地 180 cm 处打中间孔；再从这条线向左右各量 62 cm，在离地 165 cm 处打两侧孔。三幅画的位置是：中画离地 105–185 cm，边画离地 120–170 cm，底边比沙发靠背顶部分别高 20 cm 和 35 cm。\n\n```dsh-ui\n<div id=\"hang-root\">\n  <style>\n    #hang-root {\n      --h-ink: var(--ink, #2a2722);\n      --h-muted: var(--muted, #7c7569);\n      --h-line: var(--line, rgba(120, 110, 96, 0.22));\n      --h-paper: var(--paper, #ffffff);\n      --h-soft: var(--soft, #f3f0e8);\n      --h-accent: #c4652f;\n      --h-sofa-a: #ebe5db;\n      --h-sofa-a: color-mix(in srgb, var(--h-ink) 9%, var(--h-paper));\n      --h-sofa-b: #e2dacd;\n      --h-sofa-b: color-mix(in srgb, var(--h-ink) 15%, var(--h-paper));\n      --h-stroke: #d0c8bb;\n      --h-stroke: color-mix(in srgb, var(--h-ink) 22%, transparent);\n      color: var(--h-ink);\n      font-family: inherit;\n      font-size: 14px;\n      line-height: 1.5;\n      display: flex;\n      flex-direction: column;\n      gap: 11px;\n      width: 100%;\n      -webkit-tap-highlight-color: transparent;\n    }\n    #hang-root *,\n    #hang-root *::before,\n    #hang-root *::after { box-sizing: border-box; }\n    #hang-root button { font-family: inherit; }\n    #hang-root button:focus-visible,\n    #hang-root input:focus-visible { outline: 2px solid var(--h-accent); outline-offset: 2px; }\n    .hang-sr {\n      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;\n      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;\n    }\n    .hang-bar {\n      display: flex; flex-wrap: wrap; align-items: center;\n      justify-content: space-between; gap: 8px;\n    }\n    .hang-seg {\n      display: inline-flex; gap: 2px; padding: 3px;\n      border: 1px solid var(--h-line); border-radius: 999px; background: var(--h-soft);\n    }\n    .hang-seg button {\n      appearance: none; -webkit-appearance: none; border: 0; cursor: pointer;\n      display: inline-flex; align-items: center; gap: 6px;\n      min-height: 34px; padding: 7px 12px; border-radius: 999px;\n      background: transparent; color: var(--h-muted);\n      font-size: 13px; font-weight: 600; line-height: 1.2; white-space: nowrap;\n    }\n    .hang-seg button[aria-pressed=\"true\"] {\n      background: var(--h-paper); color: var(--h-ink);\n      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);\n    }\n    .hang-seg .tag {\n      padding: 1px 5px; border-radius: 999px; background: rgba(196, 101, 47, 0.12);\n      color: var(--h-accent); font-size: 10.5px; font-weight: 700;\n    }\n    .hang-reset {\n      appearance: none; -webkit-appearance: none; cursor: pointer;\n      min-height: 34px; padding: 7px 11px; border-radius: 9px;\n      border: 1px solid var(--h-line); background: transparent;\n      color: var(--h-muted); font-size: 12.5px;\n    }\n    .hang-reset:hover { color: var(--h-ink); background: var(--h-soft); }\n    .hang-controls {\n      display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));\n      gap: 10px 18px;\n    }\n    .hang-ctl {\n      display: flex; flex-direction: column; gap: 3px;\n      margin: 0; color: var(--h-muted); font-size: 12.5px; cursor: pointer;\n    }\n    .hang-ctl .top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }\n    .hang-ctl output {\n      color: var(--h-ink); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums;\n    }\n    .hang-ctl input[type=\"range\"] {\n      width: 100%; height: 26px; margin: 0; cursor: pointer; accent-color: var(--h-accent);\n    }\n    .hang-stage {\n      width: 100%; max-width: 600px; margin: 2px auto 0; overflow: hidden;\n      border: 1px solid var(--h-line); border-radius: 14px; background: var(--h-soft);\n    }\n    .hang-svg { display: block; width: 100%; height: auto; font-family: inherit; }\n    .hang-svg .wall { fill: var(--h-soft); }\n    .hang-svg .dot { fill: var(--h-muted); }\n    .hang-svg .floorline { stroke: var(--h-line); stroke-width: 2; fill: none; }\n    .hang-svg .floorfill { fill: var(--h-sofa-b); opacity: 0.35; }\n    .hang-svg .sofa-a { fill: var(--h-sofa-a); stroke: var(--h-stroke); stroke-width: 1.2; }\n    .hang-svg .sofa-b { fill: var(--h-sofa-b); stroke: var(--h-stroke); stroke-width: 1.2; }\n    .hang-svg .sofa-leg { fill: var(--h-sofa-b); stroke: var(--h-stroke); stroke-width: 1.2; }\n    .hang-svg .sofa-seam { fill: none; stroke: var(--h-stroke); stroke-width: 1.1; }\n    .hang-svg .centerline { fill: none; stroke: var(--h-muted); stroke-width: 1.1; stroke-dasharray: 5 5; opacity: 0.42; }\n    .hang-svg .extline { fill: none; stroke: var(--h-muted); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.45; }\n    .hang-svg .dimline { fill: none; stroke: var(--h-muted); stroke-width: 1.1; opacity: 0.9; }\n    .hang-svg .dimtext-ink { fill: var(--h-ink); font-size: 13.5px; font-weight: 600; }\n    .hang-svg .gap-text { fill: var(--h-ink); font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }\n    .hang-svg .axis { fill: var(--h-muted); font-size: 12px; font-weight: 500; }\n    .hang-svg .axis-label { fill: var(--h-muted); font-size: 12.5px; font-weight: 600; }\n    .hang-svg .hook-line { fill: none; stroke: var(--h-accent); stroke-width: 1.2; stroke-dasharray: 2.5 2.5; }\n    .hang-svg .hook-ring { fill: var(--h-paper); fill-opacity: 0.92; stroke: var(--h-accent); stroke-width: 1.3; }\n    .hang-svg .hook-dot { fill: var(--h-accent); }\n    .hang-svg .hook-core { fill: var(--h-paper); }\n    .hang-svg .hook-pill { fill: var(--h-paper); stroke: var(--h-accent); stroke-width: 1; stroke-opacity: 0.55; }\n    .hang-svg .hook-text { fill: var(--h-ink); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }\n    .hang-legend {\n      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;\n      gap: 4px 6px; max-width: 620px; margin: 0 auto;\n      color: var(--h-muted); font-size: 12px; line-height: 1.45; text-align: center;\n    }\n    .hang-legend i {\n      display: inline-block; flex: none; width: 9px; height: 9px; margin-right: 2px;\n      border-radius: 50%; background: var(--h-accent); box-shadow: 0 0 0 3px rgba(196, 101, 47, 0.16);\n    }\n    .hang-legend span { opacity: 0.5; }\n    .hang-cap {\n      display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px;\n      margin-top: 2px; font-size: 13px; font-weight: 700; color: var(--h-ink);\n    }\n    .hang-cap span { color: var(--h-muted); font-size: 12px; font-weight: 400; }\n    .hang-tablewrap {\n      overflow: hidden; border: 1px solid var(--h-line); border-radius: 12px; background: var(--h-paper);\n    }\n    .hang-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }\n    .hang-table th, .hang-table td {\n      padding: 8px 6px; text-align: center; border-bottom: 1px solid var(--h-line);\n      font-size: 13px; font-weight: 500;\n    }\n    .hang-table thead th {\n      padding: 6px; background: var(--h-soft); color: var(--h-muted); font-size: 11.5px; font-weight: 600;\n    }\n    .hang-table tbody tr:last-child th, .hang-table tbody tr:last-child td { border-bottom: 0; }\n    .hang-table tbody th {\n      width: 30%; padding-left: 11px; text-align: left; white-space: nowrap;\n      color: var(--h-muted); font-size: 12.5px; font-weight: 500;\n    }\n    .hang-table td { color: var(--h-ink); font-weight: 600; }\n    .hang-table td.hi { color: var(--h-accent); font-size: 15px; font-weight: 700; }\n    .hang-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; }\n    .hang-facts > div { min-width: 0; padding: 8px 10px; border-radius: 10px; background: var(--h-soft); }\n    .hang-facts span { display: block; color: var(--h-muted); font-size: 11.5px; line-height: 1.35; }\n    .hang-facts b { font-size: 19px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }\n    .hang-facts small { margin-left: 3px; color: var(--h-muted); font-size: 11.5px; font-weight: 500; }\n    .hang-note {\n      margin: 0; padding: 8px 10px; border-left: 3px solid var(--h-accent); border-radius: 0 8px 8px 0;\n      background: rgba(196, 101, 47, 0.07); color: var(--h-ink); font-size: 12.5px; line-height: 1.55;\n    }\n    @media (prefers-reduced-motion: no-preference) {\n      .hang-seg button { transition: background-color 0.16s ease, color 0.16s ease; }\n      .hang-reset { transition: background-color 0.16s ease, color 0.16s ease; }\n    }\n  </style>\n\n  <div class=\"hang-bar\">\n    <div class=\"hang-seg\" role=\"group\" aria-label=\"对齐方式\">\n      <button type=\"button\" data-align=\"center\" aria-pressed=\"true\">中间对齐<span class=\"tag\">推荐</span></button>\n      <button type=\"button\" data-align=\"top\" aria-pressed=\"false\">上边对齐</button>\n    </div>\n    <button type=\"button\" class=\"hang-reset\" id=\"hangReset\">回到推荐值</button>\n  </div>\n\n  <div class=\"hang-controls\">\n    <label class=\"hang-ctl\">\n      <span class=\"top\"><span id=\"hangHLabel\">共同中线</span><span><output id=\"hangHOut\" for=\"hangH\">145</output> cm</span></span>\n      <input id=\"hangH\" type=\"range\" min=\"140\" max=\"155\" step=\"1\" value=\"145\">\n    </label>\n    <label class=\"hang-ctl\">\n      <span class=\"top\"><span>画与画之间的净空</span><span><output id=\"hangGOut\" for=\"hangG\">12</output> cm</span></span>\n      <input id=\"hangG\" type=\"range\" min=\"8\" max=\"20\" step=\"1\" value=\"12\">\n    </label>\n  </div>\n\n  <div class=\"hang-stage\">\n    <svg id=\"hangSvg\" class=\"hang-svg\" viewBox=\"0 0 500 472\" role=\"img\" aria-label=\"三幅画挂在沙发后的正视图\">\n      <defs>\n        <pattern id=\"hangDots\" width=\"18\" height=\"18\" patternUnits=\"userSpaceOnUse\">\n          <circle class=\"dot\" cx=\"1.2\" cy=\"1.2\" r=\"0.65\"/>\n        </pattern>\n        <filter id=\"hangShadow\" x=\"-30%\" y=\"-30%\" width=\"160%\" height=\"170%\">\n          <feDropShadow dx=\"0\" dy=\"2.6\" stdDeviation=\"2.4\" flood-color=\"#000\" flood-opacity=\"0.18\"/>\n        </filter>\n      </defs>\n\n      <rect class=\"wall\" x=\"0\" y=\"0\" width=\"500\" height=\"456\"/>\n      <rect x=\"0\" y=\"0\" width=\"500\" height=\"456\" fill=\"url(#hangDots)\" opacity=\"0.22\"/>\n\n      <g aria-hidden=\"true\">\n        <rect class=\"sofa-b\" x=\"76.75\" y=\"315.75\" width=\"346.5\" height=\"117\" rx=\"18\"/>\n        <rect class=\"sofa-a\" x=\"119\" y=\"332\" width=\"127\" height=\"70\" rx=\"14\"/>\n        <rect class=\"sofa-a\" x=\"254\" y=\"332\" width=\"127\" height=\"70\" rx=\"14\"/>\n        <line class=\"sofa-seam\" x1=\"250\" y1=\"338\" x2=\"250\" y2=\"394\"/>\n        <rect class=\"sofa-a\" x=\"88\" y=\"395\" width=\"324\" height=\"52\" rx=\"14\"/>\n        <line class=\"sofa-seam\" x1=\"92\" y1=\"406\" x2=\"408\" y2=\"406\"/>\n        <rect class=\"sofa-b\" x=\"76.75\" y=\"348\" width=\"40\" height=\"99\" rx=\"18\"/>\n        <rect class=\"sofa-b\" x=\"383.25\" y=\"348\" width=\"40\" height=\"99\" rx=\"18\"/>\n        <rect class=\"sofa-b\" x=\"95\" y=\"432\" width=\"310\" height=\"15\" rx=\"7\"/>\n        <rect class=\"sofa-leg\" x=\"104\" y=\"447\" width=\"13\" height=\"9\" rx=\"2.5\"/>\n        <rect class=\"sofa-leg\" x=\"383\" y=\"447\" width=\"13\" height=\"9\" rx=\"2.5\"/>\n      </g>\n\n      <line class=\"floorline\" x1=\"0\" y1=\"456\" x2=\"500\" y2=\"456\"/>\n      <rect class=\"floorfill\" x=\"0\" y=\"456\" width=\"500\" height=\"16\"/>\n      <text class=\"axis\" x=\"18\" y=\"447\">地面 0</text>\n\n      <g id=\"hangDynamic\"></g>\n    </svg>\n  </div>\n\n  <div class=\"hang-legend\">\n    <i></i>橙点 = 钩位（画框背面中心，距上沿 5 cm）\n    <span>·</span> 标签数字 = 离地高度\n    <span>·</span> 单位 cm\n  </div>\n\n  <div class=\"hang-cap\">孔位坐标 <span>横向以沙发中线为 0，向右为正；高度从地面量</span></div>\n  <div class=\"hang-tablewrap\">\n    <table class=\"hang-table\" aria-label=\"三个钩子的孔位坐标\">\n      <thead>\n        <tr>\n          <th scope=\"col\"><span class=\"hang-sr\">项目</span></th>\n          <th scope=\"col\">左画</th>\n          <th scope=\"col\">中间</th>\n          <th scope=\"col\">右画</th>\n        </tr>\n      </thead>\n      <tbody>\n        <tr><th scope=\"row\">横向位置</th><td id=\"hxL\">−62</td><td id=\"hxC\">0</td><td id=\"hxR\">+62</td></tr>\n        <tr><th scope=\"row\">钩子离地</th><td class=\"hi\" id=\"hyL\">165</td><td class=\"hi\" id=\"hyC\">180</td><td class=\"hi\" id=\"hyR\">165</td></tr>\n      </tbody>\n    </table>\n  </div>\n\n  <div class=\"hang-facts\">\n    <div><span>画间距</span><b id=\"factGap\">12</b><small>cm</small></div>\n    <div><span>三幅总宽</span><b id=\"factWidth\">164</b><small>cm</small></div>\n    <div><span>中画下沿离靠背</span><b id=\"factMid\">20</b><small>cm</small></div>\n    <div><span>边画下沿离靠背</span><b id=\"factSide\">35</b><small>cm</small></div>\n  </div>\n\n  <p class=\"hang-note\" id=\"hangNote\">中间对齐：三幅画的中心同高，中画比边画上下各多出 15 cm；边画的两个钩比中间钩低 15 cm。</p>\n\n  <script>\n  (() => {\n    const root = document.getElementById('hang-root');\n    if (!root) return;\n    const S = 1.65, FLOOR = 456, CX = 250, SOFA_TOP_Y = FLOOR - 85 * S;\n    const $ = (sel) => root.querySelector(sel);\n    const svg = $('#hangSvg');\n    const dynamic = $('#hangDynamic');\n    const hInput = $('#hangH');\n    const gInput = $('#hangG');\n    const hOut = $('#hangHOut');\n    const gOut = $('#hangGOut');\n    const hLabel = $('#hangHLabel');\n    const note = $('#hangNote');\n    const alignButtons = Array.from(root.querySelectorAll('[data-align]'));\n    const state = { align: 'center', h: 145, g: 12 };\n    const n2 = (v) => (Math.round(v * 100) / 100).toString();\n    const signed = (v) => v > 0 ? `+${v}` : v < 0 ? `−${Math.abs(v)}` : '0';\n    const toY = (cm) => FLOOR - cm * S;\n\n    function frameMarkup(kind, cx, topY, wcm, hcm) {\n      const w = wcm * S, h = hcm * S;\n      const x = cx - w / 2, y = topY;\n      const pad = kind === 'center' ? 15 : 12;\n      const ix = x + pad, iy = y + pad, iw = w - pad * 2, ih = h - pad * 2;\n      let art;\n      if (kind === 'center') {\n        art = `\n          <rect x=\"${n2(ix)}\" y=\"${n2(iy)}\" width=\"${n2(iw)}\" height=\"${n2(ih)}\" fill=\"#e9e2d3\"/>\n          <path d=\"M${n2(ix)} ${n2(iy + ih)} L${n2(ix)} ${n2(iy + ih * 0.48)} C${n2(ix + iw * 0.22)} ${n2(iy + ih * 0.16)} ${n2(ix + iw * 0.68)} ${n2(iy + ih * 0.1)} ${n2(ix + iw)} ${n2(iy + ih * 0.38)} L${n2(ix + iw)} ${n2(iy + ih)} Z\" fill=\"#a9b6a3\"/>\n          <path d=\"M${n2(ix)} ${n2(iy + ih)} L${n2(ix)} ${n2(iy + ih * 0.7)} C${n2(ix + iw * 0.3)} ${n2(iy + ih * 0.54)} ${n2(ix + iw * 0.62)} ${n2(iy + ih * 0.78)} ${n2(ix + iw)} ${n2(iy + ih * 0.64)} L${n2(ix + iw)} ${n2(iy + ih)} Z\" fill=\"#8da08b\"/>\n          <circle cx=\"${n2(ix + iw * 0.7)}\" cy=\"${n2(iy + ih * 0.27)}\" r=\"${n2(iw * 0.16)}\" fill=\"#cd845c\"/>\n        `;\n      } else {\n        const sunX = kind === 'sideL' ? ix + iw * 0.34 : ix + iw * 0.66;\n        art = `\n          <rect x=\"${n2(ix)}\" y=\"${n2(iy)}\" width=\"${n2(iw)}\" height=\"${n2(ih)}\" fill=\"#e6e8e2\"/>\n          <circle cx=\"${n2(sunX)}\" cy=\"${n2(iy + ih * 0.34)}\" r=\"${n2(iw * 0.22)}\" fill=\"#d0ac76\"/>\n          <path d=\"M${n2(ix)} ${n2(iy + ih)} L${n2(ix)} ${n2(iy + ih * 0.7)} Q${n2(ix + iw * 0.28)} ${n2(iy + ih * 0.56)} ${n2(ix + iw * 0.56)} ${n2(iy + ih * 0.7)} Q${n2(ix + iw * 0.78)} ${n2(iy + ih * 0.8)} ${n2(ix + iw)} ${n2(iy + ih * 0.66)} L${n2(ix + iw)} ${n2(iy + ih)} Z\" fill=\"#9cafb9\"/>\n        `;\n      }\n      return `\n        <g filter=\"url(#hangShadow)\">\n          <rect x=\"${n2(x)}\" y=\"${n2(y)}\" width=\"${n2(w)}\" height=\"${n2(h)}\" rx=\"1.4\" fill=\"#b38658\" stroke=\"#7d5a36\" stroke-width=\"1\"/>\n          <rect x=\"${n2(x + 3)}\" y=\"${n2(y + 3)}\" width=\"${n2(w - 6)}\" height=\"${n2(h - 6)}\" fill=\"#f8f3e7\"/>\n          ${art}\n          <rect x=\"${n2(ix)}\" y=\"${n2(iy)}\" width=\"${n2(iw)}\" height=\"${n2(ih)}\" fill=\"none\" stroke=\"#000\" stroke-opacity=\".08\" stroke-width=\"1\"/>\n        </g>\n      `;\n    }\n\n    function hookMarkup(cx, topY, height) {\n      const y = topY + 5 * S;\n      const pillW = 56, pillH = 22;\n      const pillCy = topY - 20;\n      return `\n        <line class=\"hook-line\" x1=\"${n2(cx)}\" y1=\"${n2(pillCy + pillH / 2)}\" x2=\"${n2(cx)}\" y2=\"${n2(y - 8)}\"/>\n        <circle class=\"hook-ring\" cx=\"${n2(cx)}\" cy=\"${n2(y)}\" r=\"8\"/>\n        <circle class=\"hook-dot\" cx=\"${n2(cx)}\" cy=\"${n2(y)}\" r=\"4.2\"/>\n        <circle class=\"hook-core\" cx=\"${n2(cx)}\" cy=\"${n2(y)}\" r=\"1.4\"/>\n        <rect class=\"hook-pill\" x=\"${n2(cx - pillW / 2)}\" y=\"${n2(pillCy - pillH / 2)}\" width=\"${pillW}\" height=\"${pillH}\" rx=\"${pillH / 2}\"/>\n        <text class=\"hook-text\" x=\"${n2(cx)}\" y=\"${n2(pillCy + 4.6)}\" text-anchor=\"middle\">钩 ${height}</text>\n      `;\n    }\n\n    function gapMarkup(x1, x2, gapY, gap) {\n      const mid = (x1 + x2) / 2;\n      return `\n        <line class=\"dimline\" x1=\"${n2(x1)}\" y1=\"${n2(gapY - 4)}\" x2=\"${n2(x1)}\" y2=\"${n2(gapY + 4)}\"/>\n        <line class=\"dimline\" x1=\"${n2(x1)}\" y1=\"${n2(gapY)}\" x2=\"${n2(x2)}\" y2=\"${n2(gapY)}\"/>\n        <line class=\"dimline\" x1=\"${n2(x2)}\" y1=\"${n2(gapY - 4)}\" x2=\"${n2(x2)}\" y2=\"${n2(gapY + 4)}\"/>\n        <text class=\"gap-text\" x=\"${n2(mid)}\" y=\"${n2(gapY - 5)}\" text-anchor=\"middle\">${gap}</text>\n      `;\n    }\n\n    function publish(info) {\n      const api = globalThis.ui;\n      if (!api || typeof api.context !== 'function') return;\n      try {\n        api.context({\n          unit: 'cm',\n          alignment: info.align === 'center' ? '中心对齐' : '上边对齐',\n          reference_center_above_floor: info.h,\n          gap_between_frames: info.g,\n          middle_bottom_clearance_over_sofa: info.clearMid,\n          side_bottom_clearance_over_sofa: info.clearSide,\n          hook_x_from_sofa_center: { left: -info.sideDx, center: 0, right: info.sideDx },\n          hook_height_above_floor: { left: info.sHook, center: info.cHook, right: info.sHook }\n        });\n      } catch (_) {}\n    }\n\n    function render() {\n      const { align, h, g } = state;\n      const cTop = h + 40, cBottom = h - 40, cHook = h + 35;\n      const sHook = align === 'center' ? h + 20 : h + 35;\n      const sTop = sHook + 5;\n      const sBottom = sTop - 50;\n      const sideDx = 50 + g;\n      const totalW = 140 + 2 * g;\n      const halfW = totalW / 2;\n      const clearMid = cBottom - 85;\n      const clearSide = sBottom - 85;\n\n      const centerW = 60 * S, sideW = 40 * S;\n      const centerCx = CX, leftCx = CX - sideDx * S, rightCx = CX + sideDx * S;\n      const centerTopY = toY(cTop), sideTopY = toY(sTop);\n      const artLeft = CX - halfW * S, artRight = CX + halfW * S;\n      const yC = toY(h);\n      const parts = [];\n\n      parts.push(`<line class=\"centerline\" x1=\"16\" y1=\"${n2(yC)}\" x2=\"426\" y2=\"${n2(yC)}\"/>`);\n\n      const yTot = 92;\n      parts.push(`<line class=\"extline\" x1=\"${n2(artLeft)}\" y1=\"${yTot + 6}\" x2=\"${n2(artLeft)}\" y2=\"${n2(sideTopY - 7)}\"/>`);\n      parts.push(`<line class=\"extline\" x1=\"${n2(artRight)}\" y1=\"${yTot + 6}\" x2=\"${n2(artRight)}\" y2=\"${n2(sideTopY - 7)}\"/>`);\n\n      parts.push(frameMarkup('center', centerCx, centerTopY, 60, 80));\n      parts.push(frameMarkup('sideL', leftCx, sideTopY, 40, 50));\n      parts.push(frameMarkup('sideR', rightCx, sideTopY, 40, 50));\n\n      parts.push(hookMarkup(centerCx, centerTopY, cHook));\n      parts.push(hookMarkup(leftCx, sideTopY, sHook));\n      parts.push(hookMarkup(rightCx, sideTopY, sHook));\n\n      parts.push(`<line class=\"dimline\" x1=\"${n2(artLeft)}\" y1=\"${yTot}\" x2=\"${n2(artRight)}\" y2=\"${yTot}\"/>`);\n      parts.push(`<line class=\"dimline\" x1=\"${n2(artLeft)}\" y1=\"${yTot - 5}\" x2=\"${n2(artLeft)}\" y2=\"${yTot + 5}\"/>`);\n      parts.push(`<line class=\"dimline\" x1=\"${n2(artRight)}\" y1=\"${yTot - 5}\" x2=\"${n2(artRight)}\" y2=\"${yTot + 5}\"/>`);\n      parts.push(`<text class=\"dimtext-ink\" x=\"${CX}\" y=\"${yTot - 9}\" text-anchor=\"middle\">三幅总宽 ${totalW}</text>`);\n\n      const gapY = toY(h + (align === 'top' ? 15 : 0));\n      const cLeftX = centerCx - centerW / 2;\n      const cRightX = centerCx + centerW / 2;\n      const lInnerX = leftCx + sideW / 2;\n      const rInnerX = rightCx - sideW / 2;\n      parts.push(gapMarkup(lInnerX, cLeftX, gapY, g));\n      parts.push(gapMarkup(cRightX, rInnerX, gapY, g));\n\n      parts.push(`<text class=\"axis-label\" x=\"431\" y=\"${n2(yC + 4.3)}\">中线 ${h}</text>`);\n      parts.push(`<text class=\"axis-label\" x=\"431\" y=\"${n2(SOFA_TOP_Y + 4.3)}\">靠背 85</text>`);\n\n      dynamic.innerHTML = parts.join('');\n\n      hOut.textContent = String(h);\n      gOut.textContent = String(g);\n      hLabel.textContent = align === 'center' ? '共同中线' : '中画中线';\n      $('#hxL').textContent = signed(-sideDx);\n      $('#hxC').textContent = '0';\n      $('#hxR').textContent = signed(sideDx);\n      $('#hyL').textContent = String(sHook);\n      $('#hyC').textContent = String(cHook);\n      $('#hyR').textContent = String(sHook);\n      $('#factGap').textContent = String(g);\n      $('#factWidth').textContent = String(totalW);\n      $('#factMid').textContent = String(clearMid);\n      $('#factSide').textContent = String(clearSide);\n\n      if (align === 'center') {\n        note.textContent = `中间对齐：三幅画的中心同高，中画比边画上下各多出 15 cm；边画的两个钩比中间钩低 ${cHook - sHook} cm。`;\n      } else {\n        note.textContent = `上边对齐：三幅画顶边同高，三个钩都在离地 ${cHook} cm；边画下沿会被抬到离靠背 ${clearSide} cm。`;\n      }\n\n      svg.setAttribute('aria-label', `三幅画${align === 'center' ? '中间对齐' : '上边对齐'}的挂墙正视图：中间钩横向 0、离地 ${cHook} 厘米；两侧钩横向在沙发中线左右各 ${sideDx} 厘米、离地 ${sHook} 厘米；画间距 ${g} 厘米。`);\n\n      publish({ align, h, g, sideDx, cHook, sHook, clearMid, clearSide });\n    }\n\n    function syncControls() {\n      hInput.value = String(state.h);\n      gInput.value = String(state.g);\n      alignButtons.forEach((button) => {\n        const active = button.dataset.align === state.align;\n        button.setAttribute('aria-pressed', active ? 'true' : 'false');\n      });\n    }\n\n    hInput.addEventListener('input', () => {\n      state.h = Number(hInput.value);\n      render();\n    });\n    gInput.addEventListener('input', () => {\n      state.g = Number(gInput.value);\n      render();\n    });\n    alignButtons.forEach((button) => {\n      button.addEventListener('click', () => {\n        state.align = button.dataset.align;\n        syncControls();\n        render();\n      });\n    });\n    $('#hangReset').addEventListener('click', () => {\n      state.align = 'center';\n      state.h = 145;\n      state.g = 12;\n      syncControls();\n      render();\n    });\n\n    syncControls();\n    render();\n  })();\n  </script>\n</div>\n```\n\n朋友说的上边对齐，在这里会让两侧显得偏高：中画底边要离靠背 20 cm，顶边就得在 185 cm；边画顶边如果也到 185 cm，底边就会离靠背 50 cm，两个钩都会变成 180 cm 高。反过来把顶边降到 170 cm，中画底边又只剩 5 cm，容易碰到靠垫。\n\n打孔前先用美纹纸按上面的轮廓贴一遍，退后确认。另外，这些坐标只在钩子直接作为挂点时成立；如果画框背面是挂绳，就要按绳子拉紧后的顶点重新量，不能直接套用“上沿下 5 cm”。"
+  ],
+  "steps": [
+    {
+      "keys": [
+        "provider",
+        "model"
+      ],
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "types": [
+        "reasoning",
+        "tool-call"
+      ]
+    },
+    {
+      "keys": [
+        "provider",
+        "model"
+      ],
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "types": [
+        "reasoning",
+        "tool-call"
+      ]
+    },
+    {
+      "keys": [
+        "provider",
+        "model"
+      ],
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "types": [
+        "reasoning",
+        "tool-call"
+      ]
+    },
+    {
+      "keys": [
+        "provider",
+        "model"
+      ],
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "types": [
+        "reasoning",
+        "text"
+      ]
+    }
+  ],
+  "usage": [
+    {
+      "inputTokens": 3308,
+      "outputTokens": 51365,
+      "cacheReadTokens": 9984,
+      "cacheWriteTokens": 0,
+      "totalTokens": 64657
+    },
+    {
+      "inputTokens": 291,
+      "outputTokens": 5283,
+      "cacheReadTokens": 64640,
+      "cacheWriteTokens": 0,
+      "totalTokens": 70214
+    },
+    {
+      "inputTokens": 254,
+      "outputTokens": 3898,
+      "cacheReadTokens": 70016,
+      "cacheWriteTokens": 0,
+      "totalTokens": 74168
+    },
+    {
+      "inputTokens": 200,
+      "outputTokens": 13326,
+      "cacheReadTokens": 73984,
+      "cacheWriteTokens": 0,
+      "totalTokens": 87510
+    }
+  ],
+  "totals": {
+    "inputTokens": 4053,
+    "outputTokens": 73872,
+    "cacheReadTokens": 218624,
+    "cacheWriteTokens": 0,
+    "totalTokens": 296549,
+    "reasoningTokens": null
+  },
+  "tools": [
+    "bash",
+    "bash",
+    "bash"
+  ],
+  "noncommits": 0,
+  "types": [
+    "permission/preset",
+    "sandbox/mode",
+    "approval/policy",
+    "agent/inbox/spliced",
+    "turn/start",
+    "step/start",
+    "system/message",
+    "user/message",
+    "request/header",
+    "request/context",
+    "session/title",
+    "session/title-llm-request",
+    "session-log-deepseek/delivery-accepted",
+    "assistant/message",
+    "tool/call",
+    "job/registered",
+    "job/settled",
+    "tool/result",
+    "step/end",
+    "turn/end"
+  ]
+}

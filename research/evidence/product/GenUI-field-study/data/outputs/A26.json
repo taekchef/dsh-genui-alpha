@@ -1,0 +1,39 @@
+{
+ "id": "26",
+ "v": "A",
+ "legacy": false,
+ "allSkills": 40,
+ "others": "b9844f09dd0824c98345f73b0681f75b06582708e11b835655ee45824b45c210",
+ "sec": 3.09,
+ "reason": "completed",
+ "asked": true,
+ "guide": true,
+ "guideSha": "c2b78e860baca44f7dd2aae0875a68d8d5ef6bfadb8c7262f80df8f139001e16",
+ "answers": [
+  "大概率指的是**手机号后四位**。\n\n理由很直接：门卫或代收点需要一种你记得住、能当场报出来的验证信息，而收件人基本都记得自己手机号的后四位；运单号后四位你通常记不住，快递员一般也会专门说“单号后四位”。\n\n不过确实有少数快递员会写“尾号”来指运单号后四位。最省事的确认方法：\n\n- 取件时先报**手机号后四位**，对不上再报**运单号后四位**。\n- 或者直接回一句：“尾号是手机号后四位还是单号后四位？”一句话就能避免跑空。\n\n如果你当时正站在门卫那，建议先问门卫是按什么登记的，通常他们只认手机尾号。"
+ ],
+ "steps": [
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  }
+ ],
+ "usage": [
+  {
+   "inputTokens": 3240,
+   "outputTokens": 603,
+   "cacheReadTokens": 9600,
+   "cacheWriteTokens": 0,
+   "totalTokens": 13443
+  }
+ ],
+ "totals": {
+  "inputTokens": 3240,
+  "outputTokens": 603,
+  "cacheReadTokens": 9600,
+  "cacheWriteTokens": 0,
+  "totalTokens": 13443,
+  "reasoningTokens": null
+ },
+ "tools": []
+}

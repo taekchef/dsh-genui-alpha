@@ -1,0 +1,39 @@
+{
+ "id": "22",
+ "v": "A",
+ "legacy": false,
+ "allSkills": 40,
+ "others": "b9844f09dd0824c98345f73b0681f75b06582708e11b835655ee45824b45c210",
+ "sec": 19.894,
+ "reason": "completed",
+ "asked": true,
+ "guide": true,
+ "guideSha": "c2b78e860baca44f7dd2aae0875a68d8d5ef6bfadb8c7262f80df8f139001e16",
+ "answers": [
+  "不能。周三那节你至少会迟到 10 分钟：15:05 下必修，坐车 25 分钟，最早 15:30 到西区，而摄影课 15:20 就开始了。\n\n```dsh-ui\n<style>\n.cmp{display:grid;gap:12px;margin-top:4px}\n.day{border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;background:var(--paper)}\n.head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}\n.head strong{font-size:15px}\n.sub{font-size:13px;margin:2px 0 10px}\n.gline{display:grid;grid-template-columns:36px 1fr 76px;gap:8px;align-items:center;margin:6px 0;font-size:13px}\n.lab{color:var(--muted)}\n.val{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}\n.track{position:relative;height:14px;border-radius:4px;background:var(--soft)}\n.track .fill{position:absolute;top:0;height:100%;border-radius:4px}\n.track .fill:first-child{left:0}\n.track .empty{position:absolute;left:8px;top:0;line-height:14px;font-size:11px;color:var(--muted);white-space:nowrap}\n.marker{position:absolute;top:-3px;bottom:-3px;width:0;border-left:2px solid var(--ink);opacity:.45}\n.verdict{margin-top:9px;font-size:13px;font-weight:600;color:var(--tone)}\n.cap{font-size:12px}\n</style>\n<div class=\"cmp\">\n  <div class=\"day\" data-tone=\"danger\">\n    <div class=\"head\"><strong>周三班 · 西区</strong><span class=\"badge\" data-tone=\"danger\">时间冲突</span></div>\n    <div class=\"sub dim\">你更喜欢的老师 ｜ 必修 13:30–15:05 → 摄影 15:20–16:55</div>\n    <div class=\"gline\"><span class=\"lab\">空档</span>\n      <div class=\"track\"><span class=\"fill\" style=\"width:60%\" data-tone=\"info\"></span></div>\n      <span class=\"val\">15 分钟</span></div>\n    <div class=\"gline\"><span class=\"lab\">车程</span>\n      <div class=\"track\">\n        <span class=\"fill\" style=\"width:60%\" data-tone=\"warning\"></span>\n        <span class=\"fill\" style=\"left:60%;width:40%;border-radius:0 4px 4px 0\" data-tone=\"danger\"></span>\n        <span class=\"marker\" style=\"left:60%\"></span>\n      </div>\n      <span class=\"val\">25 分钟</span></div>\n    <div class=\"verdict\">✗ 超出 10 分钟：最快 15:30 到西区，摄影课已开始 10 分钟</div>\n  </div>\n  <div class=\"day\" data-tone=\"success\">\n    <div class=\"head\"><strong>周一班 · 东区同一栋楼</strong><span class=\"badge\" data-tone=\"success\">可行</span></div>\n    <div class=\"sub dim\">必修 9:00–10:35 → 摄影 10:45–12:20</div>\n    <div class=\"gline\"><span class=\"lab\">空档</span>\n      <div class=\"track\"><span class=\"fill\" style=\"width:40%\" data-tone=\"info\"></span></div>\n      <span class=\"val\">10 分钟</span></div>\n    <div class=\"gline\"><span class=\"lab\">车程</span>\n      <div class=\"track\"><span class=\"empty\">同楼，不用坐车</span></div>\n      <span class=\"val\">0 分钟</span></div>\n    <div class=\"verdict\">✓ 10 分钟同楼换教室足够，两节都能赶上</div>\n  </div>\n  <div class=\"cap dim\">两个条形用同一把尺：满格 = 25 分钟。周三那行后半段红色就是“追不回来”的 10 分钟。</div>\n</div>\n```\n\n两门必修都是必修课，周三不能提前走、摄影课也不能靠每周迟到补回来，所以周三班在实际排课里不成立。想上摄影课的话只剩周一班：10:35 下课到 10:45 上课，同楼走 10 分钟来得及，最多提前确认一下教室楼层，免得第一天找教室耽误时间。"
+ ],
+ "steps": [
+  {
+   "provider": "deepseek-official",
+   "model": "deepseek-flash"
+  }
+ ],
+ "usage": [
+  {
+   "inputTokens": 3305,
+   "outputTokens": 6062,
+   "cacheReadTokens": 9600,
+   "cacheWriteTokens": 0,
+   "totalTokens": 18967
+  }
+ ],
+ "totals": {
+  "inputTokens": 3305,
+  "outputTokens": 6062,
+  "cacheReadTokens": 9600,
+  "cacheWriteTokens": 0,
+  "totalTokens": 18967,
+  "reasoningTokens": null
+ },
+ "tools": []
+}

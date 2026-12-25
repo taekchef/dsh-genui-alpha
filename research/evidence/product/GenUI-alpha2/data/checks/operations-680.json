@@ -1,0 +1,316 @@
+{
+  "width": 680,
+  "errors": [],
+  "Q27": [
+    {
+      "easyShareOut": "0%",
+      "scoreA": "20",
+      "scoreB": "10",
+      "context": null,
+      "error": null,
+      "overflow": 0
+    },
+    {
+      "easyShareOut": "10%",
+      "scoreA": "27",
+      "scoreB": "17",
+      "context": null,
+      "error": null,
+      "overflow": 0
+    },
+    {
+      "easyShareOut": "50%",
+      "scoreA": "55",
+      "scoreB": "45",
+      "context": null,
+      "error": null,
+      "overflow": 0
+    },
+    {
+      "easyShareOut": "90%",
+      "scoreA": "83",
+      "scoreB": "73",
+      "context": null,
+      "error": null,
+      "overflow": 0
+    },
+    {
+      "easyShareOut": "100%",
+      "scoreA": "90",
+      "scoreB": "80",
+      "context": null,
+      "error": null,
+      "overflow": 0
+    }
+  ],
+  "Q25": [
+    {
+      "n": "8",
+      "single": "288",
+      "verdict": "月卡省 19 元",
+      "context": null,
+      "error": null,
+      "overflow": 0
+    },
+    {
+      "n": "7",
+      "single": "252",
+      "verdict": "按次买省 17 元",
+      "context": null,
+      "error": null,
+      "overflow": 0
+    },
+    {
+      "n": "6",
+      "single": "216",
+      "verdict": "按次买省 53 元",
+      "context": null,
+      "error": null,
+      "overflow": 0
+    },
+    {
+      "n": "5",
+      "single": "180",
+      "verdict": "按次买省 89 元",
+      "context": null,
+      "error": null,
+      "overflow": 0
+    }
+  ],
+  "Q03": [
+    {
+      "rfOut": "0",
+      "lastNet": "7,560",
+      "thisNet": "7,176",
+      "diffText": "按每单退 0 元估算，本周比上周少约 384 元（−5.1%）。",
+      "context": {
+        "refundPerOrderYuan": 0,
+        "estimatedThisWeekNet": 7176,
+        "estimatedLastWeekNet": 7560,
+        "estimatedDifference": -384
+      },
+      "error": null,
+      "overflow": 0
+    },
+    {
+      "rfOut": "30",
+      "lastNet": "7,380",
+      "thisNet": "6,726",
+      "diffText": "按每单退 30 元估算，本周比上周少约 654 元（−8.9%）。",
+      "context": {
+        "refundPerOrderYuan": 30,
+        "estimatedThisWeekNet": 6726,
+        "estimatedLastWeekNet": 7380,
+        "estimatedDifference": -654
+      },
+      "error": null,
+      "overflow": 0
+    },
+    {
+      "rfOut": "100",
+      "lastNet": "6,960",
+      "thisNet": "5,676",
+      "diffText": "按每单退 100 元估算，本周比上周少约 1,284 元（−18.4%）。",
+      "context": {
+        "refundPerOrderYuan": 100,
+        "estimatedThisWeekNet": 5676,
+        "estimatedLastWeekNet": 6960,
+        "estimatedDifference": -1284
+      },
+      "error": null,
+      "overflow": 0
+    }
+  ],
+  "P30": [
+    {
+      "pc-n": "20",
+      "pc-online": "¥37.00",
+      "pc-tip": "这个数量下楼洗更便宜，比网上省 ¥1.00；到 22 张起网上才更划算。",
+      "context": null,
+      "error": null,
+      "overflow": 0
+    },
+    {
+      "pc-n": "25",
+      "pc-online": "¥42.50",
+      "pc-tip": "网上比楼下省 ¥2.50；凑到 40 张要 ¥44.00，比现在多花 ¥1.50，多拿 15 张。",
+      "context": null,
+      "error": null,
+      "overflow": 0
+    },
+    {
+      "pc-n": "26",
+      "pc-online": "¥43.60",
+      "pc-tip": "网上比楼下省 ¥3.20；凑到 40 张要 ¥44.00，比现在多花 ¥0.40，多拿 14 张。",
+      "context": null,
+      "error": null,
+      "overflow": 0
+    },
+    {
+      "pc-n": "27",
+      "pc-online": "¥44.70",
+      "pc-tip": "网上比楼下省 ¥3.90；凑到 40 张总价降到 ¥44.00，还能再省 ¥0.70。",
+      "context": null,
+      "error": null,
+      "overflow": 0
+    },
+    {
+      "pc-n": "38",
+      "pc-online": "¥56.80",
+      "pc-tip": "网上比楼下省 ¥11.60；凑到 40 张总价降到 ¥44.00，还能再省 ¥12.80。",
+      "context": null,
+      "error": null,
+      "overflow": 0
+    },
+    {
+      "pc-n": "40",
+      "pc-online": "¥44.00",
+      "pc-tip": "网上包邮，共 ¥44.00，比楼下省 ¥28.00。",
+      "context": null,
+      "error": null,
+      "overflow": 0
+    },
+    {
+      "pc-n": "45",
+      "pc-online": "¥49.50",
+      "pc-tip": "网上包邮，共 ¥49.50，比楼下省 ¥31.50。",
+      "context": null,
+      "error": null,
+      "overflow": 0
+    }
+  ],
+  "P32": [
+    {
+      "angOut": "0.0°",
+      "gapOut": "还余 175.0 cm",
+      "hOut": "60.0",
+      "context": null,
+      "error": null,
+      "overflow": 0,
+      "zoom": false,
+      "angle": "translate(220 304) scale(1.06) rotate(0) scale(1 -1)"
+    },
+    {
+      "angOut": "75.4°",
+      "gapOut": "高出 2.7 cm",
+      "hOut": "237.7",
+      "context": null,
+      "error": null,
+      "overflow": 0,
+      "zoom": true,
+      "angle": "translate(220 304) scale(1.06) rotate(-75.4) scale(1 -1)"
+    },
+    {
+      "angOut": "90.0°",
+      "gapOut": "还余 5.0 cm",
+      "hOut": "230.0",
+      "context": null,
+      "error": null,
+      "overflow": 0,
+      "zoom": false,
+      "angle": "translate(220 304) scale(1.06) rotate(-90) scale(1 -1)"
+    }
+  ],
+  "F61": [
+    {
+      "rate": "1×",
+      "duration": "30",
+      "context": null,
+      "error": null,
+      "overflow": 0
+    },
+    {
+      "rate": "2×",
+      "duration": "15",
+      "context": null,
+      "error": null,
+      "overflow": 0
+    }
+  ],
+  "drive": [
+    [
+      "translate(0.00 0)",
+      "translate(0.00 0)"
+    ],
+    [
+      "translate(-112.00 0)",
+      "translate(-2.30 0)"
+    ],
+    [
+      "translate(-121.99 0)",
+      "translate(-2.51 0)"
+    ],
+    [
+      "translate(-121.99 0)",
+      "translate(-2.51 0)"
+    ]
+  ],
+  "distance": {
+    "px-dist": "1 公里",
+    "context": null,
+    "error": null,
+    "overflow": 0
+  },
+  "meal": [
+    [
+      [
+        "soup",
+        4
+      ]
+    ],
+    [
+      [
+        "fried",
+        5
+      ]
+    ]
+  ],
+  "disclosure": true,
+  "frames": [
+    [
+      "xP07-0",
+      "",
+      577
+    ],
+    [
+      "xP30-0",
+      "",
+      292
+    ],
+    [
+      "xP32-0",
+      "",
+      621
+    ],
+    [
+      "xQ03-0",
+      "",
+      580
+    ],
+    [
+      "xQ25-0",
+      "",
+      146
+    ],
+    [
+      "xQ27-0",
+      "",
+      315
+    ],
+    [
+      "xQ28-0",
+      "",
+      521
+    ],
+    [
+      "xF6-0",
+      "",
+      166
+    ],
+    [
+      "xF61-0",
+      "",
+      110
+    ]
+  ]
+}

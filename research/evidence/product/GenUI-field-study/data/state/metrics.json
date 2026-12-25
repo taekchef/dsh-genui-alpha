@@ -1,0 +1,2220 @@
+{
+ "A01": {
+  "group": "A",
+  "id": "01",
+  "sec": 20.744,
+  "ui": 1189,
+  "css": 574,
+  "js": 153,
+  "markup": 462,
+  "outside": 47,
+  "visible": 1236,
+  "n": 1,
+  "invalid": 0,
+  "out": 6521,
+  "inp": 3179,
+  "cached": 9728,
+  "sum": 19428,
+  "rest": 5285,
+  "steps": 1,
+  "tools": [],
+  "h": {
+   "label": 1,
+   "dim": 1,
+   "scroll": 1
+  },
+  "v": {
+   "line": 2,
+   "accent": 1,
+   "radius": 2,
+   "paper": 1,
+   "muted": 6,
+   "tint": 1,
+   "tone": 1,
+   "ink": 2,
+   "soft": 1,
+   "faint": 1
+  },
+  "tones": {
+   "info": 2
+  },
+  "feat": {
+   "overviewNew": 0,
+   "scaleNew": 0,
+   "numbersNew": 0,
+   "gapvar": 0,
+   "minvar": 0,
+   "pct": 1,
+   "cssmath": 0,
+   "controls": 0,
+   "context": 0,
+   "svg": 0,
+   "canvas": 0,
+   "chart": 0,
+   "rules": 18,
+   "inline": 0,
+   "decl": 61,
+   "marked": 5,
+   "tags": 42,
+   "grid": 1,
+   "flex": 2
+  },
+  "first": 18.401,
+  "readable": 20.601,
+  "last": 20.731,
+  "times": [
+   [
+    18.401,
+    20.601
+   ]
+  ],
+  "uiFirst": true
+ },
+ "A03": {
+  "group": "A",
+  "id": "03",
+  "sec": 73.557,
+  "ui": 2038,
+  "css": 438,
+  "js": 902,
+  "markup": 698,
+  "outside": 261,
+  "visible": 2299,
+  "n": 1,
+  "invalid": 0,
+  "out": 23601,
+  "inp": 3400,
+  "cached": 25856,
+  "sum": 52857,
+  "rest": 21302,
+  "steps": 2,
+  "tools": [
+   "bash"
+  ],
+  "h": {
+   "stack": 1,
+   "row": 1,
+   "dim": 2,
+   "badge": 1,
+   "scroll": 1,
+   "soft": 1
+  },
+  "v": {
+   "faint": 3,
+   "tone": 10,
+   "radius": 1,
+   "muted": 1,
+   "soft": 1,
+   "ink": 3
+  },
+  "tones": {
+   "danger": 8
+  },
+  "feat": {
+   "overviewNew": 0,
+   "scaleNew": 0,
+   "numbersNew": 0,
+   "gapvar": 0,
+   "minvar": 0,
+   "pct": 1,
+   "cssmath": 0,
+   "controls": 0,
+   "context": 0,
+   "svg": 0,
+   "canvas": 0,
+   "chart": 0,
+   "rules": 0,
+   "inline": 40,
+   "decl": 60,
+   "marked": 14,
+   "tags": 64,
+   "grid": 0,
+   "flex": 0
+  },
+  "first": 69.147,
+  "readable": 72.811,
+  "last": 73.526,
+  "times": [
+   [
+    69.147,
+    72.811
+   ]
+  ],
+  "uiFirst": true
+ },
+ "A04": {
+  "group": "A",
+  "id": "04",
+  "sec": 14.621,
+  "ui": 0,
+  "css": 0,
+  "js": 0,
+  "markup": 0,
+  "outside": 371,
+  "visible": 371,
+  "n": 0,
+  "invalid": 0,
+  "out": 2844,
+  "inp": 4222,
+  "cached": 39168,
+  "sum": 46234,
+  "rest": 2473,
+  "steps": 3,
+  "tools": [
+   "skill",
+   "read"
+  ],
+  "h": {},
+  "v": {},
+  "tones": {},
+  "feat": {},
+  "first": 13.131,
+  "readable": 13.131,
+  "last": 14.618,
+  "times": [],
+  "uiFirst": false
+ },
+ "A07": {
+  "group": "A",
+  "id": "07",
+  "sec": 4.888,
+  "ui": 0,
+  "css": 0,
+  "js": 0,
+  "markup": 0,
+  "outside": 257,
+  "visible": 257,
+  "n": 0,
+  "invalid": 0,
+  "out": 1064,
+  "inp": 3239,
+  "cached": 9600,
+  "sum": 13903,
+  "rest": 807,
+  "steps": 1,
+  "tools": [],
+  "h": {},
+  "v": {},
+  "tones": {},
+  "feat": {},
+  "first": 3.892,
+  "readable": 3.892,
+  "last": 4.883,
+  "times": [],
+  "uiFirst": false
+ },
+ "A08": {
+  "group": "A",
+  "id": "08",
+  "sec": 182.171,
+  "ui": 3495,
+  "css": 1443,
+  "js": 896,
+  "markup": 1156,
+  "outside": 266,
+  "visible": 3761,
+  "n": 1,
+  "invalid": 0,
+  "out": 56527,
+  "inp": 3297,
+  "cached": 9600,
+  "sum": 69424,
+  "rest": 52766,
+  "steps": 1,
+  "tools": [],
+  "h": {
+   "dim": 2,
+   "tint": 1
+  },
+  "v": {
+   "muted": 5,
+   "ink": 5,
+   "faint": 2,
+   "line": 5,
+   "soft": 4,
+   "accent": 8,
+   "paper": 1,
+   "tone": 2,
+   "radius": 1,
+   "tint": 1
+  },
+  "tones": {
+   "success": 1
+  },
+  "feat": {
+   "overviewNew": 0,
+   "scaleNew": 0,
+   "numbersNew": 0,
+   "gapvar": 0,
+   "minvar": 0,
+   "pct": 11,
+   "cssmath": 0,
+   "controls": 4,
+   "context": 1,
+   "svg": 0,
+   "canvas": 0,
+   "chart": 0,
+   "rules": 43,
+   "inline": 9,
+   "decl": 150,
+   "marked": 3,
+   "tags": 76,
+   "grid": 8,
+   "flex": 6
+  },
+  "first": 175.298,
+  "readable": 175.298,
+  "last": 182.111,
+  "times": [
+   [
+    175.489,
+    181.48
+   ]
+  ],
+  "uiFirst": false
+ },
+ "A10": {
+  "group": "A",
+  "id": "10",
+  "sec": 8.909,
+  "ui": 0,
+  "css": 0,
+  "js": 0,
+  "markup": 0,
+  "outside": 320,
+  "visible": 320,
+  "n": 0,
+  "invalid": 0,
+  "out": 2499,
+  "inp": 3274,
+  "cached": 9600,
+  "sum": 15373,
+  "rest": 2179,
+  "steps": 1,
+  "tools": [],
+  "h": {},
+  "v": {},
+  "tones": {},
+  "feat": {},
+  "first": 8.145,
+  "readable": 8.145,
+  "last": 8.902,
+  "times": [],
+  "uiFirst": false
+ },
+ "A11": {
+  "group": "A",
+  "id": "11",
+  "sec": 40.612,
+  "ui": 889,
+  "css": 489,
+  "js": 0,
+  "markup": 400,
+  "outside": 164,
+  "visible": 1053,
+  "n": 1,
+  "invalid": 0,
+  "out": 12484,
+  "inp": 3281,
+  "cached": 9600,
+  "sum": 25365,
+  "rest": 11431,
+  "steps": 1,
+  "tools": [],
+  "h": {
+   "badge": 2
+  },
+  "v": {
+   "muted": 2,
+   "soft": 1,
+   "line": 1,
+   "ink": 1,
+   "accent": 1,
+   "paper": 1,
+   "tone": 2
+  },
+  "tones": {
+   "danger": 4,
+   "success": 2
+  },
+  "feat": {
+   "overviewNew": 0,
+   "scaleNew": 0,
+   "numbersNew": 0,
+   "gapvar": 0,
+   "minvar": 0,
+   "pct": 13,
+   "cssmath": 0,
+   "controls": 0,
+   "context": 0,
+   "svg": 0,
+   "canvas": 0,
+   "chart": 0,
+   "rules": 14,
+   "inline": 10,
+   "decl": 66,
+   "marked": 6,
+   "tags": 16,
+   "grid": 0,
+   "flex": 1
+  },
+  "first": 38.495,
+  "readable": 38.495,
+  "last": 40.595,
+  "times": [
+   [
+    38.526,
+    40.134
+   ]
+  ],
+  "uiFirst": false
+ },
+ "A22": {
+  "group": "A",
+  "id": "22",
+  "sec": 19.894,
+  "ui": 948,
+  "css": 404,
+  "js": 0,
+  "markup": 544,
+  "outside": 131,
+  "visible": 1079,
+  "n": 1,
+  "invalid": 0,
+  "out": 6062,
+  "inp": 3305,
+  "cached": 9600,
+  "sum": 18967,
+  "rest": 4983,
+  "steps": 1,
+  "tools": [],
+  "h": {
+   "badge": 2,
+   "dim": 3,
+   "fill": 4
+  },
+  "v": {
+   "line": 1,
+   "radius": 1,
+   "paper": 1,
+   "muted": 2,
+   "soft": 1,
+   "ink": 1,
+   "tone": 1
+  },
+  "tones": {
+   "danger": 3,
+   "info": 2,
+   "warning": 1,
+   "success": 2
+  },
+  "feat": {
+   "overviewNew": 0,
+   "scaleNew": 0,
+   "numbersNew": 0,
+   "gapvar": 0,
+   "minvar": 0,
+   "pct": 6,
+   "cssmath": 0,
+   "controls": 0,
+   "context": 0,
+   "svg": 0,
+   "canvas": 0,
+   "chart": 0,
+   "rules": 15,
+   "inline": 5,
+   "decl": 58,
+   "marked": 11,
+   "tags": 36,
+   "grid": 2,
+   "flex": 1
+  },
+  "first": 17.619,
+  "readable": 17.619,
+  "last": 19.886,
+  "times": [
+   [
+    17.672,
+    19.526
+   ]
+  ],
+  "uiFirst": false
+ },
+ "A23": {
+  "group": "A",
+  "id": "23",
+  "sec": 65.623,
+  "ui": 2729,
+  "css": 908,
+  "js": 1145,
+  "markup": 676,
+  "outside": 282,
+  "visible": 3011,
+  "n": 1,
+  "invalid": 0,
+  "out": 21330,
+  "inp": 3296,
+  "cached": 9600,
+  "sum": 34226,
+  "rest": 18319,
+  "steps": 1,
+  "tools": [],
+  "h": {
+   "badge": 3,
+   "paper": 1,
+   "soft": 1
+  },
+  "v": {
+   "muted": 5,
+   "faint": 4,
+   "accent": 3,
+   "soft": 1
+  },
+  "tones": {
+   "success": 2,
+   "danger": 1
+  },
+  "feat": {
+   "overviewNew": 0,
+   "scaleNew": 0,
+   "numbersNew": 0,
+   "gapvar": 0,
+   "minvar": 0,
+   "pct": 2,
+   "cssmath": 0,
+   "controls": 1,
+   "context": 0,
+   "svg": 0,
+   "canvas": 0,
+   "chart": 0,
+   "rules": 30,
+   "inline": 3,
+   "decl": 95,
+   "marked": 5,
+   "tags": 48,
+   "grid": 6,
+   "flex": 4
+  },
+  "first": 60.005,
+  "readable": 60.005,
+  "last": 65.595,
+  "times": [
+   [
+    60.215,
+    64.922
+   ]
+  ],
+  "uiFirst": false
+ },
+ "A24": {
+  "group": "A",
+  "id": "24",
+  "sec": 52.676,
+  "ui": 1562,
+  "css": 791,
+  "js": 0,
+  "markup": 771,
+  "outside": 66,
+  "visible": 1628,
+  "n": 1,
+  "invalid": 0,
+  "out": 17248,
+  "inp": 3317,
+  "cached": 9600,
+  "sum": 30165,
+  "rest": 15620,
+  "steps": 1,
+  "tools": [],
+  "h": {
+   "badge": 1,
+   "tint": 6
+  },
+  "v": {
+   "faint": 1,
+   "muted": 2,
+   "soft": 1,
+   "line": 2,
+   "tint": 1,
+   "tone": 2,
+   "ink": 3
+  },
+  "tones": {
+   "success": 3,
+   "info": 4,
+   "warning": 1
+  },
+  "feat": {
+   "overviewNew": 0,
+   "scaleNew": 0,
+   "numbersNew": 0,
+   "gapvar": 0,
+   "minvar": 0,
+   "pct": 13,
+   "cssmath": 0,
+   "controls": 0,
+   "context": 0,
+   "svg": 0,
+   "canvas": 0,
+   "chart": 0,
+   "rules": 20,
+   "inline": 8,
+   "decl": 94,
+   "marked": 8,
+   "tags": 37,
+   "grid": 2,
+   "flex": 2
+  },
+  "first": 49.741,
+  "readable": 49.741,
+  "last": 52.643,
+  "times": [
+   [
+    49.758,
+    52.503
+   ]
+  ],
+  "uiFirst": false
+ },
+ "A25": {
+  "group": "A",
+  "id": "25",
+  "sec": 22.337,
+  "ui": 1198,
+  "css": 404,
+  "js": 482,
+  "markup": 312,
+  "outside": 135,
+  "visible": 1333,
+  "n": 1,
+  "invalid": 0,
+  "out": 6318,
+  "inp": 3269,
+  "cached": 9600,
+  "sum": 19187,
+  "rest": 4985,
+  "steps": 1,
+  "tools": [],
+  "h": {
+   "fill": 1,
+   "notice": 1
+  },
+  "v": {
+   "muted": 2,
+   "soft": 1,
+   "line": 1,
+   "accent": 1,
+   "ink": 1,
+   "tone": 1
+  },
+  "tones": {
+   "success": 2
+  },
+  "feat": {
+   "overviewNew": 0,
+   "scaleNew": 0,
+   "numbersNew": 0,
+   "gapvar": 0,
+   "minvar": 0,
+   "pct": 3,
+   "cssmath": 0,
+   "controls": 1,
+   "context": 1,
+   "svg": 0,
+   "canvas": 0,
+   "chart": 0,
+   "rules": 10,
+   "inline": 3,
+   "decl": 48,
+   "marked": 3,
+   "tags": 23,
+   "grid": 2,
+   "flex": 1
+  },
+  "first": 19.543,
+  "readable": 19.543,
+  "last": 22.311,
+  "times": [
+   [
+    19.743,
+    22.027
+   ]
+  ],
+  "uiFirst": false
+ },
+ "A26": {
+  "group": "A",
+  "id": "26",
+  "sec": 3.09,
+  "ui": 0,
+  "css": 0,
+  "js": 0,
+  "markup": 0,
+  "outside": 170,
+  "visible": 170,
+  "n": 0,
+  "invalid": 0,
+  "out": 603,
+  "inp": 3240,
+  "cached": 9600,
+  "sum": 13443,
+  "rest": 433,
+  "steps": 1,
+  "tools": [],
+  "h": {},
+  "v": {},
+  "tones": {},
+  "feat": {},
+  "first": 2.458,
+  "readable": 2.458,
+  "last": 3.087,
+  "times": [],
+  "uiFirst": false
+ },
+ "B01": {
+  "group": "B",
+  "id": "01",
+  "sec": 14.972,
+  "ui": 410,
+  "css": 80,
+  "js": 0,
+  "markup": 330,
+  "outside": 104,
+  "visible": 514,
+  "n": 1,
+  "invalid": 0,
+  "out": 4307,
+  "inp": 3305,
+  "cached": 9600,
+  "sum": 17212,
+  "rest": 3793,
+  "steps": 1,
+  "tools": [],
+  "h": {
+   "stack": 3,
+   "paper": 2,
+   "row": 2,
+   "badge": 2,
+   "tint": 2,
+   "dim": 4
+  },
+  "v": {},
+  "tones": {
+   "warning": 1,
+   "info": 1
+  },
+  "feat": {
+   "overviewNew": 0,
+   "scaleNew": 0,
+   "numbersNew": 0,
+   "gapvar": 3,
+   "minvar": 0,
+   "pct": 0,
+   "cssmath": 0,
+   "controls": 1,
+   "context": 0,
+   "svg": 0,
+   "canvas": 0,
+   "chart": 0,
+   "rules": 0,
+   "inline": 8,
+   "decl": 10,
+   "marked": 11,
+   "tags": 24,
+   "grid": 0,
+   "flex": 0
+  },
+  "first": 13.849,
+  "readable": 13.849,
+  "last": 14.963,
+  "times": [
+   [
+    13.993,
+    14.8
+   ]
+  ],
+  "uiFirst": false
+ },
+ "B03": {
+  "group": "B",
+  "id": "03",
+  "sec": 41.148,
+  "ui": 1605,
+  "css": 578,
+  "js": 0,
+  "markup": 1027,
+  "outside": 93,
+  "visible": 1698,
+  "n": 1,
+  "invalid": 0,
+  "out": 13153,
+  "inp": 3273,
+  "cached": 26752,
+  "sum": 43178,
+  "rest": 11455,
+  "steps": 2,
+  "tools": [
+   "bash"
+  ],
+  "h": {
+   "dim": 3,
+   "metric": 1,
+   "soft": 1,
+   "fill": 4,
+   "scroll": 1
+  },
+  "v": {
+   "muted": 2,
+   "line": 3,
+   "w": 1
+  },
+  "tones": {},
+  "feat": {
+   "overviewNew": 0,
+   "scaleNew": 0,
+   "numbersNew": 1,
+   "gapvar": 0,
+   "minvar": 0,
+   "pct": 0,
+   "cssmath": 0,
+   "controls": 0,
+   "context": 0,
+   "svg": 0,
+   "canvas": 0,
+   "chart": 0,
+   "rules": 22,
+   "inline": 6,
+   "decl": 67,
+   "marked": 10,
+   "tags": 86,
+   "grid": 3,
+   "flex": 3
+  },
+  "first": 37.992,
+  "readable": 37.992,
+  "last": 41.035,
+  "times": [
+   [
+    38.083,
+    40.874
+   ]
+  ],
+  "uiFirst": false
+ },
+ "B04": {
+  "group": "B",
+  "id": "04",
+  "sec": 17.847,
+  "ui": 855,
+  "css": 115,
+  "js": 552,
+  "markup": 188,
+  "outside": 264,
+  "visible": 1119,
+  "n": 1,
+  "invalid": 0,
+  "out": 4435,
+  "inp": 3241,
+  "cached": 9600,
+  "sum": 17276,
+  "rest": 3316,
+  "steps": 1,
+  "tools": [],
+  "h": {
+   "stack": 1,
+   "row": 2,
+   "paper": 1,
+   "dim": 1
+  },
+  "v": {
+   "accent": 3
+  },
+  "tones": {},
+  "feat": {
+   "overviewNew": 0,
+   "scaleNew": 0,
+   "numbersNew": 0,
+   "gapvar": 3,
+   "minvar": 0,
+   "pct": 0,
+   "cssmath": 0,
+   "controls": 4,
+   "context": 1,
+   "svg": 0,
+   "canvas": 0,
+   "chart": 0,
+   "rules": 2,
+   "inline": 4,
+   "decl": 12,
+   "marked": 5,
+   "tags": 9,
+   "grid": 0,
+   "flex": 0
+  },
+  "first": 14.731,
+  "readable": 14.731,
+  "last": 17.836,
+  "times": [
+   [
+    14.998,
+    16.901
+   ]
+  ],
+  "uiFirst": false
+ },
+ "B07": {
+  "group": "B",
+  "id": "07",
+  "sec": 46.729,
+  "ui": 1446,
+  "css": 599,
+  "js": 616,
+  "markup": 231,
+  "outside": 59,
+  "visible": 1505,
+  "n": 1,
+  "invalid": 0,
+  "out": 14278,
+  "inp": 3237,
+  "cached": 9600,
+  "sum": 27115,
+  "rest": 12773,
+  "steps": 1,
+  "tools": [],
+  "h": {
+   "badge": 2
+  },
+  "v": {
+   "line": 2,
+   "ink": 2,
+   "muted": 4,
+   "accent": 5
+  },
+  "tones": {},
+  "feat": {
+   "overviewNew": 0,
+   "scaleNew": 0,
+   "numbersNew": 0,
+   "gapvar": 0,
+   "minvar": 0,
+   "pct": 0,
+   "cssmath": 0,
+   "controls": 2,
+   "context": 1,
+   "svg": 0,
+   "canvas": 0,
+   "chart": 0,
+   "rules": 18,
+   "inline": 0,
+   "decl": 76,
+   "marked": 2,
+   "tags": 14,
+   "grid": 3,
+   "flex": 3
+  },
+  "first": 43.867,
+  "readable": 43.867,
+  "last": 46.71,
+  "times": [
+   [
+    43.927,
+    46.609
+   ]
+  ],
+  "uiFirst": false
+ },
+ "B08": {
+  "group": "B",
+  "id": "08",
+  "sec": 104.301,
+  "ui": 2631,
+  "css": 1554,
+  "js": 72,
+  "markup": 1005,
+  "outside": 342,
+  "visible": 2973,
+  "n": 1,
+  "invalid": 0,
+  "out": 32475,
+  "inp": 4126,
+  "cached": 25856,
+  "sum": 62457,
+  "rest": 29502,
+  "steps": 2,
+  "tools": [
+   "bash"
+  ],
+  "h": {
+   "dim": 2,
+   "fill": 4
+  },
+  "v": {
+   "ink": 3,
+   "line": 7,
+   "muted": 14,
+   "accent": 7
+  },
+  "tones": {},
+  "feat": {
+   "overviewNew": 0,
+   "scaleNew": 0,
+   "numbersNew": 0,
+   "gapvar": 0,
+   "minvar": 0,
+   "pct": 11,
+   "cssmath": 0,
+   "controls": 0,
+   "context": 0,
+   "svg": 0,
+   "canvas": 0,
+   "chart": 0,
+   "rules": 48,
+   "inline": 11,
+   "decl": 186,
+   "marked": 6,
+   "tags": 75,
+   "grid": 6,
+   "flex": 5
+  },
+  "first": 98.515,
+  "readable": 98.515,
+  "last": 104.261,
+  "times": [
+   [
+    98.674,
+    103.274
+   ]
+  ],
+  "uiFirst": false
+ },
+ "B10": {
+  "group": "B",
+  "id": "10",
+  "sec": 11.784,
+  "ui": 404,
+  "css": 21,
+  "js": 0,
+  "markup": 383,
+  "outside": 134,
+  "visible": 538,
+  "n": 1,
+  "invalid": 0,
+  "out": 2847,
+  "inp": 3272,
+  "cached": 9600,
+  "sum": 15719,
+  "rest": 2309,
+  "steps": 1,
+  "tools": [],
+  "h": {
+   "stack": 1,
+   "row": 1,
+   "badge": 3
+  },
+  "v": {},
+  "tones": {
+   "success": 2
+  },
+  "feat": {
+   "overviewNew": 0,
+   "scaleNew": 0,
+   "numbersNew": 1,
+   "gapvar": 2,
+   "minvar": 0,
+   "pct": 0,
+   "cssmath": 0,
+   "controls": 0,
+   "context": 0,
+   "svg": 0,
+   "canvas": 0,
+   "chart": 0,
+   "rules": 0,
+   "inline": 2,
+   "decl": 3,
+   "marked": 7,
+   "tags": 42,
+   "grid": 0,
+   "flex": 0
+  },
+  "first": 10.375,
+  "readable": 11.072,
+  "last": 11.777,
+  "times": [
+   [
+    10.375,
+    11.072
+   ]
+  ],
+  "uiFirst": true
+ },
+ "B11": {
+  "group": "B",
+  "id": "11",
+  "sec": 23.719,
+  "ui": 640,
+  "css": 232,
+  "js": 0,
+  "markup": 408,
+  "outside": 6,
+  "visible": 646,
+  "n": 1,
+  "invalid": 0,
+  "out": 7141,
+  "inp": 3279,
+  "cached": 9600,
+  "sum": 20020,
+  "rest": 6495,
+  "steps": 1,
+  "tools": [],
+  "h": {
+   "badge": 1,
+   "grid": 1,
+   "paper": 2,
+   "dim": 7,
+   "metric": 2
+  },
+  "v": {
+   "line": 1,
+   "muted": 1
+  },
+  "tones": {
+   "success": 1
+  },
+  "feat": {
+   "overviewNew": 0,
+   "scaleNew": 0,
+   "numbersNew": 0,
+   "gapvar": 1,
+   "minvar": 1,
+   "pct": 0,
+   "cssmath": 0,
+   "controls": 0,
+   "context": 0,
+   "svg": 0,
+   "canvas": 0,
+   "chart": 0,
+   "rules": 4,
+   "inline": 8,
+   "decl": 29,
+   "marked": 13,
+   "tags": 29,
+   "grid": 0,
+   "flex": 1
+  },
+  "first": 22.469,
+  "readable": 23.702,
+  "last": 23.702,
+  "times": [
+   [
+    22.469,
+    23.702
+   ]
+  ],
+  "uiFirst": true
+ },
+ "B22": {
+  "group": "B",
+  "id": "22",
+  "sec": 32.282,
+  "ui": 1157,
+  "css": 676,
+  "js": 0,
+  "markup": 481,
+  "outside": 180,
+  "visible": 1337,
+  "n": 1,
+  "invalid": 0,
+  "out": 9887,
+  "inp": 3303,
+  "cached": 9600,
+  "sum": 22790,
+  "rest": 8550,
+  "steps": 1,
+  "tools": [],
+  "h": {
+   "badge": 2,
+   "tint": 2
+  },
+  "v": {
+   "muted": 6,
+   "ink": 3,
+   "accent": 2
+  },
+  "tones": {
+   "danger": 1,
+   "success": 1
+  },
+  "feat": {
+   "overviewNew": 0,
+   "scaleNew": 0,
+   "numbersNew": 0,
+   "gapvar": 0,
+   "minvar": 0,
+   "pct": 12,
+   "cssmath": 0,
+   "controls": 0,
+   "context": 0,
+   "svg": 0,
+   "canvas": 0,
+   "chart": 0,
+   "rules": 15,
+   "inline": 8,
+   "decl": 78,
+   "marked": 2,
+   "tags": 33,
+   "grid": 1,
+   "flex": 2
+  },
+  "first": 29.566,
+  "readable": 29.566,
+  "last": 32.265,
+  "times": [
+   [
+    29.886,
+    31.976
+   ]
+  ],
+  "uiFirst": false
+ },
+ "B23": {
+  "group": "B",
+  "id": "23",
+  "sec": 61.153,
+  "ui": 1371,
+  "css": 335,
+  "js": 0,
+  "markup": 1036,
+  "outside": 566,
+  "visible": 1937,
+  "n": 1,
+  "invalid": 0,
+  "out": 18382,
+  "inp": 3294,
+  "cached": 9600,
+  "sum": 31276,
+  "rest": 16445,
+  "steps": 1,
+  "tools": [],
+  "h": {
+   "stack": 1,
+   "notice": 1,
+   "tint": 1,
+   "grid": 1,
+   "paper": 5,
+   "dim": 9,
+   "metric": 4,
+   "row": 1,
+   "scroll": 1
+  },
+  "v": {
+   "muted": 1,
+   "line": 1,
+   "w": 1,
+   "accent": 1
+  },
+  "tones": {
+   "warning": 1,
+   "success": 1,
+   "danger": 9
+  },
+  "feat": {
+   "overviewNew": 0,
+   "scaleNew": 0,
+   "numbersNew": 1,
+   "gapvar": 2,
+   "minvar": 1,
+   "pct": 1,
+   "cssmath": 0,
+   "controls": 0,
+   "context": 0,
+   "svg": 0,
+   "canvas": 0,
+   "chart": 0,
+   "rules": 8,
+   "inline": 10,
+   "decl": 39,
+   "marked": 30,
+   "tags": 89,
+   "grid": 1,
+   "flex": 1
+  },
+  "first": 57.134,
+  "readable": 59.496,
+  "last": 61.12,
+  "times": [
+   [
+    57.134,
+    59.496
+   ]
+  ],
+  "uiFirst": true
+ },
+ "B24": {
+  "group": "B",
+  "id": "24",
+  "sec": 64.969,
+  "ui": 1750,
+  "css": 349,
+  "js": 0,
+  "markup": 1401,
+  "outside": 162,
+  "visible": 1912,
+  "n": 1,
+  "invalid": 0,
+  "out": 21708,
+  "inp": 3315,
+  "cached": 9600,
+  "sum": 34623,
+  "rest": 19796,
+  "steps": 1,
+  "tools": [],
+  "h": {
+   "dim": 1,
+   "tint": 1
+  },
+  "v": {
+   "muted": 2,
+   "ink": 1,
+   "line": 2
+  },
+  "tones": {
+   "warning": 1
+  },
+  "feat": {
+   "overviewNew": 0,
+   "scaleNew": 0,
+   "numbersNew": 0,
+   "gapvar": 0,
+   "minvar": 0,
+   "pct": 1,
+   "cssmath": 0,
+   "controls": 0,
+   "context": 0,
+   "svg": 1,
+   "canvas": 0,
+   "chart": 0,
+   "rules": 16,
+   "inline": 2,
+   "decl": 36,
+   "marked": 2,
+   "tags": 47,
+   "grid": 0,
+   "flex": 0
+  },
+  "first": 61.488,
+  "readable": 61.488,
+  "last": 64.949,
+  "times": [
+   [
+    61.62,
+    64.64
+   ]
+  ],
+  "uiFirst": false
+ },
+ "B25": {
+  "group": "B",
+  "id": "25",
+  "sec": 45.899,
+  "ui": 1562,
+  "css": 422,
+  "js": 654,
+  "markup": 486,
+  "outside": 151,
+  "visible": 1713,
+  "n": 1,
+  "invalid": 0,
+  "out": 13588,
+  "inp": 3267,
+  "cached": 9600,
+  "sum": 26455,
+  "rest": 11875,
+  "steps": 1,
+  "tools": [],
+  "h": {
+   "paper": 1,
+   "row": 3,
+   "metric": 1,
+   "dim": 3,
+   "notice": 1,
+   "tint": 1
+  },
+  "v": {
+   "line": 1,
+   "muted": 1,
+   "accent": 4
+  },
+  "tones": {
+   "warning": 1
+  },
+  "feat": {
+   "overviewNew": 0,
+   "scaleNew": 0,
+   "numbersNew": 0,
+   "gapvar": 0,
+   "minvar": 0,
+   "pct": 3,
+   "cssmath": 0,
+   "controls": 4,
+   "context": 1,
+   "svg": 0,
+   "canvas": 0,
+   "chart": 0,
+   "rules": 6,
+   "inline": 14,
+   "decl": 49,
+   "marked": 8,
+   "tags": 27,
+   "grid": 4,
+   "flex": 0
+  },
+  "first": 42.446,
+  "readable": 45.442,
+  "last": 45.874,
+  "times": [
+   [
+    42.446,
+    45.442
+   ]
+  ],
+  "uiFirst": true
+ },
+ "B26": {
+  "group": "B",
+  "id": "26",
+  "sec": 2.616,
+  "ui": 0,
+  "css": 0,
+  "js": 0,
+  "markup": 0,
+  "outside": 111,
+  "visible": 111,
+  "n": 0,
+  "invalid": 0,
+  "out": 396,
+  "inp": 3238,
+  "cached": 9600,
+  "sum": 13234,
+  "rest": 285,
+  "steps": 1,
+  "tools": [],
+  "h": {},
+  "v": {},
+  "tones": {},
+  "feat": {},
+  "first": 2.32,
+  "readable": 2.32,
+  "last": 2.614,
+  "times": [],
+  "uiFirst": false
+ },
+ "C03": {
+  "group": "C",
+  "id": "03",
+  "sec": 101.506,
+  "ui": 1896,
+  "css": 692,
+  "js": 0,
+  "markup": 1204,
+  "outside": 171,
+  "visible": 2067,
+  "n": 1,
+  "invalid": 0,
+  "out": 24965,
+  "inp": 10304,
+  "cached": 104320,
+  "sum": 139589,
+  "rest": 22898,
+  "steps": 5,
+  "tools": [
+   "grep",
+   "grep",
+   "bash",
+   "bash",
+   "bash"
+  ],
+  "h": {
+   "scroll": 1,
+   "notice": 1
+  },
+  "v": {
+   "muted": 5,
+   "line": 1,
+   "start": 1,
+   "size": 1,
+   "accent": 1
+  },
+  "tones": {
+   "success": 4,
+   "danger": 8,
+   "warning": 1
+  },
+  "feat": {
+   "overviewNew": 0,
+   "scaleNew": 0,
+   "numbersNew": 1,
+   "gapvar": 0,
+   "minvar": 0,
+   "pct": 1,
+   "cssmath": 0,
+   "controls": 0,
+   "context": 0,
+   "svg": 0,
+   "canvas": 0,
+   "chart": 0,
+   "rules": 20,
+   "inline": 7,
+   "decl": 60,
+   "marked": 14,
+   "tags": 85,
+   "grid": 2,
+   "flex": 1
+  },
+  "first": 97.547,
+  "readable": 97.547,
+  "last": 101.49,
+  "times": [
+   [
+    97.818,
+    101.161
+   ]
+  ],
+  "uiFirst": false
+ },
+ "C22": {
+  "group": "C",
+  "id": "22",
+  "sec": 73.393,
+  "ui": 1958,
+  "css": 1298,
+  "js": 0,
+  "markup": 660,
+  "outside": 151,
+  "visible": 2109,
+  "n": 1,
+  "invalid": 0,
+  "out": 24255,
+  "inp": 3351,
+  "cached": 9600,
+  "sum": 37206,
+  "rest": 22146,
+  "steps": 1,
+  "tools": [],
+  "h": {
+   "badge": 2,
+   "tint": 2
+  },
+  "v": {
+   "muted": 4
+  },
+  "tones": {
+   "danger": 1,
+   "success": 1
+  },
+  "feat": {
+   "overviewNew": 0,
+   "scaleNew": 0,
+   "numbersNew": 0,
+   "gapvar": 0,
+   "minvar": 0,
+   "pct": 29,
+   "cssmath": 0,
+   "controls": 0,
+   "context": 0,
+   "svg": 0,
+   "canvas": 0,
+   "chart": 0,
+   "rules": 23,
+   "inline": 25,
+   "decl": 147,
+   "marked": 2,
+   "tags": 54,
+   "grid": 2,
+   "flex": 3
+  },
+  "first": 69.545,
+  "readable": 72.923,
+  "last": 73.36,
+  "times": [
+   [
+    69.545,
+    72.923
+   ]
+  ],
+  "uiFirst": true
+ },
+ "C23": {
+  "group": "C",
+  "id": "23",
+  "sec": 64.626,
+  "ui": 2149,
+  "css": 900,
+  "js": 0,
+  "markup": 1249,
+  "outside": 488,
+  "visible": 2637,
+  "n": 1,
+  "invalid": 0,
+  "out": 19329,
+  "inp": 11662,
+  "cached": 1280,
+  "sum": 32271,
+  "rest": 16692,
+  "steps": 1,
+  "tools": [],
+  "h": {
+   "paper": 1,
+   "soft": 1,
+   "scroll": 1
+  },
+  "v": {
+   "muted": 5,
+   "ink": 1,
+   "line": 2,
+   "accent": 2
+  },
+  "tones": {
+   "danger": 6
+  },
+  "feat": {
+   "overviewNew": 0,
+   "scaleNew": 0,
+   "numbersNew": 1,
+   "gapvar": 0,
+   "minvar": 0,
+   "pct": 10,
+   "cssmath": 0,
+   "controls": 0,
+   "context": 0,
+   "svg": 0,
+   "canvas": 0,
+   "chart": 0,
+   "rules": 27,
+   "inline": 12,
+   "decl": 100,
+   "marked": 9,
+   "tags": 112,
+   "grid": 1,
+   "flex": 3
+  },
+  "first": 59.506,
+  "readable": 59.506,
+  "last": 64.596,
+  "times": [
+   [
+    59.657,
+    63.426
+   ]
+  ],
+  "uiFirst": false
+ },
+ "C24": {
+  "group": "C",
+  "id": "24",
+  "sec": 67.511,
+  "ui": 2772,
+  "css": 1825,
+  "js": 0,
+  "markup": 947,
+  "outside": 6,
+  "visible": 2778,
+  "n": 1,
+  "invalid": 0,
+  "out": 21683,
+  "inp": 19513,
+  "cached": 24576,
+  "sum": 65772,
+  "rest": 18905,
+  "steps": 2,
+  "tools": [
+   "bash"
+  ],
+  "h": {
+   "badge": 1
+  },
+  "v": {
+   "ink": 10,
+   "ship": 6,
+   "muted": 6,
+   "c": 4,
+   "due": 4,
+   "shop": 2,
+   "me": 4,
+   "line": 1
+  },
+  "tones": {
+   "success": 1
+  },
+  "feat": {
+   "overviewNew": 0,
+   "scaleNew": 0,
+   "numbersNew": 0,
+   "gapvar": 0,
+   "minvar": 0,
+   "pct": 13,
+   "cssmath": 3,
+   "controls": 0,
+   "context": 0,
+   "svg": 0,
+   "canvas": 0,
+   "chart": 0,
+   "rules": 34,
+   "inline": 14,
+   "decl": 178,
+   "marked": 1,
+   "tags": 67,
+   "grid": 1,
+   "flex": 4
+  },
+  "first": 62.282,
+  "readable": 67.507,
+  "last": 67.507,
+  "times": [
+   [
+    62.282,
+    67.507
+   ]
+  ],
+  "uiFirst": true
+ },
+ "C25": {
+  "group": "C",
+  "id": "25",
+  "sec": 13.674,
+  "ui": 672,
+  "css": 36,
+  "js": 323,
+  "markup": 313,
+  "outside": 221,
+  "visible": 893,
+  "n": 1,
+  "invalid": 0,
+  "out": 3985,
+  "inp": 3315,
+  "cached": 9600,
+  "sum": 16900,
+  "rest": 3092,
+  "steps": 1,
+  "tools": [],
+  "h": {
+   "paper": 1,
+   "stack": 1,
+   "row": 1,
+   "badge": 1,
+   "overview": 1,
+   "notice": 1,
+   "dim": 1
+  },
+  "v": {},
+  "tones": {
+   "danger": 2
+  },
+  "feat": {
+   "overviewNew": 1,
+   "scaleNew": 0,
+   "numbersNew": 0,
+   "gapvar": 1,
+   "minvar": 0,
+   "pct": 1,
+   "cssmath": 0,
+   "controls": 1,
+   "context": 0,
+   "svg": 0,
+   "canvas": 0,
+   "chart": 0,
+   "rules": 0,
+   "inline": 5,
+   "decl": 5,
+   "marked": 7,
+   "tags": 25,
+   "grid": 0,
+   "flex": 0
+  },
+  "first": 11.614,
+  "readable": 11.614,
+  "last": 13.669,
+  "times": [
+   [
+    12.006,
+    13.363
+   ]
+  ],
+  "uiFirst": false
+ },
+ "D03": {
+  "group": "D",
+  "id": "03",
+  "sec": 32.699,
+  "ui": 1253,
+  "css": 514,
+  "js": 0,
+  "markup": 739,
+  "outside": 259,
+  "visible": 1512,
+  "n": 1,
+  "invalid": 0,
+  "out": 10121,
+  "inp": 3360,
+  "cached": 27776,
+  "sum": 41257,
+  "rest": 8609,
+  "steps": 2,
+  "tools": [
+   "bash"
+  ],
+  "h": {
+   "scroll": 1,
+   "dim": 1
+  },
+  "v": {
+   "line": 2,
+   "muted": 1,
+   "w": 2
+  },
+  "tones": {},
+  "feat": {
+   "overviewNew": 0,
+   "scaleNew": 0,
+   "numbersNew": 0,
+   "gapvar": 0,
+   "minvar": 0,
+   "pct": 4,
+   "cssmath": 2,
+   "controls": 0,
+   "context": 0,
+   "svg": 0,
+   "canvas": 0,
+   "chart": 0,
+   "rules": 17,
+   "inline": 5,
+   "decl": 56,
+   "marked": 2,
+   "tags": 69,
+   "grid": 3,
+   "flex": 0
+  },
+  "first": 29.577,
+  "readable": 29.577,
+  "last": 32.683,
+  "times": [
+   [
+    29.786,
+    31.992
+   ]
+  ],
+  "uiFirst": false
+ },
+ "D22": {
+  "group": "D",
+  "id": "22",
+  "sec": 23.329,
+  "ui": 1113,
+  "css": 597,
+  "js": 0,
+  "markup": 516,
+  "outside": 119,
+  "visible": 1232,
+  "n": 1,
+  "invalid": 0,
+  "out": 7064,
+  "inp": 3047,
+  "cached": 9856,
+  "sum": 19967,
+  "rest": 5832,
+  "steps": 1,
+  "tools": [],
+  "h": {
+   "row": 2,
+   "badge": 2,
+   "dim": 2
+  },
+  "v": {
+   "line": 3,
+   "muted": 4,
+   "accent": 1
+  },
+  "tones": {
+   "danger": 2,
+   "success": 2
+  },
+  "feat": {
+   "overviewNew": 0,
+   "scaleNew": 0,
+   "numbersNew": 0,
+   "gapvar": 0,
+   "minvar": 0,
+   "pct": 4,
+   "cssmath": 0,
+   "controls": 0,
+   "context": 0,
+   "svg": 0,
+   "canvas": 0,
+   "chart": 0,
+   "rules": 20,
+   "inline": 3,
+   "decl": 72,
+   "marked": 8,
+   "tags": 39,
+   "grid": 3,
+   "flex": 1
+  },
+  "first": 20.663,
+  "readable": 20.663,
+  "last": 23.318,
+  "times": [
+   [
+    20.778,
+    23.011
+   ]
+  ],
+  "uiFirst": false
+ },
+ "D23": {
+  "group": "D",
+  "id": "23",
+  "sec": 51.583,
+  "ui": 1790,
+  "css": 748,
+  "js": 0,
+  "markup": 1042,
+  "outside": 385,
+  "visible": 2175,
+  "n": 1,
+  "invalid": 0,
+  "out": 16140,
+  "inp": 3038,
+  "cached": 9856,
+  "sum": 29034,
+  "rest": 13965,
+  "steps": 1,
+  "tools": [],
+  "h": {
+   "fill": 8
+  },
+  "v": {
+   "ink": 5,
+   "muted": 8,
+   "accent": 3,
+   "line": 1
+  },
+  "tones": {
+   "warning": 1,
+   "danger": 6
+  },
+  "feat": {
+   "overviewNew": 0,
+   "scaleNew": 0,
+   "numbersNew": 0,
+   "gapvar": 0,
+   "minvar": 0,
+   "pct": 9,
+   "cssmath": 0,
+   "controls": 0,
+   "context": 0,
+   "svg": 0,
+   "canvas": 0,
+   "chart": 0,
+   "rules": 27,
+   "inline": 8,
+   "decl": 85,
+   "marked": 15,
+   "tags": 108,
+   "grid": 4,
+   "flex": 2
+  },
+  "first": 47.375,
+  "readable": 47.375,
+  "last": 51.558,
+  "times": [
+   [
+    47.547,
+    50.614
+   ]
+  ],
+  "uiFirst": false
+ },
+ "D24": {
+  "group": "D",
+  "id": "24",
+  "sec": 156.365,
+  "ui": 1769,
+  "css": 1030,
+  "js": 0,
+  "markup": 739,
+  "outside": 102,
+  "visible": 1871,
+  "n": 1,
+  "invalid": 0,
+  "out": 44114,
+  "inp": 14221,
+  "cached": 887168,
+  "sum": 945503,
+  "rest": 42243,
+  "steps": 18,
+  "tools": [
+   "bash",
+   "bash",
+   "bash",
+   "bash",
+   "bash",
+   "bash",
+   "bash",
+   "bash",
+   "bash",
+   "bash",
+   "read_image",
+   "read_image",
+   "bash",
+   "read_image",
+   "read_image",
+   "read_image",
+   "bash",
+   "read_image",
+   "read_image",
+   "read",
+   "bash"
+  ],
+  "h": {
+   "overview": 1
+  },
+  "v": {
+   "lab": 1,
+   "ink": 3,
+   "muted": 5,
+   "line": 3
+  },
+  "tones": {
+   "info": 4,
+   "warning": 1,
+   "success": 2
+  },
+  "feat": {
+   "overviewNew": 1,
+   "scaleNew": 0,
+   "numbersNew": 0,
+   "gapvar": 0,
+   "minvar": 0,
+   "pct": 0,
+   "cssmath": 0,
+   "controls": 0,
+   "context": 0,
+   "svg": 0,
+   "canvas": 0,
+   "chart": 0,
+   "rules": 23,
+   "inline": 9,
+   "decl": 100,
+   "marked": 8,
+   "tags": 72,
+   "grid": 5,
+   "flex": 4
+  },
+  "first": 152.938,
+  "readable": 152.938,
+  "last": 156.359,
+  "times": [
+   [
+    153.013,
+    156.028
+   ]
+  ],
+  "uiFirst": false
+ },
+ "D25": {
+  "group": "D",
+  "id": "25",
+  "sec": 70.801,
+  "ui": 1946,
+  "css": 910,
+  "js": 498,
+  "markup": 538,
+  "outside": 106,
+  "visible": 2052,
+  "n": 1,
+  "invalid": 0,
+  "out": 22204,
+  "inp": 3139,
+  "cached": 9728,
+  "sum": 35071,
+  "rest": 20152,
+  "steps": 1,
+  "tools": [],
+  "h": {
+   "dim": 4,
+   "notice": 1,
+   "tint": 1
+  },
+  "v": {
+   "ink": 5,
+   "accent": 4,
+   "muted": 4,
+   "line": 2
+  },
+  "tones": {
+   "success": 1,
+   "warning": 1
+  },
+  "feat": {
+   "overviewNew": 0,
+   "scaleNew": 0,
+   "numbersNew": 0,
+   "gapvar": 0,
+   "minvar": 0,
+   "pct": 8,
+   "cssmath": 0,
+   "controls": 4,
+   "context": 0,
+   "svg": 0,
+   "canvas": 0,
+   "chart": 0,
+   "rules": 24,
+   "inline": 4,
+   "decl": 94,
+   "marked": 6,
+   "tags": 37,
+   "grid": 1,
+   "flex": 3
+  },
+  "first": 66.961,
+  "readable": 66.961,
+  "last": 70.776,
+  "times": [
+   [
+    67.16,
+    70.553
+   ]
+  ],
+  "uiFirst": false
+ },
+ "LA03": {
+  "group": "LA",
+  "id": "03",
+  "sec": 47.278,
+  "ui": 2034,
+  "css": 1015,
+  "js": 0,
+  "markup": 1019,
+  "outside": 242,
+  "visible": 2276,
+  "n": 1,
+  "invalid": 0,
+  "out": 14198,
+  "inp": 17918,
+  "cached": 49536,
+  "sum": 81652,
+  "rest": 11922,
+  "steps": 3,
+  "tools": [
+   "skill",
+   "bash"
+  ],
+  "h": {},
+  "v": {
+   "ink": 3,
+   "muted": 4,
+   "line": 2,
+   "soft": 1
+  },
+  "tones": {},
+  "feat": {
+   "overviewNew": 0,
+   "scaleNew": 0,
+   "numbersNew": 0,
+   "gapvar": 0,
+   "minvar": 0,
+   "pct": 11,
+   "cssmath": 0,
+   "controls": 0,
+   "context": 0,
+   "svg": 0,
+   "canvas": 0,
+   "chart": 0,
+   "rules": 33,
+   "inline": 14,
+   "decl": 125,
+   "marked": 0,
+   "tags": 96,
+   "grid": 1,
+   "flex": 3
+  },
+  "first": 42.694,
+  "readable": 42.694,
+  "last": 47.25,
+  "times": [
+   [
+    42.941,
+    46.746
+   ]
+  ],
+  "uiFirst": false
+ },
+ "LB03": {
+  "group": "LB",
+  "id": "03",
+  "sec": 90.274,
+  "ui": 2724,
+  "css": 1472,
+  "js": 0,
+  "markup": 1252,
+  "outside": 112,
+  "visible": 2836,
+  "n": 1,
+  "invalid": 0,
+  "out": 29508,
+  "inp": 24135,
+  "cached": 133376,
+  "sum": 187019,
+  "rest": 26672,
+  "steps": 5,
+  "tools": [
+   "skill",
+   "bash",
+   "bash",
+   "bash"
+  ],
+  "h": {
+   "scroll": 1
+  },
+  "v": {
+   "ink": 1,
+   "line": 6,
+   "muted": 8,
+   "w": 1
+  },
+  "tones": {
+   "danger": 10,
+   "success": 4,
+   "warning": 1
+  },
+  "feat": {
+   "overviewNew": 0,
+   "scaleNew": 0,
+   "numbersNew": 0,
+   "gapvar": 0,
+   "minvar": 0,
+   "pct": 5,
+   "cssmath": 0,
+   "controls": 0,
+   "context": 0,
+   "svg": 0,
+   "canvas": 0,
+   "chart": 0,
+   "rules": 37,
+   "inline": 4,
+   "decl": 140,
+   "marked": 16,
+   "tags": 96,
+   "grid": 1,
+   "flex": 3
+  },
+  "first": 85.264,
+  "readable": 85.264,
+  "last": 90.266,
+  "times": [
+   [
+    85.437,
+    90.096
+   ]
+  ],
+  "uiFirst": false
+ }
+}

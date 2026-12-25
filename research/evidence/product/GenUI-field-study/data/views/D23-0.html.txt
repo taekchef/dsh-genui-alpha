@@ -1,0 +1,77 @@
+<style>
+  .cmp{display:grid;gap:14px;max-width:660px;font-variant-numeric:tabular-nums}
+  .cmp-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
+  .cmp-title{font-size:14px;font-weight:700;color:var(--ink)}
+  .cmp-note{font-size:11.5px;color:var(--muted)}
+  .cmp-bars{display:grid;gap:11px}
+  .m-item{display:grid;gap:4px}
+  .m-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .m-name{font-size:12.5px;font-weight:600;color:var(--ink)}
+  .m-name small{margin-left:4px;font-size:11px;font-weight:400;color:var(--muted)}
+  .m-change{font-size:12px;font-weight:700;white-space:nowrap}
+  .barline{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:7px;font-size:11px;line-height:1}
+  .tag{color:var(--muted);white-space:nowrap}
+  .track{height:8px;border-radius:99px;background:color-mix(in srgb,var(--muted) 14%,transparent);overflow:hidden}
+  .fill{display:block;height:100%;border-radius:99px}
+  .fill.prev{background:color-mix(in srgb,var(--muted) 55%,transparent)}
+  .fill.now{background:var(--accent)}
+  .val{min-width:52px;text-align:right;white-space:nowrap;color:var(--muted)}
+  .val strong{font-weight:650;color:var(--ink)}
+  .per{width:100%;border-collapse:collapse;font-size:12.5px}
+  .per th,.per td{padding:6px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+  .per th{font-size:11.5px;font-weight:500;color:var(--muted)}
+  .per td:not(:first-child),.per th:not(:first-child){text-align:right}
+  .per tr:last-child td{border-bottom:0}
+  .per td:last-child{font-weight:650}
+  .bench{padding:8px 10px;border-left:2px solid var(--accent);border-radius:0 6px 6px 0;background:color-mix(in srgb,var(--accent) 7%,transparent);font-size:12px;line-height:1.6;color:var(--muted)}
+  .bench strong{color:var(--ink)}
+  .bench-label{font-weight:600;color:var(--ink)}
+</style>
+
+<div class="cmp">
+  <div class="cmp-head">
+    <div class="cmp-title">总量涨幅，没追上多做的期数</div>
+    <div class="cmp-note">以上月为 100，条长表示相对变化；数值为实际数</div>
+  </div>
+
+  <div class="cmp-bars">
+    <div class="m-item">
+      <div class="m-head"><span class="m-name">期数 <small>投入</small></span><span class="m-change" data-tone="warning">+50%</span></div>
+      <div class="barline"><span class="tag">上月</span><div class="track"><span class="fill prev" style="width:66.67%"></span></div><span class="val">4 期</span></div>
+      <div class="barline"><span class="tag">本月</span><div class="track"><span class="fill now" style="width:100%"></span></div><span class="val"><strong>6 期</strong></span></div>
+    </div>
+    <div class="m-item">
+      <div class="m-head"><span class="m-name">总播放</span><span class="m-change">+31%</span></div>
+      <div class="barline"><span class="tag">上月</span><div class="track"><span class="fill prev" style="width:66.67%"></span></div><span class="val">4,800</span></div>
+      <div class="barline"><span class="tag">本月</span><div class="track"><span class="fill now" style="width:87.50%"></span></div><span class="val"><strong>6,300</strong></span></div>
+    </div>
+    <div class="m-item">
+      <div class="m-head"><span class="m-name">总完播</span><span class="m-change">+15%</span></div>
+      <div class="barline"><span class="tag">上月</span><div class="track"><span class="fill prev" style="width:66.67%"></span></div><span class="val">1,920</span></div>
+      <div class="barline"><span class="tag">本月</span><div class="track"><span class="fill now" style="width:76.56%"></span></div><span class="val"><strong>2,205</strong></span></div>
+    </div>
+    <div class="m-item">
+      <div class="m-head"><span class="m-name">新增关注</span><span class="m-change" data-tone="danger">−12.5%</span></div>
+      <div class="barline"><span class="tag">上月</span><div class="track"><span class="fill prev" style="width:66.67%"></span></div><span class="val">96</span></div>
+      <div class="barline"><span class="tag">本月</span><div class="track"><span class="fill now" style="width:58.33%"></span></div><span class="val"><strong>84</strong></span></div>
+    </div>
+  </div>
+
+  <table class="per">
+    <thead>
+      <tr><th>摊到每期</th><th>上月</th><th>本月</th><th>变化</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>每期播放</td><td>1,200</td><td>1,050</td><td data-tone="danger">−12.5%</td></tr>
+      <tr><td>每期完播</td><td>480</td><td>367.5</td><td data-tone="danger">−23.4%</td></tr>
+      <tr><td>每期新增关注</td><td>24</td><td>14</td><td data-tone="danger">−41.7%</td></tr>
+      <tr><td>完播率</td><td>40.0%</td><td>35.0%</td><td data-tone="danger">−5.0 个百分点</td></tr>
+      <tr><td>播放 → 关注</td><td>2.00%</td><td>1.33%</td><td data-tone="danger">−33.3%</td></tr>
+    </tbody>
+  </table>
+
+  <div class="bench">
+    <div class="bench-label">按上月每期平均水平推算，6 期原本对应</div>
+    <div><strong>7,200</strong> 播放 · <strong>2,880</strong> 完播 · <strong>144</strong> 关注；实际分别少 <strong>900</strong>、<strong>675</strong>、<strong>60</strong>。</div>
+  </div>
+</div>

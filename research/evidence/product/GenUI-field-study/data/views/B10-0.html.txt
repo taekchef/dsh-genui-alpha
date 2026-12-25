@@ -1,0 +1,26 @@
+<div class="stack" style="--gap:12px">
+  <div class="row" style="--gap:8px;flex-wrap:wrap">
+    <span class="badge">住宿 480 ÷ 4 = 120/人</span>
+    <span class="badge">吃饭 260 ÷ 4 = 65/人</span>
+    <span class="badge">打车 96 ÷ 3 = 32/人（小何没坐）</span>
+  </div>
+  <table class="numbers">
+    <thead>
+      <tr><th>人</th><th>应摊</th><th>已垫 / 已转</th><th>结算</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>我</td><td>217</td><td>480</td><td data-tone="success">应收 163</td></tr>
+      <tr><td>小周</td><td>217</td><td>260</td><td data-tone="success">应收 43</td></tr>
+      <tr><td>阿黎</td><td>217</td><td>96</td><td>应付 121</td></tr>
+      <tr><td>小何</td><td>185</td><td>100</td><td>应付 85</td></tr>
+    </tbody>
+  </table>
+  <div>
+    <strong>三笔转账就能结清：</strong>
+    <ul>
+      <li>阿黎 → 我：<strong>121</strong></li>
+      <li>小何 → 我：<strong>42</strong></li>
+      <li>小何 → 小周：<strong>43</strong></li>
+    </ul>
+  </div>
+</div>

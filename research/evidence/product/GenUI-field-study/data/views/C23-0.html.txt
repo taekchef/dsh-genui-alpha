@@ -1,0 +1,101 @@
+<style>
+.pod-cmp{font-variant-numeric:tabular-nums}
+.pod-cmp .pod-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.pod-cmp h3{font-size:14px;margin:0;line-height:1.45}
+.pod-cmp .pod-sub{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+.pod-cmp .pod-legend{display:flex;gap:12px;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+.pod-cmp .pod-sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.pod-cmp .pod-row + .pod-row{margin-top:12px}
+.pod-cmp .pod-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}
+.pod-cmp .pod-name{font-size:13px;font-weight:600}
+.pod-cmp .pod-vals{font-size:12px;color:var(--muted);white-space:nowrap}
+.pod-cmp .pod-vals b{color:var(--ink);font-size:13px;font-weight:700}
+.pod-cmp .pod-delta{font-weight:600;margin-left:5px}
+.pod-cmp .pod-bar{display:grid;grid-template-columns:28px 1fr;gap:7px;align-items:center;margin-top:3px}
+.pod-cmp .pod-tag{font-size:10.5px;color:var(--muted)}
+.pod-cmp .pod-track{position:relative;height:9px;border-radius:5px;background:rgba(148,163,184,.16)}
+.pod-cmp .pod-track::after{content:"";position:absolute;left:62.5%;top:-3px;bottom:-3px;width:1px;background:var(--line)}
+.pod-cmp .pod-fill{display:block;height:100%;border-radius:5px;position:relative;z-index:1}
+.pod-cmp .pod-prev{background:#94a3b8}
+.pod-cmp .pod-now{background:var(--accent)}
+.pod-cmp .pod-soft{padding:10px 12px;border-radius:10px;margin-top:14px;font-size:12.5px;line-height:1.65}
+.pod-cmp .pod-sep{height:1px;background:var(--line);margin:16px 0 12px}
+.pod-cmp .pod-cap{font-size:12px;font-weight:700;margin:0 0 6px}
+.pod-cmp table{margin:0;min-width:320px}
+.pod-cmp td,.pod-cmp th{padding-top:7px;padding-bottom:7px}
+.pod-cmp .pod-note{font-size:11px;color:var(--muted);line-height:1.55;margin:9px 0 0}
+@media (max-width:420px){
+  .pod-cmp .pod-vals{font-size:11.5px}
+  .pod-cmp .pod-vals b{font-size:12.5px}
+}
+</style>
+<div class="pod-cmp paper" style="padding:16px 16px 14px;border-radius:14px">
+  <div class="pod-top">
+    <div>
+      <h3>投入涨得最快，涨粉反而变少</h3>
+      <div class="pod-sub">条形 = 相对上月的指数（上月 = 100），四项共用同一刻度</div>
+    </div>
+    <div class="pod-legend">
+      <span><i class="pod-sw" style="background:#94a3b8"></i>上月</span>
+      <span><i class="pod-sw" style="background:var(--accent)"></i>本月</span>
+    </div>
+  </div>
+
+  <div class="pod-row">
+    <div class="pod-head">
+      <span class="pod-name">更新期数</span>
+      <span class="pod-vals">4 → <b>6</b> 期<span class="pod-delta">+50.0%</span></span>
+    </div>
+    <div class="pod-bar"><span class="pod-tag">上月</span><div class="pod-track"><i class="pod-fill pod-prev" style="width:62.5%"></i></div></div>
+    <div class="pod-bar"><span class="pod-tag">本月</span><div class="pod-track"><i class="pod-fill pod-now" style="width:93.75%"></i></div></div>
+  </div>
+
+  <div class="pod-row">
+    <div class="pod-head">
+      <span class="pod-name">总播放</span>
+      <span class="pod-vals">4,800 → <b>6,300</b> 次<span class="pod-delta">+31.3%</span></span>
+    </div>
+    <div class="pod-bar"><span class="pod-tag">上月</span><div class="pod-track"><i class="pod-fill pod-prev" style="width:62.5%"></i></div></div>
+    <div class="pod-bar"><span class="pod-tag">本月</span><div class="pod-track"><i class="pod-fill pod-now" style="width:82.03%"></i></div></div>
+  </div>
+
+  <div class="pod-row">
+    <div class="pod-head">
+      <span class="pod-name">总完播</span>
+      <span class="pod-vals">1,920 → <b>2,205</b> 次<span class="pod-delta">+14.8%</span></span>
+    </div>
+    <div class="pod-bar"><span class="pod-tag">上月</span><div class="pod-track"><i class="pod-fill pod-prev" style="width:62.5%"></i></div></div>
+    <div class="pod-bar"><span class="pod-tag">本月</span><div class="pod-track"><i class="pod-fill pod-now" style="width:71.78%"></i></div></div>
+  </div>
+
+  <div class="pod-row">
+    <div class="pod-head">
+      <span class="pod-name">新增关注</span>
+      <span class="pod-vals">96 → <b>84</b> 个<span class="pod-delta" data-tone="danger">−12.5%</span></span>
+    </div>
+    <div class="pod-bar"><span class="pod-tag">上月</span><div class="pod-track"><i class="pod-fill pod-prev" style="width:62.5%"></i></div></div>
+    <div class="pod-bar"><span class="pod-tag">本月</span><div class="pod-track"><i class="pod-fill pod-now" style="width:54.69%"></i></div></div>
+  </div>
+
+  <div class="pod-soft soft">
+    <strong>按上月单期均值外推</strong>，6 期大约是 <strong>7,200 播放、2,880 完播、144 关注</strong>；实际分别少 <strong>900、675、60</strong>。
+  </div>
+
+  <div class="pod-sep"></div>
+  <div class="pod-cap">单期效率：每一项都低于上月</div>
+  <div class="scroll">
+    <table class="numbers" style="width:100%">
+      <thead>
+        <tr><th>指标</th><th>上月（4期）</th><th>本月（6期）</th><th>变化</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>每期播放</td><td>1,200</td><td>1,050</td><td><span data-tone="danger">−12.5%</span></td></tr>
+        <tr><td>每期完播</td><td>480</td><td>367.5</td><td><span data-tone="danger">−23.4%</span></td></tr>
+        <tr><td>完播率</td><td>40.0%</td><td>35.0%</td><td><span data-tone="danger">−5.0pp</span></td></tr>
+        <tr><td>播放→关注</td><td>2.00%</td><td>1.33%</td><td><span data-tone="danger">−0.67pp</span></td></tr>
+        <tr><td>每期新增关注</td><td>24.0</td><td>14.0</td><td><span data-tone="danger">−41.7%</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="pod-note">pp = 百分点；每期平均 = 总量 ÷ 期数。口径假设两个月均按完整自然月、同一方式统计；若本月尚未结束，应先与上月同期比较。只有两个月数据，不能据此证明因果关系。</p>
+</div>

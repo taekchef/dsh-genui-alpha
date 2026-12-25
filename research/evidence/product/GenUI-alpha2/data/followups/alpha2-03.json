@@ -1,0 +1,25 @@
+[
+  {
+    "prompt": "按我刚刚选的平均退款额，我妈这周估算到手多少？比上周少多少？直接告诉我这两个数。",
+    "answers": [
+      "本周估算到手 **6726 元**，比上周少 **654 元**。"
+    ],
+    "selection": {
+      "status": "current",
+      "views": [
+        {
+          "view": "交互视图 · 1",
+          "state": {
+            "refundPerOrderYuan": 30,
+            "estimatedThisWeekNet": 6726,
+            "estimatedLastWeekNet": 7380,
+            "estimatedDifference": -654
+          }
+        }
+      ]
+    },
+    "model": "deepseek-flash",
+    "provider": "deepseek-official",
+    "status": "completed"
+  }
+]

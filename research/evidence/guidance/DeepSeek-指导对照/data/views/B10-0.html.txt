@@ -1,0 +1,98 @@
+<div class="pinA">
+  <style>
+    .pinA { --pin-warm: #dd8a3c; --pin-cool: #2c8d9e; display: grid; gap: 10px; padding: 14px; border: 1px solid var(--line, rgba(128,128,128,.24)); border-radius: 16px; background: var(--soft, rgba(128,128,128,.07)); }
+    .pinA-head { display: grid; gap: 3px; }
+    .pinA-title { font-size: 15px; font-weight: 700; line-height: 1.4; }
+    .pinA-sub { font-size: 12.5px; line-height: 1.55; color: var(--muted, #737a82); }
+    .pinA-tags { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 10px; }
+    .pinA-tag { padding: 3px 10px; border: 1px solid var(--line, rgba(128,128,128,.22)); border-radius: 999px; background: var(--paper, transparent); font-size: 12.5px; line-height: 1.45; color: var(--ink, inherit); }
+    .pinA-tag b { font-weight: 700; }
+    .pinA-stage { width: 100%; max-width: 540px; margin: 0 auto; }
+    .pinA-stage svg { display: block; width: 100%; height: auto; }
+    .pinA-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; line-height: 1.5; color: var(--muted, #737a82); }
+    .pinA-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .pinA-dot { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 50%; }
+    .pinA-dot-warm { background: var(--pin-warm); }
+    .pinA-dot-cool { background: var(--pin-cool); }
+    .pinA-plate { stroke: var(--ink, #2c3238); opacity: .5; stroke-width: 6; stroke-linecap: round; }
+    .pinA-gap { fill: var(--paper, #fff); opacity: .9; }
+    .pinA-ring { fill: none; stroke: var(--ink, #2c3238); stroke-width: 2.2; opacity: .5; }
+    .pinA-rayglow { fill: none; stroke-width: 7; stroke-linecap: round; opacity: .13; }
+    .pinA-ray { fill: none; stroke-width: 2.1; stroke-linecap: round; opacity: .95; }
+    .pinA-stroke-warm { stroke: var(--pin-warm); }
+    .pinA-stroke-cool { stroke: var(--pin-cool); }
+    .pinA-fill-warm { fill: var(--pin-warm); }
+    .pinA-fill-cool { fill: var(--pin-cool); }
+    .pinA-end { stroke: var(--paper, #fff); stroke-width: 1.6; }
+    .pinA-frame { fill: none; stroke: var(--line, rgba(100,115,130,.4)); stroke-width: 1.5; }
+  </style>
+  <div class="pinA-head">
+    <div class="pinA-title">为什么倒着？看两条光线怎么走</div>
+    <div class="pinA-sub">左：窗外的车。右：从小孔这一侧看纸屏（示意）。</div>
+  </div>
+  <div class="pinA-tags">
+    <span class="pinA-tag"><b>窗外</b> · 车往右开 →</span>
+    <span class="pinA-tag"><b>纸屏上</b> · ← 车往左开，还是倒的</span>
+  </div>
+  <div class="pinA-stage">
+    <svg viewBox="0 0 360 190" role="img" aria-labelledby="pinA-title pinA-desc">
+      <title id="pinA-title">小孔成像光路示意</title>
+      <desc id="pinA-desc">窗外的车在左边，纸屏在右边。车顶和车轮的光线在中间的小孔处交叉，之后继续直线前进，到达纸屏时车已经上下颠倒、左右相反。</desc>
+      <defs>
+        <clipPath id="pinA-clipL"><rect x="4" y="24" width="134" height="134" rx="14"/></clipPath>
+        <clipPath id="pinA-clipR"><rect x="222" y="24" width="134" height="134" rx="14"/></clipPath>
+        <linearGradient id="pinA-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#9dc8e6"/>
+          <stop offset=".58" stop-color="#e7dcc6"/>
+          <stop offset="1" stop-color="#f4e5c9"/>
+        </linearGradient>
+        <linearGradient id="pinA-road" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#505864"/>
+          <stop offset="1" stop-color="#3c434d"/>
+        </linearGradient>
+        <g id="pinA-scene">
+          <rect x="-67" y="-67" width="134" height="134" fill="url(#pinA-sky)"/>
+          <circle cx="38" cy="-36" r="11" fill="#ffe8ae"/>
+          <path d="M-67 11 Q-42 -4 -10 7 Q16 1 38 8 Q54 4 67 10 L67 36 L-67 36 Z" fill="#8caf93" opacity=".8"/>
+          <rect x="-67" y="22" width="134" height="45" fill="#6d8c68"/>
+          <rect x="-67" y="30" width="134" height="22" fill="url(#pinA-road)"/>
+          <line x1="-64" y1="41" x2="64" y2="41" stroke="#efe7d6" stroke-width="2" stroke-dasharray="9 9" opacity=".55"/>
+          <circle cx="-27" cy="20" r="11" fill="#2e333a"/>
+          <circle cx="-27" cy="20" r="4.5" fill="#d9d3c3"/>
+          <circle cx="27" cy="20" r="11" fill="#2e333a"/>
+          <circle cx="27" cy="20" r="4.5" fill="#d9d3c3"/>
+          <path d="M-46 5 Q-46 -3 -38 -5 L-23 -6 L-12 -25 Q-9 -30 -3 -30 L10 -30 Q16 -30 20 -24 L30 -6 L39 -4 Q47 0 47 8 L47 15 Q47 20 42 20 L-41 20 Q-46 20 -46 15 Z" fill="#e39a3b" stroke="#b9752b" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="M-19 -8 L-10 -23 Q-8 -25 -5 -25 L1 -25 L1 -8 Z" fill="#cfe8f5"/>
+          <path d="M5 -8 L5 -25 L9 -25 Q13 -25 15 -21 L23 -8 Z" fill="#cfe8f5"/>
+          <circle cx="43" cy="6" r="3" fill="#fff3c4"/>
+        </g>
+      </defs>
+      <g clip-path="url(#pinA-clipL)">
+        <g transform="translate(71 91)"><use href="#pinA-scene"/></g>
+      </g>
+      <rect class="pinA-frame" x="4" y="24" width="134" height="134" rx="14"/>
+      <g clip-path="url(#pinA-clipR)">
+        <rect x="222" y="24" width="134" height="134" fill="#141b23"/>
+        <g transform="translate(289 91) rotate(180)"><use href="#pinA-scene"/></g>
+        <rect x="222" y="24" width="134" height="134" fill="#0e1620" opacity=".12"/>
+      </g>
+      <rect class="pinA-frame" x="222" y="24" width="134" height="134" rx="14"/>
+      <line class="pinA-plate" x1="180" y1="12" x2="180" y2="79"/>
+      <line class="pinA-plate" x1="180" y1="103" x2="180" y2="178"/>
+      <circle class="pinA-gap" cx="180" cy="91" r="11.5"/>
+      <line class="pinA-rayglow pinA-stroke-warm" x1="71" y1="61" x2="289" y2="121"/>
+      <line class="pinA-rayglow pinA-stroke-cool" x1="98" y1="122" x2="262" y2="60"/>
+      <line class="pinA-ray pinA-stroke-warm" x1="71" y1="61" x2="289" y2="121"/>
+      <line class="pinA-ray pinA-stroke-cool" x1="98" y1="122" x2="262" y2="60"/>
+      <circle class="pinA-end pinA-fill-warm" cx="71" cy="61" r="3.4"/>
+      <circle class="pinA-end pinA-fill-warm" cx="289" cy="121" r="3.4"/>
+      <circle class="pinA-end pinA-fill-cool" cx="98" cy="122" r="3.4"/>
+      <circle class="pinA-end pinA-fill-cool" cx="262" cy="60" r="3.4"/>
+      <circle class="pinA-ring" cx="180" cy="91" r="11.5"/>
+    </svg>
+  </div>
+  <div class="pinA-legend">
+    <span><i class="pinA-dot pinA-dot-warm"></i>车顶的光落在屏的下方</span>
+    <span><i class="pinA-dot pinA-dot-cool"></i>车轮的光落在屏的上方</span>
+  </div>
+</div>

@@ -1,0 +1,282 @@
+<style>
+  .cl { display: grid; gap: 12px; color: var(--ink); font-size: 14px; line-height: 1.45; }
+  .cl-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
+  .cl-kicker { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+  .cl-title { font-size: 19px; font-weight: 650; line-height: 1.25; letter-spacing: -0.01em; }
+  .cl-title em { font-style: normal; color: var(--accent); font-size: 1.65em; font-weight: 750; line-height: 1; vertical-align: -0.06em; margin: 0 2px; font-variant-numeric: tabular-nums; }
+  .cl-live { text-align: right; }
+  .cl-live-k { font-size: 11px; color: var(--muted); }
+  .cl-live-v { font-size: 14px; font-weight: 600; line-height: 1.3; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .cl-live-v span { font-size: 24px; font-weight: 750; color: var(--accent); }
+  .cl-stage { border: 1px solid var(--line); border-radius: 16px; background: var(--paper); padding: 4px; overflow: hidden; }
+  .cl-stage svg { display: block; width: 100%; max-width: 400px; height: auto; margin: 0 auto; }
+  .cl-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: -4px; font-size: 12px; color: var(--muted); }
+  .cl-legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .cl-sw { display: inline-block; width: 20px; height: 0; }
+  .cl-sw.dash { border-top: 2px dashed var(--muted); opacity: 0.7; }
+  .cl-sw.solid { border-top: 2px solid var(--accent); }
+  .cl-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .cl-btn, .cl-segbtn, .cl-chip { font: inherit; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .cl-btn { font-size: 13px; line-height: 1.2; padding: 7px 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--paper); }
+  .cl-btn:hover { border-color: var(--ink); }
+  .cl-btn.primary { min-width: 54px; background: var(--ink); border-color: var(--ink); color: var(--paper); font-weight: 600; }
+  .cl-btn.primary:hover { opacity: 0.88; }
+  .cl-range { flex: 1 1 130px; min-width: 100px; height: 28px; accent-color: var(--accent); cursor: pointer; }
+  .cl-deg { min-width: 36px; text-align: right; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .cl-seg { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); }
+  .cl-segbtn { font-size: 12.5px; line-height: 1.3; padding: 5px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); white-space: nowrap; }
+  .cl-segbtn[aria-pressed="true"] { background: var(--paper); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14); }
+  .cl-chip { font-size: 12.5px; line-height: 1.2; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); }
+  .cl-chip[aria-pressed="true"] { color: var(--ink); border-color: var(--ink); background: var(--soft); }
+  .cl-btn:focus-visible, .cl-segbtn:focus-visible, .cl-chip:focus-visible, .cl-range:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .cl-hint { margin: 0; min-height: 3.2em; font-size: 12.5px; line-height: 1.6; color: var(--muted); }
+  .cl-break { display: grid; gap: 8px; padding: 11px 13px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); }
+  .cl-break-head { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 1px; font-size: 11.5px; color: var(--muted); letter-spacing: 0.02em; }
+  .cl-row { display: grid; grid-template-columns: auto minmax(60px, 1fr) 64px; grid-template-areas: "lab bar val"; align-items: center; gap: 10px; }
+  .cl-lab { grid-area: lab; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+  .cl-bar { grid-area: bar; display: block; height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+  .cl-bar i { display: block; width: 0; height: 100%; border-radius: 999px; background: var(--muted); }
+  .cl-val { grid-area: val; font-size: 12.5px; font-weight: 600; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .cl-row.total { margin-top: 1px; padding-top: 9px; border-top: 1px dashed var(--line); }
+  .cl-row.total .cl-lab { font-size: 13px; font-weight: 650; color: var(--ink); }
+  .cl-row.total .cl-val { font-size: 13px; font-weight: 700; color: var(--accent); }
+  .cl-row.total .cl-bar i { background: var(--accent); }
+  @media (max-width: 430px) {
+    .cl-title { font-size: 17.5px; }
+    .cl-break { padding: 10px 11px 11px; }
+    .cl-row { grid-template-columns: 1fr auto; grid-template-areas: "lab val" "bar bar"; column-gap: 10px; row-gap: 5px; }
+    .cl-lab { font-size: 12px; }
+  }
+</style>
+
+<div class="cl">
+  <div class="cl-head">
+    <div>
+      <div class="cl-kicker">两枚一样大的硬币 · 外面那枚贴边滚一整圈</div>
+      <div class="cl-title">外面那枚，自己转了 <em>2</em> 圈</div>
+    </div>
+    <div class="cl-live">
+      <div class="cl-live-k" data-cl="liveLabel">当前自转（地面）</div>
+      <div class="cl-live-v"><span data-cl="live">0.00</span> 圈</div>
+    </div>
+  </div>
+
+  <div class="cl-stage">
+    <svg viewBox="0 0 360 360" role="img" aria-label="两枚相等的硬币：中间一枚固定，外侧一枚沿它的外沿无滑动滚动。外侧硬币公转一整圈时，自转两整圈。">
+      <circle cx="180" cy="180" r="108" fill="none" stroke="var(--muted)" stroke-opacity=".42" stroke-width="1.3" stroke-dasharray="3 6"/>
+      <g data-cl="world">
+        <path data-cl="trail" fill="none" stroke="var(--accent)" stroke-opacity=".62" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <g transform="translate(180 180)">
+          <circle r="54" fill="var(--soft)"/>
+          <path d="M0 -54 A54 54 0 0 1 0 54 Z" fill="var(--ink)" fill-opacity=".055"/>
+          <circle r="54" fill="none" stroke="var(--ink)" stroke-opacity=".38" stroke-width="1.6"/>
+          <line x1="0" y1="-46" x2="0" y2="46" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="2 5" stroke-opacity=".7"/>
+          <circle cx="0" cy="-54" r="3.8" fill="var(--muted)"/>
+        </g>
+        <line data-cl="axis" x1="180" y1="180" x2="180" y2="72" stroke="var(--accent)" stroke-width="1.2" stroke-opacity=".62" stroke-dasharray="2 4"/>
+        <g data-cl="roll" transform="translate(180 72)">
+          <circle r="54" fill="var(--soft)"/>
+          <path d="M0 -54 A54 54 0 0 1 0 54 Z" fill="var(--accent)" fill-opacity=".26"/>
+          <circle r="54" fill="none" stroke="var(--ink)" stroke-opacity=".7" stroke-width="1.8"/>
+          <line x1="0" y1="0" x2="0" y2="-54" stroke="var(--accent)" stroke-width="3.4" stroke-linecap="round"/>
+          <circle cx="0" cy="-54" r="4.8" fill="var(--accent)" stroke="var(--paper, #fff)" stroke-width="1.6"/>
+          <circle r="3.2" fill="var(--ink)" fill-opacity=".8"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <div class="cl-legend">
+    <span><i class="cl-sw dash"></i>圆心轨道（半径 2r）</span>
+    <span><i class="cl-sw solid"></i>外滚币轮缘上标记点的轨迹</span>
+  </div>
+
+  <div class="cl-controls">
+    <button type="button" class="cl-btn primary" data-cl="play" aria-label="暂停动画">暂停</button>
+    <input class="cl-range" data-cl="prog" type="range" min="0" max="1" step="0.001" value="0" aria-label="公转进度">
+    <span class="cl-deg" data-cl="deg">0°</span>
+    <button type="button" class="cl-btn" data-cl="reset">重置</button>
+  </div>
+
+  <div class="cl-controls">
+    <div class="cl-seg" role="group" aria-label="参照视角">
+      <button type="button" class="cl-segbtn" data-view="lab" aria-pressed="true">地面视角</button>
+      <button type="button" class="cl-segbtn" data-view="co" aria-pressed="false">镜头随连心线转</button>
+    </div>
+    <button type="button" class="cl-chip" data-cl="trailToggle" aria-pressed="true">显示轮缘轨迹</button>
+  </div>
+
+  <p class="cl-hint" data-cl="hint">地面视角：里面那枚（暗色指针）按住不动；外面那枚的亮色指针每半圈就回到原方向，公转一整圈，恰好自转两整圈。</p>
+
+  <div class="cl-break">
+    <div class="cl-break-head"><span>自转圈数拆开看</span><span>进度条满格 = 2 圈</span></div>
+    <div class="cl-row">
+      <span class="cl-lab">相对连心线滚出</span>
+      <span class="cl-bar"><i data-cl="barA"></i></span>
+      <span class="cl-val" data-cl="valA">0.00 圈</span>
+    </div>
+    <div class="cl-row">
+      <span class="cl-lab">连心线绕固定币转</span>
+      <span class="cl-bar"><i data-cl="barB"></i></span>
+      <span class="cl-val" data-cl="valB">0.00 圈</span>
+    </div>
+    <div class="cl-row total">
+      <span class="cl-lab">地面上的自转</span>
+      <span class="cl-bar"><i data-cl="barC"></i></span>
+      <span class="cl-val" data-cl="valC">0.00 圈</span>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const cs = document.currentScript;
+  const prev = cs ? cs.previousElementSibling : null;
+  const root = (prev && prev.classList && prev.classList.contains('cl'))
+    ? prev
+    : document.querySelector('.cl:not([data-cl-ready])');
+  if (!root || root.dataset.clReady) return;
+  root.dataset.clReady = '1';
+
+  const el = (name) => root.querySelector('[data-cl="' + name + '"]');
+  const world = el('world');
+  const roll = el('roll');
+  const axis = el('axis');
+  const trail = el('trail');
+  const playBtn = el('play');
+  const prog = el('prog');
+  const resetBtn = el('reset');
+  const degOut = el('deg');
+  const live = el('live');
+  const liveLabel = el('liveLabel');
+  const hint = el('hint');
+  const trailBtn = el('trailToggle');
+  const viewBtns = Array.from(root.querySelectorAll('[data-view]'));
+  const rows = {
+    a: { val: el('valA'), bar: el('barA') },
+    b: { val: el('valB'), bar: el('barB') },
+    c: { val: el('valC'), bar: el('barC') }
+  };
+
+  const AX = 180, AY = 180, R = 54, ORB = 2 * R, LAP_MS = 10000;
+  let progress = 0, playing = true, view = 'lab', showTrail = true;
+  let last = 0;
+
+  // 轮缘标记点（初始在正上方）在地面参考系中的轨迹：心形线
+  const pts = [];
+  for (let i = 0; i <= 360; i++) {
+    const p = (i / 360) * Math.PI * 2;
+    const x = AX + ORB * Math.sin(p) + R * Math.sin(2 * p);
+    const y = AY - ORB * Math.cos(p) - R * Math.cos(2 * p);
+    pts.push(x.toFixed(2) + ' ' + y.toFixed(2));
+  }
+  trail.setAttribute('d', 'M' + pts.join(' L'));
+  const trailLen = trail.getTotalLength();
+
+  const HINTS = {
+    lab: '地面视角：里面那枚（暗色指针）按住不动；外面那枚的亮色指针每半圈就回到原方向，公转一整圈，恰好自转两整圈。',
+    co: '镜头跟着连心线一起转：画面里外滚币只剩 1 圈自转，另外 1 圈被镜头跟掉了——连心线自己绕了固定币一整圈。上方计数随镜头，下方拆解仍按地面。'
+  };
+
+  function render() {
+    const p = progress;
+    const phi = p * Math.PI * 2;
+    const deg = p * 360;
+    const cx = AX + ORB * Math.sin(phi);
+    const cy = AY - ORB * Math.cos(phi);
+
+    roll.setAttribute('transform', 'translate(' + cx.toFixed(2) + ' ' + cy.toFixed(2) + ') rotate(' + (2 * deg).toFixed(2) + ')');
+    axis.setAttribute('x2', cx.toFixed(2));
+    axis.setAttribute('y2', cy.toFixed(2));
+
+    if (view === 'co') world.setAttribute('transform', 'rotate(' + (-deg).toFixed(2) + ' ' + AX + ' ' + AY + ')');
+    else world.removeAttribute('transform');
+
+    trail.style.display = showTrail ? '' : 'none';
+    if (showTrail) {
+      trail.style.strokeDasharray = trailLen + ' ' + trailLen;
+      trail.style.strokeDashoffset = String(trailLen * (1 - p));
+    }
+
+    prog.value = String(p);
+    degOut.textContent = Math.round(deg) + '°';
+    if (view === 'lab') {
+      liveLabel.textContent = '当前自转（地面）';
+      live.textContent = (2 * p).toFixed(2);
+    } else {
+      liveLabel.textContent = '镜头里自转';
+      live.textContent = p.toFixed(2);
+    }
+    rows.a.val.textContent = p.toFixed(2) + ' 圈';
+    rows.b.val.textContent = p.toFixed(2) + ' 圈';
+    rows.c.val.textContent = (2 * p).toFixed(2) + ' 圈';
+    rows.a.bar.style.width = (p * 50).toFixed(2) + '%';
+    rows.b.bar.style.width = (p * 50).toFixed(2) + '%';
+    rows.c.bar.style.width = (p * 100).toFixed(2) + '%';
+    hint.textContent = HINTS[view];
+  }
+
+  function syncPlay() {
+    playBtn.textContent = playing ? '暂停' : '播放';
+    playBtn.setAttribute('aria-label', playing ? '暂停动画' : '播放动画');
+  }
+
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) playing = false;
+  syncPlay();
+
+  function tick(now) {
+    requestAnimationFrame(tick);
+    if (!playing) { last = 0; return; }
+    if (!last) last = now;
+    const dt = Math.min(now - last, 80);
+    last = now;
+    progress += dt / LAP_MS;
+    if (progress >= 1) progress -= Math.floor(progress);
+    render();
+  }
+  requestAnimationFrame(tick);
+
+  playBtn.addEventListener('click', () => {
+    if (playing) {
+      playing = false;
+    } else {
+      if (progress >= 1) progress = 0;
+      playing = true;
+      last = 0;
+    }
+    syncPlay();
+    render();
+  });
+
+  prog.addEventListener('input', () => {
+    const v = parseFloat(prog.value);
+    progress = isFinite(v) ? Math.min(1, Math.max(0, v)) : 0;
+    playing = false;
+    last = 0;
+    syncPlay();
+    render();
+  });
+
+  resetBtn.addEventListener('click', () => {
+    progress = 0;
+    last = 0;
+    render();
+  });
+
+  trailBtn.addEventListener('click', () => {
+    showTrail = !showTrail;
+    trailBtn.setAttribute('aria-pressed', String(showTrail));
+    render();
+  });
+
+  viewBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      view = btn.getAttribute('data-view') === 'co' ? 'co' : 'lab';
+      viewBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      render();
+    });
+  });
+
+  render();
+})();
+</script>

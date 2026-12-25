@@ -1,0 +1,244 @@
+<div class="holeLab" id="holeLab">
+  <style>
+    .holeLab { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--line, rgba(128,128,128,.24)); border-radius: 16px; background: var(--soft, rgba(128,128,128,.07)); }
+    .holeLab-head { display: grid; gap: 3px; }
+    .holeLab-title { font-size: 15px; font-weight: 700; line-height: 1.4; }
+    .holeLab-sub { font-size: 12.5px; line-height: 1.55; color: var(--muted, #737a82); }
+    .holeLab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; align-items: start; }
+    .holeLab-preview { display: grid; gap: 8px; min-width: 0; }
+    .holeLab-paper { position: relative; aspect-ratio: 300 / 170; overflow: hidden; border-radius: 14px; background: #0f1924; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+    .holeLab-paper::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 46px rgba(3,8,14,.5); }
+    .holeLab-rotor { position: absolute; inset: 0; transform: rotate(180deg); }
+    .holeLab-img { position: absolute; inset: -5%; will-change: filter; }
+    .holeLab-img svg { display: block; width: 100%; height: 100%; }
+    .holeLab-tag, .holeLab-motion { position: absolute; z-index: 2; padding: 3px 9px; border-radius: 999px; background: rgba(8,15,24,.66); color: #eef4f8; font-size: 11.5px; line-height: 1.4; white-space: nowrap; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+    .holeLab-tag { top: 9px; left: 9px; }
+    .holeLab-motion { right: 9px; bottom: 9px; }
+    .holeLab-car { animation: holeLab-drive 7.5s linear infinite; }
+    @keyframes holeLab-drive { from { transform: translateX(-210px); } to { transform: translateX(320px); } }
+    @media (prefers-reduced-motion: reduce) { .holeLab-car { animation: none; } }
+    .holeLab-stats { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; }
+    .holeLab-stat { display: grid; gap: 1px; padding: 7px 10px; border: 1px solid var(--line, rgba(128,128,128,.22)); border-radius: 10px; background: var(--paper, transparent); }
+    .holeLab-stat span { font-size: 11.5px; line-height: 1.4; color: var(--muted, #737a82); }
+    .holeLab-stat b { font-size: 16px; line-height: 1.3; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .holeLab-ctrl { display: grid; gap: 9px; min-width: 0; }
+    .holeLab-ctrlhead { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .holeLab-ctrlhead label { font-size: 13px; font-weight: 600; }
+    .holeLab-ctrlhead output { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink, inherit); }
+    .holeLab-range { display: block; width: 100%; margin: 0; accent-color: var(--accent, #2f8f9d); cursor: pointer; }
+    .holeLab-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+    .holeLab-presets button { padding: 4px 10px; border: 1px solid var(--line, rgba(128,128,128,.28)); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: 12px; line-height: 1.45; cursor: pointer; }
+    .holeLab-presets button:hover { background: var(--paper, rgba(128,128,128,.1)); }
+    .holeLab-presets button[aria-pressed="true"] { border-color: var(--accent, #2f8f9d); color: var(--accent, #2f8f9d); font-weight: 600; }
+    .holeLab-presets button:focus-visible { outline: 2px solid var(--accent, #2f8f9d); outline-offset: 2px; }
+    .holeLab-verdict { padding: 8px 11px; border-left: 3px solid var(--tone, var(--accent, #2f8f9d)); border-radius: 8px; background: var(--tint, rgba(128,128,128,.08)); font-size: 12.5px; line-height: 1.6; }
+    .holeLab-verdict b { font-weight: 700; }
+    .holeLab-chartbox { display: grid; gap: 5px; }
+    .holeLab-charthead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; font-size: 12px; line-height: 1.4; color: var(--muted, #737a82); }
+    .holeLab-opt { white-space: nowrap; }
+    .holeLab-chart { display: block; width: 100%; height: auto; overflow: visible; }
+    .holeLab-base { stroke: var(--line, rgba(128,128,128,.35)); stroke-width: 1; }
+    .holeLab-area { fill: var(--accent, #2f8f9d); opacity: .1; }
+    .holeLab-curve { fill: none; stroke: var(--accent, #2f8f9d); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .holeLab-optline { stroke: var(--muted, #737a82); stroke-width: 1; stroke-dasharray: 3 4; opacity: .7; }
+    .holeLab-halo { fill: var(--accent, #2f8f9d); opacity: .18; }
+    .holeLab-dot { fill: var(--accent, #2f8f9d); stroke: var(--paper, #fff); stroke-width: 2; }
+    .holeLab-axis { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; font-size: 11px; line-height: 1.45; color: var(--muted, #737a82); }
+  </style>
+  <div class="holeLab-head">
+    <div class="holeLab-title">把孔开大，会更清楚吗？</div>
+    <div class="holeLab-sub">按盒深 10 cm、物体约 2 m 外估算；模糊和明暗变化已放大示意。</div>
+  </div>
+  <div class="holeLab-grid">
+    <div class="holeLab-preview">
+      <div class="holeLab-paper">
+        <div class="holeLab-rotor">
+          <div class="holeLab-img" id="holeLab-img" style="filter: blur(1.27px) brightness(0.90);">
+            <svg viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="holeLab-sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#2b5a7c"/>
+                  <stop offset=".56" stop-color="#6f9aae"/>
+                  <stop offset="1" stop-color="#efc58e"/>
+                </linearGradient>
+              </defs>
+              <rect width="300" height="170" fill="url(#holeLab-sky)"/>
+              <circle cx="226" cy="38" r="17" fill="#ffe3a2" opacity=".95"/>
+              <path d="M0 118 Q42 94 84 110 Q126 124 168 108 Q222 92 300 116 L300 170 L0 170 Z" fill="#3b655e"/>
+              <rect y="118" width="300" height="52" fill="#2f4a40"/>
+              <g transform="translate(50 0)">
+                <rect x="-3" y="106" width="6" height="28" fill="#2c3b38"/>
+                <circle cx="0" cy="98" r="19" fill="#3f7a63"/>
+                <circle cx="-14" cy="106" r="12" fill="#356e59"/>
+                <circle cx="14" cy="106" r="12" fill="#4b8a6e"/>
+              </g>
+              <g transform="translate(250 0)">
+                <rect x="-22" y="104" width="44" height="30" fill="#d6b086"/>
+                <path d="M-28 104 L0 84 L28 104 Z" fill="#8a4e3f"/>
+                <rect x="-6" y="116" width="12" height="18" fill="#4a3831"/>
+                <rect x="10" y="111" width="8" height="8" fill="#ffe2a6"/>
+              </g>
+              <rect y="134" width="300" height="28" fill="#2e3945"/>
+              <line x1="0" y1="148" x2="300" y2="148" stroke="#f1e6ce" stroke-width="2" stroke-dasharray="14 12" opacity=".5"/>
+              <g transform="translate(150 143)">
+                <g class="holeLab-car">
+                  <circle cx="-34" cy="-12" r="12" fill="#1c242c"/>
+                  <circle cx="-34" cy="-12" r="5" fill="#c9c2b3"/>
+                  <circle cx="34" cy="-12" r="12" fill="#1c242c"/>
+                  <circle cx="34" cy="-12" r="5" fill="#c9c2b3"/>
+                  <path d="M-58 -26 Q-58 -34 -50 -36 L-30 -38 L-17 -53 Q-13 -58 -6 -58 L16 -58 Q24 -58 29 -51 L42 -38 L52 -36 Q60 -33 60 -24 L60 -16 Q60 -10 53 -10 L-52 -10 Q-58 -10 -58 -17 Z" fill="#eda23f" stroke="#b8792a" stroke-width="1.6" stroke-linejoin="round"/>
+                  <path d="M-25 -38 L-15 -52 Q-13 -54 -9 -54 L3 -54 L3 -38 Z" fill="#cbe7f1"/>
+                  <path d="M7 -38 L7 -54 L13 -54 Q18 -54 21 -50 L32 -38 Z" fill="#cbe7f1"/>
+                  <circle cx="53" cy="-25" r="4" fill="#fff3c4"/>
+                </g>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="holeLab-tag">纸屏 · 从孔这侧看</div>
+        <div class="holeLab-motion">像倒着，车往左跑 ←</div>
+      </div>
+      <div class="holeLab-stats">
+        <div class="holeLab-stat"><span>光斑直径</span><b>≈ <span id="holeLab-blur">0.53</span> mm</b></div>
+        <div class="holeLab-stat"><span>进光量（相对）</span><b>×<span id="holeLab-flux">1.0</span></b></div>
+      </div>
+    </div>
+    <div class="holeLab-ctrl">
+      <div class="holeLab-ctrlhead">
+        <label for="holeLab-range">小孔直径</label>
+        <output id="holeLab-out" for="holeLab-range">0.36 mm</output>
+      </div>
+      <input class="holeLab-range" id="holeLab-range" type="range" min="0.05" max="2" step="0.01" value="0.36">
+      <div class="holeLab-presets" role="group" aria-label="快速设置孔径">
+        <button type="button" data-d="0.08" aria-pressed="false">针尖 0.08</button>
+        <button type="button" data-d="0.36" aria-pressed="true">最佳 0.36</button>
+        <button type="button" data-d="1.40" aria-pressed="false">大孔 1.40</button>
+      </div>
+      <div class="holeLab-verdict tint" id="holeLab-verdict" data-tone="success"><b>接近最佳。</b>再调也差不多清楚；这个孔径下亮度和清晰度比较平衡。</div>
+      <div class="holeLab-chartbox">
+        <div class="holeLab-charthead"><span>相对清晰度（越高越清楚）</span><span class="holeLab-opt">峰值 ≈ 0.36 mm</span></div>
+        <svg class="holeLab-chart" viewBox="0 0 320 86" role="img" aria-label="清晰度随孔径变化的曲线：在约 0.36 毫米附近最高，孔太小或太大都会下降。">
+          <line class="holeLab-base" x1="6" y1="80" x2="314" y2="80"/>
+          <path class="holeLab-area" id="holeLab-area" d=""/>
+          <path class="holeLab-curve" id="holeLab-curve" d=""/>
+          <line class="holeLab-optline" id="holeLab-optline" x1="0" y1="8" x2="0" y2="80"/>
+          <circle class="holeLab-halo" id="holeLab-halo" cx="0" cy="0" r="10"/>
+          <circle class="holeLab-dot" id="holeLab-dot" cx="0" cy="0" r="4.5"/>
+        </svg>
+        <div class="holeLab-axis"><span>← 孔小：暗，衍射抹开</span><span>孔大：亮，光斑摊开 →</span></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function () {
+    var root = document.getElementById('holeLab');
+    if (!root) return;
+    var range = root.querySelector('#holeLab-range');
+    var out = root.querySelector('#holeLab-out');
+    var img = root.querySelector('#holeLab-img');
+    var blurEl = root.querySelector('#holeLab-blur');
+    var fluxEl = root.querySelector('#holeLab-flux');
+    var verdict = root.querySelector('#holeLab-verdict');
+    var dot = root.querySelector('#holeLab-dot');
+    var halo = root.querySelector('#holeLab-halo');
+    var curve = root.querySelector('#holeLab-curve');
+    var area = root.querySelector('#holeLab-area');
+    var optline = root.querySelector('#holeLab-optline');
+    var buttons = root.querySelectorAll('.holeLab-presets button');
+
+    // 估算参数：盒深 10 cm，物距约 2 m，绿光波长 550 nm
+    var LAM = 0.00055;         // mm
+    var BOX = 100;             // 孔到纸屏距离，mm
+    var OBJ = 2000;            // 物距，mm
+    var c = 1 + BOX / OBJ;     // 几何模糊系数
+    var k = 2.44 * LAM * BOX;  // 衍射项，mm²
+    var dopt = Math.sqrt(k / c);
+    var bmin = Math.sqrt(2 * c * k);
+
+    var W = 320, H = 86, PL = 6, PR = 6, PT = 8, PB = 6;
+    var XMIN = 0.05, XMAX = 2, YMAX = 1.08;
+
+    function blurAt(d) {
+      var g = c * d, df = k / d;
+      return Math.sqrt(g * g + df * df);
+    }
+    function sharpAt(d) { return Math.min(1, bmin / blurAt(d)); }
+    function sx(d) { return PL + (d - XMIN) / (XMAX - XMIN) * (W - PL - PR); }
+    function sy(s) { return PT + (1 - s / YMAX) * (H - PT - PB); }
+
+    var pts = [];
+    var N = 160;
+    for (var i = 0; i <= N; i++) {
+      var dd = XMIN + (XMAX - XMIN) * i / N;
+      pts.push([sx(dd), sy(sharpAt(dd))]);
+    }
+    var dCurve = 'M' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L ');
+    curve.setAttribute('d', dCurve);
+    area.setAttribute('d', dCurve + ' L ' + sx(XMAX).toFixed(1) + ' ' + sy(0).toFixed(1) + ' L ' + sx(XMIN).toFixed(1) + ' ' + sy(0).toFixed(1) + ' Z');
+    var ox = sx(dopt).toFixed(1);
+    optline.setAttribute('x1', ox);
+    optline.setAttribute('x2', ox);
+
+    function fmtFlux(f) {
+      if (f < 0.1) return f.toFixed(2);
+      if (f < 10) return f.toFixed(1);
+      return f.toFixed(0);
+    }
+
+    function update(d) {
+      var flux = (d / dopt) * (d / dopt);
+      var bl = blurAt(d);
+      var sh = sharpAt(d);
+
+      out.textContent = d.toFixed(2) + ' mm';
+      blurEl.textContent = bl.toFixed(2);
+      fluxEl.textContent = fmtFlux(flux);
+
+      var blurPx = Math.min(7, Math.max(0.3, bl * 2.4));
+      var t = (Math.log(flux) / Math.LN10 + 1.8) / 3.4;
+      t = Math.min(1, Math.max(0, t));
+      var bright = Math.min(1.4, Math.max(0.2, 0.18 + 1.5 * Math.pow(t, 1.15)));
+      img.style.filter = 'blur(' + blurPx.toFixed(2) + 'px) brightness(' + bright.toFixed(2) + ')';
+
+      dot.setAttribute('cx', sx(d).toFixed(1));
+      dot.setAttribute('cy', sy(sh).toFixed(1));
+      halo.setAttribute('cx', sx(d).toFixed(1));
+      halo.setAttribute('cy', sy(sh).toFixed(1));
+
+      var tone, html, vt;
+      if (sh >= 0.9) {
+        tone = 'success';
+        html = '<b>接近最佳。</b>再调也差不多清楚；这个孔径下亮度和清晰度比较平衡。';
+        vt = '接近最佳';
+      } else if (d < dopt) {
+        tone = 'warning';
+        html = '<b>孔太小：</b>进光少，光还会绕过孔边散开（衍射），又暗又糊。';
+        vt = '偏小，又暗又糊';
+      } else {
+        tone = 'warning';
+        html = '<b>孔太大：</b>更亮了，但每个物点在屏上摊成更大的光斑，互相重叠，反而糊。';
+        vt = '偏大，亮但发糊';
+      }
+      verdict.dataset.tone = tone;
+      verdict.innerHTML = html;
+      range.setAttribute('aria-valuetext', d.toFixed(2) + ' 毫米，' + vt);
+
+      for (var j = 0; j < buttons.length; j++) {
+        var pd = parseFloat(buttons[j].getAttribute('data-d'));
+        buttons[j].setAttribute('aria-pressed', Math.abs(pd - d) < 0.006 ? 'true' : 'false');
+      }
+    }
+
+    range.addEventListener('input', function () { update(parseFloat(range.value)); });
+    for (var b = 0; b < buttons.length; b++) {
+      buttons[b].addEventListener('click', function () {
+        var d = parseFloat(this.getAttribute('data-d'));
+        range.value = d;
+        update(d);
+      });
+    }
+
+    update(parseFloat(range.value));
+  })();
+  </script>
+</div>

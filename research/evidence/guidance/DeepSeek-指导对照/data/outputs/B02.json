@@ -1,0 +1,68 @@
+{
+  "id": "02",
+  "v": "B",
+  "legacy": false,
+  "allSkills": 40,
+  "others": "b9844f09dd0824c98345f73b0681f75b06582708e11b835655ee45824b45c210",
+  "sec": 36.606,
+  "reason": "completed",
+  "asked": true,
+  "guide": true,
+  "guideSha": "8c23c1f80119198540af721120a14b4a87501e30769a6f0c9260cc06b4e3be15",
+  "sysLength": 8287,
+  "guideCount": 1,
+  "answers": [
+    "你先自己取蛋糕，不用麻烦朋友。你 17:40 下班，18:05 就能到蛋糕店；取蛋糕要 10 分钟，18:15 你就能取完离开。之后去餐厅还要 35 分钟，你会在 18:50 到餐厅，比 19:10 的桌位保留截止时间早 20 分钟。\n\n```dsh-ui\n<style>\n.trip .track { position: relative; display: flex; height: 42px; margin-top: 6px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--paper); }\n.trip .seg { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; padding: 0 2px; overflow: hidden; font-size: 12px; line-height: 1; white-space: nowrap; color: var(--muted); }\n.trip .seg + .seg::before { content: \"\"; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--line); }\n.trip .seg.go { background: var(--soft); }\n.trip .seg.pick { background: color-mix(in srgb, #3b82f6 24%, var(--paper)); color: var(--ink); font-weight: 600; }\n.trip .seg.wait { background: var(--paper); }\n.trip .seg.hold { background: color-mix(in srgb, #d99a2b 26%, var(--paper)); color: var(--ink); font-weight: 600; }\n.trip .mark { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px dashed #d99a2b; z-index: 2; }\n.trip .tick { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px solid var(--muted); opacity: .55; z-index: 2; }\n.trip .flags { position: relative; height: 18px; }\n.trip .flag { position: absolute; top: 0; transform: translateX(-50%); font-size: 11px; line-height: 1; color: #d99a2b; white-space: nowrap; }\n.trip .ticks { position: relative; height: 16px; margin-top: 5px; font-size: 11px; color: var(--muted); }\n.trip .ticks span { position: absolute; top: 0; transform: translateX(-50%); font-variant-numeric: tabular-nums; }\n.trip .ticks span:first-child { transform: none; }\n.trip .ticks span:last-child { transform: none; }\n.trip .legend { display: none; gap: 10px; flex-wrap: wrap; margin-top: 8px; font-size: 11px; color: var(--muted); }\n.trip .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; }\n@media (max-width: 560px) {\n  .trip .seg span { display: none; }\n  .trip .legend { display: flex; }\n}\n</style>\n<div class=\"trip\">\n  <div class=\"row\" style=\"flex-wrap: wrap; align-items: baseline; gap: 8px 12px;\">\n    <strong style=\"font-size: 17px;\">自己去，来得及</strong>\n    <span class=\"badge\" data-tone=\"success\">不用麻烦朋友</span>\n  </div>\n\n  <div style=\"margin-top: 18px;\">\n    <div class=\"flags\"><span class=\"flag\" style=\"left: 55.56%;\">18:30 蛋糕店关门</span></div>\n    <div class=\"track\" aria-hidden=\"true\">\n      <div class=\"seg go\" style=\"width: 27.78%;\"><span>25′ 去蛋糕店</span></div>\n      <div class=\"seg pick\" style=\"width: 11.11%;\"><span>取 10′</span></div>\n      <div class=\"seg go\" style=\"width: 38.89%;\"><span>35′ 去餐厅</span></div>\n      <div class=\"seg wait\" style=\"width: 11.11%;\"><span>早到 10′</span></div>\n      <div class=\"seg hold\" style=\"width: 11.11%;\"><span>保留 10′</span></div>\n      <div class=\"mark\" style=\"left: 55.56%;\"></div>\n      <div class=\"tick\" style=\"left: 77.78%;\"></div>\n    </div>\n    <div class=\"ticks\">\n      <span style=\"left: 0;\">17:40</span>\n      <span style=\"left: 55.56%;\">18:30</span>\n      <span style=\"left: 77.78%;\">19:00</span>\n      <span style=\"right: 0;\">19:10</span>\n    </div>\n    <div class=\"legend\">\n      <span><i style=\"background: var(--soft); border: 1px solid var(--line);\"></i>路上</span>\n      <span><i style=\"background: color-mix(in srgb, #3b82f6 40%, var(--paper));\"></i>取蛋糕</span>\n      <span><i style=\"background: #d99a2b;\"></i>桌位保留窗口</span>\n    </div>\n  </div>\n\n  <div class=\"grid\" style=\"--min: 230px; --gap: 10px; margin-top: 14px;\">\n    <div class=\"paper\" style=\"padding: 10px 12px;\">\n      <div class=\"row\" style=\"align-items: baseline; gap: 8px;\">\n        <strong>蛋糕店</strong>\n        <span class=\"badge\" data-tone=\"success\">余 15 分钟</span>\n      </div>\n      <p style=\"margin: 6px 0 0;\">18:05 到店，18:15 取完；店 18:30 关门，中间留了 15 分钟。</p>\n    </div>\n    <div class=\"paper\" style=\"padding: 10px 12px;\">\n      <div class=\"row\" style=\"align-items: baseline; gap: 8px;\">\n        <strong>餐厅</strong>\n        <span class=\"badge\" data-tone=\"success\">余 20 分钟</span>\n      </div>\n      <p style=\"margin: 6px 0 0;\">18:50 到，比订位 19:00 早 10 分钟；桌位保留到 19:10。</p>\n    </div>\n  </div>\n\n  <p class=\"dim\" style=\"margin-top: 12px; font-size: 13px;\">最紧的一环是蛋糕店，约 15 分钟余量；前两段路上总共多花 15 分钟以内，都还来得及。</p>\n</div>\n```\n\n因此，只有在你预计路上可能会堵超过 15 分钟时，才值得请朋友帮个忙。"
+  ],
+  "steps": [
+    {
+      "keys": [
+        "provider",
+        "model"
+      ],
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "types": [
+        "reasoning",
+        "text"
+      ]
+    }
+  ],
+  "usage": [
+    {
+      "inputTokens": 12297,
+      "outputTokens": 10975,
+      "cacheReadTokens": 768,
+      "cacheWriteTokens": 0,
+      "totalTokens": 24040
+    }
+  ],
+  "totals": {
+    "inputTokens": 12297,
+    "outputTokens": 10975,
+    "cacheReadTokens": 768,
+    "cacheWriteTokens": 0,
+    "totalTokens": 24040,
+    "reasoningTokens": null
+  },
+  "tools": [],
+  "noncommits": 0,
+  "types": [
+    "permission/preset",
+    "sandbox/mode",
+    "approval/policy",
+    "agent/inbox/spliced",
+    "turn/start",
+    "step/start",
+    "system/message",
+    "user/message",
+    "request/header",
+    "request/context",
+    "session/title",
+    "session/title-llm-request",
+    "session-log-deepseek/delivery-accepted",
+    "assistant/message",
+    "step/end",
+    "turn/end"
+  ]
+}

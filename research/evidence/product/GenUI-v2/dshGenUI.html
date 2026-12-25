@@ -1,0 +1,1219 @@
+<!doctype html><html lang="zh"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dshGenUI · 交互样本</title>
+<style>
+:root{font:15px/1.6 system-ui,sans-serif;--dsw-alias-bg-base:#fff;--dsw-alias-label-primary:#0f1115;--dsw-alias-border-l2:#0000001a;color-scheme:light}
+:root.dark{--dsw-alias-bg-base:#1c1d20;--dsw-alias-label-primary:#f2f3f5;--dsw-alias-border-l2:#ffffff28;color-scheme:dark}
+body{background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);margin:0}
+main,header,footer,#question{width:min(calc(100% - 32px),750px);margin:32px auto}
+header,nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header{justify-content:space-between;border-bottom:1px solid var(--dsw-alias-border-l2);padding-bottom:16px}
+b{font-size:17px;letter-spacing:-.04em}
+button,select{border:1px solid var(--dsw-alias-border-l2);padding:7px 10px;border-radius:9px;color:inherit;background:var(--dsw-alias-bg-base);max-width:100%;font:inherit;cursor:pointer}
+main.narrow,#question.narrow{max-width:350px}#question{font-size:14px;margin-bottom:18px}#question p{max-width:88%;width:fit-content;margin-left:auto;border-radius:18px 18px 4px 18px;padding:11px 16px;background:color-mix(in srgb,#5488dc 10%,var(--dsw-alias-bg-base))}section+section{margin-top:20px}
+footer{border-top:1px solid var(--dsw-alias-border-l2);padding-top:14px;font-size:13px;color:color-mix(in srgb,currentColor 70%,var(--dsw-alias-bg-base))}
+pre{overflow-wrap:anywhere;white-space:pre-wrap}
+</style>
+<header><b>dshGenUI <span style="font-weight:400">/ 2.0 α</span></b><nav>
+<select aria-label="样本"></select><button id="width">窄屏</button><button id="mode">深色</button><button id="reset">重置</button>
+</nav></header><div id="question"><p></p></div><main></main><footer>本地预览 · 操作不会发送给模型。下方显示界面为下一条消息声明的内容。<pre></pre></footer>
+<script>(()=>{var h=[{name:"\u5019\u8865\u8BD5\u7B97 \xB7 DeepSeek",question:"\u8BFB\u4E66\u4F1A\u573A\u5730 60 \u5EA7\uFF0C48 \u4EBA\u786E\u8BA4\u53C2\u52A0\uFF0C8 \u4EBA\u8FD8\u6CA1\u56DE\u4FE1\uFF0C\u53E6\u6709 12 \u4EBA\u5019\u8865\u3002\u53EF\u4EE5\u5148\u901A\u77E5\u51E0\u4F4D\u5019\u8865\uFF1F\u505A\u4E2A\u7B80\u660E\u7684\u540D\u989D\u6982\u89C8\uFF0C\u6211\u60F3\u81EA\u5DF1\u8BD5\u8BD5\u901A\u77E5\u51E0\u4E2A\u4EBA\u4F1A\u4E0D\u4F1A\u8D85\u8BA2\u3002\u76F4\u63A5\u5728\u5BF9\u8BDD\u91CC\u7528\uFF0C\u4E0D\u8981\u521B\u5EFA\u6587\u4EF6\u6216\u8C03\u7528\u5916\u90E8\u5DE5\u5177\u3002",views:[`<style>
+  .sb {
+    --sb-c: #59616d;
+    --sb-c: color-mix(in srgb, var(--ink) 86%, var(--paper));
+    --sb-p: #d49a2e;
+    --sb-p: color-mix(in srgb, #d49a2e 74%, var(--paper));
+    --sb-p2: #e3b961;
+    --sb-p2: color-mix(in srgb, #d49a2e 56%, var(--paper));
+    --sb-w: #248e68;
+    --sb-w: color-mix(in srgb, #1d956a 76%, var(--paper));
+    --sb-o: #cf4646;
+    --sb-o: color-mix(in srgb, #d14040 80%, var(--paper));
+    display: grid;
+    gap: 14px;
+    max-width: 720px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .sb .header { display: grid; gap: 5px; }
+  .sb h3 { margin: 0; font-size: 1.18rem; line-height: 1.35; font-weight: 650; }
+  .sb h3 .metric { color: var(--accent); font-size: 1.42em; line-height: 1; }
+  .sb .ledger {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 7px;
+    font-size: .88rem; color: var(--muted);
+  }
+  .sb .ledger b { color: var(--ink); font-weight: 650; }
+  .sb .ledger .key { color: var(--accent); }
+  .sb .ledger .op { color: var(--faint); }
+  .sb .controls {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px 22px; padding: 14px 16px; border-radius: var(--radius, 12px);
+    background: var(--soft);
+  }
+  .sb .control { display: grid; gap: 7px; min-width: 0; cursor: pointer; }
+  .sb .control-head {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    gap: 2px 12px; font-size: .94rem;
+  }
+  .sb .control-head output { font-size: 1.08rem; font-weight: 700; color: var(--accent); }
+  .sb input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); cursor: pointer; }
+  .sb .presets { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+  .sb .presets button { min-height: 32px; cursor: pointer; }
+  .sb .notice { border-radius: var(--radius, 12px); }
+  .sb .verdict {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 10px;
+    padding: 10px 12px;
+  }
+  .sb .verdict strong { font-size: 1rem; }
+  .sb .verdict-body { font-size: .9rem; color: var(--muted); }
+  .sb .seat-panel {
+    display: grid; gap: 10px; padding-top: 13px;
+    border-top: 1px solid var(--line);
+  }
+  .sb .seat-head {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    gap: 3px 12px; font-size: .92rem;
+  }
+  .sb .dim { color: var(--muted); }
+  .sb .seat-grid {
+    display: grid; grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 5px; max-width: 470px;
+  }
+  .sb .seat {
+    display: block; aspect-ratio: 1 / 1; min-width: 0; box-sizing: border-box;
+    border: 1px solid transparent; border-radius: 5px;
+  }
+  .sb .seat.c, .sb .sw.c { background: var(--sb-c); }
+  .sb .seat.p, .sb .sw.p {
+    border-color: var(--sb-p);
+    background: repeating-linear-gradient(135deg, var(--sb-p) 0 4px, var(--sb-p2) 4px 8px);
+  }
+  .sb .sw.p {
+    background: repeating-linear-gradient(135deg, var(--sb-p) 0 3px, var(--sb-p2) 3px 6px);
+  }
+  .sb .seat.w, .sb .sw.w { background: var(--sb-w); }
+  .sb .seat.e, .sb .sw.e { border: 1px dashed var(--line); background: transparent; }
+  .sb .seat.o, .sb .sw.o { background: var(--sb-o); }
+  .sb .over-wrap { display: grid; gap: 8px; }
+  .sb .over-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+  .sb .over-grid .seat { flex: 0 0 28px; width: 28px; }
+  .sb [hidden] { display: none !important; }
+  .sb .legend {
+    display: flex; flex-wrap: wrap; gap: 6px 14px; max-width: 470px;
+    font-size: .84rem; color: var(--muted);
+  }
+  .sb .legend > span { display: inline-flex; align-items: center; gap: 5px; }
+  .sb .legend b { color: var(--ink); font-weight: 650; }
+  .sb .sw {
+    display: inline-block; width: 11px; height: 11px; flex: 0 0 11px;
+    box-sizing: border-box; border: 1px solid transparent; border-radius: 3px;
+  }
+  .sb .foot { margin: 0; font-size: .83rem; line-height: 1.55; color: var(--muted); }
+</style>
+
+<div class="sb">
+  <header class="header">
+    <h3>\u6700\u591A\u53EF\u5148\u901A\u77E5 <span class="metric" id="safeTop">4</span> \u4F4D\u5019\u8865</h3>
+    <div class="ledger">
+      <span><b>60</b> \u5EA7</span>
+      <span class="op">\u2212</span>
+      <span><b>48</b> \u5DF2\u786E\u8BA4</span>
+      <span class="op">\u2212</span>
+      <span><b id="ledgerPending">8</b> \u672A\u56DE\u4FE1\u51FA\u5E2D</span>
+      <span class="op">=</span>
+      <span><b class="key" id="ledgerSafe">4</b> \u5019\u8865\u4E0A\u9650</span>
+    </div>
+  </header>
+
+  <div class="controls">
+    <label class="control" for="notify">
+      <span class="control-head">
+        <span>\u901A\u77E5\u5019\u8865\u4EBA\u6570\uFF08\u5171 12 \u4EBA\uFF09</span>
+        <span><output id="notifyOut" for="notify">4</output> \u4EBA</span>
+      </span>
+      <input type="range" id="notify" min="0" max="12" step="1" value="4">
+    </label>
+
+    <label class="control" for="pending">
+      <span class="control-head">
+        <span>8 \u4F4D\u672A\u56DE\u4FE1\u4E2D\uFF0C\u6700\u7EC8\u51FA\u5E2D</span>
+        <span><output id="pendingOut" for="pending">8</output> \u4EBA</span>
+      </span>
+      <input type="range" id="pending" min="0" max="8" step="1" value="8">
+    </label>
+
+    <div class="presets">
+      <button type="button" id="worst">\u672A\u56DE\u4FE1\u5168\u51FA\u5E2D</button>
+      <button type="button" id="none">\u672A\u56DE\u4FE1\u8005\u90FD\u4E0D\u6765</button>
+    </div>
+  </div>
+
+  <div class="verdict notice tint" id="verdict" data-tone="success" role="status" aria-live="polite">
+    <strong id="verdictTitle">\u4E0D\u4F1A\u8D85\u8BA2\uFF1A\u521A\u597D\u5750\u6EE1</strong>
+    <span class="verdict-body" id="verdictBody">48 + 8 + 4 = 60 \u4EBA\uFF0C\u6240\u6709\u5E2D\u4F4D\u90FD\u7528\u4E0A\uFF1B\u5B89\u5168\u4E0A\u9650\u662F 4 \u4F4D\u3002</span>
+  </div>
+
+  <div class="seat-panel">
+    <div class="seat-head">
+      <strong>\u5EA7\u4F4D\u5360\u7528</strong>
+      <span class="dim">\u573A\u9986\u5185 60 \u5E2D\uFF0C\u6BCF\u683C 1 \u5EA7</span>
+    </div>
+
+    <div class="seat-grid" id="seatGrid" role="img" aria-label="\u573A\u9986\u5185 60 \u4E2A\u5EA7\u4F4D"></div>
+
+    <div class="over-wrap" id="overWrap" hidden>
+      <div class="seat-head">
+        <strong>\u573A\u9986\u5916\u8D85\u8BA2</strong>
+        <span class="dim" id="overNote">+0 \u5E2D</span>
+      </div>
+      <div class="over-grid" id="overGrid" role="img" aria-label="\u573A\u9986\u5916\u8D85\u8BA2\u5E2D\u4F4D"></div>
+    </div>
+
+    <div class="legend" aria-label="\u5EA7\u4F4D\u56FE\u4F8B">
+      <span><span class="sw c" aria-hidden="true"></span>\u5DF2\u786E\u8BA4 <b>48</b></span>
+      <span><span class="sw p" aria-hidden="true"></span>\u672A\u56DE\u4FE1\u8BA1\u5165 <b id="legPending">8</b></span>
+      <span><span class="sw w" aria-hidden="true"></span>\u5019\u8865\u5DF2\u901A\u77E5 <b id="legWait">4</b></span>
+      <span><span class="sw e" aria-hidden="true"></span>\u7A7A\u4F4D <b id="legFree">0</b></span>
+      <span id="legOver" hidden><span class="sw o" aria-hidden="true"></span>\u8D85\u8BA2 <b id="legOverCount">0</b></span>
+    </div>
+  </div>
+
+  <p class="foot">\u8BD5\u7B97\u53E3\u5F84\uFF1A\u5019\u8865\u901A\u77E5\u5373\u5360\u5EA7\u3002\u82E5\u53EA\u662F\u5148\u95EE\u610F\u5411\u3001\u786E\u8BA4\u540E\u624D\u9501\u5EA7\uFF0C\u53EF\u4EE5\u628A 12 \u4F4D\u90FD\u5148\u95EE\u4E00\u904D\uFF0C\u4F46\u6700\u7EC8\u786E\u8BA4\u6570\u4E0D\u8981\u8D85\u8FC7\u5B89\u5168\u4E0A\u9650\u3002</p>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const notify = $('notify');
+  const pending = $('pending');
+  const notifyOut = $('notifyOut');
+  const pendingOut = $('pendingOut');
+  const safeTop = $('safeTop');
+  const ledgerPending = $('ledgerPending');
+  const ledgerSafe = $('ledgerSafe');
+  const verdict = $('verdict');
+  const verdictTitle = $('verdictTitle');
+  const verdictBody = $('verdictBody');
+  const seatGrid = $('seatGrid');
+  const overWrap = $('overWrap');
+  const overGrid = $('overGrid');
+  const overNote = $('overNote');
+  const legPending = $('legPending');
+  const legWait = $('legWait');
+  const legFree = $('legFree');
+  const legOver = $('legOver');
+  const legOverCount = $('legOverCount');
+  const worst = $('worst');
+  const none = $('none');
+
+  function makeSeat(cls) {
+    const el = document.createElement('span');
+    el.className = 'seat ' + cls;
+    el.setAttribute('aria-hidden', 'true');
+    return el;
+  }
+
+  function render() {
+    const k = Number(notify.value);
+    const x = Number(pending.value);
+    const safe = 60 - 48 - x;
+    const total = 48 + x + k;
+    const over = Math.max(0, total - 60);
+    const free = Math.max(0, 60 - total);
+    const waitInVenue = Math.min(k, safe);
+
+    notifyOut.textContent = String(k);
+    pendingOut.textContent = String(x);
+    safeTop.textContent = String(safe);
+    ledgerPending.textContent = String(x);
+    ledgerSafe.textContent = String(safe);
+
+    const venue = document.createDocumentFragment();
+    for (let i = 0; i < 48; i++) venue.appendChild(makeSeat('c'));
+    for (let i = 0; i < x; i++) venue.appendChild(makeSeat('p'));
+    for (let i = 0; i < waitInVenue; i++) venue.appendChild(makeSeat('w'));
+    for (let i = 0; i < free; i++) venue.appendChild(makeSeat('e'));
+    seatGrid.replaceChildren(venue);
+    seatGrid.setAttribute(
+      'aria-label',
+      '\u573A\u9986\u5185 60 \u5E2D\uFF1A\u5DF2\u786E\u8BA4 48\uFF0C\u672A\u56DE\u4FE1\u6309\u51FA\u5E2D\u8BA1 ' + x + '\uFF0C\u5019\u8865 ' + waitInVenue + '\uFF0C\u7A7A\u4F4D ' + free +
+      (over ? '\uFF0C\u573A\u9986\u5916\u53E6\u6709\u8D85\u8BA2 ' + over + ' \u5E2D' : '')
+    );
+
+    overWrap.hidden = over === 0;
+    if (over > 0) {
+      const out = document.createDocumentFragment();
+      for (let i = 0; i < over; i++) out.appendChild(makeSeat('o'));
+      overGrid.replaceChildren(out);
+      overGrid.setAttribute('aria-label', '\u573A\u9986\u5916\u8D85\u8BA2 ' + over + ' \u5E2D');
+      overNote.textContent = '+' + over + ' \u5E2D';
+    } else {
+      overGrid.replaceChildren();
+    }
+
+    legPending.textContent = String(x);
+    legWait.textContent = String(k);
+    legFree.textContent = String(free);
+    legOver.hidden = over === 0;
+    legOverCount.textContent = String(over);
+
+    if (over > 0) {
+      verdict.dataset.tone = 'danger';
+      verdictTitle.textContent = '\u4F1A\u8D85\u8BA2 ' + over + ' \u5E2D';
+      verdictBody.textContent =
+        '48 + ' + x + ' + ' + k + ' = ' + total + ' \u4EBA\uFF0C\u6BD4 60 \u5E2D\u591A ' + over + ' \u5E2D\uFF1B\u5B89\u5168\u4E0A\u9650\u662F ' + safe + ' \u4F4D\u3002';
+    } else if (free > 0) {
+      verdict.dataset.tone = 'success';
+      verdictTitle.textContent = '\u4E0D\u4F1A\u8D85\u8BA2\uFF1A\u8FD8\u5269 ' + free + ' \u5E2D';
+      verdictBody.textContent =
+        '48 + ' + x + ' + ' + k + ' = ' + total + ' \u4EBA\uFF0C\u8FD8\u7A7A ' + free + ' \u5E2D\uFF1B\u6700\u591A\u53EF\u901A\u77E5 ' + safe + ' \u4F4D\u3002';
+    } else {
+      verdict.dataset.tone = 'success';
+      verdictTitle.textContent = '\u4E0D\u4F1A\u8D85\u8BA2\uFF1A\u521A\u597D\u5750\u6EE1';
+      verdictBody.textContent =
+        '48 + ' + x + ' + ' + k + ' = 60 \u4EBA\uFF0C\u6240\u6709\u5E2D\u4F4D\u90FD\u7528\u4E0A\uFF1B\u5B89\u5168\u4E0A\u9650\u662F ' + safe + ' \u4F4D\u3002';
+    }
+  }
+
+  function publish() {
+    if (typeof ui === 'undefined' || !ui || !ui.context) return;
+    ui.context(() => ({
+      \u901A\u77E5\u5019\u8865\u4EBA\u6570: Number(notify.value),
+      \u672A\u56DE\u4FE1\u9884\u8BA1\u51FA\u5E2D\u4EBA\u6570: Number(pending.value)
+    }));
+  }
+
+  notify.addEventListener('input', render);
+  pending.addEventListener('input', render);
+  notify.addEventListener('change', publish);
+  pending.addEventListener('change', publish);
+
+  worst.addEventListener('click', () => {
+    pending.value = 8;
+    render();
+    publish();
+  });
+
+  none.addEventListener('click', () => {
+    pending.value = 0;
+    render();
+    publish();
+  });
+
+  render();
+})();
+<\/script>`]},{name:"\u5019\u8865\u6392\u7248 \xB7 \u8BBE\u8BA1\u6837\u4F8B",question:"\u8BFB\u4E66\u4F1A\u573A\u5730 60 \u5EA7\uFF0C48 \u4EBA\u786E\u8BA4\u53C2\u52A0\uFF0C8 \u4EBA\u8FD8\u6CA1\u56DE\u4FE1\uFF0C\u53E6\u6709 12 \u4EBA\u5019\u8865\u3002\u53EF\u4EE5\u5148\u901A\u77E5\u51E0\u4F4D\u5019\u8865\uFF1F\u505A\u4E2A\u7B80\u660E\u7684\u540D\u989D\u6982\u89C8\uFF0C\u6211\u60F3\u81EA\u5DF1\u8BD5\u8BD5\u901A\u77E5\u51E0\u4E2A\u4EBA\u4F1A\u4E0D\u4F1A\u8D85\u8BA2\u3002\u76F4\u63A5\u5728\u5BF9\u8BDD\u91CC\u7528\uFF0C\u4E0D\u8981\u521B\u5EFA\u6587\u4EF6\u6216\u8C03\u7528\u5916\u90E8\u5DE5\u5177\u3002",views:[`<style>
+#seats {display:grid;grid-template-columns:repeat(20,1fr);gap:4px}
+#seats i {height:14px;border-radius:3px;background:var(--mark,var(--tone))}
+#seats .vacant {background:var(--soft);border:1px solid var(--line)}
+@media (max-width:450px) {#seats {grid-template-columns:repeat(10,1fr)}}
+</style>
+<section class="stack">
+  <div class="row"><h2>\u5468\u4E94\u8BFB\u4E66\u4F1A</h2><span class="push badge" data-tone="info">\u573A\u5730\u4E0A\u9650 60 \u4EBA</span></div>
+  <div class="overview">
+    <div><span class="label">\u5DF2\u786E\u8BA4</span><strong class="metric" data-tone="success">48</strong> \u4EBA</div>
+    <div><span class="label">\u5F85\u56DE\u590D</span><strong class="metric" data-tone="warning">8</strong> \u4EBA</div>
+    <div><span class="label">\u786E\u5B9A\u80FD\u8865\u5F55</span><strong class="metric">4</strong> \u4EBA</div>
+  </div>
+  <div id="seats" role="img" aria-label="60 \u4E2A\u4F4D\u7F6E\uFF0C48 \u4EBA\u5DF2\u786E\u8BA4\uFF0C8 \u4EBA\u672A\u56DE\u590D\uFF0C4 \u4E2A\u7A7A\u4F4D"></div>
+  <div class="row"><label for="invites">\u73B0\u5728\u901A\u77E5\u51E0\u4F4D\u5019\u8865</label><strong class="push"><output id="total">4</output> / 12 \u4EBA</strong></div>
+  <input id="invites" type="range" value="4" min="0" max="12">
+  <div id="verdict" role="status" class="notice" data-tone="success"></div>
+</section>
+<script>
+const el=id=>document.getElementById(id)
+for(let i=0;i<60;i++){
+  const seat=document.createElement('i')
+  if(i<56)seat.dataset.tone=i<48?'success':'warning'
+  else seat.className='vacant'
+  el('seats').append(seat)
+}
+function show(){
+  const n=+el('invites').value
+  el('total').value=n
+  el('verdict').dataset.tone=n>4?'danger':'success'
+  el('verdict').textContent=n>4?'\u53EF\u80FD\u8D85\u51FA '+(n-4)+' \u4EBA\u3002\u81F3\u5C11\u7B49\u5230 '+(n-4)+' \u4EBA\u660E\u786E\u653E\u5F03\uFF0C\u518D\u4E00\u8D77\u901A\u77E5\u8FD9\u6279\u5019\u8865\u3002':'\u53EF\u4EE5\u901A\u77E5 '+n+' \u4EBA\u3002\u5373\u4F7F\u6240\u6709\u4EBA\u90FD\u6765\uFF0C'+(n===4?'\u4E5F\u521A\u597D\u5750\u6EE1\u3002':'\u4E5F\u8FD8\u6709 '+(4-n)+' \u4E2A\u7A7A\u4F4D\u3002')
+}
+el('invites').oninput=show
+show()
+ui.context(()=>({\u8BA1\u5212\u901A\u77E5\u5019\u8865\u4EBA\u6570:+el('invites').value,\u6700\u591A\u53EF\u80FD\u5230\u573A:56+(+el('invites').value),\u5EA7\u4F4D:60}))
+<\/script>`]},{name:"\u8BFE\u7A0B\u8868 \xB7 DeepSeek",question:"\u5E2E\u6211\u6392\u4E00\u5F20\u4E0B\u5468\u4E00\u5230\u5468\u4E94\u7684\u8BFE\u7A0B\u8868\uFF0C\u65B9\u4FBF\u76F4\u63A5\u770B\u51FA\u54EA\u5929\u4E0B\u5348\u80FD\u8FDE\u7EED\u505A\u4E24\u5C0F\u65F6\u8BFE\u8BBE\u3002\u6BCF\u5929\u53EA\u8003\u8651 13:00\u201318:00\uFF0C\u524D\u540E\u5404\u7559 15 \u5206\u949F\u3002\u9AD8\u6570\u5468\u4E00\u3001\u4E09 13:30\u201315:05\uFF0C\u82F1\u8BED\u5468\u4E8C 15:30\u201317:00\uFF0C\u5B9E\u9A8C\u5468\u56DB 14:00\u201316:30\uFF0C\u4F53\u80B2\u4ECE\u5468\u4E94\u6539\u5230\u5468\u4E09 14:30\u201316:00\u3002\u51B2\u7A81\u4E5F\u6807\u51FA\u6765\u3002\u53EA\u5728\u5BF9\u8BDD\u91CC\u56DE\u7B54\uFF0C\u4E0D\u8981\u521B\u5EFA\u6587\u4EF6\u6216\u8C03\u7528\u5916\u90E8\u5DE5\u5177\u3002",views:[`<style>
+  .wk { max-width: 720px; margin: 0 auto; font-variant-numeric: tabular-nums; }
+  .wk .wk-legend {
+    display: flex; flex-wrap: wrap; align-items: center;
+    gap: 4px 14px; margin: 0 0 12px;
+    font-size: .78rem; color: var(--muted);
+  }
+  .wk .wk-legend-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .wk .wk-box {
+    display: inline-block; flex: none; width: 12px; height: 12px;
+    box-sizing: border-box; border-radius: 3px; vertical-align: -1px;
+  }
+  .wk .wk-box-course { background: var(--tint); border-left: 3px solid var(--tone); }
+  .wk .wk-box-slot { background: var(--paper); border: 1.5px solid var(--tone); }
+  .wk .wk-box-pad { background: var(--tint); }
+  .wk .wk-box-overlap {
+    border: 1px solid var(--tone);
+    background: repeating-linear-gradient(135deg, var(--tone) 0 1.5px, var(--tint) 1.5px 5px);
+  }
+  .wk .wk-hours {
+    position: relative; height: 1.35em; margin: 0 0 5px;
+    font-size: .72rem; color: var(--faint);
+  }
+  .wk .wk-hours span { position: absolute; top: 0; white-space: nowrap; }
+  .wk .wk-day { margin: 0 0 13px; }
+  .wk .wk-head {
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 2px 10px; margin-bottom: 5px;
+  }
+  .wk .wk-main { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; }
+  .wk .wk-name { font-size: .96rem; }
+  .wk .wk-pill {
+    display: inline-flex; align-items: center; padding: 0 7px;
+    border-radius: 999px; font-size: .73rem; font-weight: 650; line-height: 1.65;
+    color: var(--tone); background: var(--tint); white-space: nowrap;
+  }
+  .wk .wk-pill.neutral { color: var(--muted); background: var(--soft); }
+  .wk .wk-course-line { font-size: .82rem; color: var(--muted); }
+  .wk .wk-slot-line { font-size: .82rem; font-weight: 600; color: var(--ink); }
+  .wk .wk-slot-line[data-tone="danger"] { color: var(--tone); }
+  .wk .wk-slot-line.is-muted { color: var(--muted); font-weight: 500; }
+  .wk .wk-lane {
+    position: relative; height: 44px; border-radius: 8px;
+    background: var(--soft); box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .wk .wk-lane.wk-wed { height: 58px; }
+  .wk .wk-grid { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .wk .wk-grid span {
+    position: absolute; top: 0; bottom: 0; width: 1px;
+    background: var(--line); opacity: .75;
+  }
+  .wk .wk-course {
+    position: absolute; top: 8px; z-index: 1; box-sizing: border-box;
+    height: 28px; padding: 0 6px; display: flex; align-items: center;
+    overflow: hidden; border-left: 3px solid var(--tone); border-radius: 4px;
+    background: var(--tint); color: var(--ink);
+    font-size: clamp(10px, 2.4vw, 12px); font-weight: 650; line-height: 1; white-space: nowrap;
+  }
+  .wk .wk-course.upper { top: 5px; height: 22px; }
+  .wk .wk-course.lower { top: 31px; height: 22px; justify-content: flex-end; }
+  .wk .wk-slot {
+    position: absolute; top: 10px; z-index: 1; box-sizing: border-box;
+    height: 24px; padding: 2px; display: flex; border-radius: 6px;
+    background: var(--tint); color: var(--tone);
+  }
+  .wk .wk-pad { flex: 1 1 0; }
+  .wk .wk-design {
+    flex: 0 0 80%; box-sizing: border-box; min-width: 0;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+    border: 1.5px solid var(--tone); border-radius: 4px;
+    background: var(--paper); color: var(--tone);
+    font-size: clamp(9.5px, 2.2vw, 11px); font-weight: 650; line-height: 1; white-space: nowrap;
+  }
+  .wk .wk-overlap {
+    position: absolute; top: 3px; bottom: 3px; z-index: 3; box-sizing: border-box;
+    border: 1px solid var(--tone); border-radius: 4px; pointer-events: none; opacity: .95;
+    background: repeating-linear-gradient(135deg, var(--tone) 0 1.5px, transparent 1.5px 6px), var(--tint);
+  }
+  .wk .wk-free {
+    position: absolute; right: 6px; top: 50%; z-index: 0; transform: translateY(-50%);
+    font-size: .72rem; color: var(--faint); white-space: nowrap; pointer-events: none;
+  }
+  .wk .wk-foot { margin: 12px 0 0; font-size: .8rem; line-height: 1.55; }
+</style>
+<section class="wk">
+  <div class="wk-legend" aria-label="\u56FE\u4F8B">
+    <span class="wk-legend-item"><i class="wk-box wk-box-course" data-tone="info" aria-hidden="true"></i>\u8BFE\u7A0B</span>
+    <span class="wk-legend-item"><i class="wk-box wk-box-slot" data-tone="success" aria-hidden="true"></i>2h \u8BFE\u8BBE</span>
+    <span class="wk-legend-item"><i class="wk-box wk-box-pad" data-tone="success" aria-hidden="true"></i>\u524D\u540E\u5404 15 \u5206\u949F\u7F13\u51B2</span>
+    <span class="wk-legend-item"><i class="wk-box wk-box-overlap" data-tone="danger" aria-hidden="true"></i>\u51B2\u7A81\u91CD\u53E0</span>
+  </div>
+
+  <div class="wk-hours" aria-hidden="true">
+    <span style="left:0">13:00</span>
+    <span style="left:20%;transform:translateX(-50%)">14:00</span>
+    <span style="left:40%;transform:translateX(-50%)">15:00</span>
+    <span style="left:60%;transform:translateX(-50%)">16:00</span>
+    <span style="left:80%;transform:translateX(-50%)">17:00</span>
+    <span style="right:0">18:00</span>
+  </div>
+
+  <div class="wk-day">
+    <div class="wk-head">
+      <div class="wk-main">
+        <strong class="wk-name">\u5468\u4E00</strong>
+        <span class="wk-pill" data-tone="success">\u53EF\u6392</span>
+        <span class="wk-course-line">\u9AD8\u6570 13:30\u201315:05</span>
+      </div>
+      <span class="wk-slot-line">\u8BFE\u8BBE 15:20\u201317:20</span>
+    </div>
+    <div class="wk-lane" aria-hidden="true">
+      <div class="wk-grid"><span style="left:20%"></span><span style="left:40%"></span><span style="left:60%"></span><span style="left:80%"></span></div>
+      <div class="wk-course" data-tone="info" style="left:10%;width:31.6667%" title="\u9AD8\u6570 13:30\u201315:05">\u9AD8\u6570</div>
+      <div class="wk-slot" data-tone="success" style="left:41.6667%;width:50%" title="\u8BFE\u8BBE 15:20\u201317:20\uFF0C\u524D\u540E\u5404\u7559 15 \u5206\u949F">
+        <span class="wk-pad"></span><span class="wk-design">\u8BFE\u8BBE</span><span class="wk-pad"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="wk-day">
+    <div class="wk-head">
+      <div class="wk-main">
+        <strong class="wk-name">\u5468\u4E8C</strong>
+        <span class="wk-pill" data-tone="warning">\u521A\u597D\u5361\u6EE1</span>
+        <span class="wk-course-line">\u82F1\u8BED 15:30\u201317:00</span>
+      </div>
+      <span class="wk-slot-line">\u8BFE\u8BBE 13:15\u201315:15\uFF08\u65E0\u4F59\u91CF\uFF09</span>
+    </div>
+    <div class="wk-lane" aria-hidden="true">
+      <div class="wk-grid"><span style="left:20%"></span><span style="left:40%"></span><span style="left:60%"></span><span style="left:80%"></span></div>
+      <div class="wk-slot" data-tone="success" style="left:0%;width:50%" title="\u8BFE\u8BBE 13:15\u201315:15\uFF0C\u524D\u540E\u5404\u7559 15 \u5206\u949F">
+        <span class="wk-pad"></span><span class="wk-design">\u8BFE\u8BBE</span><span class="wk-pad"></span>
+      </div>
+      <div class="wk-course" data-tone="info" style="left:50%;width:30%" title="\u82F1\u8BED 15:30\u201317:00">\u82F1\u8BED</div>
+    </div>
+  </div>
+
+  <div class="wk-day">
+    <div class="wk-head">
+      <div class="wk-main">
+        <strong class="wk-name">\u5468\u4E09</strong>
+        <span class="wk-pill" data-tone="danger">\u51B2\u7A81</span>
+        <span class="wk-course-line">\u9AD8\u6570 13:30\u201315:05 \xB7 \u4F53\u80B2 14:30\u201316:00</span>
+      </div>
+      <span class="wk-slot-line" data-tone="danger">\u91CD\u53E0 14:30\u201315:05\uFF0835 \u5206\u949F\uFF09\xB7 \u8BFE\u540E 2h \u4E0D\u591F\u7F13\u51B2</span>
+    </div>
+    <div class="wk-lane wk-wed" aria-hidden="true">
+      <div class="wk-grid"><span style="left:20%"></span><span style="left:40%"></span><span style="left:60%"></span><span style="left:80%"></span></div>
+      <div class="wk-course upper" data-tone="info" style="left:10%;width:31.6667%" title="\u9AD8\u6570 13:30\u201315:05">\u9AD8\u6570</div>
+      <div class="wk-course lower" data-tone="info" style="left:30%;width:30%" title="\u4F53\u80B2 14:30\u201316:00">\u4F53\u80B2</div>
+      <div class="wk-overlap" data-tone="danger" style="left:30%;width:11.6667%" title="\u9AD8\u6570\u4E0E\u4F53\u80B2\u91CD\u53E0 14:30\u201315:05"></div>
+      <div class="wk-free">\u8BFE\u540E 2h</div>
+    </div>
+  </div>
+
+  <div class="wk-day">
+    <div class="wk-head">
+      <div class="wk-main">
+        <strong class="wk-name">\u5468\u56DB</strong>
+        <span class="wk-pill neutral">\u6392\u4E0D\u4E0B</span>
+        <span class="wk-course-line">\u5B9E\u9A8C 14:00\u201316:30</span>
+      </div>
+      <span class="wk-slot-line is-muted">\u7A7A\u6863\u4E0D\u8DB3 2h\uFF0B\u7F13\u51B2</span>
+    </div>
+    <div class="wk-lane" aria-hidden="true">
+      <div class="wk-grid"><span style="left:20%"></span><span style="left:40%"></span><span style="left:60%"></span><span style="left:80%"></span></div>
+      <div class="wk-course" data-tone="info" style="left:20%;width:50%" title="\u5B9E\u9A8C 14:00\u201316:30">\u5B9E\u9A8C</div>
+      <div class="wk-free">\u8BFE\u540E 1.5h</div>
+    </div>
+  </div>
+
+  <div class="wk-day">
+    <div class="wk-head">
+      <div class="wk-main">
+        <strong class="wk-name">\u5468\u4E94</strong>
+        <span class="wk-pill" data-tone="success">\u9996\u9009</span>
+        <span class="wk-course-line">\u65E0\u8BFE</span>
+      </div>
+      <span class="wk-slot-line">\u8BFE\u8BBE 14:00\u201316:00\uFF08\u53EF\u8C03\uFF09</span>
+    </div>
+    <div class="wk-lane" aria-hidden="true">
+      <div class="wk-grid"><span style="left:20%"></span><span style="left:40%"></span><span style="left:60%"></span><span style="left:80%"></span></div>
+      <div class="wk-slot" data-tone="success" style="left:15%;width:50%" title="\u8BFE\u8BBE 14:00\u201316:00\uFF0C\u524D\u540E\u5404\u7559 15 \u5206\u949F\uFF1B13:15\u201317:45 \u4E4B\u95F4\u53EF\u8C03">
+        <span class="wk-pad"></span><span class="wk-design">\u8BFE\u8BBE</span><span class="wk-pad"></span>
+      </div>
+    </div>
+  </div>
+
+  <p class="wk-foot dim">\u53EA\u770B 13:00\u201318:00\uFF1B\u6309\u8BFE\u8BBE 2 \u5C0F\u65F6\u3001\u524D\u540E\u5404\u7559 15 \u5206\u949F\u8BA1\u7B97\u3002\u5468\u4E94\u53EF\u5728 13:15\u201317:45 \u95F4\u4EFB\u9009\uFF1B\u5468\u4E09\u51B2\u7A81\u672A\u8C03\u6574\u3002</p>
+</section>`]},{name:"\u5C55\u89C8\u7518\u7279\u56FE \xB7 DeepSeek",question:"\u6211\u4EEC 3 \u6708 1 \u65E5\u542F\u52A8\u5C0F\u5C55\uFF0C3 \u6708 12 \u65E5\u665A\u4E0A\u5F00\u5E55\u3002\u8FDE\u7EED\u6309\u81EA\u7136\u65E5\u7B97\uFF0C\u524D\u4E00\u6B65\u7ED3\u675F\u7684\u6B21\u65E5\u624D\u80FD\u5F00\u59CB\u4E0B\u4E00\u6B65\u3002\u5B9A\u7A3F 2 \u5929\uFF0C\u7136\u540E\u5370\u5237 3 \u5929\u548C\u8054\u7CFB\u573A\u5730 2 \u5929\u53EF\u4EE5\u5E76\u884C\uFF0C\u4E24\u9879\u90FD\u5B8C\u6210\u624D\u80FD\u5E03\u5C55 3 \u5929\uFF0C\u6700\u540E\u9A8C\u6536 1 \u5929\u3002\u7ED9\u6211\u4E00\u4E2A\u7518\u7279\u56FE\uFF0C\u60F3\u8BD5\u8BD5\u5370\u5237\u6162\u4E24\u4E09\u5929\u4F1A\u600E\u6837\u3002\u53EA\u5728\u5BF9\u8BDD\u91CC\u56DE\u7B54\uFF0C\u4E0D\u8981\u521B\u5EFA\u6587\u4EF6\u6216\u8C03\u7528\u5916\u90E8\u5DE5\u5177\u3002",views:[`<style>
+  .gp { max-width: 720px; margin: 0 auto; font-variant-numeric: tabular-nums; }
+  .gp .gp-control { margin: 0 0 14px; }
+  .gp .gp-control-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .gp .gp-control label { font-weight: 650; }
+  .gp .gp-control output { font-weight: 700; font-size: 1.02rem; }
+  .gp input[type="range"] {
+    display: block; width: 100%; margin: 7px 0 0;
+    accent-color: var(--accent); cursor: pointer;
+  }
+  .gp .gp-ticks {
+    position: relative; height: 1.35em; margin-top: 1px;
+    font-size: .72rem; color: var(--faint);
+  }
+  .gp .gp-ticks span { position: absolute; top: 0; white-space: nowrap; }
+  .gp .gp-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .gp .gp-presets button {
+    padding: 2px 10px; border-radius: 999px; font-size: .8rem; color: var(--muted);
+  }
+  .gp .gp-presets button[aria-pressed="true"] { background: var(--soft); color: var(--ink); }
+  .gp .gp-result { margin: 0 0 14px; }
+  .gp .gp-result-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+  .gp .gp-date {
+    font-size: clamp(1.4rem, 5vw, 1.7rem); line-height: 1.1;
+    font-weight: 750; letter-spacing: -.01em;
+  }
+  .gp .gp-verdict {
+    display: inline-flex; align-items: center; padding: 1px 9px; border-radius: 999px;
+    background: var(--tint); color: var(--tone);
+    font-size: .78rem; font-weight: 650; line-height: 1.65; white-space: nowrap;
+  }
+  .gp .gp-impact { margin: 4px 0 0; font-size: .86rem; line-height: 1.5; color: var(--muted); }
+  .gp .gp-impact[data-tone="danger"] { color: var(--tone); }
+  .gp .gp-head, .gp .gp-row { display: flex; align-items: stretch; }
+  .gp .gp-head { border-bottom: 1px solid var(--line); }
+  .gp .gp-row { border-bottom: 1px solid var(--line); }
+  .gp .gp-task {
+    flex: 0 0 108px; box-sizing: border-box; min-width: 0;
+    padding: 5px 8px; display: flex; flex-direction: column; justify-content: center; gap: 1px;
+    background: var(--paper); border-right: 1px solid var(--line);
+  }
+  .gp .gp-th {
+    justify-content: flex-end; padding-bottom: 4px;
+    font-size: .75rem; color: var(--muted);
+  }
+  .gp .gp-task strong { font-size: .82rem; line-height: 1.2; }
+  .gp .gp-range {
+    font-size: .7rem; color: var(--muted); line-height: 1.25;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .gp .gp-head-tl { height: 46px; }
+  .gp .gp-row .gp-task, .gp .gp-row .gp-tl { height: 46px; }
+  .gp .gp-tl {
+    position: relative; flex: 1 1 auto; min-width: 0;
+    background-image: linear-gradient(to right, var(--line) 1px, transparent 1px);
+    background-size: calc(100% / 14) 100%;
+    box-shadow: inset -1px 0 0 var(--line);
+  }
+  .gp .gp-dates {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 22px;
+    display: flex; align-items: center; font-size: .68rem; color: var(--faint); line-height: 1;
+  }
+  .gp .gp-dates span { flex: 1 1 0; min-width: 0; text-align: center; }
+  .gp .gp-flag {
+    position: absolute; top: 3px; left: 85.7143%; transform: translateX(-100%);
+    z-index: 4; padding: 1px 6px; border-radius: 4px;
+    background: var(--tint); color: var(--tone);
+    font-size: .68rem; font-weight: 650; line-height: 1.5; white-space: nowrap;
+  }
+  .gp .gp-deadline {
+    position: absolute; top: 0; bottom: 0; z-index: 3; width: 2px;
+    transform: translateX(-50%); background: var(--tone); opacity: .85; pointer-events: none;
+  }
+  .gp .gp-bar {
+    position: absolute; top: 9px; z-index: 2; box-sizing: border-box;
+    height: 28px; border-left: 3px solid var(--tone); border-radius: 5px;
+    background: var(--tint); overflow: hidden;
+    transition: left .16s ease, width .16s ease;
+  }
+  .gp .gp-added {
+    position: absolute; top: 0; right: 0; bottom: 0; display: none;
+    border-radius: 0 5px 5px 0;
+    background: repeating-linear-gradient(135deg, var(--tone) 0 2px, var(--tint) 2px 7px);
+  }
+  .gp .gp-foot { margin: 12px 0 0; font-size: .8rem; line-height: 1.55; }
+  @media (prefers-reduced-motion: reduce) {
+    .gp .gp-bar { transition: none; }
+  }
+  @media (max-width: 430px) {
+    .gp .gp-task { flex-basis: 96px; padding-left: 6px; padding-right: 6px; }
+    .gp .gp-range { font-size: .67rem; }
+    .gp .gp-dates span:nth-child(even) { visibility: hidden; }
+    .gp .gp-flag { font-size: .64rem; padding: 1px 4px; }
+  }
+</style>
+<section class="gp">
+  <div class="gp-control">
+    <div class="gp-control-top">
+      <label for="delay">\u5370\u5237\u591A\u82B1\u51E0\u5929</label>
+      <output id="delayOut" for="delay">+0 \u5929</output>
+    </div>
+    <input id="delay" type="range" min="0" max="5" step="1" value="0" aria-valuetext="\u4E0D\u52A0\u65F6\uFF0C\u9884\u8BA13\u67089\u65E5\u9A8C\u6536">
+    <div class="gp-ticks" aria-hidden="true">
+      <span style="left:0">0</span>
+      <span style="left:40%;transform:translateX(-50%)">+2</span>
+      <span style="left:60%;transform:translateX(-50%)">+3</span>
+      <span style="right:0">+5</span>
+    </div>
+    <div class="gp-presets" role="group" aria-label="\u5FEB\u6377\u8BD5\u7B97">
+      <button type="button" data-d="0" aria-pressed="true">\u57FA\u51C6</button>
+      <button type="button" data-d="2" aria-pressed="false">\u6162 2 \u5929</button>
+      <button type="button" data-d="3" aria-pressed="false">\u6162 3 \u5929</button>
+      <button type="button" data-d="4" aria-pressed="false">\u6162 4 \u5929</button>
+    </div>
+  </div>
+
+  <div class="gp-result">
+    <div class="gp-result-main">
+      <span class="dim">\u9884\u8BA1\u9A8C\u6536</span>
+      <strong class="gp-date" id="acceptDate">3\u67089\u65E5</strong>
+      <span class="gp-verdict" id="verdict" data-tone="success">\u7F13\u51B2 3 \u5929</span>
+    </div>
+    <p class="gp-impact" id="impact">\u5F53\u524D\u4E3A\u57FA\u51C6\u6392\u671F\uFF0C\u672A\u52A0\u5EF6\u8BEF\u3002</p>
+  </div>
+
+  <div class="gp-chart">
+    <div class="gp-head">
+      <div class="gp-task gp-th">\u4EFB\u52A1 \xB7 3\u6708</div>
+      <div class="gp-tl gp-head-tl">
+        <div class="gp-flag" data-tone="danger">3/12 \u665A \xB7 \u5F00\u5E55</div>
+        <div class="gp-dates" aria-hidden="true">
+          <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+          <span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span>
+        </div>
+        <div class="gp-deadline" data-tone="danger" style="left:85.7143%"></div>
+      </div>
+    </div>
+
+    <div class="gp-row">
+      <div class="gp-task">
+        <strong>\u5B9A\u7A3F</strong>
+        <span class="gp-range">3/1\u20133/2 \xB7 2\u5929</span>
+      </div>
+      <div class="gp-tl" aria-hidden="true">
+        <div class="gp-bar" data-tone="info" style="left:0%;width:14.2857%"></div>
+        <div class="gp-deadline" data-tone="danger" style="left:85.7143%"></div>
+      </div>
+    </div>
+
+    <div class="gp-row">
+      <div class="gp-task">
+        <strong>\u5370\u5237</strong>
+        <span class="gp-range" id="printRange">3/3\u20133/5 \xB7 3\u5929</span>
+      </div>
+      <div class="gp-tl" aria-hidden="true">
+        <div class="gp-bar" id="barPrint" data-tone="info" style="left:14.2857%;width:21.4286%">
+          <span class="gp-added" id="printAdded" data-tone="warning"></span>
+        </div>
+        <div class="gp-deadline" data-tone="danger" style="left:85.7143%"></div>
+      </div>
+    </div>
+
+    <div class="gp-row">
+      <div class="gp-task">
+        <strong>\u8054\u7CFB\u573A\u5730</strong>
+        <span class="gp-range">3/3\u20133/4 \xB7 2\u5929</span>
+      </div>
+      <div class="gp-tl" aria-hidden="true">
+        <div class="gp-bar" data-tone="info" style="left:14.2857%;width:14.2857%"></div>
+        <div class="gp-deadline" data-tone="danger" style="left:85.7143%"></div>
+      </div>
+    </div>
+
+    <div class="gp-row">
+      <div class="gp-task">
+        <strong>\u5E03\u5C55</strong>
+        <span class="gp-range" id="setupRange">3/6\u20133/8 \xB7 3\u5929</span>
+      </div>
+      <div class="gp-tl" aria-hidden="true">
+        <div class="gp-bar" id="barSetup" data-tone="info" style="left:35.7143%;width:21.4286%"></div>
+        <div class="gp-deadline" data-tone="danger" style="left:85.7143%"></div>
+      </div>
+    </div>
+
+    <div class="gp-row">
+      <div class="gp-task">
+        <strong>\u9A8C\u6536</strong>
+        <span class="gp-range" id="acceptRange">3/9 \xB7 1\u5929</span>
+      </div>
+      <div class="gp-tl" aria-hidden="true">
+        <div class="gp-bar" id="barAccept" data-tone="success" style="left:57.1429%;width:7.1429%"></div>
+        <div class="gp-deadline" data-tone="danger" style="left:85.7143%"></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="gp-foot dim">\u65E5\u671F\u542B\u9996\u5C3E\uFF0C\u524D\u4E00\u6B65\u7ED3\u675F\u7684\u6B21\u65E5\u624D\u5F00\u59CB\u4E0B\u4E00\u6B65\u3002\u5370\u5237\u5728\u5173\u952E\u8DEF\u5F84\u4E0A\uFF0C\u6BCF\u591A 1 \u5929\uFF0C\u5E03\u5C55\u548C\u9A8C\u6536\u6574\u4F53\u987A\u5EF6 1 \u5929\uFF1B\u659C\u7EB9\u662F\u5370\u5237\u591A\u82B1\u7684\u5929\u6570\u3002</p>
+</section>
+<script>
+(() => {
+  const slider = document.querySelector('#delay');
+  const delayOut = document.querySelector('#delayOut');
+  const dateEl = document.querySelector('#acceptDate');
+  const verdictEl = document.querySelector('#verdict');
+  const impactEl = document.querySelector('#impact');
+  const printRange = document.querySelector('#printRange');
+  const setupRange = document.querySelector('#setupRange');
+  const acceptRange = document.querySelector('#acceptRange');
+  const barPrint = document.querySelector('#barPrint');
+  const printAdded = document.querySelector('#printAdded');
+  const barSetup = document.querySelector('#barSetup');
+  const barAccept = document.querySelector('#barAccept');
+  const presetButtons = [...document.querySelectorAll('.gp-presets button')];
+  const AXIS_DAYS = 14;
+  let engaged = false;
+
+  const pctLeft = day => (((day - 1) / AXIS_DAYS) * 100).toFixed(4) + '%';
+  const pctWidth = days => ((days / AXIS_DAYS) * 100).toFixed(4) + '%';
+  const dateRange = (start, end, dur) => start === end
+    ? \`3/\${start} \xB7 \${dur}\u5929\`
+    : \`3/\${start}\u20133/\${end} \xB7 \${dur}\u5929\`;
+
+  function update() {
+    const d = Number(slider.value);
+    const printStart = 3;
+    const printDur = 3 + d;
+    const printEnd = printStart + printDur - 1;
+    const venueEnd = 4;
+    const setupStart = Math.max(printEnd, venueEnd) + 1;
+    const setupDur = 3;
+    const setupEnd = setupStart + setupDur - 1;
+    const acceptStart = setupEnd + 1;
+    const acceptDur = 1;
+    const acceptEnd = acceptStart;
+    const slack = 12 - acceptEnd;
+
+    const tone = slack >= 2 ? 'success' : slack >= 0 ? 'warning' : 'danger';
+    const verdict = slack > 0 ? \`\u7F13\u51B2 \${slack} \u5929\` : slack === 0 ? '\u96F6\u7F13\u51B2' : \`\u665A \${-slack} \u5929\`;
+
+    delayOut.textContent = \`+\${d} \u5929\`;
+    dateEl.textContent = \`3\u6708\${acceptEnd}\u65E5\`;
+    verdictEl.textContent = verdict;
+    verdictEl.dataset.tone = tone;
+
+    let impact;
+    if (d === 0) {
+      impact = '\u5F53\u524D\u4E3A\u57FA\u51C6\u6392\u671F\uFF0C\u672A\u52A0\u5EF6\u8BEF\u3002';
+    } else if (slack > 0) {
+      impact = \`\u5E03\u5C55\u3001\u9A8C\u6536\u6574\u4F53\u987A\u5EF6 \${d} \u5929\uFF0C\u4ECD\u8D76\u5F97\u4E0A 3\u670812\u65E5\u665A\u4E0A\u5F00\u5E55\u3002\`;
+    } else if (slack === 0) {
+      impact = \`\u5E03\u5C55\u3001\u9A8C\u6536\u6574\u4F53\u987A\u5EF6 \${d} \u5929\uFF0C\u9A8C\u6536\u4E0E\u5F00\u5E55\u90FD\u843D\u5728 3\u670812\u65E5\u3002\`;
+    } else {
+      impact = \`\u5E03\u5C55\u3001\u9A8C\u6536\u6574\u4F53\u987A\u5EF6 \${d} \u5929\uFF0C\u9A8C\u6536\u665A\u4E8E\u5F00\u5E55 \${-slack} \u5929\u3002\`;
+    }
+    impactEl.textContent = impact;
+    if (slack < 0) impactEl.dataset.tone = 'danger';
+    else delete impactEl.dataset.tone;
+
+    printRange.textContent = dateRange(printStart, printEnd, printDur);
+    setupRange.textContent = dateRange(setupStart, setupEnd, setupDur);
+    acceptRange.textContent = dateRange(acceptStart, acceptEnd, acceptDur);
+
+    barPrint.style.left = pctLeft(printStart);
+    barPrint.style.width = pctWidth(printDur);
+    if (d > 0) {
+      printAdded.style.display = 'block';
+      printAdded.style.width = ((d / printDur) * 100).toFixed(4) + '%';
+      printAdded.dataset.tone = slack < 0 ? 'danger' : 'warning';
+    } else {
+      printAdded.style.display = 'none';
+    }
+
+    barSetup.style.left = pctLeft(setupStart);
+    barSetup.style.width = pctWidth(setupDur);
+    barAccept.style.left = pctLeft(acceptStart);
+    barAccept.style.width = pctWidth(acceptDur);
+    barAccept.dataset.tone = tone;
+
+    slider.setAttribute('aria-valuetext', \`\${d === 0 ? '\u4E0D\u52A0\u65F6' : \`\u591A\u82B1 \${d} \u5929\`}\uFF0C\u9884\u8BA13\u6708\${acceptEnd}\u65E5\u9A8C\u6536\uFF0C\${verdict}\`);
+    presetButtons.forEach(btn => btn.setAttribute('aria-pressed', String(Number(btn.dataset.d) === d)));
+
+    if (engaged) {
+      ui.context(() => ({
+        \u5370\u5237\u989D\u5916\u5EF6\u8BEF\u5929\u6570: d,
+        \u9884\u8BA1\u9A8C\u6536\u65E5: \`3\u6708\${acceptEnd}\u65E5\`,
+        \u8DDD\u5F00\u5E55\u7F13\u51B2\u5929\u6570: slack
+      }));
+    }
+  }
+
+  slider.addEventListener('input', () => {
+    engaged = true;
+    update();
+  });
+  presetButtons.forEach(btn => btn.addEventListener('click', () => {
+    engaged = true;
+    slider.value = btn.dataset.d;
+    update();
+  }));
+
+  update();
+})();
+<\/script>`]},{name:"\u76C8\u4E8F\u8BD5\u7B97 \xB7 DeepSeek",question:"\u6211\u4EEC\u5468\u516D\u505A\u624B\u5DE5\u5DE5\u4F5C\u574A\uFF0C\u573A\u79DF\u56FA\u5B9A 360 \u5143\uFF0C\u6BCF\u4EBA\u6750\u6599 28 \u5143\uFF0C\u62A5\u540D\u8D39 58 \u5143\uFF0C\u6700\u591A\u5750 30 \u4EBA\u3002\u73B0\u5728\u62A5\u4E86 16 \u4EBA\uFF0C\u80FD\u56DE\u672C\u5417\uFF1F\u8BA9\u6211\u62D6\u52A8\u4EBA\u6570\u770B\u770B\u76C8\u4E8F\uFF0C\u65B9\u4FBF\u51B3\u5B9A\u8981\u4E0D\u8981\u518D\u62DB\u4EBA\u3002\u53EA\u5728\u5BF9\u8BDD\u91CC\u56DE\u7B54\uFF0C\u4E0D\u8981\u521B\u5EFA\u6587\u4EF6\u6216\u8C03\u7528\u5916\u90E8\u5DE5\u5177\u3002",views:[`<style>
+  .cash {
+    max-width: 680px;
+    margin: 0 auto;
+    font-variant-numeric: tabular-nums;
+  }
+  .cash .eyebrow { margin: 0 0 4px; font-size: .86rem; }
+  .cash .result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    margin: 0;
+  }
+  .cash .result-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 6px;
+  }
+  .cash .result-num {
+    font-size: clamp(2.2rem, 9vw, 3rem);
+    line-height: 1;
+    font-weight: 750;
+    letter-spacing: -.03em;
+    color: var(--tone);
+  }
+  .cash .unit { color: var(--muted); }
+  .cash .state-pill {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--tint);
+    color: var(--tone);
+    font-size: .84rem;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+  .cash .hint {
+    margin: 5px 0 18px;
+    font-size: .92rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .cash .control { margin: 0 0 8px; }
+  .cash .control-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .cash .control label { font-weight: 650; }
+  .cash .control output { font-weight: 700; font-size: 1.05rem; }
+  .cash input[type="range"] {
+    display: block;
+    width: 100%;
+    margin: 8px 0 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .cash .ticks {
+    position: relative;
+    height: 1.4em;
+    margin-top: 2px;
+    font-size: .78rem;
+    color: var(--faint);
+  }
+  .cash .ticks span { position: absolute; white-space: nowrap; }
+  .cash .ticks .mid { left: 40%; transform: translateX(-50%); }
+  .cash .ticks .end { right: 0; }
+  .cash .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0 18px;
+  }
+  .cash .presets button {
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: .82rem;
+    color: var(--muted);
+  }
+  .cash .presets button[aria-pressed="true"] {
+    background: var(--soft);
+    color: var(--ink);
+  }
+  .cash .track-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 5px;
+    font-size: .82rem;
+    color: var(--muted);
+  }
+  .cash .track {
+    position: relative;
+    height: 24px;
+    overflow: hidden;
+    border-radius: 7px;
+    background: var(--soft);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .cash .track-zero {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--line);
+  }
+  .cash .track-fill {
+    position: absolute;
+    left: 50%;
+    top: 6px;
+    width: 0;
+    height: 12px;
+    border-radius: 6px;
+    background: var(--tone);
+    transition: left .12s ease, width .12s ease;
+  }
+  .cash .track-scale {
+    position: relative;
+    height: 1.5em;
+    margin-top: 4px;
+    font-size: .78rem;
+    color: var(--faint);
+  }
+  .cash .track-scale span { position: absolute; white-space: nowrap; }
+  .cash .track-scale .zero-label {
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--muted);
+  }
+  .cash .track-scale .right { right: 0; }
+  .cash .breakdown {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 6px;
+    margin: 14px 0 8px;
+    font-size: .9rem;
+    color: var(--muted);
+  }
+  .cash .breakdown b { color: var(--ink); font-weight: 650; }
+  .cash .breakdown .op { color: var(--faint); }
+  .cash .note {
+    margin: 0;
+    font-size: .82rem;
+    line-height: 1.55;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cash .track-fill { transition: none; }
+  }
+</style>
+<section class="cash" id="cash" data-tone="success">
+  <p class="eyebrow dim">\u5468\u516D\u624B\u5DE5\u5DE5\u4F5C\u574A \xB7 \u573A\u79DF 360 \u5143 \xB7 \u6700\u591A 30 \u4EBA</p>
+
+  <div class="result">
+    <div class="result-main">
+      <span class="dim" id="headcountText">16 \u4EBA\u65F6\uFF0C\u51C0\u76C8\u4E8F</span>
+      <span><strong class="result-num" id="profitBig" data-tone="success">+120</strong><span class="unit"> \u5143</span></span>
+    </div>
+    <span class="state-pill" id="state" data-tone="success">\u5DF2\u56DE\u672C</span>
+  </div>
+  <p class="hint" id="hint">\u8D85\u8FC7\u4FDD\u672C\u7EBF 4 \u4EBA\uFF1B\u8FD8\u80FD\u518D\u62DB 14 \u4EBA\uFF0C\u6700\u591A\u591A\u8D5A 420 \u5143\u3002</p>
+
+  <div class="control">
+    <div class="control-head">
+      <label for="people">\u62D6\u52A8\u62A5\u540D\u4EBA\u6570</label>
+      <output id="peopleOut" for="people">16 \u4EBA</output>
+    </div>
+    <input id="people" type="range" min="0" max="30" step="1" value="16" aria-valuetext="16 \u4EBA\uFF0C\u51C0\u8D5A 120 \u5143">
+    <div class="ticks" aria-hidden="true">
+      <span>0</span>
+      <span class="mid">\u4FDD\u672C 12</span>
+      <span class="end">\u6EE1\u5EA7 30</span>
+    </div>
+  </div>
+
+  <div class="presets" role="group" aria-label="\u5FEB\u901F\u8BD5\u7B97">
+    <button type="button" data-n="12" aria-pressed="false">\u4FDD\u672C 12 \u4EBA</button>
+    <button type="button" data-n="16" aria-pressed="true">\u73B0\u5728 16 \u4EBA</button>
+    <button type="button" data-n="30" aria-pressed="false">\u6EE1\u5EA7 30 \u4EBA</button>
+  </div>
+
+  <div class="track-head">
+    <span>\u51C0\u76C8\u4E8F</span>
+    <span>\u5355\u4F4D\uFF1A\u5143</span>
+  </div>
+  <div class="track" aria-hidden="true">
+    <div class="track-zero"></div>
+    <div class="track-fill" id="fill" data-tone="success" style="left:50%;width:11.1111%"></div>
+  </div>
+  <div class="track-scale" aria-hidden="true">
+    <span>\u2212540</span>
+    <span class="zero-label">0 \xB7 \u4FDD\u672C</span>
+    <span class="right">+540</span>
+  </div>
+
+  <p class="breakdown">
+    <span>\u6536\u5165 <b id="rev">928</b></span><span class="op">\u2212</span>
+    <span>\u6750\u6599 <b id="mat">448</b></span><span class="op">\u2212</span>
+    <span>\u573A\u79DF <b>360</b></span><span class="op">=</span>
+    <span>\u51C0\u76C8\u4E8F <b id="netRow">+120</b> \u5143</span>
+  </p>
+  <p class="note dim">\u6BCF\u4F4D\u51C0\u8D21\u732E 30 \u5143\uFF0858 \u2212 28\uFF09\uFF1B\u4FDD\u672C\u4EBA\u6570 12 \u4EBA\uFF08360 \xF7 30\uFF09\u3002</p>
+</section>
+<script>
+  const cash = document.querySelector('#cash');
+  const people = document.querySelector('#people');
+  const headcountText = document.querySelector('#headcountText');
+  const profitBig = document.querySelector('#profitBig');
+  const state = document.querySelector('#state');
+  const hint = document.querySelector('#hint');
+  const peopleOut = document.querySelector('#peopleOut');
+  const fill = document.querySelector('#fill');
+  const rev = document.querySelector('#rev');
+  const mat = document.querySelector('#mat');
+  const netRow = document.querySelector('#netRow');
+  const presetButtons = [...document.querySelectorAll('.presets button')];
+  const nf = new Intl.NumberFormat('zh-CN');
+  const FIXED = 360, FEE = 58, MATERIAL = 28, CAP = 30, BREAK_EVEN = 12, MAX_PROFIT = 540;
+  const signed = v => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + nf.format(Math.abs(v));
+  let engaged = false;
+
+  function update() {
+    const n = Number(people.value);
+    const revenue = FEE * n;
+    const materials = MATERIAL * n;
+    const profit = revenue - FIXED - materials;
+    const tone = profit > 0 ? 'success' : profit < 0 ? 'danger' : 'info';
+    const stateText = profit > 0 ? '\u5DF2\u56DE\u672C' : profit < 0 ? '\u672A\u56DE\u672C' : '\u521A\u597D\u56DE\u672C';
+    const room = CAP - n;
+
+    headcountText.textContent = \`\${n} \u4EBA\u65F6\uFF0C\u51C0\u76C8\u4E8F\`;
+    profitBig.textContent = signed(profit);
+    peopleOut.textContent = \`\${n} \u4EBA\`;
+    state.textContent = stateText;
+    rev.textContent = nf.format(revenue);
+    mat.textContent = nf.format(materials);
+    netRow.textContent = signed(profit);
+
+    cash.dataset.tone = tone;
+    profitBig.dataset.tone = tone;
+    state.dataset.tone = tone;
+    fill.dataset.tone = tone;
+
+    if (profit > 0) {
+      hint.textContent = n === CAP
+        ? \`\u5DF2\u6EE1\u5EA7\uFF1B\u4FDD\u672C\u7EBF 12 \u4EBA\uFF0C\u6700\u591A\u51C0\u8D5A \${nf.format(MAX_PROFIT)} \u5143\u3002\`
+        : \`\u8D85\u8FC7\u4FDD\u672C\u7EBF \${n - BREAK_EVEN} \u4EBA\uFF1B\u8FD8\u80FD\u518D\u62DB \${room} \u4EBA\uFF0C\u6700\u591A\u591A\u8D5A \${nf.format(room * 30)} \u5143\u3002\`;
+    } else if (profit === 0) {
+      hint.textContent = '\u521A\u597D\u56DE\u672C\uFF1B\u591A\u62DB 1 \u4EBA\u51C0\u8D5A 30 \u5143\uFF0C\u6EE1\u5EA7\u53EF\u51C0\u8D5A 540 \u5143\u3002';
+    } else {
+      hint.textContent = \`\u8FD8\u5DEE \${BREAK_EVEN - n} \u4EBA\u56DE\u672C\uFF1B\u6BCF\u591A\u62DB 1 \u4EBA\uFF0C\u4E8F\u635F\u5C11 30 \u5143\u3002\`;
+    }
+
+    const pct = 50 + (profit / (MAX_PROFIT * 2)) * 100;
+    fill.style.left = \`\${Math.min(pct, 50)}%\`;
+    fill.style.width = \`\${Math.abs(pct - 50)}%\`;
+
+    people.setAttribute('aria-valuetext', \`\${n} \u4EBA\uFF0C\${profit > 0 ? \`\u51C0\u8D5A \${nf.format(profit)} \u5143\` : profit < 0 ? \`\u4E8F\u635F \${nf.format(Math.abs(profit))} \u5143\` : '\u521A\u597D\u56DE\u672C'}\`);
+    presetButtons.forEach(btn => btn.setAttribute('aria-pressed', String(Number(btn.dataset.n) === n)));
+
+    if (engaged) {
+      ui.context(() => ({
+        \u62A5\u540D\u4EBA\u6570: n,
+        \u51C0\u76C8\u4E8F\u5143: profit,
+        \u72B6\u6001: stateText
+      }));
+    }
+  }
+
+  people.addEventListener('input', () => {
+    engaged = true;
+    update();
+  });
+  presetButtons.forEach(btn => btn.addEventListener('click', () => {
+    engaged = true;
+    people.value = btn.dataset.n;
+    update();
+  }));
+  update();
+<\/script>`]}];function I(e,r){let a=document.createElement("iframe");a.title="\u4EA4\u4E92\u5185\u5BB9",a.sandbox="allow-scripts",a.referrerPolicy="no-referrer",a.style="border:0;width:100%;height:100%;display:block",a.srcdoc=e,document.currentScript.remove(),addEventListener("message",s=>{s.source===parent&&s.data?.channel===r&&s.data.kind==="theme"?a.contentWindow.postMessage(s.data,"*"):s.origin==="null"&&s.source===a.contentWindow&&s.data?.channel===r&&parent.postMessage(s.data,"*")}),document.body.append(a)}function X(e,r,a){let s=parent.postMessage.bind(parent),i=(n,o)=>s({channel:e,kind:n,value:o},"*");document.currentScript.remove();function t(n){let o=document.documentElement;o.toggleAttribute("data-dark",n.dark),document.body.classList.toggle("dark",n.dark),document.body.toggleAttribute("data-ds-dark-theme",n.dark);for(let[w,f]of Object.entries(n.vars))o.style.setProperty(w,f)}t(r),addEventListener("message",n=>{n.source===parent&&n.data?.channel===e&&n.data.kind==="theme"&&t(n.data.value)}),addEventListener("error",n=>{n.message&&i("error",n.message.slice(0,250))}),addEventListener("unhandledrejection",n=>i("error",String(n.reason).slice(0,250))),addEventListener("click",n=>{n.target.closest?.("a[href]")&&n.preventDefault()},!0),addEventListener("submit",n=>n.preventDefault(),!0);let d,p,u=!1,v=!1,m=new Map;function l(n){if(!n.isTrusted)return;let o=n.target;(o.isContentEditable||o.tagName==="TEXTAREA"||o.tagName==="INPUT"&&["text","search","url","tel","email","password","file"].includes(o.type))&&m.set(o,(o.isContentEditable?o.textContent:o.value).trim())}addEventListener("input",l,!0),addEventListener("change",l,!0);function g(){let n=d();if(n==null)return null;if(typeof n!="object"||Array.isArray(n)||n.then)throw Error("ui.context \u9700\u8981\u540C\u6B65\u8FD4\u56DE\u5BF9\u8C61\u6216 null");let o=[...m.values()].filter(Boolean),w=k=>typeof k=="string"&&o.some(b=>k.includes(b)),f=JSON.stringify(n,(k,b)=>{if(!(b===""||w(k)||w(b)))return b});if(!f||f==="{}")return null;if(new TextEncoder().encode(f).length>a)throw Error("\u9009\u62E9\u8FC7\u5927\uFF0C\u8BF7\u53EA\u4FDD\u7559\u5173\u952E\u7ED3\u679C");return f}function c(){if(v=!1,!(!d||!u))try{let n=g();p!==n&&(p=n,i("state",n))}catch(n){p=null,i("state",null),i("error",String(n.message))}}function S(){!v&&u&&d&&(v=!0,queueMicrotask(c))}let B=Object.freeze({get data(){let n=document.querySelector('script#data[type="application/json"]');return n?JSON.parse(n.textContent):void 0},context(n){n===null?(d=void 0,p=null,i("state",null)):typeof n=="function"?(d=n,u?c():p=g()):u&&(d=()=>n,c())},refresh:S,value(n){if(!(!n?.isConnected||!n.getClientRects().length||n.matches(":disabled,[type=hidden],[type=password],[type=file]")||m.has(n)||n.closest("[hidden],[inert],[aria-hidden=true],[aria-disabled=true]")||getComputedStyle(n).visibility!=="visible"||n.checkVisibility&&!n.checkVisibility({opacityProperty:!0,visibilityProperty:!0}))){if(n.type==="checkbox")return n.checked;if(!(n.type==="radio"&&!n.checked))return n.type==="select-multiple"?[...n.selectedOptions].map(o=>o.value):n.value}}});Object.defineProperty(window,"ui",{value:B});for(let n of["input","change","click","pointerdown","pointerup","keydown","keyup","drop","wheel"])addEventListener(n,o=>{o.isTrusted&&(u=!0,setTimeout(S,0))},!0);let $,A=()=>{let n=Math.max(1,Math.ceil(document.body.getBoundingClientRect().height));$!==n&&($=n,i("height",n))};addEventListener("DOMContentLoaded",()=>{new ResizeObserver(A).observe(document.body),new MutationObserver(S).observe(document.body,{childList:!0,subtree:!0,attributes:!0,characterData:!0}),A(),i("ready",document.querySelector("h1,h2,h3,caption,legend")?.textContent?.trim().slice(0,80))},{once:!0})}var q=e=>`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; frame-src ${e}; connect-src 'none'; object-src 'none'">`,T=e=>"<script>"+e.replace(/<\/script/gi,"<\\/script")+"<\/script>",O=(e,...r)=>T(`(${e.toString()})(${r.map(a=>JSON.stringify(a).replaceAll("<","\\u003c")).join(",")})`);function L({html:e,css:r,channel:a,theme:s,library:i="",limit:t}){let d=`<!doctype html><html lang="zh"><head><meta charset="utf-8">${q("'none'")}<style>${r}</style></head><body>${O(X,a,s,t)}${i&&T(i)}${e}</body></html>`;return`<!doctype html><meta charset="utf-8">${q("about:")}<style>body,html{margin:0;height:100%;overflow:hidden}</style><body>${O(I,d,a)}`}var R=`/* The page is a paragraph in the host conversation. Use :where and a
+   cascade layer so authored markup can override every default. */
+@layer genui {
+  :root {
+    color-scheme: light;
+    --ink: #202329; --muted: #525d69; --faint: #646e7a;
+    --paper: #fff; --soft: #f4f5f7; --line: #dce0e6;
+    --accent: #2957b9; --mild: #ebf2ff;
+    --blue: #245ab2; --green: #12684d; --warn: #865106; --red: #ae3034;
+    --sky: #eaf2ff; --mint: #e6f6ef; --sun: #fff3d7; --rose: #ffeded;
+    --tone: var(--accent); --tint: var(--mild);
+    --gap: 12px; --radius: 12px;
+    color: var(--ink); font: 15px/1.56 var(--host-font, system-ui, sans-serif);
+    -webkit-font-smoothing: antialiased; overflow-wrap: anywhere;
+  }
+  :root[data-dark] {
+    color-scheme: dark;
+    --ink: #eceef1; --muted: #bfC6d0; --faint: #a5afbc;
+    --paper: #202124; --soft: #2b2d31; --line: #43474e;
+    --accent: #99baff; --mild: #253650;
+    --blue: #99c2ff; --green: #80dab3; --warn: #ffd181; --red: #ffacaa;
+    --sky: #213653; --mint: #163e33; --sun: #49371a; --rose: #50272c;
+  }
+  *,*::before,*::after {box-sizing: border-box}
+  body {display: flow-root; margin: 0; padding: 3px; background: transparent}
+  [hidden] {display:none!important}
+  :where(h1,h2,h3,h4,p,figure,dl,ul,ol,blockquote,pre,table,details) {margin: 0 0 var(--gap)}
+  :where(h1,h2,h3,h4) {font-weight: 640; line-height: 1.35; text-wrap: balance}
+  h1 {font-size: 1.34em} h2 {font-size: 1.17em} h3 {font-size: 1.05em} h4 {font-size: 1em}
+  strong,b {font-weight: 640}
+  ul,ol {padding-inline-start: 1.35em}
+  dd {margin: 0}
+  blockquote {border-inline-start: 3px solid var(--line); padding-inline-start: var(--gap)}
+  hr {border: 0; border-block-start: 1px solid var(--line); margin: 16px 0}
+  small,figcaption,caption {font-size: .87em; color: var(--muted)}
+  a {color: var(--accent); text-underline-offset: 3px}
+  code,pre,kbd {font: .91em/1.5 ui-monospace,monospace}
+  pre,.scroll {overflow: auto; max-width: 100%}
+  svg,img,canvas,video {max-width: 100%; vertical-align: middle}
+  :where(svg text) {fill: currentColor}
+  table {width:100%; border-collapse:collapse; font-variant-numeric: tabular-nums; font-size: .94em}
+  th,td {padding: 9px 10px; text-align: start; vertical-align: baseline; border-block-end: 1px solid var(--line)}
+  th {color: var(--muted); font-weight: 550; font-size: .93em}
+  td:first-child,th:first-child {padding-inline-start: 0}
+  td:last-child,th:last-child {padding-inline-end: 0}
+  tr:last-child td {border-block-end: 0}
+  summary {cursor: pointer; font-weight: 550; padding-block: 6px}
+  summary::marker {color: var(--faint)}
+  button,input,textarea,select {font: inherit; color: inherit; max-width: 100%; accent-color: var(--accent)}
+  :where(button,select,textarea,input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file])) {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 6px 11px;
+    min-height: 36px; line-height: 1.4;
+  }
+  label {cursor: pointer}
+  input[type=range] {width: 100%; display: block; min-height: 26px; margin: 4px 0; cursor: pointer}
+  input[type=range] {appearance:none; background:transparent; border-radius:6px}
+  input[type=range]::-webkit-slider-runnable-track {height:5px;border-radius:8px;background:color-mix(in srgb,var(--accent) 22%,var(--soft))}
+  input[type=range]::-webkit-slider-thumb {appearance:none;width:18px;height:18px;margin-top:-6.5px;border-radius:50%;background:var(--paper);border:2px solid var(--accent);box-shadow:0 1px 3px #0002}
+  input[type=range]::-moz-range-track {height:5px;border-radius:8px;background:color-mix(in srgb,var(--accent) 22%,var(--soft))}
+  input[type=range]::-moz-range-thumb {width:15px;height:15px;border-radius:50%;background:var(--paper);border:2px solid var(--accent)}
+  :where(input[type=checkbox],input[type=radio]) {width: 1.1em; height: 1.1em; vertical-align: -.15em; margin-inline: 0 .4em}
+  button,select {cursor:pointer}
+  button {font-size: .94em; font-weight: 550}
+  button:hover:enabled {border-color: var(--muted)}
+  button:active:enabled {filter: brightness(.92)}
+  button.primary {background: var(--ink); color: var(--paper); border-color: transparent}
+  button[aria-pressed=true],button[aria-selected=true] {background: var(--tint); color: var(--tone); border-color: currentColor}
+  :disabled {opacity: .55; cursor: not-allowed}
+  :focus-visible {outline: 2px solid var(--accent); outline-offset: 2px}
+  .stack,.row,.grid,.overview {gap: var(--gap); min-width: 0}
+  :is(.stack,.row,.grid,.overview)>* {margin-block: 0; min-width: 0}
+  .row,.overview {display: flex; flex-wrap: wrap; align-items:center}
+  .stack {display:flex; flex-direction:column}
+  .grid {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--min, 168px)),1fr))}
+  .push {margin-inline-start: auto}
+  .fill {flex: 1 1 0%; min-width: 0}
+  .overview {gap: 10px 22px; align-items: baseline; font-variant-numeric: tabular-nums}
+  .overview>* {flex: 1 1 auto}
+  .metric {font-size: clamp(1.36rem,4.8vw,1.86rem); font-weight: 640; letter-spacing: -.025em; line-height: 1.24; font-variant-numeric: tabular-nums}
+  .label {display:block; color: var(--muted); font-size:.87em; margin-block-end: 4px}
+  .dim {color:var(--muted)}
+  .paper,.soft,.notice {padding: 14px 16px; border-radius: var(--radius)}
+  .paper {border: 1px solid var(--line); background: var(--paper)}
+  .soft {background:var(--soft)}
+  [data-tone=info] {--tone: var(--blue); --tint: var(--sky)}
+  [data-tone=success] {--tone: var(--green); --tint: var(--mint)}
+  [data-tone=warning] {--tone: var(--warn); --tint: var(--sun); --mark: #d89a25}
+  [data-tone=danger] {--tone: var(--red); --tint: var(--rose)}
+  [data-tone] {color:var(--tone)}
+  .tint,.notice,.badge {color: var(--tone); background: var(--tint)}
+  .badge {display:inline-block; vertical-align:middle; padding: 2px 8px; border-radius: 6px; font-size: .83em; font-weight: 550}
+  .notice {padding: 10px 13px; font-size:.94em}
+  .paper[data-tone] {border-color: color-mix(in srgb,var(--tone) 32%,transparent)}
+  :where(body,.paper,.soft,.notice,figure,details)>:last-child {margin-block-end:0}
+  @media(max-width:400px) {
+    :root {--gap:10px}
+    .overview {column-gap: 14px}
+    .paper,.soft {padding:12px}
+    td,th {padding-inline:6px}
+  }
+  @media(prefers-reduced-motion: reduce) {
+    *,*::after,*::before {animation-duration:.01ms!important; transition-duration:.01ms!important}
+  }
+}
+`;function D(e){let r=getComputedStyle(e),a=t=>r.getPropertyValue("--dsw-alias-"+t).trim(),s=!!e.closest('[data-ds-dark-theme],.dark,[data-theme="dark"]')||r.colorScheme==="dark"||!e.closest("[data-theme=light],[data-ds-light-theme]")&&r.colorScheme==="normal"&&matchMedia("(prefers-color-scheme: dark)").matches,i={"--host-font":r.fontFamily};for(let[t,d]of Object.entries({paper:"bg-base",ink:"label-primary",line:"border-l2"})){let p=a(d);p&&CSS.supports("color",p)&&!p.includes("var(")&&(i["--"+t]=p)}return{dark:s,vars:i}}var N;async function V(){let e=await fetch("api/genui/echarts.js");if(!e.ok)throw Error("\u672C\u5730\u56FE\u5F62\u5E93\u52A0\u8F7D\u5931\u8D25");return e.text()}function P(e,r,a,s,i=V){let t=document.createElement("iframe");t.title="\u4EA4\u4E92\u89C6\u56FE",t.sandbox="allow-scripts",t.referrerPolicy="no-referrer",t.style.cssText="display:block;width:100%;height:60px;border:0;background:transparent";let d=crypto.randomUUID(),p=!0,u;function v(l){if(l.source!==t.contentWindow||l.origin!=="null"||l.data?.channel!==d)return;let{kind:g,value:c}=l.data;g==="ready"&&(clearTimeout(u),c&&(t.title=c)),g==="height"&&Number.isFinite(c)&&(t.style.height=Math.min(4096,Math.max(1,c))+"px"),g==="state"&&a(c,t.title),g==="error"&&s(c)}window.addEventListener("message",v),e.append(t);async function m(){let l=/\becharts\s*\./.test(r)?await(N??=i().catch(g=>{throw N=null,g})):"";p&&(t.srcdoc=L({html:r,css:R,library:l,channel:d,theme:D(e),limit:8192}),u=setTimeout(()=>s("\u89C6\u56FE\u672A\u54CD\u5E94\uFF0C\u53EF\u67E5\u770B\u6E90\u7801\u6216\u91CD\u65B0\u8FD0\u884C"),1e4))}return m().catch(l=>{p&&s(l.message)}),{frame:t,theme(){t.contentWindow?.postMessage({channel:d,kind:"theme",value:D(e)},"*")},dispose(){p=!1,clearTimeout(u),window.removeEventListener("message",v),t.remove()}}}var y=document.querySelector("main"),E=document.querySelector("select"),M=document.querySelector("pre"),j=h,x=new Map,z=[];for(let e of j)E.add(new Option(e.name));function C(){for(let a of z)a.dispose();y.replaceChildren(),x.clear(),M.textContent="";let e=j[E.selectedIndex],r=document.querySelector("#question");r.hidden=!e.question,r.firstChild.textContent=e.question??"",z=e.views.map((a,s)=>{let i=document.createElement("section");return y.append(i),P(i,a,t=>{t?x.set(s,JSON.parse(t)):x.delete(s),M.textContent=x.size?JSON.stringify([...x.values()],null,2):""},t=>{let d=document.createElement("p");d.role="alert",d.textContent=t,i.append(d)},async()=>"")})}E.onchange=C;document.querySelector("#reset").onclick=C;document.querySelector("#width").onclick=function(){this.textContent=y.classList.toggle("narrow")?"\u5BBD\u5C4F":"\u7A84\u5C4F",document.querySelector("#question").classList.toggle("narrow",y.classList.contains("narrow"))};document.querySelector("#mode").onclick=function(){this.textContent=document.documentElement.classList.toggle("dark")?"\u6D45\u8272":"\u6DF1\u8272";for(let e of z)e.theme()};C();})();
+</script></html>

@@ -1,0 +1,16 @@
+[
+  {
+    "edition": "draft1",
+    "question": "32",
+    "attempt": "timeout",
+    "status": "aborted",
+    "freshSession": "completed"
+  },
+  {
+    "edition": "draft2",
+    "question": "08",
+    "attempt": "timeout",
+    "status": "aborted",
+    "freshSession": "completed"
+  }
+]

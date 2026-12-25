@@ -1,0 +1,116 @@
+<div class="paper swim-card" style="padding:16px 18px; display:grid; gap:14px;">
+  <style>
+    .swim-card .track { height:10px; border-radius:999px; background:var(--line); overflow:hidden; }
+    .swim-card .bar { display:block; height:100%; border-radius:999px; background:var(--muted); opacity:.35; transition:width .2s ease, background-color .2s ease, opacity .2s ease; }
+    .swim-card .bar.win { background:var(--accent); opacity:1; }
+    .swim-card .presets button { border-radius:999px; padding:4px 10px; font-size:13px; }
+    .swim-card .presets button[aria-pressed="true"] { border-color:var(--accent); color:var(--accent); font-weight:600; }
+    .swim-card .num { font-variant-numeric:tabular-nums; white-space:nowrap; }
+  </style>
+
+  <div>
+    <label for="swim-visits" class="row" style="justify-content:space-between; align-items:baseline; gap:12px;">
+      <span>下月实际能去</span>
+      <span><output id="swim-count" for="swim-visits" class="metric" style="font-size:1.6em;">7</output> 次</span>
+    </label>
+    <input id="swim-visits" type="range" min="0" max="9" step="1" value="7"
+           style="width:100%; accent-color:var(--accent); margin-top:8px;">
+    <div class="row dim" style="justify-content:space-between; font-size:12px; margin-top:4px;">
+      <span>0 次</span><span>出差后常规最多 8 次</span><span>9 次</span>
+    </div>
+  </div>
+
+  <div class="row presets" role="group" aria-label="快速选择" style="gap:6px;">
+    <button type="button" data-n="8" aria-pressed="false">全勤 · 8 次</button>
+    <button type="button" data-n="7" aria-pressed="true">鸽 1 次 · 7 次</button>
+    <button type="button" data-n="6" aria-pressed="false">鸽 2 次 · 6 次</button>
+  </div>
+
+  <div style="display:grid; gap:10px;">
+    <div style="display:grid; grid-template-columns:60px minmax(0,1fr) 76px; gap:10px; align-items:center;">
+      <span class="dim">单次票</span>
+      <div class="track" aria-hidden="true"><span id="swim-single-bar" class="bar win" style="width:93.7%"></span></div>
+      <strong id="swim-single-cost" class="num" style="text-align:right;">252 元</strong>
+    </div>
+    <div style="display:grid; grid-template-columns:60px minmax(0,1fr) 76px; gap:10px; align-items:center;">
+      <span class="dim">月卡</span>
+      <div class="track" aria-hidden="true"><span id="swim-card-bar" class="bar" style="width:100%"></span></div>
+      <strong id="swim-card-cost" class="num" style="text-align:right;">269 元</strong>
+    </div>
+  </div>
+
+  <p id="swim-verdict" class="notice tint" data-tone="warning" aria-live="polite" style="margin:0;">
+    单次票少花 17 元。月卡回本线是 8 次，全勤 8 次也只省 19 元，少去一次就反转。
+  </p>
+</div>
+
+<script>
+(() => {
+  const CARD = 269;
+  const SINGLE = 36;
+  const BREAKEVEN = 8;
+
+  const range = document.querySelector('#swim-visits');
+  const count = document.querySelector('#swim-count');
+  const singleBar = document.querySelector('#swim-single-bar');
+  const singleCost = document.querySelector('#swim-single-cost');
+  const cardBar = document.querySelector('#swim-card-bar');
+  const cardCost = document.querySelector('#swim-card-cost');
+  const verdict = document.querySelector('#swim-verdict');
+  const presets = [...document.querySelectorAll('.swim-card .presets button')];
+
+  function render(publish = false) {
+    const n = Number(range.value);
+    const single = n * SINGLE;
+    const max = Math.max(single, CARD, 1);
+
+    count.textContent = n;
+    singleCost.textContent = single + ' 元';
+    cardCost.textContent = CARD + ' 元';
+    singleBar.style.width = (single / max * 100) + '%';
+    cardBar.style.width = (CARD / max * 100) + '%';
+
+    const singleWins = single < CARD;
+    singleBar.classList.toggle('win', singleWins);
+    cardBar.classList.toggle('win', !singleWins);
+
+    const gap = Math.abs(single - CARD);
+    let msg, tone;
+
+    if (n >= BREAKEVEN) {
+      if (n === BREAKEVEN) {
+        msg = `月卡少花 ${gap} 元，但正好卡在回本线：再少去 1 次，就变成单次票更便宜。`;
+        tone = 'warning';
+      } else {
+        msg = `月卡少花 ${gap} 元；出差后常规最多 8 次，多出的次数要靠另外加游。`;
+        tone = 'success';
+      }
+    } else {
+      msg = `单次票少花 ${gap} 元。月卡回本线是 ${BREAKEVEN} 次，全勤 8 次也只省 19 元，少去一次就反转。`;
+      tone = n === 7 ? 'warning' : 'info';
+    }
+
+    verdict.textContent = msg;
+    verdict.dataset.tone = tone;
+    presets.forEach(btn => btn.setAttribute('aria-pressed', String(Number(btn.dataset.n) === n)));
+
+    if (publish) {
+      ui.context(() => ({
+        '实际能去次数': n,
+        '单次票总价': single,
+        '月卡价格': CARD,
+        '当前更省': singleWins ? '单次票' : '月卡',
+        '差额': gap
+      }));
+    }
+  }
+
+  range.addEventListener('input', () => render(true));
+  presets.forEach(btn => btn.addEventListener('click', () => {
+    range.value = btn.dataset.n;
+    render(true);
+  }));
+
+  render(false);
+})();
+</script>

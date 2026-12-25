@@ -1,0 +1,81 @@
+<div id="pc">
+  <style>
+    #pc .pc-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; }
+    #pc input[type="range"] { width:100%; accent-color:var(--accent); margin:4px 0 2px; }
+    #pc .pc-row { padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--paper); transition:border-color .15s ease, box-shadow .15s ease; }
+    #pc .pc-row[data-best="true"] { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+    #pc .pc-top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+    #pc .pc-name { font-weight:600; }
+    #pc .pc-note { color:var(--muted); font-size:.92em; }
+    #pc .pc-cost { white-space:nowrap; }
+    #pc .pc-track { height:8px; border-radius:999px; background:var(--soft); overflow:hidden; margin-top:8px; }
+    #pc .pc-fill { height:100%; border-radius:999px; transition:width .18s ease; }
+    #pc .pc-takeaway { margin:0; padding:10px 12px; border-radius:10px; background:var(--soft); color:var(--ink); }
+    @media (max-width:420px) { #pc .pc-note { display:none; } }
+  </style>
+  <div class="stack" style="gap:10px">
+    <div class="pc-head">
+      <label for="pc-visits" style="font-weight:600">这个月实际去 <output id="pc-out" for="pc-visits" class="metric">6</output> 次</label>
+      <span class="dim" style="font-size:.9em">拖动看三种买法</span>
+    </div>
+    <input id="pc-visits" type="range" min="4" max="8" step="1" value="6" aria-label="这个月实际去的次数">
+    <div id="pc-rows" class="stack" style="gap:8px"></div>
+    <p id="pc-takeaway" class="pc-takeaway" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+(() => {
+  const root = document.querySelector('#pc')
+  const range = root.querySelector('#pc-visits')
+  const out = root.querySelector('#pc-out')
+  const rows = root.querySelector('#pc-rows')
+  const takeaway = root.querySelector('#pc-takeaway')
+
+  const options = [
+    { name: '单次', color: '#8791a3', cost: n => 38 * n, note: n => `38 元 × ${n}` },
+    { name: '五次卡', color: '#0e9f8a', cost: n => n <= 5 ? 180 : 180 + 38 * (n - 5), note: n => n <= 5 ? '180 元，未用完作废' : `180 元 + ${n - 5} 次单次` },
+    { name: '月卡', color: '#4f7cff', cost: () => 260, note: () => '260 元，当月不限次' }
+  ]
+
+  function render() {
+    const n = Number(ui.value(range) ?? 6)
+    out.textContent = n
+
+    const list = options.map(o => ({ ...o, cost: o.cost(n) }))
+    const minCost = Math.min(...list.map(o => o.cost))
+    const maxCost = Math.max(...list.map(o => o.cost))
+
+    rows.innerHTML = list.map(o => {
+      const best = o.cost === minCost
+      return `<div class="pc-row" data-best="${best}">
+        <div class="pc-top">
+          <span><span class="pc-name">${o.name}</span> <span class="pc-note">${o.note(n)}</span></span>
+          <span class="pc-cost">${best ? '<span class="badge" data-tone="success">最省</span> ' : ''}<strong class="metric">${o.cost}</strong> <span class="dim">元</span></span>
+        </div>
+        <div class="pc-track"><div class="pc-fill" style="width:${(o.cost / maxCost * 100).toFixed(1)}%;background:${o.color}"></div></div>
+      </div>`
+    }).join('')
+
+    const best = list.find(o => o.cost === minCost)
+    const other = list.filter(o => o.cost > minCost).sort((a, b) => a.cost - b.cost)[0]
+
+    if (n === 4) {
+      takeaway.textContent = '4 次：单次最省；五次卡会浪费 1 次，月卡更贵。'
+    } else if (n === 8) {
+      takeaway.textContent = '8 次：月卡最省，比五次卡补 3 次单次少花 34 元。'
+    } else {
+      takeaway.textContent = `${n} 次：五次卡最省，比${other.name}少花 ${other.cost - best.cost} 元。`
+    }
+  }
+
+  range.addEventListener('input', () => {
+    render()
+    const n = Number(ui.value(range) ?? 6)
+    const list = options.map(o => ({ ...o, cost: o.cost(n) }))
+    const minCost = Math.min(...list.map(o => o.cost))
+    ui.context({ actualVisits: n, cheapest: list.find(o => o.cost === minCost).name, cost: minCost })
+  })
+
+  render()
+})()
+</script>

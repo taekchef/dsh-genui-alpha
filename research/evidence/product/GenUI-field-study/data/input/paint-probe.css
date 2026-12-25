@@ -1,0 +1,4 @@
+/* Diagnostic only. A flex spacer can also be empty, so do not apply globally without checking intent. */
+@layer genui {
+  :where(.fill:empty[data-tone]) { background-color: currentColor; }
+}

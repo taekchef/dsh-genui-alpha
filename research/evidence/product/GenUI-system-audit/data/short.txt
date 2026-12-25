@@ -1,0 +1,2 @@
+原生标题、表格、表单、details、按钮选中态有样式，只补差异。.row 横排换行 .stack 纵排 .grid 自动分列 .push 靠尾 .fill 填满 .scroll 横滚，--gap 间距 --min 列宽。.dim 次要 .metric 大数 .soft 柔底 .paper 框 .badge 标签 .notice 提醒。data-tone="info|success|warning|danger" 自带蓝绿黄红字，.tint 加底。--ink --muted --line --accent --tone --tint 也可用于 SVG。
+.overview 中并列 <dl><dt>名</dt><dd>值<small>注</small></dd></dl>。共用刻度 .scale 用 --max 定范围，span 用 --start、--size 表示起点和长度，i 标点。
