@@ -1,12 +1,12 @@
 {
   "name": "@changfenhuang/dsh-genui",
-  "version": "2.0.0-alpha.2",
+  "version": "2.0.0-alpha.3-dev.19",
   "description": "Inline, isolated web views and message-scoped interaction context for DSH Web.",
   "type": "module",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/omdsh-dev/dsh-genui.git"
+    "url": "git+https://github.com/taekchef/dsh-genui-alpha.git"
   },
   "main": "./lib/index.js",
   "exports": {
@@ -23,7 +23,10 @@
     "SKILL.md",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md",
-    "README.zh-CN.md"
+    "README.zh-CN.md",
+    "docs/genui-live.md",
+    "examples/genui-live.patch.yml",
+    "examples/live"
   ],
   "dsh": {
     "bundle": {
@@ -44,14 +47,27 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser/live-view.cjs",
+    "test:dsh": "npm run build && node tests/browser/dsh-live.cjs",
     "check": "npm run test && npm run build",
     "prepack": "npm run build",
     "preview": "node scripts/preview.mjs"
   },
   "devDependencies": {
+    "@jitl/quickjs-wasmfile-release-sync": "0.31.0",
+    "acorn": "8.19.2",
+    "acorn-jsx": "5.3.2",
+    "astring": "1.9.0",
+    "echarts": "5.6.0",
     "esbuild": "0.28.2",
     "mdast-util-from-markdown": "2.0.3",
-    "echarts": "5.6.0"
+    "mdast-util-gfm-table": "2.0.0",
+    "mdast-util-mdx": "3.0.0",
+    "micromark-extension-gfm-table": "2.1.1",
+    "micromark-extension-mdxjs": "3.0.0",
+    "preact": "10.29.8",
+    "quickjs-emscripten-core": "0.31.0",
+    "temml": "0.14.1"
   },
   "peerDependencies": {
     "@deepseek-ai/dsh-llm": "^0.2.2-rc.1"

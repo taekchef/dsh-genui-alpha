@@ -1,0 +1,16 @@
+{
+  "alphabet": [
+    "keep",
+    "change",
+    "hidden",
+    "disabled",
+    "replaced",
+    "editor"
+  ],
+  "length": 4,
+  "total": 1296,
+  "latestOnlyWrong": 215,
+  "stickyWrong": 0,
+  "negativeEligibilityCases": 13,
+  "note": "Single already-approved Slider. Exhaustive four-observation toy model, not measured error rates or product tests."
+}

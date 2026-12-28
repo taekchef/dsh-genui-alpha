@@ -1,0 +1,154 @@
+/* DSH lends this frame its current paper, inks and text metrics. Keep both
+   branches so an inverse Surface never borrows the surrounding ink. */
+:root {
+  --paper: light-dark(var(--host-light-paper,#fff),var(--host-dark-paper,#151517));
+  --fg: light-dark(var(--host-light-ink,#0f1115),var(--host-dark-ink,#f9fafb));
+  --muted: light-dark(var(--host-light-muted,#61666b),var(--host-dark-muted,#cfd3d6));
+  --rule: light-dark(var(--host-light-line,#0000001a),var(--host-dark-line,#ffffff1f));
+  --panel: light-dark(var(--host-light-panel,#fff),var(--host-dark-panel,#232324));
+  --soft: light-dark(#f5f6f7,#2c2c2e);
+  --raised: light-dark(var(--host-light-raised,#fff),var(--host-dark-raised,#353638));
+  --edge: light-dark(#00000012,#ffffff17);
+  --border: light-dark(var(--host-light-border,#00000029),var(--host-dark-border,#fff3));
+  --outline: light-dark(#81858c,#979da6);
+  --track: light-dark(#e1e5ee,#43454a);
+  --hover: light-dark(var(--host-light-hover,#2631480f),var(--host-dark-hover,#ffffff14));
+  --active: light-dark(var(--host-light-active,#2631481a),var(--host-dark-active,#ffffff24));
+  --focus: light-dark(var(--host-light-business,#4176e6),var(--host-dark-business,#7aaaff));
+  --selected: light-dark(#e4edfd,#283142);
+  --on: light-dark(#fff,#0f1115);
+  --action: light-dark(var(--host-light-action,#0f1115),var(--host-dark-action,#f9fafb));
+  --action-hover: light-dark(var(--host-light-actionHover,#43454a),var(--host-dark-actionHover,#ebeef2));
+  --button-edge: light-dark(var(--host-light-outlineButton,#0000001f),var(--host-dark-outlineButton,#ffffff29));
+  --switch-thumb: light-dark(var(--host-light-switchThumb,#fff),var(--host-dark-switchThumb,#adb2b8));
+  --on-action: light-dark(var(--host-light-onAction,#fff),var(--host-dark-onAction,#0f1115));
+  --danger: light-dark(#b52d37,#ff9da2);
+  --blue: light-dark(#2f60cd,#7aaaff);
+  --teal: light-dark(#087063,#74d6c4);
+  --amber: light-dark(#984d12,#ffb76a);
+  --indigo: light-dark(#5747b6,#beb7ff);
+  --rose: light-dark(#a52c55,#ff93ae);
+  --s0: var(--blue);
+  --s1: var(--amber);
+  --s2: var(--teal);
+  --s3: var(--indigo);
+  --s4: var(--rose);
+  --s5: light-dark(#346371,#8fd4e5);
+  --accent: var(--blue);
+  --body: var(--fg);
+  --surface: var(--paper);
+  --float-shadow: 0 1px 2px #0f111518,0 2px 5px #0f111510;
+  --panel-shadow: 0 2px 6px #0f11150a,0 6px 18px #0f111511;
+  --ease: cubic-bezier(.4,0,.2,1);
+  --feedback: 120ms var(--ease);
+  --move: 200ms var(--ease);
+  --scale: 1;
+  --space: 1;
+  --radius: 1;
+  --hit: 36px;
+}
+:root,[data-theme=light] {--scheme:light;--inverse:dark}
+[data-theme=dark] {--scheme:dark;--inverse:light}
+:root {color-scheme:var(--scheme)}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:var(--host-font,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Helvetica,Arial,sans-serif);
+  font-size:var(--host-size,14px);
+  font-weight:var(--host-weight,400);
+  line-height:var(--host-leading,1.714286);
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea {font:inherit;color:inherit}
+button {
+  cursor:pointer;border:none;background:none;display:inline-flex;
+  padding:0;align-items:center;justify-content:center;gap:6px;touch-action:manipulation
+}
+button svg {flex:none}
+:disabled {cursor:default}
+code,pre {font-family:ui-monospace,Consolas,"Liberation Mono",monospace;font-variant-ligatures:none}
+:focus-visible {outline:2px solid var(--focus);outline-offset:2px}
+.content,.theme {
+  --xs:calc(4px * var(--space));
+  --sm:calc(8px * var(--space));
+  --md:calc(12px * var(--space));
+  --lg:calc(20px * var(--space));
+  --paragraph:calc(16px * var(--space));
+  --r-xs:calc(4px * var(--radius));
+  --r-sm:calc(8px * var(--radius));
+  --r-md:calc(12px * var(--radius));
+  --r-lg:calc(16px * var(--radius));
+  --base-size:var(--host-size,14px);
+  --text:clamp(10px,var(--base-size) * var(--scale),64px);
+  --control:max(13px,var(--text));
+  --small:max(12px,var(--text) - 1px);
+  --caption:max(12px,var(--text) - 2px);
+}
+.content {
+  /* The stage compensates these insets outside the frame. A focused control
+     at the very edge still has room for its outline and offset. */
+  width:100%;min-width:0;max-width:100%;padding:5px;container-type:inline-size;
+  color:var(--body);font-size:var(--text);overflow-wrap:anywhere;font-variant-numeric:tabular-nums
+}
+:where(.content) :where(figure,h1,h2,h3,h4,h5,h6,p,fieldset,blockquote,ol,ul,hr,pre) {margin:0}
+h1,h2,h3 {font-weight:700;text-wrap:balance}
+h1 {font-size:calc(var(--text) + 7px);line-height:calc(1em + 9px)}
+h2,.size-title {font-size:calc(var(--text) + 5px);line-height:calc(1em + 9px)}
+h3 {font-size:calc(var(--text) + 4px);line-height:calc(1em + 8px)}
+h4,h5,h6 {font-size:1em;font-weight:600}
+b,strong {font-weight:600}
+p {text-wrap:pretty}
+code {font-size:.9em;background:var(--soft);padding:2px 4px;border-radius:var(--r-xs)}
+pre {white-space:pre-wrap;background:var(--soft);padding:var(--md);border-radius:var(--r-md)}
+pre code {padding:0}
+blockquote {border-inline-start:3px solid var(--track);padding-inline-start:1em;color:var(--muted)}
+.formula{overflow-wrap:anywhere}
+.block-math{display:block;max-width:100%;overflow-x:auto;padding-block:.3em;scrollbar-width:thin}
+ul,ol {padding-inline-start:1.5em}
+li+li {margin-top:calc(6px * var(--space))}
+hr {border:none;border-top:1px solid var(--rule)}
+
+/* In prose, adjacent block margins collapse to the larger request. A
+   display:contents theme contributes no edge of its own. Pass the visible
+   first/last flags through nested themes but reset them in a new flow. */
+.flow:not(.theme):not([hidden]) {display:flow-root}
+.flow:not(.theme)>* {--prev:0;--next:0}
+.flow>.theme:not(:first-child)>* {--prev:1}
+.flow>.theme:not(:last-child)>* {--next:1}
+.flow>* {--before:var(--md);--after:var(--md)}
+.flow>p {--before:var(--paragraph);--after:var(--paragraph)}
+.flow>:is(h1,h2,h3) {--before:calc(2 * var(--paragraph));--after:var(--paragraph)}
+.flow>:is(h4,h5,h6) {--before:var(--paragraph);--after:var(--sm)}
+.flow>:is(.scene,figure,img) {--after:var(--xs)}
+.flow>p.caption {--before:var(--xs);--after:var(--md);line-height:1.5}
+.flow>:is(.switch,.check) {--before:0px;--after:0px}
+.flow>:not(.theme) {margin-block:var(--before) var(--after)}
+.flow>:not(.theme):first-child {margin-block-start:calc(var(--before) * var(--prev))}
+.flow>:not(.theme):last-child {margin-block-end:calc(var(--after) * var(--next))}
+
+.font-serif {font-family:"Songti SC","Noto Serif CJK SC",serif}
+.font-mono {font-family:ui-monospace,Consolas,monospace}
+.single-text>.txt {display:block}
+.theme {display:contents}
+.surface {
+  color-scheme:var(--scheme);background:var(--panel);color:var(--body);
+  --metric-ink:var(--muted);
+  box-shadow:inset 0 0 0 1px var(--rule);
+  --inset:clamp(var(--md),4cqi,var(--lg));
+  --surface:var(--panel);
+}
+.surface.subtle {--surface:var(--soft);background:var(--soft);box-shadow:none}
+.surface.inverse {color-scheme:var(--inverse)}
+@supports(corner-shape:superellipse(1.5)) {
+  :is(.surface,.press,.stepper,.select-box,.field input,.ed-box,.ed-panel,.ed-panel [role=option]) {corner-shape:superellipse(1.5)}
+}
+@media(forced-colors:active) {
+  .surface {outline:1px solid CanvasText;outline-offset:-1px}
+}
+@media(pointer:coarse) {
+  :root {--hit:44px}
+  .content :is(input,textarea,select) {font-size:max(16px,var(--control))}
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::after,*::before {transition:none!important;animation:none!important}
+}

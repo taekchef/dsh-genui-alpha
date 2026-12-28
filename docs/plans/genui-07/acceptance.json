@@ -1,0 +1,430 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "A01",
+      "stage": "M0",
+      "responsibilities": [
+        1
+      ],
+      "environment": "node",
+      "operation": "同一回答混有普通代码、列表引用、dsh-ui、dsh-live v1 与未知版本",
+      "expectation": "保留原始序号。仅根级合法 Live 进入新路由。旧围栏按旧逻辑处理。未支持项逐字可读",
+      "status": "planned"
+    },
+    {
+      "id": "A02",
+      "stage": "M0",
+      "responsibilities": [
+        1,
+        11
+      ],
+      "environment": "dsh",
+      "operation": "用户、推理、工具、侧栏和另一会话出现完全相同的文本与节点编号",
+      "expectation": "未授权区域无实例、无执行、无待发数据。主会话正文独立",
+      "status": "planned"
+    },
+    {
+      "id": "A03",
+      "stage": "M0",
+      "responsibilities": [
+        11,
+        12
+      ],
+      "environment": "dsh",
+      "operation": "取消输入服务、握手失败，再单独模拟找不到可信会话快照",
+      "expectation": "前两种仍可读和交互，只禁附带。后一种保留原文，不用 DOM 伪造来源",
+      "status": "planned"
+    },
+    {
+      "id": "A04",
+      "stage": "M0",
+      "responsibilities": [
+        12
+      ],
+      "environment": "node",
+      "operation": "开启与关闭每个新开关，运行原有 HTML 与追问测试",
+      "expectation": "旧 14 项全部通过，关闭 Live 后无新 Worker 或新脚本下载",
+      "status": "planned"
+    },
+    {
+      "id": "B01",
+      "stage": "M1",
+      "responsibilities": [
+        1
+      ],
+      "environment": "node",
+      "operation": "逻辑区内多行模板、注释含独占一行的 @end，另有嵌套 JSX、反引号和普通代码",
+      "expectation": "只承认首个完整程序后的真边界。正文代码不执行",
+      "status": "planned"
+    },
+    {
+      "id": "B02",
+      "stage": "M1",
+      "responsibilities": [
+        1,
+        12
+      ],
+      "environment": "node",
+      "operation": "围栏在中文、表情代理对、CRLF、引号、花括号、关闭标记之间逐位置分片",
+      "expectation": "最终树与一次性解析等价，未闭合 JS 零执行，诊断位置可回指源文",
+      "status": "planned"
+    },
+    {
+      "id": "B03",
+      "stage": "M1",
+      "responsibilities": [
+        1,
+        12
+      ],
+      "environment": "node",
+      "operation": "提交未知标签、错属性、重复属性、模块导入、原生标签和声明遮蔽",
+      "expectation": "给出稳定错误码、行列和改法。表达式返回的标签文本永不二次执行",
+      "status": "planned"
+    },
+    {
+      "id": "B04",
+      "stage": "M1",
+      "responsibilities": [
+        2,
+        12
+      ],
+      "environment": "node",
+      "operation": "枚举全部 33 个标签的必填属性、合法位置与非法子项",
+      "expectation": "每名有编译、渲染和文档入口。组件嵌套错误稳定定位，未开放能力不在提示中",
+      "status": "planned"
+    },
+    {
+      "id": "B05",
+      "stage": "M1",
+      "responsibilities": [
+        1,
+        9
+      ],
+      "environment": "browser",
+      "operation": "先送采购原文到独立 Slider 后空行，用户改为 0%，最后补上表和尾围栏",
+      "expectation": "早期控件可用。其后需求 240，25 份一包时 10 包多 10 份。控件未重置",
+      "status": "planned"
+    },
+    {
+      "id": "C01",
+      "stage": "M2",
+      "responsibilities": [
+        5,
+        9
+      ],
+      "environment": "node",
+      "operation": "钩子在循环中变序，换定义但同名，交换同级不同 key，再卸载子项",
+      "expectation": "变序报 HOOK，同名定义不串值。重排保留合法实例。卸载释放句柄",
+      "status": "planned"
+    },
+    {
+      "id": "C02",
+      "stage": "M2",
+      "responsibilities": [
+        9,
+        10
+      ],
+      "environment": "browser",
+      "operation": "运行长循环、过深递归、连续微任务并使另一个片段保持操作",
+      "expectation": "超限实例停止，旧画面只读。别的片段和对话仍可用，重置用新代次",
+      "status": "planned"
+    },
+    {
+      "id": "C03",
+      "stage": "M2",
+      "responsibilities": [
+        9,
+        10
+      ],
+      "environment": "node",
+      "operation": "事件回调修改局部对象后抛错，另测句柄复用和乱序帧",
+      "expectation": "不发布半批结果，不恢复受污染堆。旧动作、旧帧不落到新实例",
+      "status": "planned"
+    },
+    {
+      "id": "C04",
+      "stage": "M2",
+      "responsibilities": [
+        9
+      ],
+      "environment": "node",
+      "operation": "两个异步校验以 A → B → A 输入，第一次 A 最后返回",
+      "expectation": "只接受第三次的回执与错误。卸载后待处理任务为零",
+      "status": "planned"
+    },
+    {
+      "id": "C05",
+      "stage": "M2",
+      "responsibilities": [
+        10,
+        11
+      ],
+      "environment": "browser",
+      "operation": "缺 Worker CSP、缺 WASM、错误构建、消息方向错误、畸形数据、来源不匹配",
+      "expectation": "拒绝异常消息或停当前实例。无主页面求值、无代码外传、无自动切 HTML",
+      "status": "planned"
+    },
+    {
+      "id": "C06",
+      "stage": "M2",
+      "responsibilities": [
+        10
+      ],
+      "environment": "node",
+      "operation": "源码字节、节点数、深度、挂起任务、事件队列、数据、资源和图片逐项取上限和上限加一",
+      "expectation": "等于配额可用，超过明确诊断。连续预览可合并，离散操作不静默丢失",
+      "status": "planned"
+    },
+    {
+      "id": "D01",
+      "stage": "M3",
+      "responsibilities": [
+        2,
+        3
+      ],
+      "environment": "browser",
+      "operation": "同一局部函数返回行内、单块、多块、Fragment、Theme 和空值",
+      "expectation": "分别按正文、单项、组合项、多项、透明范围、无占位处理，0 不丢失",
+      "status": "planned"
+    },
+    {
+      "id": "D02",
+      "stage": "M3",
+      "responsibilities": [
+        2,
+        3
+      ],
+      "environment": "browser",
+      "operation": "三项 Grid 内容宽度 624、408、360。插图后分别接图注、正文、标题",
+      "expectation": "列数 3、2、1。默认相邻距离 4、8、20。显式 gap=0 生效",
+      "status": "planned"
+    },
+    {
+      "id": "D03",
+      "stage": "M3",
+      "responsibilities": [
+        3
+      ],
+      "environment": "manual",
+      "operation": "换主题、反色、长中文、超长数字、320 像素内容宽和放大文字 200%",
+      "expectation": "不丢数值或单位。局部主题不改变外部。无整页横溢出，局部滚动可用键盘",
+      "status": "planned"
+    },
+    {
+      "id": "D04",
+      "stage": "M3",
+      "responsibilities": [
+        3,
+        6,
+        8
+      ],
+      "environment": "manual",
+      "operation": "键盘聚焦、业务已选、临时预览同时出现，切高对比与减少动态效果",
+      "expectation": "三种状态各可辨。读屏不过度复读，核心操作无须依赖颜色和动画",
+      "status": "planned"
+    },
+    {
+      "id": "D05",
+      "stage": "M3",
+      "responsibilities": [
+        7,
+        9
+      ],
+      "environment": "browser",
+      "operation": "中文输入法组词时追加内容，再确认候选词，模拟外来值冲突",
+      "expectation": "不丢光标和草稿，候选回车不提交，最终输入只交付一次。冲突有明确解决入口",
+      "status": "planned"
+    },
+    {
+      "id": "D06",
+      "stage": "M3",
+      "responsibilities": [
+        6,
+        7
+      ],
+      "environment": "browser",
+      "operation": "滑块拖动、取消、键盘连续调整、按下时目标换键，键盘移动后弹层 Esc",
+      "expectation": "忽略旧目标。取消后恢复起始值。连续调整只提交末值一次，Esc 只处理最内层",
+      "status": "planned"
+    },
+    {
+      "id": "D07",
+      "stage": "M3",
+      "responsibilities": [
+        8
+      ],
+      "environment": "browser",
+      "operation": "对同一个 Scene 调整参数、缩窄容器，分别传非法路径和错误图元",
+      "expectation": "保持比例与文字说明，合法图形会重算，无原始 SVG 透传。非法图元局部诊断",
+      "status": "planned"
+    },
+    {
+      "id": "E01",
+      "stage": "M4",
+      "responsibilities": [
+        4
+      ],
+      "environment": "node",
+      "operation": "数据 [null,0,4]、空、全缺失、非有限数、含数值字符串与超长标识",
+      "expectation": "均值 2 范围 0–4。空与全缺失返回 null。非法值有位置。长标识不转换成近似数字",
+      "status": "planned"
+    },
+    {
+      "id": "E02",
+      "stage": "M4",
+      "responsibilities": [
+        4
+      ],
+      "environment": "browser",
+      "operation": "非等距时刻、同日跨时区和无时区时刻，换设备时区重试",
+      "expectation": "轴按真实间隔。2026-01-01T00:30:00+08:00 在 UTC 为前一天。无区时刻被拒绝",
+      "status": "planned"
+    },
+    {
+      "id": "E03",
+      "stage": "M4",
+      "responsibilities": [
+        4,
+        5
+      ],
+      "environment": "node",
+      "operation": "主集合混用 1 和字符串 1，注入重键、缺键、删键、同键新值，再分页",
+      "expectation": "类型不合并，歧义停用联动。删除清空，同键取新值，分页不清主键",
+      "status": "planned"
+    },
+    {
+      "id": "E04",
+      "stage": "M4",
+      "responsibilities": [
+        4,
+        6
+      ],
+      "environment": "browser",
+      "operation": "两条记录相同数值，系列重合、缺测、表格排序，删掉任意一个参与视图",
+      "expectation": "按键对应，重合可读，缺测断线，排序不移曲线。余下视图双向查值",
+      "status": "planned"
+    },
+    {
+      "id": "E05",
+      "stage": "M4",
+      "responsibilities": [
+        6
+      ],
+      "environment": "browser",
+      "operation": "多选范围与套票，预览别项，应用预算限制再解除，撤销后建立新分支",
+      "expectation": "预览不改合计，无效项不恢复，历史分支按作者规则清空，过期成员重核",
+      "status": "planned"
+    },
+    {
+      "id": "E06",
+      "stage": "M4",
+      "responsibilities": [
+        8,
+        10,
+        11
+      ],
+      "environment": "browser",
+      "operation": "离线图标、重复引用、伪造 MIME、超大尺寸和跨片段引用。关闭图表资源",
+      "expectation": "重复不重复计费，异常拒绝，无公网请求，图表库缺失时保留表或文字入口",
+      "status": "planned"
+    },
+    {
+      "id": "F01",
+      "stage": "M5",
+      "responsibilities": [
+        6,
+        11
+      ],
+      "environment": "dsh",
+      "operation": "滑块从 8 改成 0，确认附带。另测只悬停和初始值",
+      "expectation": "仅已确认操作产生备用百分比 0，未操作不发送，不自动执行工具",
+      "status": "planned"
+    },
+    {
+      "id": "F02",
+      "stage": "M5",
+      "responsibilities": [
+        7,
+        11
+      ],
+      "environment": "dsh",
+      "operation": "同片段出现 Field，或输入被隐藏、禁用、撤销、重置、断开或切源码",
+      "expectation": "撤销失效回执，恢复显示不会恢复待发资格。自由输入和旧值不进入新消息",
+      "status": "planned"
+    },
+    {
+      "id": "F03",
+      "stage": "M5",
+      "responsibilities": [
+        9,
+        11
+      ],
+      "environment": "dsh",
+      "operation": "发送时修改、传输乱序、双会话、两个回答及同一回答多个片段",
+      "expectation": "只合并同一回答。按会话和请求匹配。冻结版只消费一次，之后的操作留给下次",
+      "status": "planned"
+    },
+    {
+      "id": "F04",
+      "stage": "M5",
+      "responsibilities": [
+        10,
+        11
+      ],
+      "environment": "node",
+      "operation": "构造合计 8192 和 8193 UTF-8 字节、超时、丢弃、重放及延迟握手",
+      "expectation": "边界等于可接受，超限整包拒绝。无变更与不可读可区分，过期绝不挪到下一条",
+      "status": "planned"
+    },
+    {
+      "id": "F05",
+      "stage": "M5",
+      "responsibilities": [
+        9,
+        12
+      ],
+      "environment": "dsh",
+      "operation": "追加、终稿重写、用户停止生成、重试、相同节点重新使用、短暂移除和热重载",
+      "expectation": "纯追加保留状态。中断只读。无法确认同源就开新代次。无重复观察器和遗留回执",
+      "status": "planned"
+    },
+    {
+      "id": "G01",
+      "stage": "M6",
+      "responsibilities": [
+        12
+      ],
+      "environment": "model",
+      "operation": "六类各 5 道未见题，每题 2 次，另加 20 条要求用 Live 的盲题",
+      "expectation": "逐项报告首次结果、任务正确、是否需要界面、错误及安全失败。按第 11 章门槛判断",
+      "status": "planned"
+    },
+    {
+      "id": "G02",
+      "stage": "M6",
+      "responsibilities": [
+        3,
+        8,
+        12
+      ],
+      "environment": "manual",
+      "operation": "同一组内容移去样式，运行浅深色、窄栏、触控、键盘、读屏和减少动效",
+      "expectation": "完成十类设计对象复核，保留必要内容与可访问入口。无阻断或错选",
+      "status": "planned"
+    },
+    {
+      "id": "G03",
+      "stage": "M6",
+      "responsibilities": [
+        9,
+        10,
+        12
+      ],
+      "environment": "dsh",
+      "operation": "普通会话、首个 Live、多个历史片段、连续输入和 20 次切会话，测冷暖启动",
+      "expectation": "按第 11 章记录体积、延迟、资源回收和各端结果。无泄漏，开关可独立回退",
+      "status": "planned"
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 # dshGenUI 2.0 alpha
 
-Inline answers for DSH Web. [中文使用说明](README.zh-CN.md) · [Model guidance](SKILL.md)
+Inline answers for DSH Web. [中文使用说明](README.zh-CN.md) · [开发进度](docs/alpha-handoff.md) · [项目讨论](research/README.md) · [Live guidance](src/plugin/live.md) · [HTML guidance](SKILL.md)
+
+**Live v1 developer preview**. [Setup and examples](docs/genui-live.md) cover streaming Markdown with JSX components, QuickJS in a Worker and a fixed renderer. Enable it in a separate DSH Web profile. All Live flags default to off. The following instructions describe the existing HTML mode.
 
 The assistant writes HTML in a dsh-ui Markdown fence. Each view gets isolated JavaScript, CSS, SVG, Canvas, optional local ECharts, a shared design system and an optional ui.context API for the next user message. Plain Markdown stays with DSH. Views use the existing Web renderer and load the chart library only when referenced. The model chooses the layout and local logic.
 

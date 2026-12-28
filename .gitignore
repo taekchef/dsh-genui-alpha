@@ -24,3 +24,14 @@ preview.html
 *.tgz
 .env
 .env.*
+
+# Keep host profiles, credentials and run logs outside the public archive.
+.dsh/
+.credentials.yaml
+.credentials.yml
+.envrc
+*.key
+*.pem
+*.p12
+*.pfx
+*.log

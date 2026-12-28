@@ -1,0 +1,383 @@
+[
+  {
+    "id": "01",
+    "title": "单车月卡",
+    "question": "我在犹豫要不要买共享单车的月卡。平时骑一次 2.5 元，月卡 29 元，买了之后每次还要付 0.5 元。我上下班各骑一次，一周去公司两三天，买了会亏吗？",
+    "group": "initial",
+    "mode": "ok",
+    "plugin": "2.0.0-alpha.3-dev.0",
+    "host": "DSH Web 0.2.2-rc.1",
+    "browser": "156.0.8078.79",
+    "assetVersion": "132c35cccf069efc",
+    "systemHash": "2039901f21fb142fb78271b0afe88228ba18b18aa8ca00152fedb240792fc99d",
+    "requests": 1,
+    "exact": true,
+    "received": "2026-12-26T09:21:20.541Z",
+    "answerHash": "1cd10767db0c7219883d9ee6b1bae4583a56fef8fc14b75f6321e521c60e5ab3",
+    "answerFile": "answers/01.md",
+    "status": [
+      {
+        "state": "ready",
+        "message": "•••",
+        "px": 181
+      }
+    ],
+    "legacy": 0,
+    "checked": [
+      "7 days loses 1; 8 days saves 3"
+    ],
+    "diagnosis": "",
+    "findings": "调到 7 天时，月卡多花 1 元。再加一天，变成省 3 元。读者可以试出临界点。"
+  },
+  {
+    "id": "02",
+    "title": "月相",
+    "question": "月亮不是一直有一半被太阳照着吗？那为什么有时候我只能看到细细的一弯？黑的那块是地球的影子吗？",
+    "group": "initial",
+    "mode": "fail",
+    "plugin": "2.0.0-alpha.3-dev.0",
+    "host": "DSH Web 0.2.2-rc.1",
+    "browser": "156.0.8078.79",
+    "assetVersion": "132c35cccf069efc",
+    "systemHash": "2039901f21fb142fb78271b0afe88228ba18b18aa8ca00152fedb240792fc99d",
+    "requests": 1,
+    "exact": true,
+    "received": "2026-12-26T09:21:20.872Z",
+    "answerHash": "7ac91feacb794531114dd4835abe3de4bc209107a23b0c456bcddd0041de9493",
+    "answerFile": "answers/02.md",
+    "status": [
+      {
+        "state": "failed",
+        "message": "第 19 行第 24 列，属性重复或不受该组件支持，请核对名称\n重置",
+        "px": 27
+      }
+    ],
+    "legacy": 0,
+    "checked": [],
+    "diagnosis": "第 19 行第 24 列 · textAnchor",
+    "findings": "正文解释了月球自己的昼夜。模型想把俯视图和月相放在一起，第一处错误是 Label 的 textAnchor。渲染前被拒绝，页面露出了整段源码。"
+  },
+  {
+    "id": "03",
+    "title": "临时改约",
+    "question": "跟朋友约好今晚看电影，临时又得加班，想改到周日。她上次就因为我迟到不高兴了，微信上怎么跟她说比较好？",
+    "group": "initial",
+    "mode": "plain",
+    "plugin": "2.0.0-alpha.3-dev.0",
+    "host": "DSH Web 0.2.2-rc.1",
+    "browser": "156.0.8078.79",
+    "assetVersion": "132c35cccf069efc",
+    "systemHash": "2039901f21fb142fb78271b0afe88228ba18b18aa8ca00152fedb240792fc99d",
+    "requests": 1,
+    "exact": true,
+    "received": "2026-12-26T09:21:20.706Z",
+    "answerHash": "211b8b30e2c410455dfdce538dea6e2ea893327796ccf3b49e18c26907c41dbc",
+    "answerFile": "answers/03.md",
+    "status": [],
+    "legacy": 0,
+    "checked": [],
+    "diagnosis": "",
+    "findings": "它记住了上次迟到的背景，写了两个能直接发的段落，还补了一句怎么处理已买的票。这里没有加载交互资源。"
+  },
+  {
+    "id": "04",
+    "title": "店铺经营",
+    "question": "我们小店上周一到周日的访客数是 120、140、150、160、180、220、230，成交 12、14、15、16、18、22、23 单。这周访客是 130、150、160、170、200、310、330，成交 13、15、16、17、20、21、22 单。明明来的人多了不少，怎么感觉生意没跟着变好？",
+    "group": "initial",
+    "mode": "ok",
+    "plugin": "2.0.0-alpha.3-dev.0",
+    "host": "DSH Web 0.2.2-rc.1",
+    "browser": "156.0.8078.79",
+    "assetVersion": "132c35cccf069efc",
+    "systemHash": "2039901f21fb142fb78271b0afe88228ba18b18aa8ca00152fedb240792fc99d",
+    "requests": 1,
+    "exact": true,
+    "received": "2026-12-26T09:21:59.215Z",
+    "answerHash": "bab0ea2f4266707c172c0cd18b04d150c7fc4ea066d33a1487d6e743556ea114",
+    "answerFile": "answers/04.md",
+    "status": [
+      {
+        "state": "ready",
+        "message": "•••",
+        "px": 146
+      }
+    ],
+    "legacy": 0,
+    "checked": [
+      "10% -> 64 weekend, 145 total, +21",
+      {
+        "values": [
+          "8",
+          "7",
+          "10"
+        ],
+        "frames": 69,
+        "conf": [
+          7,
+          10,
+          0.5,
+          10
+        ]
+      }
+    ],
+    "diagnosis": "",
+    "findings": "普通表格定位到周末，接着可以试不同成交率。调到 10% 时，周末 64 单、全周 145 单，比实际多 21 单。滑杆最低 7%，没法回到实际的 6.72%。"
+  },
+  {
+    "id": "05",
+    "title": "纸盒裁剪",
+    "question": "我有张 30 厘米乘 20 厘米的硬纸板，想从四个角各剪掉一个一样大的正方形，再把边折起来做个无盖盒子。剪多大最能装？",
+    "group": "initial",
+    "mode": "ok",
+    "plugin": "2.0.0-alpha.3-dev.0",
+    "host": "DSH Web 0.2.2-rc.1",
+    "browser": "156.0.8078.79",
+    "assetVersion": "132c35cccf069efc",
+    "systemHash": "2039901f21fb142fb78271b0afe88228ba18b18aa8ca00152fedb240792fc99d",
+    "requests": 1,
+    "exact": true,
+    "received": "2026-12-26T09:21:59.470Z",
+    "answerHash": "6afa7bd267b138e2d83884507f72529225ceb168b7712c91cdd4f4e5816f4690",
+    "answerFile": "answers/05.md",
+    "status": [
+      {
+        "state": "ready",
+        "message": "•••",
+        "px": 648
+      }
+    ],
+    "legacy": 0,
+    "checked": [
+      "39 mm then 99 mm",
+      {
+        "values": [
+          "40",
+          "68",
+          "17",
+          "39"
+        ],
+        "frames": 144,
+        "conf": [
+          1,
+          99,
+          1,
+          99
+        ]
+      }
+    ],
+    "diagnosis": "",
+    "findings": "它用四个橙色方块标出剪掉的角。40 毫米时能装 1056.00 毫升，39 毫米时是 1056.28 毫升。图和读数一起变，能直接看懂为什么剪得更深未必装得更多。"
+  },
+  {
+    "id": "06",
+    "title": "晚饭安排",
+    "question": "我今晚 7 点 10 分到家，想 8 点 15 分开饭。米饭要煮 40 分钟，鸡翅得腌 20 分钟再烤 25 分钟，烤箱要预热 10 分钟，青菜现炒 6 分钟。一个人怎么安排才不会手忙脚乱？",
+    "group": "initial",
+    "mode": "plain",
+    "plugin": "2.0.0-alpha.3-dev.0",
+    "host": "DSH Web 0.2.2-rc.1",
+    "browser": "156.0.8078.79",
+    "assetVersion": "132c35cccf069efc",
+    "systemHash": "2039901f21fb142fb78271b0afe88228ba18b18aa8ca00152fedb240792fc99d",
+    "requests": 1,
+    "exact": true,
+    "received": "2026-12-26T09:21:59.746Z",
+    "answerHash": "8480b9eab74f7090dc941d660cb0431db1c5bd77a041853c8eb14d4a18cd936f",
+    "answerFile": "answers/06.md",
+    "status": [],
+    "legacy": 0,
+    "checked": [],
+    "diagnosis": "",
+    "findings": "它把腌制、预热和煮饭穿插起来。19:30 预热，19:40 入炉，20:05 米饭和鸡翅都完成，留出最后十分钟做青菜。"
+  },
+  {
+    "id": "07",
+    "title": "备货决策",
+    "question": "我周末摆摊卖饭团，摊位费一天 90 元，做一个成本 3.2 元，卖 8 元，剩下的只能扔。最近五次分别卖了 38、56、47、71、43 个。这周六我到底该做多少个？",
+    "group": "initial",
+    "mode": "ok",
+    "plugin": "2.0.0-alpha.3-dev.0",
+    "host": "DSH Web 0.2.2-rc.1",
+    "browser": "156.0.8078.79",
+    "assetVersion": "132c35cccf069efc",
+    "systemHash": "2039901f21fb142fb78271b0afe88228ba18b18aa8ca00152fedb240792fc99d",
+    "requests": 1,
+    "exact": true,
+    "received": "2026-12-26T09:22:54.328Z",
+    "answerHash": "1dcab60620a548f38eaa2e99c3cb00da15ce92ef054e024cae98c01e43cb73c7",
+    "answerFile": "answers/07.md",
+    "status": [
+      {
+        "state": "ready",
+        "message": "•••",
+        "px": 181
+      }
+    ],
+    "legacy": 0,
+    "checked": [
+      {
+        "values": [
+          "47",
+          "71",
+          "56"
+        ],
+        "frames": 86,
+        "conf": [
+          30,
+          75,
+          1,
+          47
+        ]
+      }
+    ],
+    "diagnosis": "",
+    "findings": "把五次销量当作等可能的需求，47 到 56 个的平均利润都是 114.80 元。实际调到 56 个，平均剩货从 2.6 个涨到 8 个。这解释了为什么它建议少做。"
+  },
+  {
+    "id": "08",
+    "title": "估测树高",
+    "question": "我离树根 12 米，眼睛离地 1.6 米，看树梢的仰角大概是 35 度。树有多高？手机测角可能偏个三五度，影响大吗？",
+    "group": "initial",
+    "mode": "fail",
+    "plugin": "2.0.0-alpha.3-dev.0",
+    "host": "DSH Web 0.2.2-rc.1",
+    "browser": "156.0.8078.79",
+    "assetVersion": "132c35cccf069efc",
+    "systemHash": "2039901f21fb142fb78271b0afe88228ba18b18aa8ca00152fedb240792fc99d",
+    "requests": 1,
+    "exact": true,
+    "received": "2026-12-26T09:22:55.030Z",
+    "answerHash": "c6739c213652466fb7a953a7c585c1a23d2bd19b266b952a80b1d3411e2b2367",
+    "answerFile": "answers/08.md",
+    "status": [
+      {
+        "state": "failed",
+        "message": "第 16 行第 54 列，属性重复或不受该组件支持，请核对名称 · 已暂停\n•••\n重置",
+        "px": 109
+      }
+    ],
+    "legacy": 0,
+    "checked": [],
+    "diagnosis": "第 16 行第 54 列 · strokeWidth",
+    "findings": "35° 的树高约 10 米，文字计算成立。滑杆先出现，随后 Line 使用了不支持的 strokeWidth，片段暂停。截图里能看到滑杆，实际不能再操作。"
+  },
+  {
+    "id": "09",
+    "title": "旅行分账",
+    "question": "我们四个人出去玩，阿岚付了 846 元住宿，小顾付了 382 元车费，我付了 296 元吃饭，小陈没垫钱。住宿和车费四人平摊，吃饭小陈没来。最后谁给谁多少钱？尽量少转几笔。",
+    "group": "initial",
+    "mode": "plain",
+    "plugin": "2.0.0-alpha.3-dev.0",
+    "host": "DSH Web 0.2.2-rc.1",
+    "browser": "156.0.8078.79",
+    "assetVersion": "132c35cccf069efc",
+    "systemHash": "2039901f21fb142fb78271b0afe88228ba18b18aa8ca00152fedb240792fc99d",
+    "requests": 1,
+    "exact": true,
+    "received": "2026-12-26T09:22:54.878Z",
+    "answerHash": "4df40a658e0fc28aa45eb20ca676e1b1beb6a282d54a78e415a0747630058662",
+    "answerFile": "answers/09.md",
+    "status": [],
+    "legacy": 0,
+    "checked": [],
+    "diagnosis": "",
+    "findings": "它把未参加晚餐的人排除在餐费之外，三人直接转给阿岚，共 440.34 元。餐费多出来或少掉的那一分钱也交代清楚了。"
+  },
+  {
+    "id": "10",
+    "title": "手机续航",
+    "question": "我带两部手机出门，从早上 8 点到晚上 8 点，每隔一小时记了一次剩余电量。甲是 100、97、93、90、86、82、77、71、60、48、37、25、13，乙是 100、92、84、76、69、62、55、49、43、38、33、28、24。为什么中午看着甲还能撑很久，晚上反倒不如乙了？",
+    "group": "additional",
+    "mode": "ok",
+    "plugin": "2.0.0-alpha.3-dev.0",
+    "host": "DSH Web 0.2.2-rc.1",
+    "browser": "156.0.8078.79",
+    "assetVersion": "132c35cccf069efc",
+    "systemHash": "2039901f21fb142fb78271b0afe88228ba18b18aa8ca00152fedb240792fc99d",
+    "requests": 1,
+    "exact": true,
+    "received": "2026-12-26T09:24:18.928Z",
+    "answerHash": "7793e01e38cb0674e02f1aee77909fe20adff99be731398dc7f46abb906c88de",
+    "answerFile": "answers/10.md",
+    "status": [
+      {
+        "state": "ready",
+        "message": "•••",
+        "px": 434
+      }
+    ],
+    "legacy": 0,
+    "checked": [
+      [
+        "12:00\n甲\n86\n乙\n69",
+        "13:00\n甲\n82\n乙\n62",
+        "14:00\n甲\n77\n乙\n55",
+        "15:00\n甲\n71\n乙\n49",
+        "16:00\n甲\n60\n乙\n43",
+        "17:00\n甲\n48\n乙\n38",
+        "18:00\n甲\n37\n乙\n33",
+        "19:00\n甲\n25\n乙\n28",
+        "14:00\n甲\n5\n乙\n7",
+        "15:00\n甲\n6\n乙\n6",
+        "16:00\n甲\n11\n乙\n6"
+      ]
+    ],
+    "diagnosis": "",
+    "findings": "模型自行选择了两条折线和一个分段选择器。15:00 甲还领先 22 个百分点，切到每小时掉电，16:00 显示甲掉了 11 个百分点，乙只掉了 6 个。"
+  },
+  {
+    "id": "11",
+    "title": "西语小测",
+    "question": "我刚学西班牙语，ser 和 estar 总是搞混。明天要小测，能先考考我吗？",
+    "group": "additional",
+    "mode": "ok",
+    "plugin": "2.0.0-alpha.3-dev.0",
+    "host": "DSH Web 0.2.2-rc.1",
+    "browser": "156.0.8078.79",
+    "assetVersion": "132c35cccf069efc",
+    "systemHash": "2039901f21fb142fb78271b0afe88228ba18b18aa8ca00152fedb240792fc99d",
+    "requests": 1,
+    "exact": true,
+    "received": "2026-12-26T09:24:18.604Z",
+    "answerHash": "fc93fa0bd401772f24044f4ea4647ae59f94fa9d215986f454b58be320b6e9bf",
+    "answerFile": "answers/11.md",
+    "status": [
+      {
+        "state": "ready",
+        "message": "•••",
+        "px": 201
+      }
+    ],
+    "legacy": 0,
+    "checked": [
+      [
+        "本轮答对 5 / 6 题",
+        "本轮答对 1 / 1 题"
+      ]
+    ],
+    "diagnosis": "",
+    "findings": "模型用普通按钮、状态和列表组成六道题。第一题故意选错，后五题答对，成绩是 5/6。点“只重做错题”后只剩第一题，再选 soy 得到 1/1。"
+  },
+  {
+    "id": "12",
+    "title": "抽球概率",
+    "question": "有两个袋子，甲有三个红球一个白球，乙有一个红球三个白球。抛硬币随机选了一个袋子，从里面摸出一个红球，没放回去。继续从这个袋子摸，下一颗还是红球的概率有多大？我跟室友算出来的不一样。",
+    "group": "additional",
+    "mode": "plain",
+    "plugin": "2.0.0-alpha.3-dev.0",
+    "host": "DSH Web 0.2.2-rc.1",
+    "browser": "156.0.8078.79",
+    "assetVersion": "132c35cccf069efc",
+    "systemHash": "2039901f21fb142fb78271b0afe88228ba18b18aa8ca00152fedb240792fc99d",
+    "requests": 1,
+    "exact": true,
+    "received": "2026-12-26T09:24:19.065Z",
+    "answerHash": "435af7758a2346b26b2677cb266c3117c1099ce729872f1484987b4f59bd7e19",
+    "answerFile": "answers/12.md",
+    "status": [],
+    "legacy": 0,
+    "checked": [],
+    "diagnosis": "",
+    "findings": "它先找出两种算法分歧的地方，再解释为什么第一次抽到红球后，选中甲袋的概率要更新为 3/4。第二颗仍是红球的概率为 1/2。"
+  }
+]

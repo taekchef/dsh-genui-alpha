@@ -43,15 +43,29 @@ export function selection() {
   }
   return {
     change(entry, value, title) {
-      for (const other of changes.keys()) if (other.row !== entry.row) clear(other)
-      if (!value) return clear(entry)
+      // A delayed reset from another answer only revokes its own view.
+      if (!value || !entry.visible()) return clear(entry)
       const state = JSON.parse(value)
+      for (const other of changes.keys()) if (other.row !== entry.row) clear(other)
       changes.set(entry, {view: title + ' · ' + (entry.index + 1), state})
       entry.show(value)
+      return true
     },
     clear,
+    contains(entry, data) {return changes.get(entry) === data},
+    discard(message) {
+      for (const entry of changes.keys()) {
+        clear(entry)
+        entry.fail(message)
+      }
+    },
     freeze() {
-      return [...changes].filter(([entry])=>entry.visible()).map(([entry,data])=>({entry,data}))
+      const frozen = []
+      for (const [entry, data] of changes) {
+        if (entry.visible()) frozen.push({entry, data})
+        else clear(entry) // Skipped choices must not roll over to a later send.
+      }
+      return frozen
     },
     consume(frozen) {
       for (const {entry,data} of frozen) if (changes.get(entry) === data) clear(entry)
@@ -59,9 +73,12 @@ export function selection() {
   }
 }
 
-const post = body => fetch(endpoint, {
-  method: 'POST', headers: {'Content-Type':'application/json'}, keepalive: true, body
-})
+async function post(body) {
+  const res = await fetch(endpoint, {
+    method: 'POST', headers: {'Content-Type':'application/json'}, keepalive: true, body
+  })
+  if (!res.ok || !(await res.json()).accepted) throw Error('未能及时附带到这条消息')
+}
 
 export function connect(ctx) {
   const inFlight = new Map()
@@ -76,20 +93,36 @@ export function connect(ctx) {
     if (old && old.binding === binding) return old
     old?.stop()
     if (!binding) return
-    const input = ctx.conversation.input.for(binding.ctx).state
+    const composer = ctx.get ? ctx.get('conversation', false) : ctx.conversation
+    const input = composer?.input?.for(binding.ctx)?.state
+    if (!input || !binding.session) return
     const state = selection()
-    let armed = 0
+    let handshake
     const stop = observeSends(input, binding.session,
-      () => current(ctx) === sessionId && armed ? state.freeze() : undefined,
-      async (id, frozen) => {
+      () => current(ctx) === sessionId && handshake ? {frozen:state.freeze(), handshake} : undefined,
+      async (id, {frozen, handshake}) => {
+        // The handshake may have failed while waiting for the request ID.
+        if (handshake.failed) return
+        // Recheck Live visibility over its own port. The frozen values can
+        // only be removed. Edits after "sending" belong to a later request.
+        let valid = frozen
+        if (frozen.some(x=>x.entry.recheck)) {
+          const checks = await Promise.all(frozen.map(async ({entry,data})=>{
+            if (!entry.recheck) return true
+            try {return state.contains(entry,data) && await entry.recheck(data.state)}
+            catch {return false}
+          }))
+          valid = frozen.filter(({entry,data},i)=>!entry.recheck ||
+            checks[i] && state.contains(entry,data) && entry.visible() && current(ctx) === sessionId)
+          if (handshake.failed) return
+        }
         state.consume(frozen)
-        const body = JSON.stringify({sessionId,id,views:frozen.map(x=>x.data)})
+        const body = JSON.stringify({sessionId,id,views:valid.map(x=>x.data)})
         try {
           if (size(body) > limit) throw Error('选择合计超过 8 KB，未附带到这条消息')
           const key = JSON.stringify([sessionId,id])
           inFlight.set(key, body)
-          const res = await post(body)
-          if (!res.ok || !(await res.json()).accepted) throw Error('未能及时附带到这条消息')
+          await post(body)
         } catch (error) {
           for (const {entry} of frozen) entry.fail(error.message)
         } finally {inFlight.delete(JSON.stringify([sessionId,id]))}
@@ -97,14 +130,20 @@ export function connect(ctx) {
     const watcher = {
       binding, state, stop,
       change(entry, value, title) {
-        if (current(ctx) !== sessionId) return
-        state.change(entry, value, title)
+        if (current(ctx) !== sessionId) return state.clear(entry)
+        if (!state.change(entry, value, title)) return
+        entry.fail('')
         // No data is sent for this handshake. Ordinary sessions never wait.
-        if (value && Date.now() - armed > 60_000) {
-          armed = Date.now()
-          post(JSON.stringify({sessionId,watch:true})).then(res=>{
-            if (!res.ok) throw Error()
-          }).catch(()=>{armed = 0; entry.fail('无法连接对话，当前选择仅在本地生效')})
+        const now = Date.now()
+        if (!handshake || now - handshake.started > 60_000) {
+          const attempt = {started:now, failed:false}
+          handshake = attempt
+          post(JSON.stringify({sessionId,watch:true})).catch(()=>{
+            if (handshake !== attempt) return
+            attempt.failed = true
+            handshake = undefined
+            state.discard('无法连接对话，当前选择仅在本地生效')
+          })
         }
       }
     }

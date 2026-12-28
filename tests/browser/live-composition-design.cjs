@@ -1,0 +1,111 @@
+const assert=require('node:assert/strict')
+
+exports.source=`@js
+function Reading({label,n}) {
+  return <Stack><Text>{label}</Text><Theme accent="teal"><Value unit="米">{n}</Value></Theme></Stack>
+}
+@end
+
+<Box>前方<Text weight="bold">两站</Text>换乘。</Box>
+
+<Box>前方<Theme accent="teal"><Text tone="accent">两站</Text></Theme>换乘。</Box>
+
+<Surface>
+  <Grid columns={2}>
+    <Reading label="总长" n={145}/>
+    <Theme accent="blue"><Reading label="途经正在封闭维修的路段长度" n={25}/></Theme>
+  </Grid>
+  <Row><Theme accent="teal"><Icon name="info"/></Theme><Text>遇到路线临时变化时，请以车站广播和站内标识为准。</Text></Row>
+</Surface>
+
+<Grid>
+  <Surface><Reading label="路程" n={14}/></Surface>
+  <Surface><Theme accent="teal"><Reading label="本周已经完成的累计路程" n={10}/></Theme></Surface>
+</Grid>
+
+<Grid columns={2} min={192}>
+  <Stack gap={19}><Text size={16}>时长</Text><Value size={18}>{45}</Value></Stack>
+  <Reading label="路程" n={10}/>
+</Grid>
+
+<Row wrap={true}><Icon name="info"/><Text>遇到路线临时变化时，请以车站广播和站内标识为准。</Text></Row>
+
+<Row><Theme accent="blue"><Value unit="米">{30}</Value></Theme><Text>还需前进 <Value unit="米">{2}</Value></Text></Row>
+
+<Grid><Reading label="长数字" n={1234567891234}/><Reading label="短数字" n={10}/></Grid>
+
+<Grid><Stack><Text>高精度</Text><Value size={36} digits={17} unit="米">{1234567891234}</Value></Stack></Grid>
+
+<Grid>
+  <Value unit="%">{36}</Value>
+  <Theme accent="teal"><Value tone="accent" unit="°C">{23}</Value></Theme>
+  <Value unit="个工作日">{3}</Value>
+</Grid>
+
+<Box fill="#235449" pad="md">
+  <Reading label="剩余路程" n={28}/>
+  <Surface><Reading label="换乘距离" n={21}/></Surface>
+</Box>
+
+<Box>这一段话后面跟一个较长的读数<Value unit="公里">{1234567}</Value>。</Box>`
+
+exports.exercise=async(page,f)=>{
+  const live=f.locator('.live')
+  for(const width of [664,320]){
+    await page.setViewportSize({width,height:850})
+    const result=await live.evaluate(root=>{
+      const all=(node,selector)=>Array.from(node.querySelectorAll(selector))
+      const box=node=>node.getBoundingClientRect()
+      const font=node=>parseFloat(getComputedStyle(node).fontSize)
+      const [plain,themed]=root.children
+      const [direct,panels,fixed,long,precision,compact]=all(root,'.grid')
+      const [percentage,temperature,days]=all(compact,'.value')
+      const gap=node=>box(node.querySelector('small')).left-box(node.querySelector('b')).right
+      const foreground=node=>getComputedStyle(node).color
+      const card=compact.nextElementSibling
+      const inline=card.nextElementSibling.querySelector('.value')
+      const [note,wrapped,summary]=all(root,'.row')
+      const readings=grid=>all(grid,'.value').map(node=>box(node).top)
+      const icon=box(note.querySelector('svg')),text=box(note.querySelector('.txt'))
+      const digits=document.createRange()
+      digits.selectNodeContents(long.querySelector('b'))
+      return {
+        sentences:[plain,themed].map(n=>n.querySelectorAll('p').length===1 &&
+          box(n).height<=parseFloat(getComputedStyle(n).lineHeight)+1),
+        auto:[readings(direct),readings(panels)],fixed:all(fixed,'.stack').map(node=>box(node).top),
+        gap:getComputedStyle(fixed.querySelector('.stack')).gap,
+        fixedFonts:[font(fixed.querySelector('.txt')),font(fixed.querySelector('.value'))],
+        iconBesideText:icon.right<text.left && icon.bottom>text.top,
+        wrap:getComputedStyle(wrapped).flexWrap,
+        sizes:all(summary,'.value').map(font),
+        values:readings(compact),
+        gaps:[gap(percentage),gap(temperature),gap(days)],
+        singleLine:box(days.querySelector('small')).height<font(days.querySelector('small'))*1.5,
+        colors:all(card,'.metric-label,b,small').map(foreground),
+        inlineTogether:box(inline.querySelector('small')).top<box(inline.querySelector('b')).bottom,
+        unitBottom:box(precision.querySelector('small')).bottom-box(precision.querySelector('b')).bottom,
+        numberLines:digits.getClientRects().length,
+        unitOnLine:box(long.querySelector('small')).top<box(long.querySelector('b')).bottom
+      }
+    })
+    assert(result.sentences.every(Boolean))
+    for(const [a,b] of result.auto)assert(Math.abs(a-b)<1)
+    assert.equal(result.fixed[0]===result.fixed[1],width===664)
+    assert.equal(result.gap,'19px')
+    assert.deepEqual(result.fixedFonts,[16,18])
+    assert(result.iconBesideText)
+    assert.equal(result.wrap,'wrap')
+    assert(result.sizes[0]>result.sizes[1])
+    assert.equal(result.numberLines,1)
+    assert(result.unitOnLine)
+    assert(result.values.every(y=>Math.abs(y-result.values[0])<1))
+    assert(result.gaps[0]<result.gaps[2] && result.gaps[1]<result.gaps[2])
+    assert(result.singleLine && result.inlineTogether)
+    assert(Math.abs(result.unitBottom)<8)
+    const [first,value,unit,label,inner,detail]=result.colors
+    assert.equal(first,value)
+    assert.equal(unit,value)
+    assert.notEqual(label,inner)
+    assert.equal(detail,label)
+  }
+}

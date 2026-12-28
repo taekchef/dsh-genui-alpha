@@ -1,0 +1,225 @@
+{
+  "stage": "proposal",
+  "forEdition": "0.7",
+  "aliases": {
+    "option": "{value:Key,label:string,detail?:string,disabled?:boolean}",
+    "options": "nonempty option[] with distinct keys"
+  },
+  "tags": [
+    {
+      "name": "Checkbox",
+      "family": "general",
+      "result": "block",
+      "children": "none",
+      "props": {
+        "label": "string!",
+        "value": "boolean!",
+        "onChange": "(boolean)=>void!",
+        "disabled": "boolean"
+      },
+      "constraints": [
+        "oneActivation",
+        "independent"
+      ]
+    },
+    {
+      "name": "Select",
+      "family": "general",
+      "result": "block",
+      "children": "none",
+      "props": {
+        "label": "string!",
+        "options": "{value:Key,label:string,detail?:string,disabled?:boolean}[]!",
+        "value": "Key|null or Key[]!",
+        "onChange": "(Key | Key[])=>void!",
+        "disabled": "boolean",
+        "presentation": "menu|segments",
+        "searchable": "boolean",
+        "multiple": "boolean"
+      },
+      "constraints": [
+        "identityByKey",
+        "oneKeyUnlessMultiple",
+        "segmentsSingleOnly",
+        "localOptions",
+        "arrowFocusFollowsPresentation"
+      ]
+    },
+    {
+      "name": "NumberField",
+      "family": "general",
+      "result": "block",
+      "children": "none",
+      "props": {
+        "label": "string!",
+        "value": "number!",
+        "min": "number",
+        "max": "number",
+        "step": "positive",
+        "unit": "string",
+        "onChange": "(number)=>void!",
+        "disabled": "boolean",
+        "readOnly": "boolean"
+      },
+      "constraints": [
+        "validCommitOnly",
+        "keepDraft",
+        "noSilentClamp",
+        "compositionGuard"
+      ]
+    },
+    {
+      "name": "Disclosure",
+      "family": "general",
+      "result": "block",
+      "children": "document",
+      "props": {
+        "label": "string!",
+        "open": "boolean!",
+        "onChange": "(boolean)=>void!"
+      },
+      "constraints": [
+        "focusOnCollapse",
+        "retainDraft",
+        "excludeHiddenShare"
+      ]
+    },
+    {
+      "name": "BarMark",
+      "family": "plot",
+      "result": "layer",
+      "children": "none",
+      "props": {
+        "tone": "paint",
+        "stack": "boolean"
+      },
+      "constraints": [
+        "insidePlot",
+        "oneNumericSeriesUnlessStack",
+        "categoryAxis",
+        "includeZero",
+        "noImplicitStack"
+      ]
+    },
+    {
+      "name": "RangeSlider",
+      "family": "general",
+      "result": "block",
+      "children": "none",
+      "props": {
+        "label": "string!",
+        "value": "[number,number]!",
+        "min": "number!",
+        "max": "number!",
+        "step": "positive",
+        "unit": "string",
+        "disabled": "boolean",
+        "onChange": "([number,number])=>void!"
+      },
+      "constraints": [
+        "finiteBounds",
+        "stepAligned",
+        "lower<=upper",
+        "stableThumbOrder",
+        "cancelRestoresPair"
+      ]
+    },
+    {
+      "name": "AreaMark",
+      "family": "plot",
+      "result": "mark",
+      "children": "none",
+      "props": {
+        "lower": "string",
+        "upper": "string"
+      },
+      "constraints": [
+        "insidePlot",
+        "boundPairOrZero",
+        "gapOnMissing",
+        "finiteOrderedBounds"
+      ]
+    },
+    {
+      "name": "IntervalMark",
+      "family": "plot",
+      "result": "mark",
+      "children": "none",
+      "props": {
+        "start": "string!",
+        "end": "string!",
+        "row": "string!",
+        "label": "string",
+        "rows": "string[]",
+        "format": "day|minuteOfDay"
+      },
+      "constraints": [
+        "insidePlot",
+        "finiteStartBeforeEnd",
+        "declaredRowSet",
+        "halfOpen",
+        "separateOverlaps"
+      ]
+    },
+    {
+      "name": "Viewport",
+      "family": "behavior",
+      "result": "block",
+      "children": "oneScene",
+      "props": {
+        "pan": "boolean",
+        "zoom": "boolean"
+      },
+      "constraints": [
+        "localOnly",
+        "boundedTransform",
+        "cancelRestores",
+        "pointerAlternatives"
+      ]
+    }
+  ],
+  "edition": "0.11",
+  "props": {
+    "Plot": {
+      "xDomain": "[number,number]"
+    },
+    "Field": {
+      "type": "text|date|time",
+      "rows": "positiveInteger"
+    }
+  },
+  "constraints": {
+    "Plot": [
+      "exactlyOne(data+x+y,values,series,data+xDomain+IntervalMark)",
+      "orderedXDomain",
+      "inspectRequiresData",
+      "timeZoneRequiresTime",
+      "orderedYDomain"
+    ],
+    "Field": [
+      "rows>1 excludes type=date/time",
+      "draftIsLocal",
+      "noShare"
+    ]
+  },
+  "origin": {
+    "0.8": [
+      "Viewport"
+    ],
+    "0.10": [
+      "Select",
+      "Checkbox",
+      "NumberField",
+      "Disclosure",
+      "BarMark"
+    ],
+    "0.11": [
+      "RangeSlider",
+      "AreaMark",
+      "IntervalMark"
+    ]
+  },
+  "migration": {
+    "RadioGroup": "Select presentation=\"segments\""
+  }
+}

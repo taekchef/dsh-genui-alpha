@@ -1,6 +1,9 @@
 import { readFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import guidance from '../../SKILL.md'
+import liveGuidance from './live.md'
+import { capabilities, livePath } from '../shared/live.js'
 import { endpoint, size, limit, valid } from '../shared/protocol.js'
 import { mailbox } from './mailbox.js'
 
@@ -8,11 +11,36 @@ export const name = 'genui'
 export const inject = ['systemPrompt', 'connection']
 
 const rpcId = message => message.source?.kind === 'user' && message.source.rpcId
-export function apply(ctx) {
+export function apply(ctx, config) {
+  const live = capabilities(config)
+  const {id,files} = __LIVE_MANIFEST__
+  const share = live.share ? '\n后续确需引用时，可给 Slider 或 Switch 加静态 share="字段名"，等用户明确确认后才可能随下一条消息附带。含 Field 的片段只在本地使用。' : ''
   ctx.systemPrompt.section({
     name: 'genui', order: ctx.systemPrompt.getSectionOrder('STRUCTURED_OUTPUT'),
-    interpolate: false, text: () => guidance.replace(/^---[\s\S]*?\n---\n/, '').trim()
+    interpolate: false, text: () => live.write ? liveGuidance.trim() + share : guidance.replace(/^---[\s\S]*?\n---\n/, '').trim()
   })
+  ctx.connection.fetch.register({
+    path: '/' + livePath + 'config', methods:['GET'], requestBody:'buffered',
+    fetch: async () => Response.json({...live,id},{headers:{'Cache-Control':'no-store'}})
+  })
+  if (live.read) for (const file of Object.keys(files)) {
+    ctx.connection.fetch.register({
+      path: '/' + livePath + id + '/' + file, methods:['GET'], requestBody:'buffered',
+      async fetch() {
+        const data = await readFile(new URL('./live-' + file, import.meta.url))
+        if (data.byteLength!==files[file].bytes || createHash('sha256').update(data).digest('base64')!==files[file].hash) {
+          return new Response(null,{status:503})
+        }
+        const headers = {
+          'Content-Type':file === 'qjs.wasm' ? 'application/wasm' : 'text/javascript',
+          'Cache-Control':'private, max-age=3600, immutable',
+          'X-Content-Type-Options':'nosniff',
+          'Content-Security-Policy':"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'none'"
+        }
+        return new Response(data, {headers})
+      }
+    })
+  }
   const box = mailbox()
   const timer = setInterval(box.sweep, 60_000)
   timer.unref()

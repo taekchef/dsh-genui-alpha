@@ -1,0 +1,128 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { createRuntime } from '../src/live/runtime.js'
+import { verifyTree } from '../src/live/runtime-check.js'
+import { validateTree } from '../src/live/validate.js'
+
+const wasm=await readFile(new URL(import.meta.resolve('@jitl/quickjs-wasmfile-release-sync/wasm')))
+
+async function run(t,body) {
+  let frame,fault
+  const app=await createRuntime(wasm,m=>{
+    if(m.type==='frame')frame=m.frame
+    if(m.type==='fault')fault=m.code
+  })
+  t.after(app.dispose)
+  app.receive({type:'source',sourceRev:1,phase:'closed',body})
+  return {
+    get fault(){return fault},
+    get frame(){assert.equal(fault,undefined,body);return frame},
+    nodes(tag){return [...validateTree(this.frame.tree).values()].filter(n=>n.tag===tag)},
+    act(target,kind,value){
+      app.receive({type:'ack',frameRev:frame.frameRev})
+      app.receive({type:'event',event:{target,kind,value,seq:frame.frameRev}})
+    }
+  }
+}
+
+test('duplicate chart keys are diagnosed before the view can overwrite data',async t=>{
+  for(const source of [
+    '<LineChart series={[{name:"总额",values:[1,2]},{name:"总额",values:[5,9]}]}/>',
+    '<Plot data={[{t:0,v:5}]} x="t" y={["v","v"]}><LineMark/></Plot>',
+    '<Plot series={[{name:"a",values:[]},{name:"a",values:[]}]}><BarMark stack/></Plot>'
+  ]) assert.equal((await run(t,source)).fault,'SERIES',source)
+  const app=await run(t,'<LineChart series={[{name:"constructor",values:[1,null]},{name:"__proto__",values:[2,0]}]}/>')
+  assert.deepEqual(app.nodes('LineChart')[0].p.series.map(s=>s.values),[[1,null],[2,0]])
+})
+
+test('missing fields and invalid record coordinates fail in both frame receivers',()=>{
+  const cases=[
+    ['LineChart',{series:[{name:'a',values:[1]},{name:'a',values:[2]}]},'SERIES'],
+    ['Plot',{data:[{x:0,v:2}],x:'x',y:['v','v']},'SERIES'],
+    ['LineChart',{data:[{x:1,v:2},{v:3}],x:'x',y:['v'],xType:'number'},'FIELD'],
+    ['LineChart',{data:[{x:0}],x:'x',y:['toString']},'FIELD'],
+    ['Table',{data:[{v:1}],columns:['absent']},'FIELD'],
+    ['Table',{data:[{v:1}],columns:['v',{name:'v',unit:'元'}]},'DATA']
+  ]
+  for(const check of [verifyTree,validateTree]) for(const [tag,p,code] of cases){
+    assert.throws(()=>check([{id:'n1',tag,p,events:[],k:[]}]),{code})
+  }
+})
+
+test('missing and malformed sources have data diagnostics, including mark bindings',async t=>{
+  for(const [source,code] of [
+    ['<LineChart/>','DATA'],
+    ['<LineChart series={[]}/>','DATA'],
+    ['<LineChart series={[{name:"a",values:[1]},{name:"b",values:[]}]}/>','DATA'],
+    ['<LineChart series={[{name:"a",get values(){throw 1}}]}/>','DATA'],
+    ['<Table data={null} columns={["t"]}/>','DATA'],
+    ['<Table data={[]} columns={Array(2)}/>','DATA'],
+    ['<Table data={[{x:1}]} columns={["t"]}/>','FIELD'],
+    ['<LineChart data={[{t:0,v:1},{v:2}]} x="t" xType="time" y="v"/>','FIELD'],
+    ['<Plot><LineMark where={n=>n>0}/></Plot>','DATA'],
+    ['<Plot values={[1,2]}><IntervalMark row="d" start="a" end="b"/></Plot>','DATA'],
+    ['<Plot data={[{d:"一",a:0,b:2},{a:1,b:2}]} xDomain={[0,4]}><IntervalMark row="d" start="a" end="b"/></Plot>','FIELD'],
+    ['<Plot values={[2,3]}><AreaMark lower="lo" upper="hi"/></Plot>','FIELD'],
+    ['<Plot series={[{name:"lo",values:[2]},{name:"hi",values:[1]}]}><AreaMark lower="lo" upper="hi"/></Plot>','DATA']
+  ]) assert.equal((await run(t,source)).fault,code,source)
+})
+
+test('empty input, explicit nulls and sparse measurements remain distinct from missing bindings',async t=>{
+  const app=await run(t,`@js
+const rows=[{id:0,t:1,v:0,detail:[1,2]},{id:"0",t:2,w:3},{id:2,t:3,v:null}]
+const at=useInspect(rows,"id")
+@end
+
+<Table data={rows.slice(1)} columns={["v","w"]} inspect={at}/>
+<Plot data={rows} x="t" xType="number" y={["v","w"]} inspect={at}><LineMark where={n=>n>=0}/></Plot>
+<LineChart data={[]} x="t" y="v" inspect={at}/>
+<LineChart series={[{name:"v",values:[]}]}/>
+<LineChart values={[null,null]}/>
+<LineChart values={[]}/>
+<Table data={[]} columns={["x"]}/>
+<Plot series={[{name:"lo",values:[null,1]},{name:"hi",values:[2,4]}]}><AreaMark lower="lo" upper="hi"/></Plot>
+<Plot data={[{d:"一",a:1,b:2,text:"甲"},{d:"一",a:0,b:1}]} xDomain={[0,4]}>
+  <IntervalMark row="d" rows={["一","二"]} start="a" end="b" label="text"/>
+</Plot>
+<LineChart data={[{t:null,v:1},{v:2},{t:"三",v:3}]} x="t" y="v"/>`)
+  assert.equal(app.nodes('LineChart').length,5)
+  assert.doesNotMatch(JSON.stringify(app.frame),/detail/)
+  const [plot]=app.nodes('Plot')
+  assert.deepEqual(plot.p.data,[{id:0,t:1,v:0},{id:'0',t:2,w:3},{id:2,t:3,v:null}])
+  app.act(plot.id,'pin',0)
+  assert.equal(app.nodes('Table')[0].p.inspect.pinned,0)
+  assert.equal(app.frame.unbound,false)
+})
+
+test('joins use actual record keys, never a calculated table label or a positional series',async t=>{
+  const setup='@js\nconst at=useInspect([{id:1}],"id")\n@end\n\n'
+  for(const body of [
+    '<Table data={[{id:"1"}]} columns={["id"]} inspect={at}/>',
+    '<Table data={[{v:3}]} columns={[{name:"id",value:r=>1}]} inspect={at}/>',
+    '<LineChart values={[1,2]} inspect={at}/>',
+    '<Plot data={[{id:2,v:3}]} x="id" y="v" inspect={at}><LineMark/></Plot>'
+  ]) assert.equal((await run(t,setup+body)).fault,'BINDING',body)
+})
+
+test('a filtered-out target reports only a flag, stays readable, and becomes interactive again',async t=>{
+  const app=await run(t,`@js
+const [show,set]=useState(false)
+const at=useInspect(show?[{id:"private-id"}]:[],"id")
+@end
+
+<Press onPress={()=>set(!show)}>切换</Press>
+<Press {...at.bind("private-id")}>详情</Press>
+<Scene viewBox="0 0 40 40" alt="标记">
+  <g label="点" {...at.bind("private-id")}><circle cx={20} cy={20} r={3}/></g>
+</Scene>`)
+  const [button,detail]=app.nodes('Press')
+  assert.equal(app.frame.unbound,true)
+  assert.doesNotMatch(JSON.stringify(app.frame),/private-id/)
+  assert.deepEqual(detail.events,[])
+  assert.deepEqual(app.nodes('Group')[0].events,[])
+  app.act(button.id,'onPress')
+  assert.equal(app.frame.unbound,false)
+  assert(app.nodes('Press')[1].events.includes('seek'))
+  assert(app.nodes('Group')[0].events.includes('pin'))
+})

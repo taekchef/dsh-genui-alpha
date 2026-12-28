@@ -1,0 +1,47 @@
+.interval{--span-label:82px}
+.interval figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sm);margin-bottom:var(--sm)}
+.interval figcaption strong{flex:none;max-width:55%}
+.interval .int-info{display:flex;gap:var(--xs);min-width:0;align-items:baseline}
+.interval .int-info span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.interval .int-info b{font-weight:500;flex:none;white-space:nowrap;color:var(--body)}
+.interval .int-info,.int-axis{font-size:var(--small);color:var(--muted)}
+.int-row{display:grid;align-items:center;grid-template-columns:var(--span-label) minmax(0,1fr);border-bottom:.5px solid var(--edge)}
+.int-row>span{font-size:var(--small);padding-inline-end:var(--sm)}
+.int-axis{border-color:var(--border)}
+.int-axis>span{font-size:var(--caption)}
+.int-track{position:relative;height:32px}
+.int-tick{position:absolute;top:50%;font-size:12px;line-height:1;white-space:nowrap;transform:translate(-50%,-50%)}
+.int-tick.start{transform:translateY(-50%)}
+.int-tick.end{transform:translate(-100%,-50%)}
+.int-line{position:absolute;top:0;bottom:0;width:1px;background:var(--edge)}
+.int-track .none{
+  position:absolute;inset:0 1px;display:flex;align-items:center;justify-content:center;color:var(--muted);
+  font-size:var(--small);background:repeating-linear-gradient(-45deg,transparent 0 6px,var(--soft) 6px 8px)
+}
+/* Lane height and label cutoffs are shared with interval.jsx. */
+.int-btn{position:absolute;height:44px;border-radius:var(--r-sm);min-width:1px;--ink:var(--accent)}
+.int-btn.hue1{--ink:var(--teal)}
+.int-btn.hue2{--ink:var(--s3)}
+.int-btn.hue3{--ink:var(--amber)}
+.int-fill{
+  display:block;white-space:nowrap;width:100%;min-width:0;min-height:32px;overflow:hidden;text-overflow:ellipsis;
+  border-radius:var(--r-sm);border:1px solid color-mix(in srgb,var(--ink) 26%,var(--paper));
+  color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,var(--paper));font-size:var(--small);line-height:30px;
+  transition:background-color var(--feedback),border-color var(--feedback),color var(--feedback)
+}
+.int-btn.chosen .int-fill{background:var(--ink);color:var(--on);border-color:var(--ink);font-weight:600}
+.int-btn[aria-pressed=true] .int-fill{outline:1.5px solid var(--ink);outline-offset:2px}
+.int-btn:hover .int-fill{border-color:var(--ink)}
+.int-btn:focus-visible{z-index:2}
+@container(max-width:470px){
+  .interval{--span-label:62px}
+  .interval .int-row>span{font-size:var(--caption);padding-inline-end:4px}
+  .int-fill{font-size:12px}
+  .interval figcaption{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--xs)}
+  .interval figcaption strong{max-width:100%}
+  .interval .int-info{font-size:var(--caption)}
+}
+@media(forced-colors:active){
+  .int-fill{border:1px solid ButtonText}
+  .int-btn.chosen .int-fill{outline:2px solid Highlight;outline-offset:-2px}
+}

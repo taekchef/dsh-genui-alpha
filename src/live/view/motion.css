@@ -1,0 +1,11 @@
+/* SVG presentation attributes already participate in CSS interpolation.
+   Drag handles and their linked geometry must follow the pointer immediately. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion]:not([data-picking]) .scene[data-animate] svg
+    :is(g,circle,rect,path,polyline,polygon,line,text):not(.grip,[data-direct],[data-direct] *) {
+    transition:var(--move);
+    transition-property:transform,opacity,var(--ink-motion,fill),stroke,fill-opacity,stroke-opacity,stroke-width,cx,cy,r,x,y,width,height;
+  }
+  /* Measuring the source fill must not restart a corrected label's fade. */
+  .scene text[data-ink]{--ink-motion:color}
+}

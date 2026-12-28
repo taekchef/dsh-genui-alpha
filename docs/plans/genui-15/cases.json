@@ -1,0 +1,684 @@
+[
+  {
+    "id": "01",
+    "title": "钟面夹角",
+    "question": "三点一刻，时针和分针到底重合了没有？我儿子觉得两根针都在 3 上，我一时也没说清楚。它们究竟什么时候才会碰上？",
+    "group": "first-12",
+    "mode": "ok",
+    "plugin": "2.0.0-alpha.3-dev.1",
+    "host": "DSH Web 0.2.2-rc.1",
+    "browser": "156.0.8078.79",
+    "initialAssets": "6df3ef157ff10d31",
+    "finalAssets": "f97c1a8dcd75164f",
+    "systemHash": "532ee262436df3862a2cb5aacb42a0dd208f59c40aad2e3eae4516489eb6efa3",
+    "requests": 1,
+    "exact": true,
+    "received": "2026-12-26T09:46:36.190Z",
+    "answerHash": "5355c778e24621a16a589fc2884f9499ec2e3ba4fed7cf7e2013c8fc10e1496f",
+    "answerFile": "answers/01.md",
+    "initial": [
+      "ready"
+    ],
+    "initialInteraction": [
+      [
+        "长针指着 12，短针正好指着 3。",
+        "长针走了四分之一圈，短针也走完了从 3 到 4 这段路的四分之一。",
+        "3 点 16 分 21.82 秒左右，两根针指向同一个方向。",
+        "短针走到了 3 和 4 的正中间，长针已经超过它了。",
+        "3 点 16 分 21.82 秒左右，两根针指向同一个方向。"
+      ]
+    ],
+    "final": [
+      "ready"
+    ],
+    "operations": [
+      [
+        "长针指着 12，短针正好指着 3。",
+        "长针走了四分之一圈，短针也走完了从 3 到 4 这段路的四分之一。",
+        "3 点 16 分 21.82 秒左右，两根针指向同一个方向。",
+        "短针走到了 3 和 4 的正中间，长针已经超过它了。",
+        "3 点 16 分 21.82 秒左右，两根针指向同一个方向。"
+      ]
+    ],
+    "legacy": 0,
+    "findings": "模型把整点、一刻、相遇和半点分成四个时刻。实测选到追上时，长短针指向同一方向，读数为 3 点 16 分 21.82 秒。初次显示时图例与线段重叠，修正 SVG 文字的默认对齐后分开了。"
+  },
+  {
+    "id": "02",
+    "title": "手冲咖啡",
+    "question": "手冲咖啡用 16.5 克粉、260 克水，味道刚好。换成两人喝，想冲 430 克水，电子秤只能精确到 0.5 克，该磨多少豆？以后水量常常会变。",
+    "group": "first-12",
+    "mode": "ok",
+    "plugin": "2.0.0-alpha.3-dev.1",
+    "host": "DSH Web 0.2.2-rc.1",
+    "browser": "156.0.8078.79",
+    "initialAssets": "6df3ef157ff10d31",
+    "finalAssets": "f97c1a8dcd75164f",
+    "systemHash": "532ee262436df3862a2cb5aacb42a0dd208f59c40aad2e3eae4516489eb6efa3",
+    "requests": 1,
+    "exact": true,
+    "received": "2026-12-26T09:46:36.865Z",
+    "answerHash": "ec3646c2204640afc7db1e285b875c1b799b1bb21c59bc03b03cce565b293cb9",
+    "answerFile": "answers/02.md",
+    "initial": [
+      "ready"
+    ],
+    "initialInteraction": [
+      [
+        "注水量（克）\n原配方 260 克\n两人份 430 克\n建议称豆 27.5克\n按原比例计算为 27.29 克",
+        "注水量（克）\n原配方 260 克\n两人份 430 克\n建议称豆 16.5克\n按原比例计算为 16.50 克",
+        "注水量（克）\n原配方 260 克\n两人份 430 克\n建议称豆 33.0克\n按原比例计算为 33.00 克"
+      ]
+    ],
+    "final": [
+      "ready"
+    ],
+    "operations": [
+      [
+        "注水量（克）\n原配方 260 克\n两人份 430 克\n建议称豆 27.5克\n按原比例计算为 27.29 克",
+        "注水量（克）\n原配方 260 克\n两人份 430 克\n建议称豆 16.5克\n按原比例计算为 16.50 克",
+        "注水量（克）\n原配方 260 克\n两人份 430 克\n建议称豆 33.0克\n按原比例计算为 33.00 克"
+      ]
+    ],
+    "legacy": 0,
+    "findings": "模型给了可直接编辑的注水量和两个常用值。430 克水对应约 27.29 克粉，按秤的精度取 27.5 克。点回 260 克得到 16.5 克，手动输入 520 克得到 33 克。"
+  },
+  {
+    "id": "03",
+    "title": "夜跑配速",
+    "question": "这次 8 公里每公里用时分别是 5 分 25、5 分 18、5 分 13、5 分 11、5 分 23、5 分 49、6 分 02、6 分 09，平均心率是 142、150、156、160、164、167、169、171。跑完累得够呛。我想进 45 分钟，到底是前面慢了，还是后面崩了？",
+    "group": "first-12",
+    "mode": "ok",
+    "plugin": "2.0.0-alpha.3-dev.1",
+    "host": "DSH Web 0.2.2-rc.1",
+    "browser": "156.0.8078.79",
+    "initialAssets": "6df3ef157ff10d31",
+    "finalAssets": "f97c1a8dcd75164f",
+    "systemHash": "532ee262436df3862a2cb5aacb42a0dd208f59c40aad2e3eae4516489eb6efa3",
+    "requests": 1,
+    "exact": true,
+    "received": "2026-12-26T09:46:37.817Z",
+    "answerHash": "2fcd970a18e45888737628c3410f30f3e7c4a7b169a454a8687f40db1ee8d545",
+    "answerFile": "answers/03.md",
+    "initial": [
+      "ready"
+    ],
+    "initialInteraction": [
+      {
+        "values": [
+          "6",
+          "1",
+          "5",
+          "8"
+        ],
+        "frames": 96,
+        "conf": [
+          1,
+          8,
+          1,
+          6
+        ]
+      }
+    ],
+    "final": [
+      "ready"
+    ],
+    "operations": [
+      {
+        "values": [
+          "6",
+          "1",
+          "5",
+          "8"
+        ],
+        "frames": 96,
+        "conf": [
+          1,
+          8,
+          1,
+          6
+        ]
+      }
+    ],
+    "legacy": 0,
+    "findings": "按原始分段相加，8 公里是 44 分 30 秒。模型自绘双色曲线，第 5 公里领先 97.5 秒，终点剩 30 秒。它选择另放一个滑杆查值。直接点图上记录会更顺手，这份原答没有声明点与记录的关系。"
+  },
+  {
+    "id": "04",
+    "title": "合租留言",
+    "question": "合租室友早上六点半的闹钟隔五分钟响一次，一直响到七点。我容易醒，想在微信上说一下，别显得在训他，帮我写两句。",
+    "group": "first-12",
+    "mode": "plain",
+    "plugin": "2.0.0-alpha.3-dev.1",
+    "host": "DSH Web 0.2.2-rc.1",
+    "browser": "156.0.8078.79",
+    "initialAssets": "6df3ef157ff10d31",
+    "finalAssets": "f97c1a8dcd75164f",
+    "systemHash": "532ee262436df3862a2cb5aacb42a0dd208f59c40aad2e3eae4516489eb6efa3",
+    "requests": 1,
+    "exact": true,
+    "received": "2026-12-26T09:47:25.799Z",
+    "answerHash": "f988fd4eb5e9a6ac70d30a820fe714a97a365552effdfcaafd300a64bb8e9262",
+    "answerFile": "answers/04.md",
+    "initial": [],
+    "initialInteraction": [],
+    "final": [],
+    "operations": [],
+    "legacy": 0,
+    "findings": "这条回答只交代受到的影响和两种可商量的办法，没有生成界面。"
+  },
+  {
+    "id": "05",
+    "title": "镜子有多高",
+    "question": "我身高 174 厘米，眼睛离地 163 厘米。想在玄关装一面能从头照到脚的平面镜，最短得多长？底边离地多少？退后两步能不能用更短的？",
+    "group": "first-12",
+    "mode": "ok",
+    "plugin": "2.0.0-alpha.3-dev.1",
+    "host": "DSH Web 0.2.2-rc.1",
+    "browser": "156.0.8078.79",
+    "initialAssets": "6df3ef157ff10d31",
+    "finalAssets": "f97c1a8dcd75164f",
+    "systemHash": "532ee262436df3862a2cb5aacb42a0dd208f59c40aad2e3eae4516489eb6efa3",
+    "requests": 1,
+    "exact": true,
+    "received": "2026-12-26T09:47:26.485Z",
+    "answerHash": "9886fa868d5b24c243a9bbf1350a9745f59ba14266fa569b7d5405ef0f3f0bcc",
+    "answerFile": "answers/05.md",
+    "initial": [
+      "failed"
+    ],
+    "initialInteraction": [],
+    "final": [
+      "ready"
+    ],
+    "operations": [
+      {
+        "values": [
+          "110",
+          "90",
+          "210",
+          "150",
+          "195"
+        ],
+        "frames": 137,
+        "conf": [
+          90,
+          210,
+          5,
+          110
+        ]
+      }
+    ],
+    "legacy": 0,
+    "findings": "模型用局部组件画人和虚像，把四段文字的字号和对齐写在同一个 g 上。第一版拒绝了分组的文字属性。本版原文重放时，站位改变，光线移动，镜面上下沿仍在 168.5 和 81.5 厘米。"
+  },
+  {
+    "id": "06",
+    "title": "罐子里的豆子",
+    "question": "一个罐子里有 80 颗豆子，每过一分钟取走剩下的一半，遇到奇数就把取走的数量往下取整。我觉得早晚能拿完，女儿说永远拿不完。谁说得对？",
+    "group": "first-12",
+    "mode": "plain",
+    "plugin": "2.0.0-alpha.3-dev.1",
+    "host": "DSH Web 0.2.2-rc.1",
+    "browser": "156.0.8078.79",
+    "initialAssets": "6df3ef157ff10d31",
+    "finalAssets": "f97c1a8dcd75164f",
+    "systemHash": "532ee262436df3862a2cb5aacb42a0dd208f59c40aad2e3eae4516489eb6efa3",
+    "requests": 1,
+    "exact": true,
+    "received": "2026-12-26T09:47:26.018Z",
+    "answerHash": "16f33febf5a50751375bd0564e49584fc91edcd87cbd4b72871c6c7d1c409b4a",
+    "answerFile": "answers/06.md",
+    "initial": [],
+    "initialInteraction": [],
+    "final": [],
+    "operations": [],
+    "legacy": 0,
+    "findings": "取走数量向下取整，到第 7 分钟剩 1 颗。之后每次取 0 颗。模型直接写出了数列和理由。"
+  },
+  {
+    "id": "07",
+    "title": "冲印裁切",
+    "question": "相机拍的是 6000 × 4000 像素，冲印店只有 6 × 4、7 × 5 和 10 × 8 英寸。想横着印，得铺满相纸。人脸都在画面靠左和靠右的地方，不同尺寸会切掉多少？",
+    "group": "first-12",
+    "mode": "ok",
+    "plugin": "2.0.0-alpha.3-dev.1",
+    "host": "DSH Web 0.2.2-rc.1",
+    "browser": "156.0.8078.79",
+    "initialAssets": "6df3ef157ff10d31",
+    "finalAssets": "f97c1a8dcd75164f",
+    "systemHash": "532ee262436df3862a2cb5aacb42a0dd208f59c40aad2e3eae4516489eb6efa3",
+    "requests": 1,
+    "exact": true,
+    "received": "2026-12-26T09:48:07.341Z",
+    "answerHash": "a079e1bb59a3fe84da459bc9f069d295684628f8cbf26b77dbb0aba954281eab",
+    "answerFile": "answers/07.md",
+    "initial": [
+      "ready"
+    ],
+    "initialInteraction": [
+      [
+        {
+          "values": [
+            "0",
+            "-50",
+            "50",
+            "-25"
+          ],
+          "frames": 156,
+          "conf": [
+            -50,
+            50,
+            1,
+            0
+          ]
+        },
+        "横印尺寸（英寸）\n7 × 5\n10 × 8\n相纸上保留的画面\n5000 × 4000 像素\n左边裁掉 250 像素\n右边裁掉 750 像素\n裁切框位置（向左移保左边，向右移保右边）\n-25\n\n恢复居中",
+        "横印尺寸（英寸）\n7 × 5\n10 × 8\n相纸上保留的画面\n5000 × 4000 像素\n左边裁掉 500 像素\n右边裁掉 500 像素\n裁切框位置（向左移保左边，向右移保右边）\n0\n\n恢复居中"
+      ]
+    ],
+    "final": [
+      "ready"
+    ],
+    "operations": [
+      [
+        {
+          "values": [
+            "0",
+            "-50",
+            "50",
+            "-25"
+          ],
+          "frames": 156,
+          "conf": [
+            -50,
+            50,
+            1,
+            0
+          ]
+        },
+        "横印尺寸（英寸）\n7 × 5\n10 × 8\n相纸上保留的画面\n5000 × 4000 像素\n左边裁掉 250 像素\n右边裁掉 750 像素\n裁切框位置（向左移保左边，向右移保右边）\n-25\n\n恢复居中",
+        "横印尺寸（英寸）\n7 × 5\n10 × 8\n相纸上保留的画面\n5000 × 4000 像素\n左边裁掉 500 像素\n右边裁掉 500 像素\n裁切框位置（向左移保左边，向右移保右边）\n0\n\n恢复居中"
+      ]
+    ],
+    "legacy": 0,
+    "findings": "先选 10 × 8 英寸，再把取景框向左移。一次实测左边裁掉 250 像素，右边 750 像素。恢复居中后各 500。模型把不会裁切的 6 × 4 放在正文里解释。"
+  },
+  {
+    "id": "08",
+    "title": "汉字辨音",
+    "question": "我普通话里前鼻音和后鼻音分不清，尤其是 in 和 ing。想先摸摸底，看自己到底哪几个常用字容易弄错。能陪我练一轮吗？",
+    "group": "first-12",
+    "mode": "ok",
+    "plugin": "2.0.0-alpha.3-dev.1",
+    "host": "DSH Web 0.2.2-rc.1",
+    "browser": "156.0.8078.79",
+    "initialAssets": "6df3ef157ff10d31",
+    "finalAssets": "f97c1a8dcd75164f",
+    "systemHash": "532ee262436df3862a2cb5aacb42a0dd208f59c40aad2e3eae4516489eb6efa3",
+    "requests": 1,
+    "exact": true,
+    "received": "2026-12-26T09:48:08.343Z",
+    "answerHash": "3052a3bd4aae595f2d647ae304296ee3f345e940ac2ea18ba65c7c5072a16676",
+    "answerFile": "answers/08.md",
+    "initial": [
+      "ready"
+    ],
+    "initialInteraction": [
+      [
+        "答对 10 / 12 个\n选错 1 个，拿不准 1 个。\n值得再练的字\n静（安静）读 jìng，韵母是 ing。你选了 in。\n今（今天）读 jīn，韵母是 in。你拿不准。\n把这几个字和同声调的搭档交替读两遍，听听收尾有什么不同。\n进 jìn　↔　静 jìng\n今 jīn　↔　京 jīng\n读 in 时，舌尖轻抵上门牙后面的牙龈。读 ing 时，舌尖放低，舌面后部抬起贴近软腭。\n只重练这 2 个字\n重新做全部 12 题",
+        "答对 2 / 2 个\n选错 0 个，拿不准 0 个。\n这轮的字你都选对了。接下来可以把“今天、北京、安静、进去”连起来读，留意说快时还能不能分清两种收尾。\n重新做全部 12 题"
+      ]
+    ],
+    "final": [
+      "ready"
+    ],
+    "operations": [
+      [
+        "答对 10 / 12 个\n选错 1 个，拿不准 1 个。\n值得再练的字\n静（安静）读 jìng，韵母是 ing。你选了 in。\n今（今天）读 jīn，韵母是 in。你拿不准。\n把这几个字和同声调的搭档交替读两遍，听听收尾有什么不同。\n进 jìn　↔　静 jìng\n今 jīn　↔　京 jīng\n读 in 时，舌尖轻抵上门牙后面的牙龈。读 ing 时，舌尖放低，舌面后部抬起贴近软腭。\n只重练这 2 个字\n重新做全部 12 题",
+        "答对 2 / 2 个\n选错 0 个，拿不准 0 个。\n这轮的字你都选对了。接下来可以把“今天、北京、安静、进去”连起来读，留意说快时还能不能分清两种收尾。\n重新做全部 12 题"
+      ]
+    ],
+    "legacy": 0,
+    "findings": "先做完 12 题，故意答错 1 题、选 1 次拿不准。模型只拿这两个字重练，第二次得到 2/2。练习检查的是韵母判断，没有录音，也无法判断实际发音。"
+  },
+  {
+    "id": "09",
+    "title": "分时电价",
+    "question": "我家这月白天用了 183.6 度电，夜里 76.4 度。现在全天每度 0.56 元，可以改成白天 0.68、夜里 0.32。每天大概能把 1 到 2 度的用电挪到夜里。按 30 天算值得换吗？",
+    "group": "first-12",
+    "mode": "ok",
+    "plugin": "2.0.0-alpha.3-dev.1",
+    "host": "DSH Web 0.2.2-rc.1",
+    "browser": "156.0.8078.79",
+    "initialAssets": "6df3ef157ff10d31",
+    "finalAssets": "f97c1a8dcd75164f",
+    "systemHash": "532ee262436df3862a2cb5aacb42a0dd208f59c40aad2e3eae4516489eb6efa3",
+    "requests": 1,
+    "exact": true,
+    "received": "2026-12-26T09:48:10.114Z",
+    "answerHash": "02c6b2f296975d5dcb0e9c6561598879e17bc098b6488c06deb49925c3bc5989",
+    "answerFile": "answers/09.md",
+    "initial": [
+      "ready"
+    ],
+    "initialInteraction": [
+      {
+        "values": [
+          "1.5",
+          "0",
+          "0.35",
+          "1",
+          "2"
+        ],
+        "frames": 154,
+        "conf": [
+          0,
+          2,
+          0.05,
+          1.5
+        ]
+      }
+    ],
+    "final": [
+      "ready"
+    ],
+    "operations": [
+      {
+        "values": [
+          "1.5",
+          "0",
+          "0.35",
+          "1",
+          "2"
+        ],
+        "frames": 154,
+        "conf": [
+          0,
+          2,
+          0.05,
+          1.5
+        ]
+      }
+    ],
+    "legacy": 0,
+    "findings": "在 0、0.35、1 和 2 度之间试算，分时电价由每月多花 3.70 元变成省 17.90 元。初次显示时紧挨表达式的强调符号外露，本版让 Markdown 解析器识别这类边界。"
+  },
+  {
+    "id": "10",
+    "title": "台球反弹",
+    "question": "球桌内沿长 2.8 米，宽 1.4 米。把左下角当原点，白球在 (0.4, 0.3)，目标点在 (2.3, 0.6)，单位都是米。我想先碰一下上面的长边再经过目标点，应该瞄哪？先不考虑球的大小和旋转。",
+    "group": "first-12",
+    "mode": "ok",
+    "plugin": "2.0.0-alpha.3-dev.1",
+    "host": "DSH Web 0.2.2-rc.1",
+    "browser": "156.0.8078.79",
+    "initialAssets": "6df3ef157ff10d31",
+    "finalAssets": "f97c1a8dcd75164f",
+    "systemHash": "532ee262436df3862a2cb5aacb42a0dd208f59c40aad2e3eae4516489eb6efa3",
+    "requests": 1,
+    "exact": true,
+    "received": "2026-12-26T09:49:05.191Z",
+    "answerHash": "a267524b9612442b49190535b92cbe5133f2a50b1740938e48ec929436b50207",
+    "answerFile": "answers/10.md",
+    "initial": [
+      "failed"
+    ],
+    "initialInteraction": [],
+    "final": [
+      "ready"
+    ],
+    "operations": [
+      [
+        [
+          "0 0 480 400",
+          2,
+          5,
+          "15px"
+        ],
+        [
+          "0 108 480 292",
+          0,
+          4,
+          "16px"
+        ],
+        [
+          "0 0 480 400",
+          2,
+          5,
+          "15px"
+        ],
+        [
+          "0 108 480 292",
+          0,
+          4,
+          "16px"
+        ]
+      ]
+    ],
+    "legacy": 0,
+    "findings": "上边反弹点在距左端 1.50 米处。初次显示时，分组的文字属性让视图停止。本版开关镜像辅助线三次，镜像点和虚线随之显示或隐藏，目标点保持原位。"
+  },
+  {
+    "id": "11",
+    "title": "小组排班",
+    "question": "周六摊位从上午 10 点开到下午 4 点，每小时要两个人。小江只能待到 1 点，阿敏 12 点才能来，我和小周全天都可以。希望每个人值班时间一样长，能做到吗？最好别来回换。",
+    "group": "first-12",
+    "mode": "plain",
+    "plugin": "2.0.0-alpha.3-dev.1",
+    "host": "DSH Web 0.2.2-rc.1",
+    "browser": "156.0.8078.79",
+    "initialAssets": "6df3ef157ff10d31",
+    "finalAssets": "f97c1a8dcd75164f",
+    "systemHash": "532ee262436df3862a2cb5aacb42a0dd208f59c40aad2e3eae4516489eb6efa3",
+    "requests": 1,
+    "exact": true,
+    "received": "2026-12-26T09:49:04.378Z",
+    "answerHash": "8ebbf7d5807a52d462f627bc47d08d9a1245aa5395dc735b799047f1aa01f4eb",
+    "answerFile": "answers/11.md",
+    "initial": [],
+    "initialInteraction": [],
+    "final": [],
+    "operations": [],
+    "legacy": 0,
+    "findings": "上午 10 点到下午 1 点一组，之后换另一组。每人 3 小时，全部约束都能满足。普通 Markdown 表格足以表达这个安排。"
+  },
+  {
+    "id": "12",
+    "title": "降噪耳机",
+    "question": "消噪耳机说靠反过来的声波把噪声抵消掉，多放一个声音怎么反而安静了？如果它慢了半拍会不会更吵？",
+    "group": "first-12",
+    "mode": "ok",
+    "plugin": "2.0.0-alpha.3-dev.1",
+    "host": "DSH Web 0.2.2-rc.1",
+    "browser": "156.0.8078.79",
+    "initialAssets": "6df3ef157ff10d31",
+    "finalAssets": "f97c1a8dcd75164f",
+    "systemHash": "532ee262436df3862a2cb5aacb42a0dd208f59c40aad2e3eae4516489eb6efa3",
+    "requests": 1,
+    "exact": true,
+    "received": "2026-12-26T09:49:04.977Z",
+    "answerHash": "09d22d79bb57f5e65514687258f1c27ac488d3a6cee93a4e065155028d4f774b",
+    "answerFile": "answers/12.md",
+    "initial": [
+      "ready"
+    ],
+    "initialInteraction": [
+      {
+        "values": [
+          "0",
+          "2.5",
+          "0",
+          "5"
+        ],
+        "frames": 144,
+        "conf": [
+          0,
+          5,
+          0.1,
+          0
+        ]
+      }
+    ],
+    "final": [
+      "ready"
+    ],
+    "operations": [
+      {
+        "values": [
+          "0",
+          "2.5",
+          "0",
+          "5"
+        ],
+        "frames": 144,
+        "conf": [
+          0,
+          5,
+          0.1,
+          0
+        ]
+      }
+    ],
+    "legacy": 0,
+    "findings": "拖动延迟，观察第三条合成波从平直变成两倍振幅。模型选了 100 Hz 的理想等幅声波。最初图左边的文字不完整，本版采用 SVG 的起始对齐。这里只演示波形，没有播放声音。"
+  },
+  {
+    "id": "13",
+    "title": "水箱余量",
+    "question": "屋顶水箱是 180 升的。早上 7 点装满，此后每小时读一次，8 点到下午 3 点分别还剩 166、149、124、86、63、51、46、42 升。我们今晚要用 35 升洗澡，按这个用法撑得到 7 点吗？也想知道什么时候用水最猛。",
+    "group": "additional-3",
+    "mode": "ok",
+    "plugin": "2.0.0-alpha.3-dev.1",
+    "host": "DSH Web 0.2.2-rc.1",
+    "browser": "156.0.8078.79",
+    "initialAssets": "f97c1a8dcd75164f",
+    "finalAssets": "f97c1a8dcd75164f",
+    "systemHash": "429597a50eaeb86e00cd0dfaa60e4b844c6cd5dd97e8a3f2ab5f70b9e76e282a",
+    "requests": 1,
+    "exact": true,
+    "received": "2026-12-26T09:54:39.546Z",
+    "answerHash": "a638a91e98e82258cf975053200fe92033cc627d903c6100e71607a0bd3078c5",
+    "answerFile": "answers/13.md",
+    "initial": [
+      "ready"
+    ],
+    "initialInteraction": [
+      [
+        [
+          "4.5",
+          "预计 19 点剩 24 升。洗澡还差 11 升。"
+        ],
+        [
+          "38",
+          "水箱会在 19 点前用空。要满足这 4 小时的用水和洗澡，至少需补 145 升。"
+        ],
+        [
+          "1.75",
+          "预计 19 点剩 35 升。洗完澡还剩 0 升。"
+        ]
+      ]
+    ],
+    "final": [
+      "ready"
+    ],
+    "operations": [
+      [
+        [
+          "4.5",
+          "预计 19 点剩 24 升。洗澡还差 11 升。"
+        ],
+        [
+          "38",
+          "水箱会在 19 点前用空。要满足这 4 小时的用水和洗澡，至少需补 145 升。"
+        ],
+        [
+          "1.75",
+          "预计 19 点剩 35 升。洗完澡还剩 0 升。"
+        ]
+      ]
+    ],
+    "legacy": 0,
+    "findings": "按最近两小时估算，晚上只剩 24 升。点「刚好够洗澡」，允许的其他用水降至每小时 1.75 升。图上最高的柱子是 10 到 11 点用掉的 38 升。"
+  },
+  {
+    "id": "14",
+    "title": "选座",
+    "question": "小剧场一排 9 个座位，从左到右是 1 到 9 号。第 2 排还剩 1、2、3、8、9，第 4 排还剩 3、4、5、8，第 6 排只剩 4、5、6。我们三个人想坐一起，越居中越好，又怕太靠后看不清，选哪三个？",
+    "group": "additional-3",
+    "mode": "ok",
+    "plugin": "2.0.0-alpha.3-dev.1",
+    "host": "DSH Web 0.2.2-rc.1",
+    "browser": "156.0.8078.79",
+    "initialAssets": "f97c1a8dcd75164f",
+    "finalAssets": "f97c1a8dcd75164f",
+    "systemHash": "429597a50eaeb86e00cd0dfaa60e4b844c6cd5dd97e8a3f2ab5f70b9e76e282a",
+    "requests": 1,
+    "exact": true,
+    "received": "2026-12-26T09:54:39.933Z",
+    "answerHash": "44122ab82971c9258c7e08469c010a03578afb38353cbacf9bcc257793a59939",
+    "answerFile": "answers/14.md",
+    "initial": [
+      "ready"
+    ],
+    "initialInteraction": [
+      [
+        "第 2 排 1、2、3 号，三人的中心偏左 3 个座位。",
+        "第 4 排 3、4、5 号，三人的中心偏左 1 个座位。",
+        "第 6 排 4、5、6 号，三人正好居中。"
+      ]
+    ],
+    "final": [
+      "ready"
+    ],
+    "operations": [
+      [
+        "第 2 排 1、2、3 号，三人的中心偏左 3 个座位。",
+        "第 4 排 3、4、5 号，三人的中心偏左 1 个座位。",
+        "第 6 排 4、5、6 号，三人正好居中。"
+      ]
+    ],
+    "legacy": 0,
+    "findings": "三组连座能在第 2、4、6 排之间切换。首答的座位图只负责显示，想换位置得点上方排号。另做了一份可以直接点座位的开发对照，方便比较两种手感。"
+  },
+  {
+    "id": "15",
+    "title": "折叠纸条",
+    "question": "我把一张纸条向左对折，连续折三次，再摊开。朋友说七条折痕不会是一上一下轮流出现的。我手边没纸，你能帮我想明白吗？",
+    "group": "additional-3",
+    "mode": "ok",
+    "plugin": "2.0.0-alpha.3-dev.1",
+    "host": "DSH Web 0.2.2-rc.1",
+    "browser": "156.0.8078.79",
+    "initialAssets": "f97c1a8dcd75164f",
+    "finalAssets": "f97c1a8dcd75164f",
+    "systemHash": "429597a50eaeb86e00cd0dfaa60e4b844c6cd5dd97e8a3f2ab5f70b9e76e282a",
+    "requests": 1,
+    "exact": true,
+    "received": "2026-12-26T09:54:39.244Z",
+    "answerHash": "0bf82425ffc975a1ea39c2415319d04d02f5e472c32bc13c9bfc6feb17f30f78",
+    "answerFile": "answers/15.md",
+    "initial": [
+      "ready"
+    ],
+    "initialInteraction": [
+      [
+        "摊开后从左到右为谷",
+        "摊开后从左到右为谷、谷、山",
+        "摊开后从左到右为谷、谷、山、谷、谷、山、山"
+      ]
+    ],
+    "final": [
+      "ready"
+    ],
+    "operations": [
+      [
+        "摊开后从左到右为谷",
+        "摊开后从左到右为谷、谷、山",
+        "摊开后从左到右为谷、谷、山、谷、谷、山、山"
+      ]
+    ],
+    "legacy": 0,
+    "findings": "实测依次切到 1、2、3 次，对应 1、3、7 条折痕。按回答约定的折叠方向，最后顺序是谷、谷、山、谷、谷、山、山。"
+  }
+]

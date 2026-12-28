@@ -1,0 +1,560 @@
+// This self-contained function is serialized into QuickJS. Do not import or
+// close over Worker capabilities here. Nothing in this realm is trusted.
+export function guest(blocks) {
+  'use strict'
+  const check = (ok, code = 'PROP') => { if (!ok) throw code }
+  const isKey = x => Number.isSafeInteger(x) || (typeof x === 'string' && !!x.trim())
+  // A JSX key stays in this realm. Tick positions can be fractional, while
+  // shared record, control and drag identifiers still obey isKey.
+  const isNodeKey = x => isKey(x) || Number.isFinite(x) && !Number.isInteger(x)
+  const scalar = x => x === null || typeof x === 'string' || typeof x === 'boolean' || Number.isFinite(x)
+  const eachRow = (rows,visit) => {
+    check(Array.isArray(rows) && rows.length <= 5000, 'DATA')
+    for (const row of rows) {
+      check(row && [Object.prototype, null].includes(Object.getPrototypeOf(row)), 'DATA')
+      visit(row)
+    }
+  }
+  const records = rows => eachRow(rows,row=>{
+    for (const field of Object.keys(row)) {
+      const desc = Object.getOwnPropertyDescriptor(row, field)
+      check(desc && Object.hasOwn(desc,'value'), 'DATA')
+    }
+  })
+  // A drawing, a table and a plot can use the same model records. Send
+  // only the scalar fields each view actually reads, including join keys.
+  function project({tag,p,k}) {
+    const names=new Set()
+    const include=name=>{if(typeof name==='string')names.add(name)}
+    include(p.inspect?.key)
+    if(tag==='Table') {
+      for(const col of p.columns)include(typeof col==='string'?col:col.name)
+    } else {
+      include(p.x)
+      if(Array.isArray(p.y))p.y.forEach(include)
+      for(const mark of k) {
+        if(mark.tag==='AreaMark')for(const key of ['lower','upper'])include(mark.p[key])
+        if(mark.tag==='IntervalMark')for(const key of ['row','start','end','label'])include(mark.p[key])
+      }
+    }
+    check(names.size<=128,'BUDGET')
+    p.data=p.data.map(row=>{
+      const out=Object.create(null)
+      for(const name of names) {
+        const desc=Object.getOwnPropertyDescriptor(row,name)
+        if(!desc)continue
+        check(scalar(desc.value),'DATA')
+        out[name]=desc.value
+      }
+      return out
+    })
+  }
+  function numbers(values) {
+    check(Array.isArray(values), 'DATA')
+    for (const n of values) check(n === null || Number.isFinite(n), 'DATA')
+    return values.filter(x => x !== null)
+  }
+  const data = {
+    mean(values) {
+      const xs = numbers(values)
+      if (!xs.length) return null
+      const mean = xs.reduce((a,b) => a+b, 0) / xs.length
+      check(Number.isFinite(mean), 'DATA')
+      return mean
+    },
+    extent(values) {
+      const xs = numbers(values)
+      if (!xs.length) return null
+      return xs.reduce(([lo, hi], n) => [Math.min(lo,n), Math.max(hi,n)], [xs[0],xs[0]])
+    }
+  }
+  const assets = new WeakMap()
+  function resource(value) {
+    const ref = Object.freeze({})
+    assets.set(ref, value)
+    return ref
+  }
+  const asset = {
+    builtin: name => resource({name}),
+    inline: (mime, bytes) => resource({src:'data:' + mime + ';base64,' + bytes})
+  }
+  let root, prior = new Map(), next, owner, serial = 0
+  let actions = new Map(), count, timerId = 0, editable = false, failed = false
+  const descriptions = new WeakMap(), bindings = new WeakMap(), timers = new Map()
+  const missingBinding = Object.freeze({})
+  let unbound = false
+  const previews = new Set()
+  const task = {
+    delay(ms) {
+      check(editable && Number.isInteger(ms) && ms >= 0 && ms <= 30000, 'EXEC')
+      check(timers.size < 8, 'BUDGET')
+      return new Promise(resolve => timers.set(++timerId, {ms, resolve}))
+    }
+  }
+  function slot(kind, site, init) {
+    check(owner, 'HOOK')
+    const index = owner.index++
+    if (index === owner.slots.length) {
+      check(owner.fresh && index < 512, 'HOOK')
+      owner.slots.push({kind, site, ...init()})
+    }
+    const current = owner.slots[index]
+    check(current?.kind === kind && current.site === site, 'HOOK')
+    return current
+  }
+  // The source pair is matched by identity, never by coincident coordinates.
+  // A temporary render borrows its value. No setter or user callback runs.
+  let draft, staged, dragInputs=new Map()
+  const setters=new WeakMap()
+  // Preview and appended source borrow plain state without exposing live
+  // arrays/objects to a failed render. Keep cycles and shared references.
+  function readDraft(value,state,pass) {
+    if(value===null || typeof value!=='object')return value
+    if(value===pass.input && (!pass.state || pass.state===state))return pass.point
+    if(pass.copies.has(value))return pass.copies.get(value)
+    if(jsx.has(value) || assets.has(value) || bindings.has(value) || handles.has(value) ||
+        descriptions.has(value) || points.has(value) || value===missingBinding)return value
+    const proto=Object.getPrototypeOf(value)
+    if(!Array.isArray(value) && proto!==Object.prototype && proto!==null)return value
+    const copy=Array.isArray(value)?new Array(value.length):Object.create(proto)
+    pass.copies.set(value,copy)
+    for(const key of Reflect.ownKeys(value)){
+      const desc=Object.getOwnPropertyDescriptor(value,key)
+      if(Object.hasOwn(desc,'value'))desc.value=readDraft(desc.value,state,pass)
+      Object.defineProperty(copy,key,desc)
+    }
+    if(!Object.isExtensible(value))Object.preventExtensions(copy)
+    return copy
+  }
+  function useState(value, site) {
+    const state = slot('state', site, () => ({value:typeof value === 'function' ? value() : value}))
+    if (staged && !owner.fresh && state.value && typeof state.value==='object' && !staged.saved.has(state)) {
+      staged.saved.set(state,state.value)
+      state.value=readDraft(state.value,state,staged)
+    }
+    const set=change => {
+      check(editable && !owner, 'HOOK')
+      state.value = typeof change === 'function' ? change(state.value) : change
+    }
+    if(!draft)setters.set(set,state)
+    return [draft?readDraft(state.value,state,draft):state.value,set]
+  }
+  // A point reads like any other coordinate pair in formulas. Passing the
+  // pair itself to a point-valued prop also links it to the local preview.
+  let dragSerial = 0
+  const points = new WeakMap(), handles = new WeakMap()
+  function useDrag(value, {label, onCommit}, site) {
+    const {id}=slot('drag',site,()=>({id:'d'+ ++dragSerial}))
+    check(Array.isArray(value) && value.length===2 && value.every(Number.isFinite))
+    check(typeof onCommit==='function' && typeof label==='string' && label.trim() && label.length<=160)
+    if (!draft) {
+      const state=setters.get(onCommit)
+      dragInputs.set(id,{input:value,state:state?.value===value ? state : null})
+    }
+    const point=draft?.id===id ? draft.point : Object.freeze([value[0],value[1]])
+    const binding=Object.freeze({})
+    const drag={id,label,onCommit,value:point,input:value}
+    points.set(point,drag)
+    handles.set(binding,drag)
+    return {point,bind:{binding}}
+  }
+  function link(node, callbacks) {
+    const {tag,p}=node
+    for (const name of ['a','b','at']) {
+      const drag=points.get(p[name])
+      if (!drag) continue
+      node.links ??= {}
+      node.links[name]=drag.id
+      p[name]=drag.value
+    }
+    const drag=handles.get(p.binding)
+    if (!drag) return
+    check((tag==='Circle' || tag==='Dot' || tag==='Group') && !callbacks.onCommit)
+    // A draggable group is drawn relative to its anchor. Its children can
+    // use the full SVG vocabulary without binding each point separately.
+    if ((tag==='Group' && !Object.hasOwn(p,'at')) || p.at===drag.input) {
+      p.at=drag.value
+      node.links={at:drag.id}
+    }
+    // A binding already supplies the center. Any authored axes must agree.
+    // They still pass through normal SVG parsing and Worker bounds checks.
+    if (!Object.hasOwn(p,'at')) {
+      for(const [i,name] of ['cx','cy'].entries())if(!Object.hasOwn(p,name))p[name]=drag.value[i]
+      const matches=pair=>['cx','cy'].every((name,i)=>{
+        const v=p[name]
+        return v===pair[i] || typeof v==='string' && v.trim() && Number(v)===pair[i]
+      })
+      check(matches(drag.value) || draft?.id===drag.id && matches(drag.input))
+      if (draft?.id===drag.id) [p.cx,p.cy]=drag.value
+      node.links={at:drag.id}
+    }
+    check(node.links?.at===drag.id)
+    node.drag={id:drag.id,label:drag.label}
+    callbacks.onCommit=drag.onCommit
+    delete p.binding
+  }
+  function useInspect(rows, key, {fallback, pin = true} = {}, site) {
+    const ref = slot('inspect', site, () => ({key, pinned:null, peek:null}))
+    check(typeof key === 'string' && typeof pin === 'boolean', 'DATA')
+    const index = new Map()
+    // Only keys cross the boundary. Keep original records (including nested
+    // fields) in this realm for display/current, without invoking getters.
+    eachRow(rows,row=>{
+      const field = Object.getOwnPropertyDescriptor(row,key)
+      check(field && Object.hasOwn(field,'value') && isKey(field.value) && !index.has(field.value), 'KEY')
+      index.set(field.value,row)
+    })
+    if (!pin || ref.key !== key || !index.has(ref.pinned)) ref.pinned = null
+    if (ref.key !== key || !index.has(ref.peek)) ref.peek = null
+    if (ref.peek !== null) previews.add(ref)
+    ref.key = key
+    const pinned = ref.pinned, current = pinned ?? ref.peek
+    const display = current ?? (index.has(fallback) ? fallback : null)
+    const status = pinned !== null ? 'fixed' : current !== null ? 'preview' : 'idle'
+    const relation = {ref, index, wire:{key, display, current, pinned, status, pin}}
+    const result = {
+      pinned, status, current:index.get(current) ?? null, display:index.get(display) ?? null,
+      bind(item) {
+        // A filtered-out record keeps its content and has no inspection
+        // actions. Report the mismatch without publishing its key.
+        if (!index.has(item)) return {binding:missingBinding}
+        const binding = Object.freeze({})
+        bindings.set(binding, {relation, item})
+        return {binding}
+      }
+    }
+    descriptions.set(result, relation)
+    return result
+  }
+  function connect(node, callbacks, hidden) {
+    const p = node.p, id = node.id
+    const bound = bindings.get(p.binding)
+    const rel = bound?.relation ?? descriptions.get(p.inspect)
+    check(rel && (bound ? p.inspect===undefined : p.binding===undefined && Array.isArray(p.data)), 'BINDING')
+    const {ref, wire, index} = rel
+    const keys = bound ? new Set([bound.item]) : new Set()
+    if (!bound) for (const row of p.data) {
+      const key = Object.getOwnPropertyDescriptor(row,wire.key)?.value
+      check(index.has(key), 'BINDING')
+      check(!keys.has(key), 'KEY')
+      keys.add(key)
+    }
+    if (!hidden && !p.disabled && ref.source === id && keys.has(ref.peek)) previews.delete(ref)
+    delete p.binding
+    p.inspect = bound ? {...wire, item:bound.item} : wire
+    callbacks.seek = key => {
+      check(keys.has(key), 'KEY')
+      ref.peek = key
+      ref.source = id
+    }
+    callbacks.leave = () => {
+      if (ref.source === id) ref.peek = null
+    }
+    if (wire.pin) {
+      check(!callbacks.onPress)
+      callbacks.pin = key => {
+        check(keys.has(key), 'KEY')
+        ref.pinned = key
+      }
+      callbacks.unpin = () => { ref.pinned = ref.peek = null }
+    }
+  }
+  function table(p) {
+    const rows = p.data
+    check(Array.isArray(rows) && Array.isArray(p.columns) && p.columns.length && p.columns.length <= 128, 'DATA')
+    p.data = rows.map(row => ({...row}))
+    const seen = new Set()
+    p.columns = Array.from(p.columns,column => {
+      // A labelled field uses the existing computed-column projection.
+      // Only the display name and scalar cell reach the renderer.
+      if (column && typeof column==='object' && (Object.hasOwn(column,'key') || Object.hasOwn(column,'label'))) {
+        const fields = Object.getOwnPropertyDescriptors(column)
+        check(Object.keys(fields).every(k=>['key','label','unit'].includes(k) && Object.hasOwn(fields[k],'value')), 'DATA')
+        check(Object.hasOwn(fields,'key') && Object.hasOwn(fields,'label'), 'DATA')
+        const key=fields.key.value, label=fields.label.value, unit=fields.unit?.value
+        check(typeof key==='string' && key.trim() && typeof label==='string' && label.trim(), 'DATA')
+        check(unit===undefined || typeof unit==='string', 'DATA')
+        check(!rows.length || rows.some(row=>Object.getOwnPropertyDescriptor(row,key)?.enumerable), 'DATA')
+        column = {name:label,unit,value:row=>{
+          const cell = Object.getOwnPropertyDescriptor(row,key)
+          return cell?.enumerable ? cell.value : null
+        }}
+      }
+      const name = typeof column === 'string' ? column : column?.name
+      check(typeof name === 'string' && !seen.has(name), 'DATA')
+      seen.add(name)
+      if (typeof column === 'string') return name
+      check(typeof column.value === 'function', 'DATA')
+      rows.forEach((row,i) => {
+        const cell = column.value(row)
+        const existing = Object.getOwnPropertyDescriptor(row,name)
+        check(scalar(cell) && (!existing || existing.value === cell), 'DATA')
+        Object.defineProperty(p.data[i], name, {value:cell, enumerable:true})
+      })
+      return column.unit === undefined ? name : {name,unit:column.unit}
+    })
+  }
+  function mask(p, plot) {
+    check(plot && (plot.values || plot.series || Array.isArray(plot.data) && Array.isArray(plot.y)), 'DATA')
+    const values = plot.values ?? (plot.series
+      ? plot.series.flatMap(s => s.values)
+      : plot.data.flatMap(row => plot.y.map(field => Object.getOwnPropertyDescriptor(row,field)?.value ?? null)))
+    const where = p.where
+    check(typeof where === 'function')
+    p.where = [...new Set(numbers(values))].filter(n => {
+      const show = where(n)
+      check(typeof show === 'boolean')
+      return show
+    })
+  }
+
+  // Keys are scoped per siblings array and retain their primitive type. Reuse
+  // only the immediately preceding generation. A removed child never revives.
+  function instance(identity) {
+    const old = prior.get(identity)
+    const slots=old?.slots ?? []
+    const item = {id:old?.id ?? 'n'+ ++serial, slots:draft || staged ? slots.map(s=>s.kind==='inspect'?{...s}:s) : slots, index:0, fresh:!old}
+    next.set(identity, item)
+    return item
+  }
+  function invoke(item, fn, props) {
+    owner = item
+    const value = fn(props)
+    owner = null
+    check(item.slots.length === item.index, 'HOOK')
+    return value
+  }
+  const jsx = new WeakSet()
+  function h(tag, p, ...k) {
+    const node = {tag,p,k}
+    jsx.add(node)
+    return node
+  }
+  // A Theme may wrap zero, one or several layout items. Look through it
+  // when deciding whether a local array result needs a box, keeping the
+  // actual color scopes and identities intact.
+  function needsBox(items) {
+    let count=0, block=false
+    function visit(n) {
+      if (typeof n==='object') {
+        if (n.tag==='Theme') return n.k.some(visit)
+        if (blocks.includes(n.tag)) block=true
+      }
+      count++
+      return block && count>1
+    }
+    return items.some(visit)
+  }
+  function expand(items, parent, hidden, depth, plot) {
+    check(depth <= 48, 'BUDGET')
+    const out = [], keys = new Set()
+    let i = 0
+    for (const item of items) {
+      check(++count <= 4096, 'BUDGET')
+      const pos = i++
+      if (item == null || typeof item === 'boolean') continue
+      if (scalar(item)) { out.push(item); continue }
+      if (Array.isArray(item)) {
+        out.push(...expand(item, parent+'.'+pos, hidden, depth+1, plot))
+        continue
+      }
+      check(jsx.has(item), 'CHILD')
+      const {tag,k:own} = item
+      const {__liveSite:site, __liveDef:def, key, children:forwarded, ...p} = item.p || {}
+      // Nested JSX overrides a wrapper's spread props. A single supplied
+      // expression stays one value, even when it is an array or undefined.
+      let k = own.length || !Object.hasOwn(item.p,'children') ? own : [forwarded]
+      if (tag==='Value' && Object.hasOwn(p,'value')) {
+        check(!k.length,'CHILD')
+        k = [p.value]
+        delete p.value
+      }
+      if ((tag==='Checkbox' || tag==='Switch') && Object.hasOwn(p,'checked')) {
+        check(!Object.hasOwn(p,'value') && typeof p.checked==='boolean')
+        p.value=p.checked
+        delete p.checked
+      }
+      if (key !== undefined) {
+        check(isNodeKey(key) && !keys.has(key), 'KEY')
+        keys.add(key)
+      }
+      const local = typeof tag === 'function'
+      check(def === undefined || local, 'NAME')
+      // A coordinate-space change cancels any queued drag in the old space.
+      const identity = JSON.stringify([parent, local ? [def,tag.name] : tag, key,
+        key === undefined ? [site,pos] : null, tag==='Scene' ? p.box ?? p.viewBox : handles.get(p.binding)?.id,
+        !local && (tag==='Box'||tag==='Surface'||tag==='Group') ? [p.drag,p.dropGroup] : null])
+      const entry = instance(identity), id = entry.id
+      if (local) {
+        const {layout, ...fields} = p
+        if (k.length) fields.children = k.length===1 ? k[0] : k
+        const children = invoke(entry, tag, fields)
+        const result = expand([children],id,hidden,depth+1,plot)
+        // An ordinary multi-block return is a single layout item. Explicit
+        // Fragments and array expressions authored by the parent stay flat.
+        if (Array.isArray(children) && needsBox(result)) {
+          out.push({id,tag:'Box',p:layout ? {layout} : {},k:result,events:[]})
+        } else {
+          if (layout !== undefined) {
+            check(result.length===1 && result[0].p && result[0].p.layout===undefined)
+            result[0].p.layout=layout
+          }
+          out.push(...result)
+        }
+        continue
+      }
+      if (tag === 'Fragment') {
+        check(p.layout === undefined)
+        out.push(...expand(k,id,hidden,depth+1,plot))
+        continue
+      }
+      const node = {id,tag,p,k:[],events:[]}
+      const callbacks = Object.create(null)
+      for (const name of ['onChange','onCommit','onPress','onDrop']) {
+        if (!Object.hasOwn(p,name)) continue
+        check(typeof p[name] === 'function')
+        callbacks[name] = p[name]
+        delete p[name]
+      }
+      if (p.binding===missingBinding) {
+        unbound = true
+        delete p.binding
+        // A group label alone names the record. Without that record it
+        // must not turn a passive drawing into a broken button.
+        if (tag==='Group' && !callbacks.onPress && p.drag===undefined && !callbacks.onDrop) delete p.label
+      }
+      if (p.drag!==undefined || callbacks.onDrop) {
+        check(tag==='Group'||tag==='Box'||tag==='Surface')
+        check(p.drag===undefined || isKey(p.drag),'KEY')
+        check(typeof p.label==='string' && p.label.trim() && p.label.length<=160)
+        check(p.binding===undefined && p.inspect===undefined && p.selected===undefined && !callbacks.onPress && !callbacks.onCommit)
+      } else if (tag==='Box'||tag==='Surface') {
+        check(p.label===undefined && p.disabled===undefined)
+      } else if (tag==='Group' && (callbacks.onPress || p.selected!==undefined || p.disabled!==undefined ||
+          p.label!==undefined && !bindings.has(p.binding))) {
+        // Check before hiding callbacks in closed or disabled regions.
+        check(callbacks.onPress && p.inspect===undefined &&
+          (p.binding===undefined || bindings.get(p.binding)?.relation.wire.pin===false))
+        check(typeof p.label==='string' && p.label.trim() && p.label.length<=160)
+        check(p.selected===undefined || typeof p.selected==='boolean')
+        check(p.disabled===undefined || typeof p.disabled==='boolean')
+      }
+      if (p.data !== undefined) records(p.data)
+      if ((tag==='Plot'||tag==='LineChart') && typeof p.y==='string') p.y=[p.y]
+      if (p.values !== undefined) numbers(p.values)
+      if (p.series !== undefined) {
+        check(Array.isArray(p.series),'DATA')
+        p.series=Array.from(p.series,s=>{
+          check(s && typeof s==='object','DATA')
+          const name=Object.getOwnPropertyDescriptor(s,'name')?.value
+          const values=Object.getOwnPropertyDescriptor(s,'values')?.value
+          check(typeof name==='string','FIELD')
+          numbers(values)
+          return {name,values}
+        })
+      }
+      if (p.at || p.a || p.b || p.binding) link(node,callbacks)
+      if (p.inspect!==undefined || p.binding!==undefined) connect(node,callbacks,hidden)
+      // Join against the original keys, before a computed column can create
+      // a property with the same display name as a missing key.
+      if (tag === 'Table') table(p)
+      if (p.where != null) mask(p,plot)
+      if (p.asset != null) {
+        const ref = assets.get(p.asset)
+        check(ref, 'ASSET')
+        if (tag === 'Icon') { check(ref.name && !p.name, 'ASSET'); p.name = ref.name; delete p.asset }
+        else { check(tag === 'Image' && ref.src, 'ASSET'); p.asset = ref.src }
+      }
+      if (p.share !== undefined || p.dropGroup !== undefined) node.site = site
+      if (tag === 'Value') check(k.length === 1 && (k[0] === null || Number.isFinite(k[0])), 'CHILD')
+      if (!hidden && !p.disabled && !p.readOnly) {
+        node.events = Object.keys(callbacks)
+        if (node.events.length) actions.set(id, callbacks)
+      }
+      node.k = expand(k,id,hidden || (tag === 'Disclosure' && !p.open),depth+1,tag === 'Plot' ? p : plot)
+      if(p.data!=null)project(node)
+      out.push(node)
+    }
+    return out
+  }
+
+  return {
+    // The Worker decides whether a newly appended program can replace the
+    // active one. Keep the actual hooks and callbacks, not a JSON replay of
+    // user input. A rejected tail must not install even a single new action.
+    install(factory) {
+      if (root) {
+        staged={root,prior,actions,dragInputs,saved:new Map(),copies:new WeakMap()}
+        dragInputs=new Map()
+      }
+      root = factory({h, useState, useInspect, useDrag, data, asset, task})
+    },
+    accept() { staged=null },
+    rollback() {
+      check(staged,'PROTOCOL')
+      for(const [state,value] of staged.saved)state.value=value
+      ;({root,prior,actions,dragInputs}=staged)
+      next=owner=staged=null
+      previews.clear()
+    },
+    act(json) {
+      const {target,kind,value} = JSON.parse(json)
+      const action = actions.get(target)?.[kind]
+      check(action, 'PROTOCOL')
+      if (kind.startsWith('on')) {
+        timers.clear()
+        editable = true
+      }
+      const result = action(value)
+      if (result instanceof Promise) result.catch(() => { failed = true })
+    },
+    wake(id) {
+      const timer = timers.get(id)
+      check(timer, 'PROTOCOL')
+      timers.delete(id)
+      editable = true
+      timer.resolve()
+    },
+    cancel() { timers.clear() },
+    snapshot(json) {
+      if (!json) {
+        dragInputs.clear()
+        return this.render()
+      }
+      const {id,value}=JSON.parse(json)
+      check(dragInputs.has(id),'PROTOCOL')
+      const saved={prior,actions}
+      draft={id,...dragInputs.get(id),point:Object.freeze(value),copies:new WeakMap()}
+      try {
+        return this.render()
+      } finally {
+        prior=saved.prior
+        actions=saved.actions
+        next=owner=draft=null
+        previews.clear()
+      }
+    },
+    render() {
+      editable = false
+      check(!failed, 'EXEC')
+      let tree
+      for (let pass=0;pass<2;pass++) {
+        unbound = false
+        count = 0
+        next = new Map()
+        actions = new Map()
+        tree = expand(invoke(instance('root'), root), 'root', false, 1)
+        prior = next
+        // A transient hover belongs to its active source. Recalculate the
+        // dependent summary before publishing if the source disappeared.
+        if (!previews.size) break
+        for (const ref of previews) ref.peek=null
+        previews.clear()
+      }
+      return JSON.stringify({tree, unbound:unbound || undefined, timers:[...timers].map(([id,t]) => [id,t.ms])}, (_, v) => {
+        if (typeof v === 'function' || typeof v === 'number' && !Number.isFinite(v)) throw 'PROP'
+        return v
+      })
+    }
+  }
+}

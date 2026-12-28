@@ -1,0 +1,586 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { setTimeout as pause } from 'node:timers/promises'
+import { createRuntime } from '../src/live/runtime.js'
+import { accepts } from '../src/live/runtime-check.js'
+import { validateTree } from '../src/live/validate.js'
+
+const wasm = await readFile(new URL(import.meta.resolve('@jitl/quickjs-wasmfile-release-sync/wasm')))
+
+async function fragment(t) {
+  let seq=0, sourceRev=0
+  const messages=[]
+  const runtime=await createRuntime(wasm, m=>messages.push(m))
+  t.after(runtime.dispose)
+  const {receive}=runtime
+  return {
+    messages,
+    get fault() { return messages.find(m=>m.type==='fault') },
+    get frames() { return messages.filter(m=>m.type==='frame').map(m=>m.frame) },
+    get last() {
+      assert.equal(this.fault,undefined)
+      return this.frames.at(-1)
+    },
+    find(tag) { return [...validateTree(this.last.tree).values()].filter(n=>n.tag===tag) },
+    source(body,phase='closed') { receive({type:'source',sourceRev:++sourceRev,phase,body}) },
+    ack() { receive({type:'ack',frameRev:this.last.frameRev}) },
+    input(node,kind,value,placement) { receive({type:'event',event:{target:node.id,kind,value,seq:++seq},placement}) },
+    preview(node,value,frameRev=this.last.frameRev) {
+      receive({type:'preview',request:19,target:node.id,value,frameRev})
+      const response=messages.at(-1)
+      assert.equal(response.type,'preview')
+      assert.equal(response.request,19)
+      return response.tree && [...validateTree(response.tree).values()]
+    },
+    dispose:runtime.dispose
+  }
+}
+
+const beginning = `@js
+const [n,set] = useState(8)
+const rows = [20,25].map(id=>({id,total:Math.ceil(240*(100+n)/100/id)}))
+const at = useInspect(rows,"id",{fallback:25})
+function Summary({row}){return <Value unit="包">{row.total}</Value>}
+@end
+
+<Slider label="备用" value={n} min={0} max={20} onChange={set} share="备用" />
+
+`
+
+test('worker compiles stable prefixes, coalesces snapshots without losing zero and preserves identity on closure',async t=>{
+  const app=await fragment(t)
+  app.source(beginning.slice(0,40),'open')
+  assert.equal(app.frames.length,0)
+  app.source(beginning,'open')
+  const [slider]=app.find('Slider')
+  assert.equal(slider.p.value,8)
+  app.ack()
+  app.source(beginning+'<Summary row={at.','open')
+  assert.equal(app.frames.length,1)
+  app.input(slider,'onChange',1)
+  app.input(slider,'onChange',0)
+  app.source(beginning+`<Summary row={at.display}/>
+
+<Table data={rows} columns={["id",{name:"包数",value:r=>r.total}]} inspect={at}/>`)
+  assert.equal(app.frames.length,2)
+  app.ack()
+  assert.deepEqual(app.frames.map(f=>[f.frameRev,f.sourceRev,f.throughSeq]),[[1,2,0],[2,3,1],[3,4,2]])
+  assert.equal(app.find('Slider')[0].id,slider.id)
+  assert.equal(app.find('Slider')[0].p.value,0)
+  assert.equal(app.find('Value')[0].k[0],10)
+  assert.deepEqual(app.last.invalidated,[])
+  const [table]=app.find('Table')
+  assert.deepEqual(table.p.data.map(r=>r.包数),[12,10])
+  app.ack()
+  app.input(table,'pin',20)
+  assert.equal(app.find('Value')[0].k[0],12)
+  assert.equal(app.find('Table')[0].p.inspect.pinned,20)
+})
+
+test('nested streams retain local hooks, shared edits and site guards as each ancestor closes',async t=>{
+  const first=`@js
+const [n,set]=useState(2)
+function Counter() {
+  const [k,inc]=useState(0)
+  return <Press onPress={()=>inc(k+1)}>{k}</Press>
+}
+@end
+<Theme>
+  <Surface>
+    <Stack>
+      <Counter/>
+      <Slider label="张数" value={n} onChange={set} share="张数"/>
+`
+  const result=first+'      <Heading>花费 {n*10} 元</Heading>\n'
+  const closed=result+'    </Stack>\n  </Surface>\n</Theme>\n'
+  const app=await fragment(t)
+  app.source(first,'open')
+  const [button]=app.find('Press'), [slider]=app.find('Slider')
+  app.ack()
+  app.input(button,'onPress')
+  app.ack()
+  app.input(slider,'onChange',0)
+  // Append while the last edit is still awaiting its paint ACK.
+  app.source(result,'open')
+  app.ack()
+  assert.equal(app.find('Heading')[0].k.join(''),'花费 0 元')
+  app.ack()
+  const count=app.frames.length
+  app.source(closed,'open')
+  assert.equal(app.frames.length,count)
+  app.source(closed+'\n额外说明。')
+  assert.equal(app.find('Press')[0].id,button.id)
+  assert.equal(app.find('Press')[0].k[0],1)
+  assert.equal(app.find('Slider')[0].id,slider.id)
+  assert.equal(app.find('Slider')[0].p.value,0)
+  assert.deepEqual(app.last.invalidated,[])
+  const rewrite=await fragment(t)
+  rewrite.source(first,'open')
+  rewrite.source(closed.replace('张数','改写'))
+  assert.equal(rewrite.fault.code,'SOURCE')
+})
+
+test('typed keys preserve local hook slots across reordering and removal never resurrects one',async t=>{
+  const app=await fragment(t)
+  app.source(`@js
+const [mode,set] = useState(0)
+function Count({id,children}) {
+  const [n,inc] = useState(()=>0)
+  return <Press onPress={()=>{inc(v=>v+1);inc(v=>v+1)}}>{children}{n}</Press>
+}
+@end
+
+<Press onPress={()=>set(v=>v+1)}>next</Press>
+
+<Row>{[[1,"1"],["1",1],[1],[1,"1"]][mode].map(id=><Count key={id} id={id}>{typeof id}</Count>)}</Row>`)
+  const [next,a,b]=app.find('Press')
+  assert.notEqual(a.id,b.id)
+  app.ack()
+  app.input(b,'onPress')
+  app.ack()
+  app.input(next,'onPress')
+  assert.deepEqual(app.find('Press').slice(1).map(n=>[n.id,n.k]),[[b.id,['string',2]],[a.id,['number',0]]])
+  app.ack()
+  app.input(next,'onPress')
+  app.ack()
+  app.input(next,'onPress')
+  assert.notEqual(app.find('Press').at(-1).id,b.id)
+  app.ack()
+  app.input(b,'onPress')
+  assert.equal(app.messages.at(-1).rejected,true)
+  assert.deepEqual(app.find('Press').at(-1).k,['string',0])
+})
+
+test('inspect uses typed record keys, retains another preview on leave and forgets withdrawn records',async t=>{
+  const app=await fragment(t)
+  app.source(`@js
+const [all,set] = useState(true)
+const rows = [{id:0,v:2},{id:"0",v:9}].slice(0,all?2:1)
+const at = useInspect(rows,"id",{fallback:0})
+@end
+
+<Switch label="all" value={all} onChange={set}/>
+
+<Plot data={rows} x="id" y={["v"]} inspect={at}><DotMark where={n=>n>3}/></Plot>
+
+<Table data={rows} columns={["id","v"]} inspect={at}/>
+
+<Press {...at.bind(0)}>zero</Press>
+
+<Scene viewBox="0 0 80 60" alt="两条记录">
+  <circle cx="20" cy="30" r="10" {...at.bind(0)} />
+  <g {...at.bind("0")}><rect x="45" y="20" width="20" height="20" fill="accent" /></g>
+</Scene>
+
+<Value>{at.display.v}</Value>`)
+  const [toggle]=app.find('Switch'), [plot]=app.find('Plot'), [table]=app.find('Table'), [btn]=app.find('Press')
+  assert.deepEqual(app.find('DotMark')[0].p.where,[9])
+  assert.equal(btn.p.inspect.item,0)
+  const act=(...args)=>{ app.ack(); app.input(...args) }
+  const [circle]=app.find('Circle'), [group]=app.find('Group')
+  assert(accepts(circle,'pin',0))
+  assert(!accepts(circle,'pin','0'))
+  assert(!accepts(circle,'onPress'))
+  act(group,'seek','0')
+  assert.equal(app.find('Table')[0].p.inspect.current,'0')
+  act(circle,'pin',0)
+  assert.equal(app.find('Plot')[0].p.inspect.pinned,0)
+  act(circle,'unpin')
+  act(plot,'seek',0)
+  act(table,'seek','0')
+  act(plot,'leave')
+  assert.equal(app.find('Value')[0].k[0],9)
+  act(table,'pin','0')
+  act(btn,'seek',0)
+  assert.equal(app.find('Value')[0].k[0],9)
+  act(toggle,'onChange',false)
+  act(toggle,'onChange',true)
+  assert.equal(app.find('Value')[0].k[0],2)
+  assert.equal(app.find('Plot')[0].p.inspect.pinned,null)
+})
+
+test('hidden or disabled controls reject edits; skipped frames retain revocations and Field exclusion',async t=>{
+  const app=await fragment(t)
+  app.source(`@js
+const [open,setOpen]=useState(true)
+const [n,set]=useState(2)
+@end
+
+<Disclosure label="detail" open={open} onChange={setOpen}>
+  <Slider label="x" value={n} onChange={set} share="x"/>
+</Disclosure>
+
+{!open && <Field label="name" value="" onChange={()=>{}}/>}`)
+  const [details]=app.find('Disclosure'), [slider]=app.find('Slider')
+  app.ack()
+  app.input(slider,'onChange',0)
+  app.input(details,'onChange',false)
+  app.input(slider,'onChange',1)
+  assert.equal(app.messages.at(-1).rejected,true)
+  app.input(details,'onChange',true)
+  app.input(slider,'onChange',2)
+  assert.equal(app.messages.at(-1).rejected,true)
+  app.ack()
+  assert.deepEqual(app.last.invalidated,[slider.id])
+  assert.equal(app.last.hasField,true)
+  assert.equal(app.find('Field').length,0)
+  assert.equal(app.find('Slider')[0].p.value,0)
+  assert.equal(accepts({...slider,p:{...slider.p,disabled:true}},'onChange',0),false)
+  app.ack()
+  app.input(slider,'onChange',1)
+  assert.equal(app.find('Slider')[0].p.value,1)
+})
+
+test('local components can return a grouped block, a transparent Fragment or a Row item',async t=>{
+  const app=await fragment(t)
+  app.source(`@js
+function Many(){return [<Box key="a"/>,<Box key="b"/>]}
+function Flat(){return <Fragment><Box/><Box/></Fragment>}
+function Single(){return <Stack><Value>{0}</Value></Stack>}
+@end
+
+<Row><Many/><Flat/><Single layout={{grow:1}}/></Row>`)
+  const [row]=app.find('Row')
+  assert.deepEqual(row.k.map(n=>n.tag),['Box','Box','Box','Stack'])
+  assert.equal(row.k[0].k.length,2)
+  assert.equal(row.k.at(-1).p.layout.grow,1)
+})
+
+test('a disappearing hover target clears the preview before the next paint',async t=>{
+  const app=await fragment(t)
+  app.source(`@js
+const [show,toggle]=useState(true)
+const at=useInspect([{id:1},{id:2}],"id",{fallback:1})
+@end
+
+<Switch label="show" value={show} onChange={toggle}/>
+
+{show && <Press {...at.bind(2)}>peek</Press>}
+
+<Value>{at.display.id}</Value>`)
+  const [button]=app.find('Press')
+  app.ack()
+  app.input(button,'seek',2)
+  assert.deepEqual(app.find('Value')[0].k,[2])
+  app.ack()
+  app.input(app.find('Switch')[0],'onChange',false)
+  assert.deepEqual(app.find('Value')[0].k,[1])
+})
+
+test('only eligible options and ordered, aligned pairs cross the action boundary',async t=>{
+  const app=await fragment(t)
+  app.source(`@js
+const [ids,choose]=useState([1])
+const [pair,move]=useState([0,10])
+@end
+
+<Select multiple label="choices" value={ids} onChange={choose}
+  options={[{value:1,label:"a"},{value:"1",label:"b"},{value:2,label:"c",disabled:true}]}/>
+
+<RangeSlider min={0} max={10} step={2} value={pair} label="interval" onChange={move}/>`)
+  const [select]=app.find('Select'), [range]=app.find('RangeSlider')
+  for (const ids of [[2],[0],[1,1],1]) assert.equal(accepts(select,'onChange',ids),false)
+  for (const pair of [[4,0],[0,1],[0,Infinity],[-2,2],[0,2,4]]) assert.equal(accepts(range,'onChange',pair),false)
+  app.ack()
+  app.input(select,'onChange',[1,'1'])
+  app.ack()
+  app.input(range,'onChange',[0,0])
+  assert.deepEqual(app.find('Select')[0].p.value,[1,'1'])
+  assert.deepEqual(app.find('RangeSlider')[0].p.value,[0,0])
+})
+
+test('managed delays wake an active action, newer edits and disposal suppress old work', async t=>{
+  const app=await fragment(t)
+  app.source(`@js
+const [n,set] = useState(1)
+async function submit(){await task.delay(15);set(x=>x+1)}
+@end
+
+<Press onPress={submit}>{n}</Press>
+
+<Press onPress={()=>set(4)}>reset</Press>`)
+  const [go,reset]=app.find('Press')
+  app.ack()
+  app.input(go,'onPress')
+  app.ack()
+  await pause(35)
+  assert.equal(app.find('Press')[0].k[0],2)
+  app.ack()
+  app.input(go,'onPress')
+  app.ack()
+  app.input(reset,'onPress')
+  app.ack()
+  await pause(35)
+  assert.equal(app.find('Press')[0].k[0],4)
+  app.input(go,'onPress')
+  app.ack()
+  const count=app.messages.length
+  app.dispose()
+  await pause(35)
+  assert.equal(app.messages.length,count)
+})
+
+const drawing = `@js
+const [p,save] = useState([80,60])
+const d = useDrag(p,{label:"端点",onCommit:save})
+@end
+
+<Scene box={[-20,0,240,120]} alt="移动端点">
+  <Line a={[20,60]} b={d.point}/>
+  <Circle at={d.point} r={13}/>
+  <Group><Dot at={d.point} r={6} {...d.bind}/></Group>
+</Scene>`
+
+test('uncommitted tails can change and a trailing CR becomes a boundary only on the next chunk',async t=>{
+  const app=await fragment(t)
+  app.source(beginning,'open')
+  const [slider]=app.find('Slider')
+  app.ack()
+  app.source(beginning+'<Text wrong/>\n','open')
+  app.source(beginning+'<Text wrong/>\n<Text','open')
+  assert.equal(app.frames.length,1)
+  const fixed=beginning+'<Stack>\n<Value>{n}</Value>\r'
+  app.source(fixed,'open')
+  assert.equal(app.frames.length,1)
+  app.source(fixed+'</','open')
+  assert.equal(app.find('Slider')[0].id,slider.id)
+  assert.equal(app.find('Value')[0].k[0],8)
+  app.ack()
+  app.source(fixed+'</Stack>')
+  assert.equal(app.find('Slider')[0].id,slider.id)
+})
+
+test('a shared point draws without a dangling link until its validated handle arrives',async t=>{
+  const prefix=drawing.slice(0,drawing.indexOf('  <Group>'))
+  const app=await fragment(t)
+  app.source(prefix,'open')
+  const [line]=app.find('Line')
+  assert.deepEqual(line.p.b,[80,60])
+  assert.equal(line.links,undefined)
+  assert.equal(app.find('Circle')[0].links,undefined)
+  app.ack()
+  app.source(drawing.slice(0,drawing.indexOf('</Scene>')),'open')
+  assert.equal(app.find('Line')[0].id,line.id)
+  assert.deepEqual(app.find('Line')[0].links,{b:app.find('Dot')[0].drag.id})
+  const missing=await fragment(t)
+  missing.source(prefix+'</Scene>\n','open')
+  assert.equal(missing.find('Line')[0].links,undefined)
+  missing.ack()
+  missing.source(prefix+'</Scene>\n')
+  assert.equal(missing.fault?.code,'PROP')
+})
+
+test('one drag commit drives all linked geometry and formulas, without exposing browser events',async t=>{
+  const app=await fragment(t)
+  app.source(drawing+'\n\n','open')
+  const [handle]=app.find('Dot')
+  const {id}=handle.drag
+  assert.deepEqual(handle.events,['onCommit'])
+  assert.deepEqual(handle.links,{at:id})
+  assert.deepEqual(app.find('Line')[0].links,{b:id})
+  assert.deepEqual(app.find('Circle')[0].events,[])
+  app.ack()
+  app.input(handle,'onCommit',[-20,120])
+  app.ack()
+  app.source(drawing+'\n\n<Value>{p[0]+p[1]}</Value>')
+  assert.deepEqual(app.find('Value')[0].k,[100])
+  assert.equal(app.find('Dot')[0].id,handle.id)
+  assert.deepEqual(app.find('Dot')[0].drag,{id,label:'端点'})
+  for (const [tag,field] of [['Line','b'],['Circle','at'],['Dot','at']]) {
+    assert.deepEqual(app.find(tag)[0].p[field],[-20,120])
+  }
+  for (const value of [[221,120],[-21,0],[0,-1],[0,121],[0,0,1],{x:1,y:2},[0,NaN]]) {
+    app.ack()
+    app.input(handle,'onCommit',value)
+    assert.equal(app.messages.at(-1).rejected,true)
+    assert.deepEqual(app.find('Dot')[0].p.at,[-20,120])
+  }
+})
+
+test('a second scene may read but cannot own the same drag',async t=>{
+  const app=await fragment(t)
+  app.source(drawing+'\n\n<Scene box={[0,0,240,120]} alt="other"><Circle at={d.point} r={2}/></Scene>')
+  const [handle]=app.find('Dot')
+  assert.deepEqual(app.find('Circle')[1].events,[])
+  app.ack()
+  assert.deepEqual(app.preview(handle,[36,29]).filter(n=>n.tag==='Circle').map(n=>n.p.at),[[36,29],[36,29]])
+  app.input(handle,'onCommit',[36,29])
+  assert.deepEqual(app.find('Circle')[1].p.at,[36,29])
+})
+
+test('preview follows a nested point through a local component, with no writes, commits or borrowed callbacks',async t=>{
+  const app=await fragment(t)
+  app.source(`@js
+const [rows,save]=useState([{p:[40,10]},{p:[40,10]}])
+const [count,add]=useState(0)
+function Marker({pos,change}){
+  const d=useDrag(pos,{label:"A",onCommit:change})
+  const [x,y]=d.point
+  return <g><line x1={0} y1={0} x2={x*2} y2={y}/><circle cx={pos[0]} cy={pos[1]} r={4} {...d.bind}/></g>
+}
+if(rows[0].p[0]===8)rows[1].p[0]=21
+@end
+
+<Scene viewBox="0 0 100 50" alt="A">
+  <Marker pos={rows[0].p} change={q=>{save([{p:q},rows[1]]);add(count+1)}}/>
+</Scene>
+
+<Value>{rows[0].p[0]+rows[1].p[0]}</Value>
+
+<Value>{count}</Value>
+
+<Value>{1/rows[0].p[1]}</Value>`)
+  const [a]=app.find('Circle')
+  const values=nodes=>nodes.filter(n=>n.tag==='Value').map(n=>n.k[0])
+  assert.equal(app.preview(a,[8,20]),undefined) // unacknowledged frame
+  app.ack()
+  for(const p of [[8,0],[-1,5],[20,52],[NaN,0]])assert.equal(app.preview(a,p),undefined)
+  const first=app.preview(a,[8,20])
+  assert.deepEqual(first.find(n=>n.tag==='Line').p.b,[16,20])
+  assert.deepEqual(values(first),[29,0,0.05])
+  assert.deepEqual(values(app.preview(a,[30,10])),[70,0,0.1])
+  assert.equal(app.frames.length,1)
+  assert.deepEqual(values(app.find('Value')),[80,0,0.1])
+  app.input(a,'onCommit',[16,10])
+  app.ack()
+  assert.deepEqual(values(app.find('Value')),[56,1,0.1])
+  assert.equal(app.last.throughSeq,1)
+  assert.equal(app.preview(a,[30,10],1),undefined)
+})
+
+test('identical points in separate state slots remain independently draggable',async t=>{
+  const app=await fragment(t)
+  app.source(`@js
+const shared=[10,10]
+const [a,moveA]=useState(shared)
+const [b,moveB]=useState(shared)
+const x=useDrag(a,{label:"A",onCommit:moveA})
+const y=useDrag(b,{label:"B",onCommit:moveB})
+@end
+
+<Scene viewBox="0 0 100 50" alt="AB">
+  <Circle at={a} r={5} {...x.bind}/>
+  <Circle at={b} r={6} {...y.bind}/>
+</Scene>
+
+<Value>{a[0]-b[0]}</Value>`)
+  const [a,b]=app.find('Circle')
+  app.ack()
+  for(const [handle,result] of [[a,20],[b,-20]]){
+    const nodes=app.preview(handle,[30,10])
+    assert.deepEqual(nodes.find(n=>n.tag==='Value').k,[result])
+  }
+})
+
+test('only a literal source opts into cross-view placement, checking group and text field isolation',async t=>{
+  const body=`@js
+const [job,set]=useState("idle")
+@end
+
+<Box label="A" dropGroup="jobs" drag="alpha">A</Box>
+
+<Box label="B" dropGroup="jobs" drag={job}>B</Box>
+
+<Box label="C" dropGroup="time" drag="clock">C</Box>
+
+<Surface label="D" dropGroup="jobs" onDrop={set}>{job}</Surface>`
+  for(const field of [false,true]){
+    const app=await fragment(t)
+    app.source(body+(field?'\n\n<Field label="note" value={job} onChange={set}/>':''))
+    const [a,b,c]=app.find('Box')
+    assert.equal(a.transferKey,'alpha')
+    assert.equal(b.transferKey,undefined)
+    const [target]=app.find('Surface')
+    for(const [value,place] of [[c.id,null],[null,{group:'time',key:'alpha'}],[null,{group:'jobs',key:'run'}]]){
+      app.ack()
+      app.input(target,'onDrop',value,place)
+      assert.equal(app.messages.at(-1).rejected,field||place?.group!=='jobs')
+    }
+    assert.deepEqual(app.find('Surface')[0].k,[field?'idle':'run'])
+  }
+})
+
+test('drag bindings fail closed across transforms and duplicate or missing handles',async t=>{
+  for (const body of [
+    drawing.replace('<Group>','<Group transform={[1,0,0,1,0,0]}>'),
+    drawing.replace(' {...d.bind}',''),
+    drawing.replace('r={13}','r={13} {...d.bind}'),
+    drawing.replace('[80,60]','[300,60]'),
+    drawing+'\n\n<Scene box={[0,0,240,120]} alt="other"><Circle at={d.point} r={2} {...d.bind}/></Scene>'
+  ]) {
+    const app=await fragment(t)
+    app.source(body)
+    assert.equal(app.fault?.code,'PROP')
+    assert.equal(app.frames.length,0)
+  }
+})
+
+test('a changed scene invalidates its old handles even if coordinates are still in range',async t=>{
+  const app=await fragment(t)
+  app.source(drawing.replace('@js','@js\nconst [size,resize]=useState(240)')
+    .replace('240,120','size,120')+'\n\n<Press onPress={()=>resize(270)}>widen</Press>')
+  const [old]=app.find('Dot')
+  assert.equal(accepts({...old},'onCommit',[90,60]),false)
+  app.ack()
+  app.input(app.find('Press')[0],'onPress')
+  assert.notEqual(app.find('Dot')[0].id,old.id)
+  app.ack()
+  app.input(old,'onCommit',[90,60])
+  assert.equal(app.messages.at(-1).rejected,true)
+  assert.deepEqual(app.find('Dot')[0].p.at,[80,60])
+})
+
+test('normal lexical names can shadow helpers in JavaScript and local components',async t=>{
+  const app=await fragment(t)
+  app.source(`@js
+const data = [{task:"A",asset:3},{task:"B",asset:4}]
+function Item({task,asset}){return <Text>{task+asset}</Text>}
+@end
+
+<Stack>{data.map(task=><Item key={task.task} task={task.task} asset={task.asset}/>)}</Stack>`)
+  assert.deepEqual(app.find('Text').map(n=>n.k[0]),['A3','B4'])
+})
+
+test('QuickJS has no ambient browser APIs; one interrupted fragment does not affect another',async t=>{
+  const ok=await fragment(t), loop=await fragment(t)
+  ok.source(`@js
+const values = [0,null,4]
+@end
+
+<Text>{[typeof fetch,typeof postMessage,typeof document,typeof WebSocket,typeof indexedDB].join(",")}</Text>
+
+<Value>{data.mean(values)}</Value>
+
+<Text>{data.extent(values).join("-")}</Text>`)
+  loop.source('<Press onPress={()=>{while(true){}}}>loop</Press>')
+  const [button]=loop.find('Press')
+  loop.ack()
+  loop.input(button,'onPress')
+  assert.equal(loop.fault?.code,'BUDGET')
+  assert.deepEqual(ok.find('Text').map(n=>n.k[0]),[Array(5).fill('undefined').join(','),'0-4'])
+  assert.equal(ok.find('Value')[0].k[0],2)
+})
+
+test('invalid output, unsafe sharing, source edits and malformed resources fail closed',async t=>{
+  for (const [body,code] of [
+    ['<Table data={[{get x(){return 1}}]} columns={["x"]}/>','DATA'],
+    ['<Table data={[{x:NaN}]} columns={["x"]}/>','DATA'],
+    ['<Image alt="test" asset={asset.inline("image/png","YWJj")}/>','ASSET'],
+    ['<Row>{[1,1].map(k=><Text key={k}>{k}</Text>)}</Row>','KEY'],
+    ['<Row>{Array.from({length:2100},(_,i)=><Text key={i}>{i}</Text>)}</Row>','BUDGET'],
+    ['<Row>{[1,2].map(k=><Switch key={k} label="x" value onChange={()=>{}} share="x"/>)}</Row>','SHARE'],
+    ['@js\nthrow Error("secret")\n@end\n\n<Text>hello</Text>','EXEC']
+  ]) {
+    const app=await fragment(t)
+    app.source(body)
+    assert.equal(app.fault?.code,code,body)
+    assert.doesNotMatch(JSON.stringify(app.messages),/secret/)
+    assert.equal(app.frames.length,0)
+  }
+  const app=await fragment(t)
+  app.source(beginning,'open')
+  app.ack()
+  app.source(beginning.replace('备用','changed'))
+  assert.equal(app.fault?.code,'SOURCE')
+})

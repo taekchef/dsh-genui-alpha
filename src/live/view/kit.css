@@ -1,0 +1,302 @@
+/* Text roles also work inside an inline sentence. */
+.txt{min-width:0}
+.txt.wt-medium{font-weight:500}
+.txt.wt-bold{font-weight:600}
+.size-caption{font-size:var(--caption);line-height:1.6}
+.metric-label{font-size:var(--small);line-height:1.54;text-wrap:balance}
+.size-display{font-size:calc(2 * var(--text));line-height:1.24;letter-spacing:-.02em}
+/* Size the number and suffix together. If a reading exceeds its entire
+   line, allow a break inside it and leave the unit on the final line. */
+.value{display:inline-block;word-break:keep-all;overflow-wrap:break-word;width:fit-content;max-width:100%;line-height:1.24}
+:is(.stack,.grid,.row,.in-stack,.in-grid,.in-row,.readout)>.value.auto{
+  font-size:clamp(1.4 * var(--text),var(--text) + 1.7cqi,1.75 * var(--text));letter-spacing:-.02em
+}
+.metric-ink,.value small{color:var(--metric-ink,var(--muted))}
+.value small{font-size:clamp(.62em,var(--caption),1em);letter-spacing:0;margin-inline-start:.24em}
+.value small.symbol{font-size:clamp(.76em,var(--caption),1em);margin-inline-start:.06em;color:inherit}
+.ink-muted{color:var(--muted)}
+.ink-accent{color:var(--accent)}
+.ink-danger{color:var(--danger)}
+
+.stack,.row{min-width:0;display:flex}
+.grid{min-width:0;display:grid}
+/* An inline picker can make a grid track much taller. Keep neighboring
+   inputs beside their own labels and out of the expanded panel's space. */
+:is(.grid,.in-grid)>:is(.field,.number,.ed-select,.ed-multiline,.switch,.check,.radios,.slider,.duo){align-self:start}
+.grid.reserved{align-items:start}
+:is(.grid,.in-grid)>:is(.surface,.flow,.stack){align-self:stretch}
+.stack{flex-direction:column}
+.metrics .metric{justify-content:flex-end}
+.metrics :is(.flow,.stack) .metric{height:100%}
+.metrics.fit{display:flex;flex-wrap:wrap}
+.metrics.fit>*,.metrics.fit .in-grid>*{flex:1 1 var(--track-floor);min-width:auto}
+.row{flex-wrap:wrap}
+.row.icon-label svg{flex-shrink:0}
+/* Reserve a short label column in action rows. Let it wrap on small
+   screens and respect explicit justification, widths and distribution. */
+.action-label{flex-basis:min(36%,10em)}
+:is(.row,.grid,.stack,.in-row,.in-grid,.in-stack)>*{min-width:0;max-width:100%}
+:is(.row.equal,.in-equal)>*{flex:1 1 0}
+:is(.row:not(.equal),.in-row:not(.in-equal))>:is(.slider,.duo,.field,.chart,.plot,.meter,.data-table,.interval){flex:1 1 160px}
+.surface.inset{padding:var(--inset)}
+.surface>span{display:block}
+.meter{display:block;height:6px;background:var(--track);border-radius:var(--r-xs)}
+.meter i{display:block;border-radius:inherit;background:var(--action);height:100%;transition:width var(--move)}
+
+/* Base sizes in viewBox units. Fit readable labels to the space they own. */
+.scene{overflow:hidden}
+.scene svg,.raster{display:block;width:100%;height:auto;stroke-linecap:round;stroke-linejoin:round}
+.raster{border-radius:var(--r-md)}
+.scene svg{font-size:16px;font-weight:500}
+.scene :is(.inspect-item,.scene-press){cursor:pointer;touch-action:manipulation}
+/* A pressed drawing can have an arbitrary silhouette. Let it paint its
+   selected state without a rectangular frame or overriding SVG strokes. */
+.scene .inspect-item[aria-pressed=true]{outline:1.5px solid var(--accent);outline-offset:2px}
+.scene .scene-press:focus:not(:focus-visible){outline:none}
+.scene :is(.inspect-item,.scene-press):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.scene g[aria-disabled=true]{opacity:.55}
+.scene .scene-press:active{opacity:.78}
+.grip{cursor:grab;fill:transparent;pointer-events:all;touch-action:none;outline:none;vector-effect:non-scaling-stroke}
+.grip:hover,.grip[data-moving],.grip[aria-pressed=true]{fill:color-mix(in srgb,var(--accent) 9%,transparent);stroke:var(--accent);stroke-width:1.5}
+.grip:focus-visible{stroke:var(--focus);stroke-width:3}
+.scene g[data-drag]{cursor:grab;touch-action:none;user-select:none;outline:none}
+.scene g[data-drag] *{touch-action:none}
+.scene g[data-drag]:active{cursor:grabbing}
+.scene g[data-drag]:is(:focus-visible,[aria-pressed=true]){outline:1.5px solid var(--focus);outline-offset:2px}
+.placing svg{cursor:crosshair}
+.gesture-hint{color:var(--muted);font-size:var(--small);line-height:1.5;margin-top:var(--sm)}
+@container(max-width:510px){
+  .scene svg{font-size:20px}
+  .size-display{font-size:max(18px,1.8 * var(--text))}
+}
+
+/* Shared controls */
+button,input,select,label,legend{font-size:var(--control);line-height:1.57}
+button,.field input,.stepper,.ed-box,.ed-multiline textarea{
+  transition:background-color var(--feedback),color var(--feedback),border-color var(--feedback),box-shadow var(--feedback)
+}
+button{font-weight:500}
+button:not(.press,.switch):enabled:active{filter:brightness(.93)}
+:where(button,textarea,select):disabled,input:disabled:not(label>input),label:has(>input:disabled){opacity:.5;cursor:default}
+.press:disabled,.segments label:has(:disabled){opacity:.4}
+.press{
+  --line-color:var(--button-edge);--weight:.5px;font-weight:400;
+  padding:5px 14px;border-radius:var(--r-md);min-height:var(--hit);max-width:100%;gap:4px;color:var(--body);
+  box-shadow:inset 0 0 0 var(--weight) var(--line-color);vertical-align:middle;
+  text-wrap:pretty;overflow-wrap:anywhere;user-select:none;-webkit-tap-highlight-color:transparent;
+}
+.press>svg[width="1em"],.press-mark svg{width:16px;height:16px}
+:is(.row,.in-row)>.press:not(.plain,.icon-only){padding-inline:clamp(8px,3cqi,14px)}
+:is(.grid,.in-grid)>.press:not(.plain,.icon-only){padding-inline:clamp(4px,5%,14px);text-wrap:balance}
+.press.primary{background:var(--action);color:var(--on-action);--line-color:transparent}
+.press.plain{--line-color:transparent;color:var(--action);padding-inline:6px}
+.press.tile{background:var(--soft);--line-color:var(--edge);padding-block:var(--sm)}
+.press.option:not(.icon-only){text-align:start;justify-content:flex-start;gap:var(--sm);padding-inline:var(--md)}
+/* Keep the check's place even before selection, so adjacent answers stay put. */
+.press-mark{display:inline-flex;margin-inline-start:auto;opacity:0;transition:opacity var(--feedback)}
+.press[aria-pressed=true] .press-mark{opacity:1}
+.press[aria-pressed=true]{
+  --line-color:var(--action);--weight:1.5px;color:var(--action);
+  background:color-mix(in srgb,var(--action) 8%,transparent)
+}
+.press.icon-only{width:var(--hit);padding:0;line-height:1}
+@media(hover:hover){
+  .press:enabled:hover{background:var(--hover)}
+  .press.primary:enabled:not([aria-pressed=true]):hover{background:var(--action-hover)}
+  .press.tile:enabled:hover{background:color-mix(in srgb,var(--soft),var(--action) 5%)}
+  .press[aria-pressed=true]:enabled:hover{background:color-mix(in srgb,var(--action) 12%,transparent)}
+}
+.press:enabled:active{background:var(--active);transition-duration:65ms}
+.press.primary:enabled:not([aria-pressed=true]):active{background:color-mix(in srgb,var(--action),var(--on-action) 18%)}
+.press[aria-pressed=true]:enabled:active{background:color-mix(in srgb,var(--action) 17%,transparent)}
+
+/* Both single and range sliders use the same track, thumb and focus ring.
+   The track never animates behind a moving pointer. */
+.slider,.duo{
+  --thumb:#fff;--thumb-border:1px solid #0f11152b;
+  --ring:0 0 0 0 transparent;--thumb-shadow:0 1px 2px #0f11151f,0 2px 5px #0f111518;
+  --rail:12px;--knob:20px;--bed:color-mix(in srgb,var(--body) 12%,var(--surface));
+  --fill:color-mix(in srgb,var(--action) 50%,var(--bed));
+  line-height:1.57;font-size:var(--control)
+}
+.slider,.duo-heading{display:grid;grid-template-columns:minmax(0,1fr) fit-content(50%);align-items:baseline;column-gap:var(--sm)}
+.slider>span,.duo-heading>span{color:var(--muted);text-wrap:balance}
+.slider b,.duo-heading b{font-weight:500;text-align:end;font-variant-numeric:tabular-nums}
+.slider:has(input:enabled:active) b,.duo:has(.duo-hit:active) b{color:var(--action)}
+.slider input{
+  grid-column:1/-1;cursor:pointer;min-width:0;width:100%;margin:0;height:var(--hit);background:none;appearance:none;
+  touch-action:pan-y pinch-zoom;
+  /* The browser stops the thumb centre half a thumb from each end. */
+  --progress:calc(var(--knob) / 2 + (100% - var(--knob)) * var(--position));
+  --bar:linear-gradient(90deg,var(--fill) var(--progress),var(--bed) var(--progress))
+}
+@media(hover:hover){
+  .slider input:enabled:hover,.duo-thumb:hover{--ring:0 0 0 3px var(--hover)}
+}
+.slider input:enabled:active,.duo-hit:active .duo-thumb:focus{--ring:0 0 0 5px color-mix(in srgb,var(--action) 16%,transparent)}
+.slider input:enabled:focus-visible{--ring:0 0 0 2px var(--paper),0 0 0 4px var(--focus);outline:none}
+.slider input::-webkit-slider-runnable-track{height:var(--rail);background:var(--bar);border-radius:999px}
+.slider input::-webkit-slider-thumb{
+  appearance:none;width:var(--knob);height:var(--knob);border-radius:50%;background:var(--thumb);
+  border:var(--thumb-border);margin-top:calc((var(--rail) - var(--knob))/2);box-shadow:var(--ring),var(--thumb-shadow)
+}
+.slider input::-moz-range-track{height:var(--rail);background:var(--bar);border-radius:999px}
+.slider input::-moz-range-thumb{
+  box-sizing:border-box;width:var(--knob);height:var(--knob);border-radius:50%;background:var(--thumb);
+  border:var(--thumb-border);box-shadow:var(--ring),var(--thumb-shadow)
+}
+@media(prefers-reduced-motion:no-preference){
+  .slider input::-webkit-slider-thumb{transition:box-shadow var(--feedback)}
+  .slider input::-moz-range-thumb{transition:box-shadow var(--feedback)}
+}
+
+/* Use the first line as the anchor even when a label wraps. Keep the
+   hit area on the whole native button or label, including the space after it. */
+.switch,.check,.list label{
+  display:flex;gap:var(--sm);min-height:var(--hit);align-items:start;padding-block:max(4px,(var(--hit) - 1lh)/2);
+  font-weight:400;text-align:start;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent
+}
+.switch{--thumb-size:clamp(16px,var(--control) + 2px,22px);justify-content:space-between}
+.switch span,.check span{min-width:0;text-wrap:balance}
+:is(.stack,.in-stack,.flow)>.switch{width:100%}
+.switch i{
+  flex:none;width:calc(var(--thumb-size)*2 + 4px);padding:2px;margin-top:max(0px,(1lh - var(--thumb-size) - 4px)/2);
+  border-radius:99px;background:var(--button-edge)
+}
+.switch i:after{
+  content:"";display:block;background:var(--switch-thumb);width:var(--thumb-size);height:var(--thumb-size);
+  border-radius:99px;transition:transform .12s ease
+}
+.switch[aria-checked=true] i{background:var(--action)}
+.switch[aria-checked=true] i:after{transform:translateX(var(--thumb-size));background:var(--on-action)}
+.switch:dir(rtl)[aria-checked=true] i:after{transform:translateX(calc(-1 * var(--thumb-size)))}
+.switch:focus-visible{outline:none}
+.switch:focus-visible i{outline:2px solid var(--focus);outline-offset:2px}
+.check,.list label{
+  --mark:clamp(16px,var(--control) + 2px,22px);
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;line-height:1.43
+}
+.check input,.list input{
+  margin:0;margin-block-start:max(0px,(var(--control) * 1.43 - var(--mark))/2);
+  width:var(--mark);height:var(--mark);cursor:inherit;accent-color:var(--action)
+}
+.check.task{--mark:clamp(20px,var(--control) + 6px,26px);gap:var(--md)}
+.check.task input{appearance:none;border:1px solid var(--outline);border-radius:50%;transition:background-color var(--feedback)}
+.check.task input:checked{background:var(--action);border-color:var(--action)}
+.check input,.check>svg{grid-area:1/1}
+.check>svg{
+  pointer-events:none;width:var(--mark);height:var(--mark);margin-block-start:max(0px,(1lh - var(--mark))/2);
+  color:var(--on-action);stroke-width:2.4;stroke-dasharray:26;stroke-dashoffset:26;opacity:0;
+  transition:stroke-dashoffset var(--feedback),opacity var(--feedback)
+}
+.check input:checked+svg{stroke-dashoffset:0;opacity:1}
+.check.task input:checked~span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--outline)}
+.check span{transition:color var(--feedback)}
+:is(.grid,.in-grid)>.check span{word-break:keep-all;overflow-wrap:anywhere}
+@media(hover:hover){
+  .check.task:hover input:enabled{box-shadow:0 0 0 3px var(--hover)}
+  .check.task:hover input:enabled:not(:checked){border-color:var(--body)}
+}
+.check.task:active input:enabled{box-shadow:0 0 0 3px var(--active)}
+
+/* The compact track shares space equally. In a narrower parent the longest
+   label can borrow unused space from shorter ones before we need a list. */
+.radios{border:0;padding:0;min-inline-size:0;max-inline-size:100%}
+.radios legend{padding:0;max-width:100%;margin-bottom:calc(1.5 * var(--xs));color:var(--muted)}
+.radio-probe{height:0;overflow:hidden;visibility:hidden;pointer-events:none;min-width:0}
+.segments .radio-line,.radio-measure{
+  display:grid;grid-auto-flow:column;grid-auto-columns:max-content;width:max-content;gap:2px;padding:3px
+}
+.segments .radio-line{
+  grid-auto-columns:minmax(max-content,1fr);
+  position:relative;background:light-dark(#eeeff1,#252629);box-shadow:inset 0 1px 2px #00000009;
+  border-radius:var(--r-md);max-width:100%;isolation:isolate
+}
+.segments.fill .radio-line{width:100%}
+.segments label{position:relative;z-index:1;cursor:pointer;min-width:0;user-select:none;-webkit-tap-highlight-color:transparent}
+/* The whole track height is interactive, including the inset above and below the chip. */
+.segments input{appearance:none;position:absolute;width:100%;height:calc(100% + 6px);margin:0;opacity:0;cursor:inherit;inset:-3px 0;touch-action:manipulation}
+.segments .radio-line span,.radios .radio-measure i{
+  display:grid;place-items:center;min-width:48px;padding:2px 16px;min-height:calc(var(--hit) - 6px);
+  font-style:normal;font-weight:500;font-size:var(--small);line-height:1.54;color:color-mix(in srgb,var(--fg) 73%,transparent);
+  border-radius:var(--r-sm);text-align:center;white-space:nowrap
+}
+.radio-measure i::before{content:attr(data-label)}
+.segments span{transition:color .12s ease}
+.segments input:checked+span{color:light-dark(#161c20,#fff);-webkit-text-stroke:.23px}
+.segment-chip{
+  position:absolute;inset:3px auto 3px 0;pointer-events:none;border-radius:var(--r-sm);
+  background:light-dark(#fff,#55565b);
+  box-shadow:0 1px 3px light-dark(#10152028,#0004),0 0 0 .5px light-dark(#10152012,#ffffff12)
+}
+.segment-chip[data-slide]{transition:transform .16s ease,width .16s ease}
+.segments input:focus-visible+span{outline:2px solid var(--focus);outline-offset:1px}
+@media(hover:hover){
+  .segments input:enabled:hover:not(:checked)+span{color:var(--fg)}
+  .list label:hover:has(input:enabled){background:var(--hover)}
+}
+.list .radio-line{max-height:calc(var(--hit) * 8);overflow:auto;padding:5px;margin:-5px}
+.list label{padding-inline:8px;border-radius:var(--r-md)}
+.list label:has(input:focus-visible){background:var(--hover)}
+.list label:has(input:enabled):active{background:var(--active)}
+.list small{display:block;color:var(--muted);font-size:var(--small);margin-top:2px;text-wrap:pretty}
+
+.field{display:grid;gap:calc(1.5 * var(--xs));grid-template-columns:minmax(0,1fr)}
+.field label,.number>label,.select>label,.ed-heading label{color:var(--muted)}
+.field input,.select-box,.stepper,.ed-box,.ed-multiline textarea{
+  border:1px solid var(--border);border-radius:var(--r-md);background:var(--paper);color:var(--body);
+  min-height:var(--hit);padding:5px 12px;min-width:0;max-width:100%
+}
+.field input,.ed-multiline textarea,.select-box{
+  padding-block:4px;font-size:var(--small);line-height:1.5;background:var(--raised)
+}
+.field input:focus-visible,.ed-multiline textarea:focus-visible{
+  outline:0;border-color:var(--focus);box-shadow:0 0 0 1px var(--focus)
+}
+@media(pointer:fine){
+  .field input,.select-box{min-height:34px}
+}
+.field input[readonly],.stepper:has([readonly]),.ed-multiline textarea[readonly]{background:var(--soft)}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+.number,.select{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:calc(1.5 * var(--xs)) var(--md)}
+.stepper{display:flex;align-items:center;padding:0;border:0;background:var(--soft);box-shadow:inset 0 0 0 1px var(--edge)}
+.stepper button{min-height:var(--hit);width:var(--hit);flex:none;color:var(--body);border-radius:var(--r-md)}
+.stepper button svg{width:16px;height:16px}
+.stepper-value{display:flex;align-items:baseline;justify-content:center;gap:4px;width:8ch;min-width:0;cursor:text}
+.stepper input{border:0;padding:0;text-align:center;field-sizing:content;min-width:1.25ch;max-width:100%;font-weight:500;background:none;min-height:var(--hit)}
+.stepper span{color:var(--muted);font-size:var(--small)}
+@media(hover:hover){
+  .field input:enabled:not(:focus):hover,.select-box:enabled:hover,.ed-multiline textarea:enabled:not(:focus):hover{border-color:var(--outline)}
+  .stepper button:enabled:hover{background:var(--hover)}
+}
+.stepper button:enabled:active{background:var(--active)}
+.stepper:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+.stepper input:focus-visible{outline:none}
+.field input[aria-invalid=true],.stepper:has([aria-invalid=true]),.ed-multiline textarea[aria-invalid=true]{border-color:var(--danger)}
+.stepper:has([aria-invalid=true]){box-shadow:inset 0 0 0 1px var(--danger)}
+.error{font-size:var(--small);color:var(--danger);flex-basis:100%}
+.details{border-top:1px solid var(--rule)}
+.details>button{color:var(--body);gap:var(--sm);min-height:var(--hit);text-align:start}
+.details>button svg{color:var(--muted);transition:transform var(--move)}
+.details>button[aria-expanded=true] svg{transform:rotate(180deg)}
+.details>div{padding:0 0 var(--sm) 24px}
+.empty{padding-block:var(--md);display:grid;gap:var(--xs);color:var(--muted)}
+.content :disabled,.content label:has(>input:disabled){cursor:default}
+@media(pointer:coarse){
+  .slider,.duo{--knob:22px;--rail:16px}
+}
+@media(forced-colors:active){
+  .scene .scene-press[aria-pressed=true]:not(:focus-visible){outline:1px dashed Highlight}
+  .press,.stepper,.segments span,.radio-measure i,.meter{border:1px solid ButtonText}
+  .meter i{background:ButtonText}
+  .switch i{forced-color-adjust:none;color:ButtonText;background:Canvas;box-shadow:inset 0 0 0 1px currentColor}
+  .switch[aria-checked=true] i{background:Highlight;color:HighlightText}
+  .switch i:after,.switch[aria-checked=true] i:after{background:currentColor;box-shadow:none}
+  .switch:focus-visible i{outline-color:Highlight}
+  .segments input:checked+span,.press[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-2px}
+  .check.task input{appearance:auto}
+  .check>svg{display:none}
+  .slider input:enabled:focus-visible,.field input:focus-visible,.ed-multiline textarea:focus-visible,.ed-box:focus-within{outline:2px solid Highlight}
+  .slider input::-webkit-slider-runnable-track{border:1px solid ButtonText}
+  .slider input::-moz-range-track{border:1px solid ButtonText}
+}

@@ -1,0 +1,182 @@
+[
+  {
+    "id": "01",
+    "title": "单车月卡",
+    "sha256": "1cd10767db0c7219883d9ee6b1bae4583a56fef8fc14b75f6321e521c60e5ab3",
+    "previous": "ok",
+    "now": "ok",
+    "assets": "f97c1a8dcd75164f",
+    "operation": [
+      "7 days loses 1; 8 days saves 3"
+    ]
+  },
+  {
+    "id": "02",
+    "title": "月相",
+    "sha256": "7ac91feacb794531114dd4835abe3de4bc209107a23b0c456bcddd0041de9493",
+    "previous": "fail",
+    "now": "ok",
+    "assets": "f97c1a8dcd75164f",
+    "operation": [
+      {
+        "values": [
+          "42",
+          "96",
+          "180",
+          "270",
+          "65"
+        ],
+        "frames": 203,
+        "conf": [
+          0,
+          360,
+          1,
+          42
+        ]
+      }
+    ]
+  },
+  {
+    "id": "03",
+    "title": "临时改约",
+    "sha256": "211b8b30e2c410455dfdce538dea6e2ea893327796ccf3b49e18c26907c41dbc",
+    "previous": "plain",
+    "now": "plain",
+    "assets": "f97c1a8dcd75164f",
+    "operation": []
+  },
+  {
+    "id": "04",
+    "title": "店铺经营",
+    "sha256": "bab0ea2f4266707c172c0cd18b04d150c7fc4ea066d33a1487d6e743556ea114",
+    "previous": "ok",
+    "now": "ok",
+    "assets": "f97c1a8dcd75164f",
+    "operation": [
+      "10% -> 64 weekend, 145 total, +21"
+    ]
+  },
+  {
+    "id": "05",
+    "title": "纸盒裁剪",
+    "sha256": "6afa7bd267b138e2d83884507f72529225ceb168b7712c91cdd4f4e5816f4690",
+    "previous": "ok",
+    "now": "ok",
+    "assets": "f97c1a8dcd75164f",
+    "operation": [
+      "39 mm then 99 mm"
+    ]
+  },
+  {
+    "id": "06",
+    "title": "晚饭安排",
+    "sha256": "8480b9eab74f7090dc941d660cb0431db1c5bd77a041853c8eb14d4a18cd936f",
+    "previous": "plain",
+    "now": "plain",
+    "assets": "f97c1a8dcd75164f",
+    "operation": []
+  },
+  {
+    "id": "07",
+    "title": "备货决策",
+    "sha256": "1dcab60620a548f38eaa2e99c3cb00da15ce92ef054e024cae98c01e43cb73c7",
+    "previous": "ok",
+    "now": "ok",
+    "assets": "f97c1a8dcd75164f",
+    "operation": [
+      {
+        "values": [
+          "47",
+          "71",
+          "56"
+        ],
+        "frames": 86,
+        "conf": [
+          30,
+          75,
+          1,
+          47
+        ]
+      }
+    ]
+  },
+  {
+    "id": "08",
+    "title": "估测树高",
+    "sha256": "c6739c213652466fb7a953a7c585c1a23d2bd19b266b952a80b1d3411e2b2367",
+    "previous": "fail",
+    "now": "ok",
+    "assets": "f97c1a8dcd75164f",
+    "operation": [
+      {
+        "values": [
+          "35",
+          "30",
+          "40"
+        ],
+        "frames": 69,
+        "conf": [
+          30,
+          40,
+          1,
+          35
+        ]
+      }
+    ]
+  },
+  {
+    "id": "09",
+    "title": "旅行分账",
+    "sha256": "4df40a658e0fc28aa45eb20ca676e1b1beb6a282d54a78e415a0747630058662",
+    "previous": "plain",
+    "now": "plain",
+    "assets": "f97c1a8dcd75164f",
+    "operation": []
+  },
+  {
+    "id": "10",
+    "title": "手机续航",
+    "sha256": "7793e01e38cb0674e02f1aee77909fe20adff99be731398dc7f46abb906c88de",
+    "previous": "ok",
+    "now": "ok",
+    "assets": "f97c1a8dcd75164f",
+    "operation": [
+      [
+        "12:00\n甲\n86\n乙\n69",
+        "13:00\n甲\n82\n乙\n62",
+        "14:00\n甲\n77\n乙\n55",
+        "15:00\n甲\n71\n乙\n49",
+        "16:00\n甲\n60\n乙\n43",
+        "17:00\n甲\n48\n乙\n38",
+        "18:00\n甲\n37\n乙\n33",
+        "19:00\n甲\n25\n乙\n28",
+        "14:00\n甲\n5\n乙\n7",
+        "15:00\n甲\n6\n乙\n6",
+        "16:00\n甲\n11\n乙\n6"
+      ]
+    ]
+  },
+  {
+    "id": "11",
+    "title": "西语小测",
+    "sha256": "fc93fa0bd401772f24044f4ea4647ae59f94fa9d215986f454b58be320b6e9bf",
+    "previous": "ok",
+    "now": "ok",
+    "assets": "f97c1a8dcd75164f",
+    "operation": [
+      [
+        "本轮答对 5 / 6 题",
+        "本轮答对 1 / 1 题"
+      ]
+    ]
+  },
+  {
+    "id": "12",
+    "title": "抽球概率",
+    "sha256": "435af7758a2346b26b2677cb266c3117c1099ce729872f1484987b4f59bd7e19",
+    "previous": "plain",
+    "now": "plain",
+    "assets": "f97c1a8dcd75164f",
+    "operation": []
+  }
+]

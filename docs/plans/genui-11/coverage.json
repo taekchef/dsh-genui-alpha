@@ -1,0 +1,254 @@
+[
+  {
+    "category": "原有能力",
+    "task": "一句话、列表、引用、公式与代码",
+    "owner": "宿主 Markdown",
+    "reason": "只写拼车通知时不引入 Live。复核中西文、换行、复制和长代码局部滚动。",
+    "example": ""
+  },
+  {
+    "category": "原有能力",
+    "task": "读数、差值和单位",
+    "owner": "Text · Heading · Value",
+    "reason": "原始数字参与比较，展示精度单独决定。缺失与零分开表达。",
+    "example": "type"
+  },
+  {
+    "category": "原有能力",
+    "task": "给出图像与来源",
+    "owner": "Image · Icon · 图注",
+    "reason": "静态资源受控，失败显示替代说明。来源贴近对应内容，来源真实性由作者负责。",
+    "example": "type"
+  },
+  {
+    "category": "原有能力",
+    "task": "分组与并列比较",
+    "owner": "Stack · Row · Grid · Split",
+    "reason": "宽度不够换行换列，顺序不变。局部函数能参与父布局。",
+    "example": "layout"
+  },
+  {
+    "category": "原有能力",
+    "task": "分区、局部强调与反色",
+    "owner": "Box · Surface · Theme · Fragment",
+    "reason": "主题不多占一格。成对更换前景背景，保留用户缩放。",
+    "example": "layout"
+  },
+  {
+    "category": "原有能力",
+    "task": "查看有上限的量",
+    "owner": "Meter · Value",
+    "reason": "适合剩余名额和材料额度。超限同时给真实读数，后台任务进度另有语义。",
+    "example": "type"
+  },
+  {
+    "category": "原有能力",
+    "task": "重置、复制意图与局部确认",
+    "owner": "Press · 回调",
+    "reason": "控件负责激活和禁用。外部写入或剪贴板必须有受信能力，按钮本身无权限。",
+    "example": "press"
+  },
+  {
+    "category": "原有能力",
+    "task": "切换即时效果",
+    "owner": "Switch",
+    "reason": "切换参考线立刻在图中生效，焦点保留。",
+    "example": "light"
+  },
+  {
+    "category": "原有能力",
+    "task": "试一个连续参数",
+    "owner": "Slider",
+    "reason": "候补、盈亏、材料预算都能用。统一步长和按键，题意只决定怎么算。",
+    "example": "edit"
+  },
+  {
+    "category": "原有能力",
+    "task": "编辑短文本",
+    "owner": "Field",
+    "reason": "支持组词、错误关联和只读。含敏感内容时由追问策略把关。",
+    "example": "edit"
+  },
+  {
+    "category": "原有能力",
+    "task": "查、比、排序明细",
+    "owner": "Table",
+    "reason": "原始记录稳定排序，空值最后。窄栏先精简表头，再允许表内滚动。",
+    "example": "commute"
+  },
+  {
+    "category": "原有能力",
+    "task": "时间趋势与图表查值",
+    "owner": "LineChart · useInspect",
+    "reason": "默认命中、按键、固定和缺测断线。共享记录键须明示。",
+    "example": "commute"
+  },
+  {
+    "category": "原有能力",
+    "task": "强调局部和阈值",
+    "owner": "Plot · LineMark · DotMark · RuleY",
+    "reason": "共享尺度和读数，不把参考线当成样本。",
+    "example": "marks"
+  },
+  {
+    "category": "原有能力",
+    "task": "自定义几何图解",
+    "owner": "Scene · 8 个图元",
+    "reason": "把柜子、力的方向或太阳位置画出来。图形之外照常使用通用控件。",
+    "example": "geometry"
+  },
+  {
+    "category": "增补候选",
+    "task": "在几个互斥值中选一个",
+    "owner": "Select",
+    "reason": "presentation=\"segments\" 共用单选值和回调，内部保留原生单选组键盘语义。",
+    "example": "coffee"
+  },
+  {
+    "category": "增补候选",
+    "task": "独立勾选几项条件",
+    "owner": "Checkbox",
+    "reason": "勾选表示纳入，和立即生效的设置区分开。数量和前置约束交给模型。",
+    "example": "press"
+  },
+  {
+    "category": "增补候选",
+    "task": "精确键入并逐步调整",
+    "owner": "NumberField",
+    "reason": "原始草稿、校验错误和已提交值分开。小店退款、人数和克数都可复用。",
+    "example": "edit"
+  },
+  {
+    "category": "增补候选",
+    "task": "从较长的确定列表选一项",
+    "owner": "Select",
+    "reason": "系统下拉与分段单选共享同一个值。大量本地选项可以增加检索。",
+    "example": "press"
+  },
+  {
+    "category": "增补候选",
+    "task": "收起次要推导或明细",
+    "owner": "Disclosure",
+    "reason": "展开状态可控。收起后隐藏输入退出可提交范围，保留本地草稿。",
+    "example": "coffee"
+  },
+  {
+    "category": "增补候选",
+    "task": "分类量和正负差异",
+    "owner": "BarMark",
+    "reason": "复用 Plot 对齐类别与查值，普通柱保留零线，堆叠显式开启。",
+    "example": "balance"
+  },
+  {
+    "category": "通用行为",
+    "task": "焦点、提示与就近查值",
+    "owner": "组件行为 · 运行时",
+    "reason": "提示跟随记录，可关闭、可用键盘查阅。固定和业务选择互不覆盖。",
+    "example": "commute"
+  },
+  {
+    "category": "通用行为",
+    "task": "加载、重试、部分失败与撤销",
+    "owner": "系统状态",
+    "reason": "原内容可以保留时标明已过期。重试别重复业务动作。空集合和加载失败不能共用一个空面板。",
+    "example": ""
+  },
+  {
+    "category": "通用行为",
+    "task": "单指拖动与列表排序",
+    "owner": "0.8 拟议的指针和键盘行为",
+    "reason": "基于稳定键、局部坐标、捕获和取消。提供点选目标或上下移动的等价入口。",
+    "example": ""
+  },
+  {
+    "category": "通用行为",
+    "task": "双指缩放、平移和复位",
+    "owner": "Viewport · 0.8 行为提案",
+    "reason": "以手势中心为锚。限制在局部，保留正常页面滚动，给加减和复位。",
+    "example": "venue"
+  },
+  {
+    "category": "通用行为",
+    "task": "动画、播放、暂停和减少动态",
+    "owner": "0.8 拟议的时间管理",
+    "reason": "时间和销毁由运行时负责。速度曲线、物理量与暂停后状态由模型决定。",
+    "example": ""
+  },
+  {
+    "category": "通用行为",
+    "task": "追问附带、失效和回退",
+    "owner": "宿主与插件边界",
+    "reason": "沿用可见、可撤销、显式字段规则。六个候选不默认扩大追问范围。",
+    "example": ""
+  },
+  {
+    "category": "按题组合",
+    "task": "工作坊、盈亏、候补与小店退款",
+    "owner": "数值控件 + JS + 读数",
+    "reason": "共用输入与展示，预算是否包含固定成本、候补采用哪种假设由题意决定。",
+    "example": "edit"
+  },
+  {
+    "category": "按题组合",
+    "task": "比较两个城市或多个方案",
+    "owner": "Grid + 局部函数 + 共同尺度",
+    "reason": "同一维度对齐，作者指定可比单位、排序口径和推荐理由。",
+    "example": "layout"
+  },
+  {
+    "category": "按题组合",
+    "task": "画柜子转动或灯塔落日",
+    "owner": "Scene + 数学 + Slider",
+    "reason": "给模型独有几何和判断自由，系统统一控件、布局与读数。",
+    "example": "light"
+  },
+  {
+    "category": "按题组合",
+    "task": "联动多个自定义视图",
+    "owner": "useInspect + useState",
+    "reason": "声明稳定键和业务状态，派生结果随来源变化。无须增加各式 Group 绑定容器。",
+    "example": "commute"
+  },
+  {
+    "category": "本轮研究",
+    "task": "甘特图与课程表的起止区间",
+    "owner": "IntervalMark",
+    "reason": "共用起止时间、按行排版与命中。按分钟看课表，按日看工期。",
+    "example": "course"
+  },
+  {
+    "category": "本轮研究",
+    "task": "双端范围筛选",
+    "owner": "RangeSlider",
+    "reason": "上下界成对交付，焦点顺序独立，拖动时端点不能越过对方。",
+    "example": "range"
+  },
+  {
+    "category": "本轮研究",
+    "task": "搜索、标签和多行编辑",
+    "owner": "Select 与 Field",
+    "reason": "在选项里检索和多选，多行编辑沿用文本草稿。任意新标签和富文本另议。",
+    "example": "search"
+  },
+  {
+    "category": "本轮研究",
+    "task": "面积、散点、堆叠和误差带",
+    "owner": "AreaMark · DotMark · BarMark",
+    "reason": "面积和带共用一层。点按数值轴查找最近项，柱按显式规则堆叠。",
+    "example": "area"
+  },
+  {
+    "category": "本轮研究",
+    "task": "日期、时间、跨时区选择",
+    "owner": "Field 与 Select",
+    "reason": "日历日与时间用原生编辑控件，固定偏移另选。完整地区时区规则尚未接入。",
+    "example": "date"
+  },
+  {
+    "category": "本轮研究",
+    "task": "地图、音视频、文件与真实提交",
+    "owner": "宿主与插件",
+    "reason": "本地地图示意与文字预览可以直接做。真实定位、播放、读写与提交须有独立能力。",
+    "example": "venue"
+  }
+]

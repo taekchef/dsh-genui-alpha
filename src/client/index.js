@@ -1,6 +1,8 @@
 import { current, connect } from './connection.js'
-import { assistantFences } from './markdown.js'
+import { assistantFences, liveSource, continuesMessage, pendingAppend } from './markdown.js'
 import { mountFrame } from './frame.js'
+import { liveConfig } from './live.js'
+import { liveSlot } from './live-slot.js'
 
 const rowSelector = '[data-chat-flow-kind="assistant-step"][data-chat-node-key]'
 const exclude = '[data-chat-group-part="reasoning"],[data-tool],[data-sidebar-chat],[data-sidebar-right-session],[data-sidebar-right-panel],[data-panel-conversation],[data-plugin-panel]'
@@ -62,7 +64,11 @@ function mount(block, row, index, html, watcher) {
       preview.textContent = value ? JSON.stringify(JSON.parse(value),null,2) : ''
     },
     fail(text) {warning.textContent = text},
-    visible() {return !!stage.getClientRects().length && !stage.closest('[inert],[hidden],[aria-hidden=true]')}
+    visible() {
+      return !!stage.getClientRects().length && !stage.closest('[inert],[hidden],[aria-hidden=true],[aria-disabled=true]') &&
+        (stage.checkVisibility ? stage.checkVisibility({opacityProperty:true,visibilityProperty:true})
+          : getComputedStyle(stage).visibility === 'visible')
+    }
   }
   function button(text, action) {
     const button = element('button', status, text)
@@ -90,7 +96,7 @@ function mount(block, row, index, html, watcher) {
     block.style.display = 'none'
     source.textContent = '源码'
     instance = mountFrame(stage, html, (state,title)=>{
-      if (entry.visible()) watcher.change(entry, state, title)
+      watcher.change(entry, state, title)
     }, message=>{watcher.state.clear(entry);entry.fail(message)})
   }
   button('重置',run)
@@ -109,11 +115,22 @@ function mount(block, row, index, html, watcher) {
 
 // During live reload two Cordis lifecycles may briefly overlap on one DOM.
 const owner = Symbol.for('@changfenhuang/dsh-genui/renderer')
+const local = {state:{clear(entry){entry.show(null)}},change(entry,value){
+  if (value) entry.fail('当前选择仅在本地生效')
+}}
 export function apply(ctx) {
   document[owner]?.()
   let disposed = false
   const parsed = new WeakMap()
   const mounts = new Map()
+  const live = new Map(), active = new Set()
+  let options, requesting=false
+  function acquire(root) {
+    if (active.size>=4) return false
+    active.add(root)
+    return true
+  }
+  const release=root=>active.delete(root)
   const connection = connect(ctx)
   const media = matchMedia('(prefers-color-scheme: dark)')
   let tick, chat, unsubscribe
@@ -130,20 +147,72 @@ export function apply(ctx) {
       unsubscribe = chat?.subscribe(schedule)
     }
     const snapshot = source?.getSnapshot()
-    const keep = new Set()
+    const keep = new Set(), retained = new Set()
+    const watch = ()=>{
+      if (!watcher) {
+        try {watcher=connection.watch(id)} catch {}
+        watcher ??= local
+      }
+      return watcher
+    }
     if (id && snapshot) for (const row of document.querySelectorAll(rowSelector)) {
       if (row.closest(exclude) || !row.querySelector('pre')) continue
       const node = snapshot.nodes.get(row.dataset.chatNodeKey)
       if (node?.kind !== 'assistant-step') continue
       const running = node.data.status === 'running'
-      let items = parsed.get(node)
-      if (!items) {
-        items = assistantFences(node)
-        if (!running) parsed.set(node, items)
-      }
-      if (!items.some(item => item.lang === 'dsh-ui')) continue
+      const items = assistantFences(node,parsed)
+      if (!items.some(item => item.lang === 'dsh-ui' || item.live)) continue
       surfaces(row).forEach((block, index) => {
         const item = items[index]
+        if (item?.live) {
+          const key=JSON.stringify([id,row.dataset.chatNodeKey,item.part,item.start,index])
+          if (retained.has(key)) return
+          let slot=live.get(key)
+          const rendered=block.querySelector('pre')?.textContent
+          const verified=liveSource(item,rendered,node.data.status)
+          if (!verified) {
+            // A single scan of grace for the same still-running surface.
+            // No new code or pending share is accepted during this scan.
+            if (slot?.running && !slot.waiting && slot.block===block && slot.root.isConnected &&
+                (running ? slot.anchor===node.anchorSeq : node.data.status==='settled') &&
+                pendingAppend(slot.source,item,rendered)) {
+              slot.waiting=true
+              retained.add(key)
+              schedule()
+            }
+            return
+          }
+          if (options===undefined) {
+            if (!requesting) {
+              requesting=true
+              liveConfig().catch(()=>null).then(value=>{options=value??null;schedule()})
+            }
+            // Keep raw program text from flashing while the local feature
+            // flags are on their way. Disabled profiles restore the block.
+            if (!mounts.has(block)) mounts.set(block,loading(block))
+            keep.add(block)
+            return
+          }
+          if (!options) return
+          mounts.get(block)?.dispose()
+          mounts.delete(block)
+          const bridge=options.share && watch()!==local ? watcher : undefined
+          if (slot && (slot.watcher!==bridge ||
+              !continuesMessage(slot,block,node.anchorSeq,running,verified))) {
+            slot.dispose()
+            slot=null
+          }
+          if (!slot) {
+            slot=liveSlot(block,row,index,bridge,acquire,release)
+            live.set(key,slot)
+          }
+          slot.anchor=node.anchorSeq
+          slot.waiting=false
+          slot.running=running
+          slot.update(verified,block,row)
+          retained.add(key)
+          return
+        }
         if (item?.lang !== 'dsh-ui') return
         const existing = mounts.get(block)
         if (!item.closed && running) {
@@ -159,8 +228,7 @@ export function apply(ctx) {
         // over a code surface that actually contains this response.
         if (block.querySelector('pre')?.textContent.trim() !== item.html.trim()) return
         // Plain replies and streaming placeholders never subscribe to the composer.
-        watcher ??= connection.watch(id)
-        if (!watcher) return
+        watch()
         if (!existing?.root.isConnected || existing.html !== item.html || existing.watcher !== watcher) {
           existing?.dispose()
           mounts.set(block, mount(block, row, index, item.html, watcher))
@@ -172,6 +240,10 @@ export function apply(ctx) {
       view.dispose()
       mounts.delete(block)
     }
+    for (const [key,slot] of live) if (!retained.has(key)) {
+      slot.dispose()
+      live.delete(key)
+    }
   }
   function schedule() {if (!disposed) tick ||= requestAnimationFrame(scan)}
   const dom = new MutationObserver(records=>{
@@ -179,10 +251,13 @@ export function apply(ctx) {
         !(r.target instanceof Element && r.target.closest('[data-genui]')))) schedule()
   })
   dom.observe(document.body,{childList:true, subtree:true})
-  const theme = ()=>{for (const view of mounts.values()) view.theme()}
+  const theme = ()=>{
+    for (const view of mounts.values()) view.theme()
+    for (const slot of live.values()) slot.theme()
+  }
   const changes = new MutationObserver(theme)
   for (const node of [document.documentElement, document.body]) {
-    changes.observe(node,{attributes:true,attributeFilter:['class','data-ds-dark-theme','data-theme','style']})
+    changes.observe(node,{attributes:true,attributeFilter:['class','data-ds-dark-theme','data-ds-light-theme','data-theme','style']})
   }
   media.addEventListener('change', theme)
   const unList = ctx.sessions.list.subscribe(schedule)
@@ -197,11 +272,13 @@ export function apply(ctx) {
     connection.dispose()
     for (const view of mounts.values()) view.dispose()
     mounts.clear()
+    for (const slot of live.values()) slot.dispose()
+    live.clear()
   }
   document[owner] = dispose
   return dispose
 }
 window.__ModuleLoader__.load({
   id: '@changfenhuang/dsh-genui',
-  factory: () => ({inject: ['sessions','conversation','connection'], apply})
+  factory: () => ({inject: ['sessions'], apply})
 })

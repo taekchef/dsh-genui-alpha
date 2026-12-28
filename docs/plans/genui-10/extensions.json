@@ -1,0 +1,117 @@
+{
+  "stage": "proposal",
+  "forEdition": "0.7",
+  "aliases": {
+    "option": "{value:Key,label:string,disabled?:boolean}",
+    "options": "nonempty unique option[]"
+  },
+  "tags": [
+    {
+      "name": "RadioGroup",
+      "family": "general",
+      "result": "block",
+      "children": "none",
+      "props": {
+        "label": "string!",
+        "options": "options!",
+        "value": "Key|null!",
+        "onChange": "(Key)=>void!",
+        "disabled": "boolean"
+      },
+      "constraints": [
+        "oneNamePerInstance",
+        "skipDisabled",
+        "rovingFocus",
+        "identityByKey"
+      ]
+    },
+    {
+      "name": "Checkbox",
+      "family": "general",
+      "result": "block",
+      "children": "none",
+      "props": {
+        "label": "string!",
+        "value": "boolean!",
+        "onChange": "(boolean)=>void!",
+        "disabled": "boolean"
+      },
+      "constraints": [
+        "oneActivation",
+        "independent"
+      ]
+    },
+    {
+      "name": "Select",
+      "family": "general",
+      "result": "block",
+      "children": "none",
+      "props": {
+        "label": "string!",
+        "options": "options!",
+        "value": "Key!",
+        "onChange": "(Key)=>void!",
+        "disabled": "boolean"
+      },
+      "constraints": [
+        "nativeSingle",
+        "identityByKey"
+      ]
+    },
+    {
+      "name": "NumberField",
+      "family": "general",
+      "result": "block",
+      "children": "none",
+      "props": {
+        "label": "string!",
+        "value": "number!",
+        "min": "number",
+        "max": "number",
+        "step": "positive",
+        "unit": "string",
+        "onChange": "(number)=>void!",
+        "disabled": "boolean",
+        "readOnly": "boolean"
+      },
+      "constraints": [
+        "validCommitOnly",
+        "keepDraft",
+        "noSilentClamp",
+        "compositionGuard"
+      ]
+    },
+    {
+      "name": "Disclosure",
+      "family": "general",
+      "result": "block",
+      "children": "document",
+      "props": {
+        "label": "string!",
+        "open": "boolean!",
+        "onChange": "(boolean)=>void!"
+      },
+      "constraints": [
+        "focusOnCollapse",
+        "retainDraft",
+        "excludeHiddenShare"
+      ]
+    },
+    {
+      "name": "BarMark",
+      "family": "plot",
+      "result": "layer",
+      "children": "none",
+      "props": {
+        "tone": "paint"
+      },
+      "constraints": [
+        "insidePlot",
+        "oneNumericSeries",
+        "categoryAxis",
+        "includeZero",
+        "noImplicitStack"
+      ]
+    }
+  ]
+}

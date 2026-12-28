@@ -1,0 +1,14 @@
+{
+  "dependencies": {
+    "@jitl/quickjs-wasmfile-release-sync": "0.31.0",
+    "acorn": "8.19.2",
+    "acorn-jsx": "5.3.2",
+    "astring": "1.9.0",
+    "mdast-util-from-markdown": "2.0.3",
+    "mdast-util-mdx": "3.0.0",
+    "micromark-extension-mdxjs": "3.0.0",
+    "preact": "10.29.8",
+    "quickjs-emscripten-core": "0.31.0",
+    "typescript": "5.9.3"
+  }
+}

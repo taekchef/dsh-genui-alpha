@@ -1,0 +1,639 @@
+{
+  "language": "dsh-live",
+  "version": 1,
+  "edition": "0.7",
+  "stage": "design",
+  "notation": {
+    "required": "trailing !",
+    "union": "|",
+    "default": "missing inherits or is unset",
+    "validation": "closed built-in props, see clauses 2–6 for semantic checks"
+  },
+  "common": {
+    "key": "Key",
+    "layout": "rowItemOnly"
+  },
+  "aliases": {
+    "Key": "nonblank string or safe integer",
+    "textSize": "caption|body|title|display|positive",
+    "textTone": "body|muted|accent|danger",
+    "rowAlign": "start|center|end|baseline|stretch",
+    "rowItemOnly": "{grow?:nonnegative,shrink?:nonnegative,alignSelf?:rowAlign}",
+    "space": "xs|sm|md|lg|nonnegative",
+    "radius": "xs|sm|md|lg|nonnegative",
+    "accent": "blue|indigo|amber|teal|rose|#RRGGBB",
+    "paint": "body|muted|accent|danger|surface|none|#RRGGBB",
+    "series": "{name:string,values:(number|null)[]}",
+    "column": "string|{name:string,value:(record)=>scalar,unit?:string}",
+    "point": "[number,number]",
+    "matrix6": "[number,number,number,number,number,number]",
+    "number": "finite ECMAScript Number",
+    "staticName": "literal, 1..32 Unicode letters, numbers, hyphens or underscores",
+    "records": "dense array of own data properties with scalar values",
+    "scalar": "string|boolean|number|null"
+  },
+  "tokens": {
+    "space": {
+      "xs": 4,
+      "sm": 8,
+      "md": 12,
+      "lg": 20
+    },
+    "radius": {
+      "xs": 2,
+      "sm": 4,
+      "md": 8,
+      "lg": 12
+    }
+  },
+  "iconNames": [
+    "check",
+    "close",
+    "info",
+    "warning",
+    "plus",
+    "minus",
+    "arrow-left",
+    "arrow-right",
+    "reset",
+    "play",
+    "pause",
+    "chevron-down"
+  ],
+  "bindings": [
+    "useState",
+    "useInspect",
+    "data.mean",
+    "data.extent",
+    "asset.builtin",
+    "asset.inline",
+    "task.delay"
+  ],
+  "tags": [
+    {
+      "name": "Text",
+      "family": "general",
+      "result": "inline",
+      "children": "inline",
+      "props": {
+        "size": "textSize",
+        "tone": "textTone",
+        "weight": "regular|medium|bold",
+        "family": "sans|serif|mono",
+        "align": "start|center|end"
+      },
+      "defaults": {},
+      "constraints": []
+    },
+    {
+      "name": "Value",
+      "family": "general",
+      "result": "inline",
+      "children": "number|null",
+      "props": {
+        "size": "textSize",
+        "tone": "textTone",
+        "unit": "string",
+        "digits": "int(0..20)"
+      },
+      "defaults": {},
+      "constraints": []
+    },
+    {
+      "name": "Heading",
+      "family": "general",
+      "result": "block",
+      "children": "passiveInline",
+      "props": {
+        "level": "int(1..6)"
+      },
+      "defaults": {
+        "level": 2
+      },
+      "constraints": []
+    },
+    {
+      "name": "Icon",
+      "family": "general",
+      "result": "inline",
+      "children": "none",
+      "props": {
+        "name": "iconName",
+        "asset": "IconRef",
+        "label": "string",
+        "size": "positive"
+      },
+      "defaults": {},
+      "constraints": [
+        "exactlyOne(name,asset)"
+      ]
+    },
+    {
+      "name": "Image",
+      "family": "general",
+      "result": "block",
+      "children": "none",
+      "props": {
+        "asset": "ImageRef!",
+        "alt": "string!"
+      },
+      "defaults": {},
+      "constraints": []
+    },
+    {
+      "name": "Meter",
+      "family": "general",
+      "result": "inline",
+      "children": "none",
+      "props": {
+        "value": "number!",
+        "min": "number",
+        "max": "number",
+        "label": "string"
+      },
+      "defaults": {
+        "min": 0,
+        "max": 100
+      },
+      "constraints": [
+        "range"
+      ]
+    },
+    {
+      "name": "Press",
+      "family": "general",
+      "result": "inline",
+      "children": "passiveInline",
+      "props": {
+        "disabled": "boolean",
+        "variant": "default|primary|plain|option|tile",
+        "label": "string",
+        "selected": "boolean",
+        "onPress": "()=>void",
+        "binding": "InspectBinding"
+      },
+      "defaults": {
+        "disabled": false,
+        "variant": "default"
+      },
+      "constraints": [
+        "named",
+        "pressOrBinding",
+        "oneActivation"
+      ]
+    },
+    {
+      "name": "Switch",
+      "family": "general",
+      "result": "block",
+      "children": "none",
+      "props": {
+        "disabled": "boolean",
+        "label": "string!",
+        "value": "boolean!",
+        "onChange": "(boolean)=>void!",
+        "share": "staticName"
+      },
+      "defaults": {
+        "disabled": false
+      },
+      "constraints": []
+    },
+    {
+      "name": "Slider",
+      "family": "general",
+      "result": "block",
+      "children": "none",
+      "props": {
+        "disabled": "boolean",
+        "label": "string!",
+        "value": "number!",
+        "onChange": "(number)=>void!",
+        "onCommit": "(number)=>void",
+        "share": "staticName",
+        "unit": "string",
+        "min": "number",
+        "max": "number",
+        "step": "positive"
+      },
+      "defaults": {
+        "disabled": false,
+        "min": 0,
+        "max": 100,
+        "step": 1
+      },
+      "constraints": [
+        "range",
+        "stepAligned"
+      ]
+    },
+    {
+      "name": "Field",
+      "family": "general",
+      "result": "block",
+      "children": "none",
+      "props": {
+        "disabled": "boolean",
+        "label": "string!",
+        "value": "string!",
+        "onChange": "(string)=>void!",
+        "onCommit": "(string)=>void",
+        "readOnly": "boolean",
+        "error": "string"
+      },
+      "defaults": {
+        "disabled": false,
+        "readOnly": false
+      },
+      "constraints": []
+    },
+    {
+      "name": "Stack",
+      "family": "general",
+      "result": "block",
+      "children": "document",
+      "props": {
+        "gap": "space"
+      },
+      "defaults": {
+        "gap": "md"
+      },
+      "constraints": []
+    },
+    {
+      "name": "Row",
+      "family": "general",
+      "result": "block",
+      "children": "document",
+      "props": {
+        "gap": "space",
+        "align": "rowAlign",
+        "justify": "start|center|end|between",
+        "wrap": "boolean",
+        "distribute": "natural|equal"
+      },
+      "defaults": {
+        "gap": "md",
+        "align": "center",
+        "justify": "start",
+        "wrap": true,
+        "distribute": "natural"
+      },
+      "constraints": []
+    },
+    {
+      "name": "Grid",
+      "family": "general",
+      "result": "block",
+      "children": "document",
+      "props": {
+        "gap": "space",
+        "min": "positive"
+      },
+      "defaults": {
+        "gap": "md",
+        "min": 192
+      },
+      "constraints": []
+    },
+    {
+      "name": "Split",
+      "family": "general",
+      "result": "block",
+      "children": "document",
+      "props": {
+        "gap": "space",
+        "min": "positive",
+        "ratio": "[positive,positive]"
+      },
+      "defaults": {
+        "gap": "md",
+        "min": 240,
+        "ratio": [
+          1,
+          1
+        ]
+      },
+      "constraints": [
+        "exactlyTwoItems"
+      ]
+    },
+    {
+      "name": "Box",
+      "family": "general",
+      "result": "block",
+      "children": "document",
+      "props": {
+        "gap": "space",
+        "pad": "space",
+        "radius": "radius",
+        "fill": "paint"
+      },
+      "defaults": {
+        "pad": 0,
+        "radius": 0
+      },
+      "constraints": []
+    },
+    {
+      "name": "Surface",
+      "family": "general",
+      "result": "block",
+      "children": "document",
+      "props": {
+        "gap": "space",
+        "pad": "space",
+        "radius": "radius",
+        "tone": "surface|subtle|inverse"
+      },
+      "defaults": {
+        "pad": "lg",
+        "radius": "md",
+        "tone": "surface"
+      },
+      "constraints": []
+    },
+    {
+      "name": "Theme",
+      "family": "general",
+      "result": "transparent",
+      "children": "context",
+      "props": {
+        "scheme": "light|dark",
+        "accent": "accent",
+        "scale": "positive",
+        "space": "positive",
+        "radius": "nonnegative"
+      },
+      "defaults": {},
+      "constraints": []
+    },
+    {
+      "name": "Fragment",
+      "family": "general",
+      "result": "transparent",
+      "children": "context",
+      "props": {},
+      "defaults": {},
+      "constraints": []
+    },
+    {
+      "name": "Table",
+      "family": "general",
+      "result": "block",
+      "children": "none",
+      "props": {
+        "data": "records!",
+        "columns": "column[]!",
+        "title": "string",
+        "unit": "string",
+        "sortable": "boolean",
+        "inspect": "Inspect"
+      },
+      "defaults": {
+        "sortable": false
+      },
+      "constraints": []
+    },
+    {
+      "name": "LineChart",
+      "family": "general",
+      "result": "block",
+      "children": "none",
+      "props": {
+        "data": "records",
+        "x": "string",
+        "y": "string[]",
+        "values": "(number|null)[]",
+        "series": "series[]",
+        "title": "string",
+        "label": "string",
+        "unit": "string",
+        "xType": "category|number|time",
+        "timeZone": "ianaZone",
+        "yDomain": "[number,number]",
+        "inspect": "Inspect"
+      },
+      "defaults": {
+        "xType": "category"
+      },
+      "constraints": [
+        "exactlyOne(data+x+y,values,series)",
+        "inspectRequiresData",
+        "timeZoneRequiresTime",
+        "orderedYDomain"
+      ]
+    },
+    {
+      "name": "Plot",
+      "family": "general",
+      "result": "block",
+      "children": "marks",
+      "props": {
+        "data": "records",
+        "x": "string",
+        "y": "string[]",
+        "values": "(number|null)[]",
+        "series": "series[]",
+        "title": "string",
+        "label": "string",
+        "unit": "string",
+        "xType": "category|number|time",
+        "timeZone": "ianaZone",
+        "yDomain": "[number,number]",
+        "inspect": "Inspect"
+      },
+      "defaults": {
+        "xType": "category"
+      },
+      "constraints": [
+        "exactlyOne(data+x+y,values,series)",
+        "inspectRequiresData",
+        "timeZoneRequiresTime",
+        "orderedYDomain"
+      ]
+    },
+    {
+      "name": "Scene",
+      "family": "general",
+      "result": "block",
+      "children": "geometry",
+      "props": {
+        "box": "[number,number,positive,positive]!",
+        "alt": "string!"
+      },
+      "defaults": {},
+      "constraints": []
+    },
+    {
+      "name": "LineMark",
+      "family": "plot",
+      "result": "mark",
+      "children": "none",
+      "props": {
+        "where": "(number)=>boolean",
+        "tone": "paint"
+      },
+      "defaults": {},
+      "constraints": [
+        "insidePlot"
+      ]
+    },
+    {
+      "name": "DotMark",
+      "family": "plot",
+      "result": "mark",
+      "children": "none",
+      "props": {
+        "where": "(number)=>boolean",
+        "tone": "paint"
+      },
+      "defaults": {},
+      "constraints": [
+        "insidePlot"
+      ]
+    },
+    {
+      "name": "RuleY",
+      "family": "plot",
+      "result": "mark",
+      "children": "none",
+      "props": {
+        "value": "number!",
+        "label": "string"
+      },
+      "defaults": {},
+      "constraints": [
+        "insidePlot"
+      ]
+    },
+    {
+      "name": "Group",
+      "family": "scene",
+      "result": "geometry",
+      "children": "geometry",
+      "props": {
+        "transform": "matrix6"
+      },
+      "defaults": {},
+      "constraints": [
+        "insideScene"
+      ]
+    },
+    {
+      "name": "Line",
+      "family": "scene",
+      "result": "geometry",
+      "children": "none",
+      "props": {
+        "a": "point!",
+        "b": "point!",
+        "stroke": "paint",
+        "width": "positive"
+      },
+      "defaults": {},
+      "constraints": [
+        "insideScene"
+      ]
+    },
+    {
+      "name": "Polyline",
+      "family": "scene",
+      "result": "geometry",
+      "children": "none",
+      "props": {
+        "points": "point[]!",
+        "stroke": "paint",
+        "width": "positive"
+      },
+      "defaults": {},
+      "constraints": [
+        "insideScene"
+      ]
+    },
+    {
+      "name": "Rect",
+      "family": "scene",
+      "result": "geometry",
+      "children": "none",
+      "props": {
+        "at": "point!",
+        "size": "[positive,positive]!",
+        "stroke": "paint",
+        "width": "positive",
+        "fill": "paint"
+      },
+      "defaults": {},
+      "constraints": [
+        "insideScene"
+      ]
+    },
+    {
+      "name": "Circle",
+      "family": "scene",
+      "result": "geometry",
+      "children": "none",
+      "props": {
+        "at": "point!",
+        "r": "positive!",
+        "stroke": "paint",
+        "width": "positive",
+        "fill": "paint"
+      },
+      "defaults": {},
+      "constraints": [
+        "insideScene"
+      ]
+    },
+    {
+      "name": "Dot",
+      "family": "scene",
+      "result": "geometry",
+      "children": "none",
+      "props": {
+        "at": "point!",
+        "r": "positive!",
+        "stroke": "paint",
+        "width": "positive",
+        "fill": "paint"
+      },
+      "defaults": {},
+      "constraints": [
+        "insideScene"
+      ]
+    },
+    {
+      "name": "Label",
+      "family": "scene",
+      "result": "geometry",
+      "children": "plainText",
+      "props": {
+        "at": "point!",
+        "anchor": "start|middle|end",
+        "fill": "paint"
+      },
+      "defaults": {
+        "anchor": "middle"
+      },
+      "constraints": [
+        "insideScene"
+      ]
+    },
+    {
+      "name": "Path",
+      "family": "scene",
+      "result": "geometry",
+      "children": "none",
+      "props": {
+        "d": "pathData!",
+        "stroke": "paint",
+        "width": "positive",
+        "fill": "paint"
+      },
+      "defaults": {},
+      "constraints": [
+        "insideScene"
+      ]
+    }
+  ]
+}

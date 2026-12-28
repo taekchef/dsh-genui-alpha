@@ -1,0 +1,49 @@
+{
+  "areas": [
+    {
+      "findings": [
+        "双端范围建议用独立 RangeSlider。与单值 Slider 共用轨道、步长和指针处理，公开值改为有序数对。两个可聚焦端点需要各自的名称、动态边界和稳定顺序，不能用两个独立滑杆同步猜测。",
+        "每次发出完整数对，端点允许相等且不换身份。轨道点击、键盘及数字框都能不拖动完成筛选。触控滚动造成取消时回到按下时的一对值。",
+        "日历日和墙上时间沿用 Field 的字符串、错误和只读语义，只增加 type。日期使用 YYYY-MM-DD，时间示例精确到 HH:mm。系统原生选择面板可能随设备而变。与多行 rows 互斥。",
+        "时区选择复用 Select。示例只换算明确 UTC 偏移，将日期和时间拼入带 +08:00 的完整字符串再求毫秒数。地区规则需由受信时区数据库按当天求偏移，夏令时的重复时刻应给出两个偏移供选择，不存在的时刻应提示改选。"
+      ],
+      "sources": [
+        "https://www.w3.org/WAI/ARIA/apg/patterns/slider-multithumb/",
+        "https://www.w3.org/WAI/ARIA/apg/patterns/slider/",
+        "https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html",
+        "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/date",
+        "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/time",
+        "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime"
+      ]
+    },
+    {
+      "findings": [
+        "选择对象仍然来自已知选项。给 Select 增加 searchable 和 multiple 已能覆盖本地检索与多选。内部使用独立的组合框渲染器，保留普通单选的原生 select。",
+        "搜索草稿仅保存在控件内，输入时只过滤，方向键只预览，回车或点击才更改选择。键唯一且有类型，同名项显示规格。移除标签有具名按钮。搜索无匹配不清空旧选择。",
+        "Field 增加 rows，默认 1。多行使用原生 textarea，回车换行，显式按钮确认。派生预览、撤销及字数限制由回答决定。计数按 Unicode 码点含换行，运行上限另按 4096 个 UTF-16 单元。",
+        "搜索时只能选择现有条目。任意新造标签、富文本格式、远端异步建议、跨版本编辑冲突需要额外定义数据、权限与撤销语义，暂不塞进 Select 或 Field。",
+        "多行仍受 0.7 Field 追问隔离约束。可搜索选择的检索字串不交给作者回调或下一轮聊天。上线前还要覆盖真实输入法、触屏及读屏测试。"
+      ],
+      "sources": [
+        "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/",
+        "https://www.w3.org/WAI/ARIA/apg/patterns/listbox/",
+        "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/textarea",
+        "https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/isComposing",
+        "https://www.w3.org/TR/uievents/#events-compositionevents"
+      ]
+    },
+    {
+      "findings": [
+        "面积和误差带共享一个双边界图层。默认基线为零，指定上下界时不再强制纳入零，空值打断对应区间。",
+        "数值轴上的散点直接使用 DotMark。按两轴映射到屏幕后的距离命中，重合位置列出所有键，点按轮换，方向键逐条查看。",
+        "堆叠是 BarMark 上的显式开关。沿字段顺序计算同一类别内的正负累计，缺失分量不当作零。占比由模型按业务含义计算。"
+      ],
+      "sources": [
+        "https://observablehq.com/plot/marks/area",
+        "https://observablehq.com/plot/transforms/stack",
+        "https://observablehq.com/plot/interactions/pointer",
+        "https://observablehq.com/plot/marks/dot"
+      ]
+    }
+  ]
+}

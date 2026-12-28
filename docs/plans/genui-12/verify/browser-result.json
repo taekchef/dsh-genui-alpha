@@ -1,0 +1,347 @@
+{
+  "browser": "156.0.8078.79",
+  "node": "v24.22.3",
+  "globalOrder": [
+    "document",
+    "fetch",
+    "indexedDB",
+    "postMessage",
+    "WebSocket"
+  ],
+  "gzipBytes": {
+    "fixedWorker": 133414,
+    "wasm": 242685,
+    "fixtureView": 5182
+  },
+  "trials": [
+    {
+      "mode": "frame",
+      "painted": [
+        {
+          "type": "painted",
+          "rev": 1,
+          "through": 0,
+          "source": 1,
+          "model": 8,
+          "value": 8,
+          "same": true,
+          "focus": true,
+          "cells": []
+        },
+        {
+          "type": "painted",
+          "rev": 2,
+          "through": 0,
+          "source": 1,
+          "model": 8,
+          "value": 0,
+          "same": true,
+          "focus": true,
+          "cells": []
+        },
+        {
+          "type": "painted",
+          "rev": 3,
+          "through": 1,
+          "source": 2,
+          "model": 0,
+          "value": 0,
+          "same": true,
+          "focus": true,
+          "need": "240 份",
+          "order": "10包每包 25 份，多出 10 份",
+          "cells": [
+            "25",
+            "10",
+            "250",
+            "10"
+          ]
+        },
+        {
+          "type": "painted",
+          "rev": 4,
+          "through": 2,
+          "source": 2,
+          "model": 0,
+          "value": 0,
+          "same": true,
+          "focus": false,
+          "need": "240 份",
+          "order": "12包每包 20 份，多出 0 份",
+          "cells": [
+            "25",
+            "10",
+            "250",
+            "10"
+          ]
+        }
+      ],
+      "keys": [],
+      "actions": [
+        {
+          "type": "action",
+          "target": "slider",
+          "value": 0,
+          "seq": 1
+        },
+        {
+          "type": "action",
+          "target": "row",
+          "value": 20,
+          "seq": 2
+        }
+      ],
+      "errors": [],
+      "sizes": [
+        147,
+        147,
+        756,
+        755
+      ],
+      "native": [
+        "undefined",
+        "function",
+        "object",
+        "function",
+        "function"
+      ],
+      "inside": [
+        "undefined",
+        "undefined",
+        "undefined",
+        "undefined",
+        "undefined"
+      ],
+      "held": 2,
+      "interrupt": true
+    },
+    {
+      "mode": "open",
+      "painted": [
+        {
+          "type": "painted",
+          "rev": 1,
+          "through": 0,
+          "source": 1,
+          "model": 8,
+          "value": 8,
+          "same": true,
+          "focus": true,
+          "cells": []
+        },
+        {
+          "type": "painted",
+          "rev": 2,
+          "through": 0,
+          "source": 1,
+          "model": 8,
+          "value": 0,
+          "same": true,
+          "focus": true,
+          "cells": []
+        },
+        {
+          "type": "painted",
+          "rev": 3,
+          "through": 1,
+          "source": 2,
+          "model": 0,
+          "value": 0,
+          "same": true,
+          "focus": true,
+          "need": "240 份",
+          "order": "10包每包 25 份，多出 10 份",
+          "cells": [
+            "25",
+            "10",
+            "250",
+            "10"
+          ]
+        },
+        {
+          "type": "painted",
+          "rev": 4,
+          "through": 2,
+          "source": 2,
+          "model": 0,
+          "value": 0,
+          "same": true,
+          "focus": false,
+          "need": "240 份",
+          "order": "12包每包 20 份，多出 0 份",
+          "cells": [
+            "25",
+            "10",
+            "250",
+            "10"
+          ]
+        }
+      ],
+      "keys": [
+        {
+          "element": "INPUT",
+          "input": true
+        },
+        {
+          "element": "INPUT",
+          "input": true
+        },
+        {
+          "element": "BUTTON",
+          "input": false
+        }
+      ],
+      "actions": [
+        {
+          "type": "action",
+          "target": "slider",
+          "value": 0,
+          "seq": 1
+        },
+        {
+          "type": "action",
+          "target": "row",
+          "value": 20,
+          "seq": 2
+        }
+      ],
+      "errors": [],
+      "sizes": [
+        147,
+        147,
+        756,
+        755
+      ],
+      "native": [
+        "undefined",
+        "function",
+        "object",
+        "function",
+        "function"
+      ],
+      "inside": [
+        "undefined",
+        "undefined",
+        "undefined",
+        "undefined",
+        "undefined"
+      ],
+      "held": 2,
+      "interrupt": true
+    },
+    {
+      "mode": "closed",
+      "painted": [
+        {
+          "type": "painted",
+          "rev": 1,
+          "through": 0,
+          "source": 1,
+          "model": 8,
+          "value": 8,
+          "same": true,
+          "focus": true,
+          "cells": []
+        },
+        {
+          "type": "painted",
+          "rev": 2,
+          "through": 0,
+          "source": 1,
+          "model": 8,
+          "value": 0,
+          "same": true,
+          "focus": true,
+          "cells": []
+        },
+        {
+          "type": "painted",
+          "rev": 3,
+          "through": 1,
+          "source": 2,
+          "model": 0,
+          "value": 0,
+          "same": true,
+          "focus": true,
+          "need": "240 份",
+          "order": "10包每包 25 份，多出 10 份",
+          "cells": [
+            "25",
+            "10",
+            "250",
+            "10"
+          ]
+        },
+        {
+          "type": "painted",
+          "rev": 4,
+          "through": 2,
+          "source": 2,
+          "model": 0,
+          "value": 0,
+          "same": true,
+          "focus": false,
+          "need": "240 份",
+          "order": "12包每包 20 份，多出 0 份",
+          "cells": [
+            "25",
+            "10",
+            "250",
+            "10"
+          ]
+        }
+      ],
+      "keys": [
+        {
+          "element": "DIV",
+          "input": false
+        },
+        {
+          "element": "DIV",
+          "input": false
+        },
+        {
+          "element": "DIV",
+          "input": false
+        }
+      ],
+      "actions": [
+        {
+          "type": "action",
+          "target": "slider",
+          "value": 0,
+          "seq": 1
+        },
+        {
+          "type": "action",
+          "target": "row",
+          "value": 20,
+          "seq": 2
+        }
+      ],
+      "errors": [],
+      "sizes": [
+        147,
+        147,
+        756,
+        755
+      ],
+      "native": [
+        "undefined",
+        "function",
+        "object",
+        "function",
+        "function"
+      ],
+      "inside": [
+        "undefined",
+        "undefined",
+        "undefined",
+        "undefined",
+        "undefined"
+      ],
+      "held": 2,
+      "interrupt": true
+    }
+  ]
+}
