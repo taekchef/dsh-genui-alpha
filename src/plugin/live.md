@@ -4,7 +4,7 @@
 
 如需 JS 声明，在围栏开头用独占行的 @js 和 @end 包住。const [n,setN]=useState(3) 配合输入控件的 label、value={n}、onChange={setN}。图文可直接引用 {n}。可自定义 JSX 组件，列表用稳定 key。useState、useDrag、useInspect 在文档或组件顶层调用。
 
-- 图形。Scene 传 alt 和 viewBox="0 0 400 200"，内用 SVG 的 g、line、polyline、polygon、rect、circle、text、path 和常用属性。fill、stroke、color 可用 body、muted、accent、surface、danger、rule、soft 或 light-dark(浅色值,深色值)。标注默认随图宽适配。Viewport 包单幅 Scene 支持双指缩放和平移。
+- 图形。Scene 传 alt 和 viewBox="0 0 400 200"，内用 SVG 的 g、line、polyline、polygon、rect、circle、ellipse、text、path 等。fill、stroke、color 可用 body、muted、accent、surface、danger、rule、soft 或 light-dark(浅色值,深色值)。标注默认随图宽适配。Viewport 包单幅 Scene 支持双指缩放和平移。
 - 拖动。Scene 内 <Handle label="位置" value={p} onChange={setP}/> 移动 [x,y]，默认圆点，可包住以原点绘制的图形。直接传状态和 setter 实时联动。min、max 映射到图上 from、to 两点，数值沿线，数对在矩形内，步长 step。圆弧改用 center={[cx,cy]} radius={r} angles={[a,b]}（正右起顺时针度数，可跨圈）。另有 useDrag(p,{label,onCommit:setP}) 的 point 和 bind。
 - 点选。g 或 Press 传 label、onPress={()=>setN(n+1)}，可传 selected。异步回调可 await task.delay(ms)。
 - 数据。LineChart、Plot 自带查值，传 values 或 data、x、y，x 和 y 为字段名，多列 y 用数组。Plot 内放 LineMark、DotMark、BarMark、AreaMark、RuleY 等，参考线传 value。Table 用 data、columns，可加 sortable。

@@ -8,7 +8,7 @@
 /* Size the number and suffix together. If a reading exceeds its entire
    line, allow a break inside it and leave the unit on the final line. */
 .value{display:inline-block;word-break:keep-all;overflow-wrap:break-word;width:fit-content;max-width:100%;line-height:1.24}
-:is(.stack,.grid,.row,.in-stack,.in-grid,.in-row,.readout)>.value.auto{
+:is(.stack,.grid,.row,.in-stack,.in-grid,.in-row,.row-item,.in-row-item,.readout)>.value.auto{
   font-size:clamp(1.4 * var(--text),var(--text) + 1.7cqi,1.75 * var(--text));letter-spacing:-.02em
 }
 .metric-ink,.value small{color:var(--metric-ink,var(--muted))}
@@ -31,6 +31,7 @@
 .metrics.fit{display:flex;flex-wrap:wrap}
 .metrics.fit>*,.metrics.fit .in-grid>*{flex:1 1 var(--track-floor);min-width:auto}
 .row{flex-wrap:wrap}
+:is(.row-item,.in-row-item)>.txt{display:block}
 .row.icon-label svg{flex-shrink:0}
 /* Reserve a short label column in action rows. Let it wrap on small
    screens and respect explicit justification, widths and distribution. */

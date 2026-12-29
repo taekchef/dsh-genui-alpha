@@ -220,10 +220,10 @@ test('useDrag sites remain stable through a typed point and a spread on a Scene 
 
 test('invalid syntax and reserved bindings produce source locations without leaking source text',()=>{
   const cases = {
-    NAME:['<div/>','<Unknown/>','<A.B/>','<Paragraph/>','<svg/>',
+    NAME:['<div/>','<Unknown/>','<A.B/>','<Paragraph/>',
       '@js\nconst {Text}=x\n@end\n显示','@js\nfunction F(useInspect){}\n@end\n显示',
       '@js\nlet __liveH=0\n@end\n显示'],
-    PROP:['<Text style=""/>','<Text tone="body" tone="muted"/>','<Field/>',
+    PROP:['<svg/>','<Text style=""/>','<Text tone="body" tone="muted"/>','<Field/>',
       '@js\nconst f=()=> <Text color="red"/>\n@end\n显示'],
     CHILD:['<Grid><Circle at={[1,2]} r={2}/></Grid>', '<Plot values={[1]}><Text/></Plot>',
       '<LineMark/>','<Press><Press/></Press>', '<Heading><Slider label="x" value={1} onChange={x=>x}/></Heading>'],
@@ -254,8 +254,8 @@ test('Field only donates its label to a single explicit input, without masking m
 })
 
 test('all public tags share one catalog; missing required names and forbidden children are checked',()=>{
-  assert.equal(Object.keys(specs).length,44)
-  assert.equal(tags.length,58)
+  assert.equal(Object.keys(specs).length,45)
+  assert.equal(tags.length,59)
   for (const tag of ['MarkdownTable','MarkdownRow','MarkdownCell','Formula'])
     assert.throws(()=>compile('<'+tag+'/>'),{code:'NAME'})
   for (const [name,spec] of Object.entries(specs)) {

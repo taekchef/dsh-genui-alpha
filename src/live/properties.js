@@ -4,8 +4,9 @@ import { object } from '../shared/protocol.js'
 
 const positiveInteger = n => Number.isSafeInteger(n) && n>0 && n<=4096
 export const key = x=>Number.isSafeInteger(x) || typeof x === 'string' && !!x.trim()
-// Fractional presets (e.g. playback speeds) are values, not record IDs.
-export const choice = x=>key(x) || Number.isFinite(x) && !Number.isInteger(x)
+// A choice can share a switch or a fractional reading without changing
+// the narrower identity contract for records and transfers.
+export const choice = x=>key(x) || typeof x==='boolean' || Number.isFinite(x) && !Number.isInteger(x)
 const coord = x=>Number.isFinite(x) && Math.abs(x) <= 1e6
 const tuple = (v,n)=>Array.isArray(v) && v.length === n && v.every(coord)
 const oneOf = (v,options)=>typeof v === 'string' && options.split('|').includes(v)
@@ -89,6 +90,7 @@ function property(type,v) {
     case 'svgPaint': return svgPaint(v)
     case 'svgTransform': return tuple(v,6) || svgTransform(v)
     case 'coordinate': return coord(v)
+    case 'textOffset': return coord(v) || typeof v==='string' && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)em$/.test(v) && coord(Number(v.slice(0,-2)))
     case 'alpha': return length(v) && v<=1
     case 'dasharray': return v==='none' || Array.isArray(v) && v.length>0 && v.length<=128 && v.every(length)
     case 'fontWeight': return oneOf(v,'normal|bold|lighter|bolder') || coord(v) && v>=1 && v<=1000

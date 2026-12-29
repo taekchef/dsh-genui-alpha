@@ -1,6 +1,6 @@
 // Only these SVG spellings lower to Live geometry. No user-supplied tag,
 // attribute name or event handler is passed through to the browser.
-export const svgTags={g:'Group',line:'Line',polyline:'Polyline',polygon:'Polygon',rect:'Rect',circle:'Circle',path:'Path',text:'Label'}
+export const svgTags={svg:'Scene',g:'Group',line:'Line',polyline:'Polyline',polygon:'Polygon',rect:'Rect',circle:'Circle',ellipse:'Ellipse',path:'Path',text:'Label'}
 export const presentation={
   fill:'svgPaint', stroke:'svgPaint', opacity:'alpha', fillOpacity:'alpha', strokeOpacity:'alpha',
   fillRule:'nonzero|evenodd', strokeWidth:'nonnegative', strokeLinecap:'butt|round|square',
@@ -11,19 +11,26 @@ export const lettering={
   fontSize:'positive', fontWeight:'fontWeight', textAnchor:'start|middle|end',
   dominantBaseline:'auto|middle|central|hanging|alphabetic|text-before-edge|text-after-edge|ideographic|mathematical'
 }
-export const textPosition={dx:'coordinate',dy:'coordinate'}
+export const textPosition={dx:'textOffset',dy:'textOffset'}
 export const svgAttributes=Object.keys({...presentation,...lettering,...textPosition}).map(
   name=>[name,name.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())])
 const aliases=Object.fromEntries(svgAttributes.filter(([k,s])=>k!==s).map(([k,s])=>[s,k]))
 const coordinates={
-  Line:{a:['x1','y1'],b:['x2','y2']},Circle:{at:['cx','cy']},Dot:{at:['cx','cy']},
+  Line:{a:['x1','y1'],b:['x2','y2']},Circle:{at:['cx','cy']},Ellipse:{at:['cx','cy']},Dot:{at:['cx','cy']},
   Label:{at:['x','y']},Rect:{at:['x','y'],size:['width','height']}
 }
 const number=v=>typeof v==='string' && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(v.trim()) ? Number(v) : v
-function list(text,limit) {
+// Bare values and px have the same meaning in SVG user space. Attribute
+// normalization must not make units legal in viewBox or transform matrices.
+function length(v){
+  if(typeof v!=='string')return v
+  const n=number(v.trim().replace(/px$/i,''))
+  return typeof n==='number'?n:v
+}
+function list(text,limit,parse=number) {
   if (text.length>limit*64 || /,\s*,/.test(text)) return []
   const parts=text.trim().split(/[,\s]+/,limit+1)
-  return parts.length>limit ? [] : parts.map(number)
+  return parts.length>limit ? [] : parts.map(parse)
 }
 
 // Used both for static names and for evaluated data (including spreads).
@@ -36,14 +43,21 @@ export function normalizeSvg(tag,p,schema,check,nativeOrigin=true) {
     delete p[source]
   }
   if (tag==='Scene') {
+    // A copied SVG often declares its namespace. Accept only the SVG
+    // namespace, and never forward namespace declarations to the renderer.
+    if('xmlns' in p){
+      check(p.xmlns==='http://www.w3.org/2000/svg')
+      delete p.xmlns
+    }
     rename('viewBox','box')
+    rename('aria-label','alt')
     if (typeof p.box==='string') p.box=list(p.box,4)
     return
   }
   const centered=tag==='Label' && 'at' in p
   // A circle or label at the local origin is especially common inside a
   // translated group. Drag bindings still check their anchor separately.
-  const native=nativeOrigin && (tag==='Circle'||tag==='Label') || tag==='Rect' && 'height' in p ||
+  const native=nativeOrigin && (tag==='Circle'||tag==='Ellipse'||tag==='Label') || tag==='Rect' && 'height' in p ||
     tag==='Line' && ['x1','x2','y1','y2'].some(k=>k in p)
   for (const [key,[x,y]] of Object.entries(coordinates[tag]??{})) {
     // Legacy Rect size={...} width={...} uses width for the outline.
@@ -56,7 +70,7 @@ export function normalizeSvg(tag,p,schema,check,nativeOrigin=true) {
       continue
     }
     check(!(key in p))
-    p[key]=[x in p?number(p[x]):0,y in p?number(p[y]):0]
+    p[key]=[x in p?length(p[x]):0,y in p?length(p[y]):0]
     delete p[x]
     delete p[y]
   }
@@ -67,11 +81,14 @@ export function normalizeSvg(tag,p,schema,check,nativeOrigin=true) {
     if (key!==k) rename(k,key)
     if (typeof p[key]!=='string') continue
     switch (schema[key]) {
-      case 'coordinate': case 'positive!': case 'positive': case 'nonnegative!': case 'nonnegative': case 'alpha': case 'fontWeight':
+      case 'textOffset': case 'coordinate': case 'positive!': case 'positive': case 'nonnegative!': case 'nonnegative':
+        p[key]=length(p[key])
+        break
+      case 'alpha': case 'fontWeight':
         p[key]=number(p[key])
         break
       case 'dasharray':
-        if (p[key]!=='none') p[key]=list(p[key],128)
+        if (p[key]!=='none') p[key]=list(p[key],128,length)
         break
       case 'point[]!': {
         const flat=list(p[key],16384)

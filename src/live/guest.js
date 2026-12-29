@@ -224,7 +224,7 @@ export function guest(blocks) {
     }
     const drag=handles.get(p.binding)
     if (!drag) return
-    check((tag==='Circle' || tag==='Dot' || tag==='Group') && !callbacks.onCommit)
+    check((tag==='Circle' || tag==='Ellipse' || tag==='Dot' || tag==='Group') && !callbacks.onCommit)
     // A draggable group is drawn relative to its anchor. Its children can
     // use the full SVG vocabulary without binding each point separately.
     if ((tag==='Group' && !Object.hasOwn(p,'at')) || p.at===drag.input) {
@@ -237,7 +237,7 @@ export function guest(blocks) {
       for(const [i,name] of ['cx','cy'].entries())if(!Object.hasOwn(p,name))p[name]=drag.value[i]
       const matches=pair=>['cx','cy'].every((name,i)=>{
         const v=p[name]
-        return v===pair[i] || typeof v==='string' && v.trim() && Number(v)===pair[i]
+        return v===pair[i] || typeof v==='string' && v.trim() && Number(v.trim().replace(/px$/i,''))===pair[i]
       })
       check(matches(drag.value) || draft?.id===drag.id && matches(drag.input))
       if (draft?.id===drag.id) [p.cx,p.cy]=drag.value
@@ -319,16 +319,30 @@ export function guest(blocks) {
     check(Array.isArray(rows) && Array.isArray(p.columns) && p.columns.length && p.columns.length <= 128, 'DATA')
     p.data = rows.map(row => ({...row}))
     const seen = new Set()
+    const register=name=>{
+      check(typeof name === 'string' && !seen.has(name), 'DATA')
+      seen.add(name)
+    }
     p.columns = Array.from(p.columns,column => {
       // A labelled field uses the existing computed-column projection.
       // Only the display name and scalar cell reach the renderer.
-      if (column && typeof column==='object' && (Object.hasOwn(column,'key') || Object.hasOwn(column,'label'))) {
+      if (column && typeof column==='object' && (Object.hasOwn(column,'key') ||
+          Object.hasOwn(column,'label') || !Object.hasOwn(column,'value'))) {
         const fields = Object.getOwnPropertyDescriptors(column)
-        check(Object.keys(fields).every(k=>['key','label','unit'].includes(k) && Object.hasOwn(fields[k],'value')), 'DATA')
-        check(Object.hasOwn(fields,'key') && Object.hasOwn(fields,'label'), 'DATA')
-        const key=fields.key.value, label=fields.label.value, unit=fields.unit?.value
-        check(typeof key==='string' && key.trim() && typeof label==='string' && label.trim(), 'DATA')
+        // {name,unit} already describes an ordinary column on the wire.
+        // A key without a separate label likewise keeps the field name.
+        const direct=Object.hasOwn(fields,'name')
+        const allowed=direct?['name','unit']:['key','label','unit']
+        check(Object.keys(fields).every(k=>allowed.includes(k) && Object.hasOwn(fields[k],'value')), 'DATA')
+        const key=fields[direct?'name':'key']?.value, unit=fields.unit?.value
+        check(typeof key==='string' && key.trim(), 'DATA')
         check(unit===undefined || typeof unit==='string', 'DATA')
+        if(!Object.hasOwn(fields,'label')){
+          register(key)
+          return unit===undefined?key:{name:key,unit}
+        }
+        const label=fields.label.value
+        check(typeof label==='string' && label.trim(), 'DATA')
         check(!rows.length || rows.some(row=>Object.getOwnPropertyDescriptor(row,key)?.enumerable), 'DATA')
         column = {name:label,unit,value:row=>{
           const cell = Object.getOwnPropertyDescriptor(row,key)
@@ -336,8 +350,7 @@ export function guest(blocks) {
         }}
       }
       const name = typeof column === 'string' ? column : column?.name
-      check(typeof name === 'string' && !seen.has(name), 'DATA')
-      seen.add(name)
+      register(name)
       if (typeof column === 'string') return name
       check(typeof column.value === 'function', 'DATA')
       rows.forEach((row,i) => {
@@ -388,7 +401,7 @@ export function guest(blocks) {
   // A Theme may wrap zero, one or several layout items. Look through it
   // when deciding whether a local array result needs a box, keeping the
   // actual color scopes and identities intact.
-  function needsBox(items) {
+  function needsBox(items,minimum=2) {
     let count=0, block=false
     function visit(n) {
       if (typeof n==='object') {
@@ -396,7 +409,7 @@ export function guest(blocks) {
         if (blocks.includes(n.tag)) block=true
       }
       count++
-      return block && count>1
+      return block && count>=minimum
     }
     return items.some(visit)
   }
@@ -511,7 +524,16 @@ export function guest(blocks) {
         }
         if(typeof p.y==='string')p.y=[p.y]
       }
-      if (p.data !== undefined) records(p.data)
+      // Without explicit fields a numeric list is the same as values.
+      // Resolve the empty case after seeing any interval layer.
+      const unnamed=(tag==='Plot'||tag==='LineChart') && p.x===undefined && p.y===undefined &&
+        p.series===undefined && p.values===undefined && p.inspect===undefined && Array.isArray(p.data)
+      const first=unnamed && Object.getOwnPropertyDescriptor(p.data,0)?.value
+      const sequence=unnamed && (!p.data.length || first===null || finite(first))
+      if (sequence) {
+        p.values=p.data
+        delete p.data
+      } else if (p.data !== undefined) records(p.data)
       if (p.values !== undefined) numbers(p.values)
       if (p.series !== undefined) {
         check(Array.isArray(p.series),'DATA')
@@ -548,10 +570,14 @@ export function guest(blocks) {
         if (node.events.length) actions.set(id, callbacks)
       }
       node.k = expand(k,id,hidden || (tag === 'Disclosure' && !p.open),depth+1,tag === 'Plot' ? p : plot)
+      if (sequence && !p.values.length && node.k.some(c=>c.tag==='IntervalMark')) {
+        p.data=p.values
+        delete p.values
+      }
       if(p.data!=null)project(node)
       // An interpolation can resolve to a block. Unwrap only an implicit
       // paragraph, leaving explicitly authored Text subject to inline rules.
-      if (tag==='Text' && prose && needsBox(node.k)) out.push(...node.k)
+      if ((tag==='Paragraph' || tag==='Text' && prose) && needsBox(node.k,1)) out.push(...node.k)
       else out.push(node)
     }
     return out

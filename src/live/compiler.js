@@ -10,7 +10,7 @@ import { gfmTable } from 'micromark-extension-gfm-table'
 import { gfmTableFromMarkdown } from 'mdast-util-gfm-table'
 import { mathSyntax, mathNodes } from './tex.js'
 import { allowsChild, specs } from './catalog.js'
-import { acceptsLayout } from './layout-stream.js'
+import { acceptsLayout, formatting, sourceTag } from './layout-stream.js'
 import { stateDeclarations, usesPair } from './declarations.js'
 import { projection } from './projection.js'
 import { normalizeSvg, svgTags } from './svg.js'
@@ -78,7 +78,7 @@ function leadingState(source) {
   if (!/^(?:[ \t]*\n)*const\s/.test(source)) return
   // The first top-level JSX line must follow a complete strict declaration
   // list. Keep the original offsets, including in hook and attachment sites.
-  const doc=source.search(/^<(?=[A-Z])/m)
+  const doc=source.search(/^<(?=[A-Z]|svg\b)/m)
   if (doc<0) return
   let logic
   try { logic=JS.parse(strict+source.slice(0,doc),syntax).body.slice(1) }
@@ -128,6 +128,37 @@ function jsxText(value) {
   }).filter(Boolean).join(' ')
 }
 
+// Formatting between structural children is not an extra grid cell, SVG
+// shape or control value. Do not cross a text or custom component boundary.
+function structuralChildren(node,name){
+  const slot=specs[sourceTag(name)]?.children
+  if(!['none','geometry','marks','oneScene','number|null'].includes(slot) &&
+     !['Grid','Split','Row','Stack'].includes(name))return
+  function clean(parent){
+    if(name==='Stack' && sentence(parent.children))return
+    parent.children=parent.children.filter(c=>!formatting(c))
+    for(const c of parent.children){
+      const tag=c.openingElement?.name.name??c.name
+      if(c.type==='paragraph'||c.type==='JSXFragment'||tag===null||specs[tag]?.result==='transparent')clean(c)
+    }
+  }
+  clean(node)
+}
+
+// In a Stack the prose "remaining {n} days" is one item in either syntax,
+// whether or not a newline gave it a Markdown paragraph of its own.
+function sentence(children){
+  return children.some(c=>['text','JSXText'].includes(c.type) ? c.value.trim() :
+      ['strong','emphasis','inlineCode','link','liveMath'].includes(c.type)) &&
+    children.every(c=>{
+      if(c.type==='mdxTextExpression')return !jsxResult(expression(c))
+      if(c.type==='JSXExpressionContainer')return !jsxResult(c.expression)
+      if(c.type==='mdxJsxTextElement')return c.name==='Value'
+      if(c.type==='JSXElement')return c.openingElement.name.name==='Value'
+      return ['text','JSXText','strong','emphasis','inlineCode','link','liveMath','break'].includes(c.type)
+    })
+}
+
 // Inspect the original syntax: after lowering, {"8"} and plain 8 both
 // look like string literals. MDX can wrap a multiline child in a paragraph.
 function valueText(node) {
@@ -135,7 +166,7 @@ function valueText(node) {
   let child=only(node)
   if (child?.type==='paragraph') child=only(child)
   if (child?.type!=='text' && child?.type!=='JSXText') return
-  const text=child.value.trim()
+  const text=child.value.trim().replace(/^([+-]?)\.(?=\d)/,(_,sign)=>sign+'0.')
   const match=/^[+-]?(0|[1-9]\d*)(?:\.(\d*[1-9])0*|\.0+)?$/.exec(text)
   if (!match) return
   // Ignore trailing fractional zeros, but never silently change digits.
@@ -191,10 +222,8 @@ function lower(source, script, tree) {
     const key=a=>a.name?.name ?? a.name
     if(!open.attributes.some(a=>key(a)==='label') ||
        !open.attributes.every(a=>['key','label'].includes(key(a))))return
-    const visible=n=>n.children.filter(c=>!(['text','JSXText'].includes(c.type) && !c.value.trim()))
-    let kids=visible(node)
-    if(!kids.length)return
-    if(kids.length===1 && kids[0].type==='paragraph')kids=visible(kids[0])
+    const kids=node.children.length===1 && node.children[0].type==='paragraph'
+      ? node.children[0].children : node.children
     const child=kids[0],input=child?.openingElement ?? child
     const spec=specs[input?.name?.name ?? input?.name]
     if(kids.length!==1 || spec?.result!=='block' || spec.children!=='none' ||
@@ -233,7 +262,7 @@ function lower(source, script, tree) {
     const fields = Object.create(null), chunks = []
     let group, publicKey
     let current = [['__liveSite',literal(start)]]
-    if (internal && name==='Text' && node.children.some(c=>c.type==='mdxTextExpression'))
+    if (internal && name==='Text' && node.children.some(c=>c.type==='mdxTextExpression'||c.type==='JSXExpressionContainer'))
       current.push(['__liveProse',literal(true)])
     if (!spec && !internal) current.push(['__liveDef',literal(locals[name])])
     for (const {key,value,pos,quoted} of attrs) {
@@ -266,6 +295,8 @@ function lower(source, script, tree) {
       fields[key]=pos
       current.push([key,value])
     }
+    // xmlns is checked on the evaluated source, never a render attribute.
+    if(name==='Scene')delete fields.xmlns
     if (drawing) normalizeSvg(name,fields,spec.props,ok=>{
       if (!ok && !chunks.length) fail('PROP',start,'请勿重复指定图形属性')
     },svg)
@@ -315,7 +346,9 @@ function lower(source, script, tree) {
     if (end!==undefined) sites.push({name,start,end})
     const result=call('__liveH',[spec || internal ? literal(name) : id(name),props,...children])
     if (spec || internal) {
-      if (spec?.result!=='transparent') checkChildren(name,inputs)
+      // Markdown may parse a paired block between lines of prose as an
+      // inline tag. The guest unwraps the implicit paragraph after expansion.
+      if (spec?.result!=='transparent') checkChildren(internal&&name==='Paragraph'?null:name,inputs)
       known.set(result,{name,start,children:inputs})
     }
     return result
@@ -385,6 +418,8 @@ function lower(source, script, tree) {
       case 'JSXFragment':
       case 'JSXElement': {
         const opening=n.openingElement
+        structuralChildren(n,opening?.name.name)
+        const compact=opening?.name.name==='Stack' && n.children.length>1 && sentence(n.children)
         if(opening?.name.name==='Field' && n.children.length){
           const input=labeledControl(n,base)
           if(input)return js(input,locals,base)
@@ -404,7 +439,8 @@ function lower(source, script, tree) {
             children.push(js(c.expression ?? c,locals,base))
           }
         }
-        return element(n,opening?opening.name.name:'Fragment',attrs,children,locals,base)
+        const items=compact ? [element({...n,start:opening.end,end:n.closingElement.start},'Text',[],children,locals,base,true)] : children
+        return element(n,opening?opening.name.name:'Fragment',attrs,items,locals,base)
       }
     }
     for (const [k,v] of Object.entries(n)) {
@@ -413,6 +449,16 @@ function lower(source, script, tree) {
       } else if (v?.type) n[k]=js(v,locals,base)
     }
     return n
+  }
+
+  // An SVG label takes plain text like JSX. MDX may have mistaken the
+  // multiplications in "a*{n}*b" for emphasis. Restore the actual delimiters
+  // but still lower each expression and check every child normally.
+  function labelText(n){
+    if(n.type==='paragraph')return n.children.flatMap(labelText)
+    if(n.type!=='emphasis' && n.type!=='strong')return md(n,true)
+    const marker=source[doc+n.position.start.offset].repeat(n.type==='strong'?2:1)
+    return [literal(marker),...n.children.flatMap(labelText),literal(marker)]
   }
 
   function md(n,inside=false,stack=false) {
@@ -432,10 +478,7 @@ function lower(source, script, tree) {
       case 'paragraph':
         // Keep Markdown paragraphs intact in a Stack, including unstyled
         // interpolations. Explicit JSX siblings still define their own items.
-        if (stack && n.children.some(c=>c.type==='text' ? c.value.trim() :
-              ['strong','emphasis','inlineCode','link','liveMath'].includes(c.type)) &&
-            !n.children.some(c=>c.type==='mdxTextExpression' && jsxResult(expression(c)) ||
-              c.type==='mdxJsxTextElement' && c.name!=='Value')) return block('Text')
+        if (stack && sentence(n.children)) return block('Text')
         if (inside || n.children.every(c=>c.type==='mdxJsxTextElement' || (c.type==='text' && !c.value.trim()))) {
           return n.children.flatMap(c=>md(c,true))
         }
@@ -454,6 +497,7 @@ function lower(source, script, tree) {
       case 'code': return block('CodeBlock',{},[literal(n.value)])
       case 'mdxJsxFlowElement':
       case 'mdxJsxTextElement': {
+        structuralChildren(n,n.name)
         if(n.name==='Field' && n.children.length){
           const input=labeledControl(n,doc)
           if(input)return md(input,inside,stack)
@@ -465,7 +509,10 @@ function lower(source, script, tree) {
             value:v===null?literal(true):typeof v==='string'?literal(v):js(expression(v),root,doc)}
         })
         const inStack=n.name==='Stack' || stack && (n.name===null || specs[n.name]?.result==='transparent')
-        const children=n.children.flatMap(c=>md(c,true,inStack))
+        const content=inStack && n.type==='mdxJsxTextElement' && n.children.length>1 && sentence(n.children)
+          ? [{type:'paragraph',children:n.children,position:{start:n.children[0].position.start,end:n.children.at(-1).position.end}}]
+          : n.children
+        const children=content.flatMap(sourceTag(n.name)==='Label'?labelText:c=>md(c,true,inStack))
         return element(n,n.name ?? 'Fragment',attrs,children,root,doc)
       }
       case 'mdxFlowExpression':
@@ -502,7 +549,7 @@ const growing=new Set(['Stack','Surface','Box','Theme','Fragment','Scene',null])
 function layout(node) {
   if (node.type!=='mdxJsxFlowElement' || node.position.end ||
       node.attributes.some(a=>!a.name || ['drag','dropGroup','onDrop'].includes(a.name))) return false
-  return growing.has(node.name) || acceptsLayout(node)
+  return growing.has(sourceTag(node.name)) || acceptsLayout(node)
 }
 
 // Look through inline formatting, including a Value's two spellings.
@@ -546,8 +593,9 @@ function complete(parent,text) {
   const last=parent.children.at(-1)
   if (!last?.position.end || text.slice(last.position.end.offset).trim()) return false
   if (last.type==='mdxJsxFlowElement') return true
-  if (parent.name==='Scene' && last.type==='mdxFlowExpression') return !!expression(last)
-  const document=parent.type==='root' || parent.name!=='Scene' && growing.has(parent.name)
+  const tag=sourceTag(parent.name)
+  if (tag==='Scene' && last.type==='mdxFlowExpression') return !!expression(last)
+  const document=parent.type==='root' || tag!=='Scene' && growing.has(tag)
   if (document && last.type==='mdxFlowExpression') return jsxResult(expression(last))
   // MDX groups adjacent paired tags in a paragraph. A blank line seals
   // it. Within layouts md() flattens these tags, so we can also commit

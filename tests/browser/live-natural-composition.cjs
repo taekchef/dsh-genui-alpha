@@ -3,7 +3,7 @@ const assert=require('node:assert/strict')
 exports.source=`@js
 const [n,set]=useState(8)
 function Card({n}) {
-  return <Surface><Text>剩余</Text><Theme accent="teal"><Value unit="米">{n}</Value></Theme><Text>估算值</Text></Surface>
+  return <Surface><Text>剩余</Text> <Theme accent="teal"><Value unit="米">{n}</Value></Theme> <Text>估算值</Text></Surface>
 }
 @end
 <Grid columns={2}>
@@ -29,7 +29,34 @@ function Card({n}) {
       <text x="90" y="65">二</text>
     </g>
   </Scene>
-</Viewport>`
+</Viewport>
+
+<Grid columns={2}>
+  <Surface><Text>播放</Text> <Value unit="次">{n}</Value></Surface>
+  <Theme accent="rose">
+    <Surface><Stack><Text>导出成功且被保存的总次数</Text><Value unit="次">{n+1}</Value></Stack></Surface>
+  </Theme>
+</Grid>
+
+<Split min={120}>
+  <Box><Text>预计还要</Text><Value unit="分钟">{n}</Value><Text>。</Text></Box>
+  <Surface><Text>预计还要</Text><Theme accent="teal"><Value unit="分钟">{n}</Value><Text>。</Text></Theme></Surface>
+</Split>
+
+<Box>走到 <Theme accent="teal"><Text tone="accent">入口</Text><Value unit="米">{n}</Value></Theme> 后左转</Box>
+
+<Row><Text>累计</Text><Value unit="次">{n}</Value></Row>
+<Row><Text>计划</Text><Theme accent="rose"><Value layout={{grow:1}} unit="次">{n}</Value></Theme></Row>
+<Row align="end"><Text align="end" layout={{grow:1}}>对齐</Text><Text>此处</Text></Row>
+
+<Grid columns={2}>
+  <Surface><Text>计划工期</Text><Value unit="个工作日">{1234567890}</Value></Surface>
+  <Surface><Text>预计工期</Text><Value unit="个工作日">{n}</Value></Surface>
+</Grid>
+<Grid columns={2} min={192}>
+  <Surface><Text>线路</Text><Value unit="公里">{n}</Value></Surface>
+  <Surface><Text>绕行</Text><Value unit="公里">{n+1}</Value></Surface>
+</Grid>`
 
 exports.exercise=async(page,f)=>{
   const slider=f.getByRole('slider',{name:'进度'})
@@ -67,6 +94,29 @@ exports.exercise=async(page,f)=>{
         sentence.querySelectorAll('p').length,sentence.textContent]
     })
     assert.deepEqual(positions,[true,true,1,'前方还有9米。'])
+    const layout=await f.locator('.live').evaluate(root=>{
+      const box=n=>n.getBoundingClientRect()
+      const grid=root.querySelectorAll('.grid')[1]
+      const [a,b]=Array.from(grid.querySelectorAll('.value'),box)
+      const split=root.querySelector('.split')
+      const [plain,grown,aligned]=root.querySelectorAll('.row')
+      const value=row=>getComputedStyle(row.querySelector('.value')).fontSize
+      const right=aligned.querySelector('.txt')
+      const [long,fixed]=Array.from(root.querySelectorAll('.grid')).slice(-2)
+      const oneLine=g=>box(g.firstElementChild).top===box(g.lastElementChild).top
+      const suffix=long.querySelector('small')
+      return {
+        both:a.right<b.left && Math.abs(a.top-b.top)<1,
+        sentences:Array.from(split.querySelectorAll('p'),p=>p.textContent),
+        joined:Array.from(split.nextElementSibling.querySelectorAll('p'),p=>p.textContent),
+        grow:value(plain)===value(grown) && getComputedStyle(grown).alignItems==='baseline',
+        explicit:box(right).width===box(right.parentElement).width && getComputedStyle(aligned).alignItems==='end',
+        compact:[oneLine(long),oneLine(fixed)],
+        together:suffix.getClientRects().length===1 && box(suffix).top<box(long.querySelector('b')).bottom
+      }
+    })
+    assert.deepEqual(layout,{both:true,sentences:['预计还要9分钟。','预计还要9分钟。'],
+      joined:['走到 入口9米 后左转'],grow:true,explicit:true,compact:[w===664,w===664],together:true})
     assert.equal(await slider.inputValue(),'9')
   }
 }

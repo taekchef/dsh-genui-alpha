@@ -386,6 +386,50 @@ const [a,set]=useState(3.6)
   assert(accepts(n,'onCommit',4))
 })
 
+test('mapped point handles can display external off-step pairs without accepting invalid edits',async t=>{
+  const app=await fragment(t)
+  app.source(`@js
+const [p,set]=useState([1.25,3.5])
+@end
+<Scene alt="坐标" viewBox="0 0 100 100">
+  <Handle label="位置" value={p} onChange={set} min={[0,0]} max={[5,5]} from={[0,100]} to={[100,0]}/>
+</Scene>
+<Value>{p[0]+p[1]}</Value>`)
+  const [point]=app.find('Dot')
+  assert.deepEqual(point.p.at,[25,30])
+  for(const value of [[1.25,3],[1,3.5],[1,6],[-1,3],[1],[1,2,3],1])
+    assert(!accepts(point,'onCommit',value))
+  app.ack()
+  assert.equal(app.preview(point,[2,3]).find(n=>n.tag==='Value').k[0],5)
+  app.input(point,'onCommit',[2,3])
+  assert.deepEqual(app.find('Dot')[0].p.at,[40,40])
+})
+
+test('piecewise numeric projections preview both branches while unsafe predicates stay commit-only',async t=>{
+  const app=await fragment(t)
+  app.source(`@js
+const [n,set]=useState(5)
+globalThis.calls??=0
+const side={get test(){globalThis.calls++;return 1}}
+const clamp=v=>v<10?10:v>30?30:v
+@end
+<Scene alt="分段" viewBox="0 0 100 100">
+  <Handle label="限制" value={[n,10]} onChange={p=>set(clamp(p[0]))}/>
+  <Handle label="条件" value={[n,20]} onChange={p=>set(side.test?p[0]:0)}/>
+  <Handle label="分支" value={[n,30]} onChange={p=>set(p[0]>0?p[0]:side.test)}/>
+</Scene>
+<Value>{100*globalThis.calls+n}</Value>`)
+  const [a,b,c]=app.find('Dot')
+  app.ack()
+  const read=(node,v)=>app.preview(node,[v,10]).find(n=>n.tag==='Value').k[0]
+  assert.equal(read(a,5),10)
+  assert.equal(read(a,20),20)
+  assert.equal(read(a,40),30)
+  for(const node of [b,c])for(const v of [0,20])assert.equal(read(node,v),5)
+  app.input(a,'onCommit',[40,10])
+  assert.equal(app.find('Value')[0].k[0],30)
+})
+
 test('an invalid handle cannot turn into an action or escape its scene',async t=>{
   for(const extra of [
     'from={[0,10]} to={[0,10]}','from={[0,0]} to={[110,10]}','from={[10,0]}',

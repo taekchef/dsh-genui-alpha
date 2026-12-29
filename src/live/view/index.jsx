@@ -73,31 +73,37 @@ const hasPress=n=>n?.tag==='Press' || n?.k?.some(hasPress)
 // A local component is already expanded. Look through color scopes when
 // matching labels, without changing the actual tree, order or tab stops.
 const cells=n=>n.tag==='Theme'?n.k.flatMap(cells):[n]
-function unscoped(n){
-  while(n?.tag==='Theme' && n.k.length===1)n=n.k[0]
-  return n
-}
+// Match the browser's flex/grid items. Formatting between two elements
+// takes no cell, but the same space must survive in a running sentence.
+const itemsOf=children=>children.flatMap(cells).filter(n=>typeof n!=='string'||!/^[ \t\r\n]*$/.test(n))
 const reading=items=>(items.length===2 || items.length===3 && items[2].tag==='Text') &&
   items[0].tag==='Text' && items[1].tag==='Value'
-function gridContent(children){
-  const items=children.flatMap(cells)
-  const inner=items.map(item=>{
-    if(item.tag!=='Box' && item.tag!=='Surface')return item
-    const content=item.k.flatMap(cells)
-    return content.length===1?content[0]:item
+const panel=n=>n.tag==='Box'||n.tag==='Surface'
+// A punctuation-only suffix belongs to the surrounding sentence. Never
+// reparent a live button when an appended value looks like a reading.
+const implicitReading=items=>reading(items) && !items.some(hasPress) &&
+  !items[2]?.k.flatMap(cells).every(x=>typeof x==='string' && /^[\s\p{P}]*$/u.test(x))
+function gridContent(children,min){
+  const items=itemsOf(children)
+  const inner=items.map(n=>{
+    if(!panel(n))return n
+    const content=itemsOf(n.k)
+    return content.length===1?content[0]:n
   })
-  if(inner.length && inner.every(n=>n.tag==='Value'||n.tag==='Stack' && reading(n.k.flatMap(cells))))
-    return inner.some((n,i)=>n!==items[i])?'panels':'readings'
+  // Explicit minima can reserve slots before later cells arrive.
+  if(inner.length && inner.every((n,i)=>n.tag==='Value'||n.tag==='Stack' && reading(itemsOf(n.k))||
+      min==null && n===items[i] && panel(n) && implicitReading(itemsOf(n.k))))
+    return items.some(panel)?'panels':'readings'
   if(inner.every(inline))return 'labels'
 }
 function rowDefaults(children,fields){
-  const items=children.flatMap(cells)
+  const items=itemsOf(children)
   // A later, taller item must not pull an already usable action downward.
   if(items[0]?.tag==='Press' && !items[0].p.layout && fields.wrap!==false &&
      fields.distribute!=='equal' && (!fields.justify || fields.justify==='start'))fields.align??='start'
   if(fields.distribute || fields.justify || fields.wrap!=null)return
-  if(items.length!==2 || items.some(n=>n.p?.layout) || !items.some(n=>n.tag==='Text'))return
-  if(items.some(n=>n.tag==='Icon')){
+  if(items.length!==2 || !items.some(n=>n.tag==='Text'))return
+  if(items.some(n=>n.tag==='Icon') && !items.some(n=>n.p?.layout)){
     // Let the text wrap inside its box, keeping the icon on the first line.
     fields.iconLabel=true
     fields.wrap=false
@@ -106,7 +112,7 @@ function rowDefaults(children,fields){
   }else if(items.some(n=>n.tag==='Value'))fields.align??='baseline'
 }
 function markLabels(children,labels){
-  const items=children.flatMap(cells)
+  const items=itemsOf(children)
   if(reading(items)){
     labels.set(items[0],'metric')
     if(items[2])labels.set(items[2],'detail')
@@ -116,7 +122,7 @@ function markLabels(children,labels){
   // the first row so already usable buttons never move to make room.
   for(const item of items){
     const row=item.tag==='Row' && item.p.justify==null && item.p.distribute==null && item.p.wrap!==false
-      ?item.k.flatMap(cells):[]
+      ?itemsOf(item.k):[]
     if(row.length>1 && row[0].tag==='Text' && !row[0].p.layout &&
       row.slice(1).every(child=>child.tag==='Press' && !child.p.layout))labels.set(row[0],'action')
   }
@@ -130,21 +136,23 @@ export function mount(root, send, preview, pick) {
     function flow(nodes,context='flow') {
       const standalone=context!=='flow'
       const out=[]
-      let group=[]
+      let group=[],last
       function flush(){
         if(!group.length)return
         if(group.length===1 && group[0].tag==='Theme')out.push(node(group[0],context))
         else out.push(<layout.Paragraph key={group[0]?.id??out.length}>{group.map(child=>node(child,'inline'))}</layout.Paragraph>)
         group=[]
+        last=undefined
       }
       for(const n of nodes){
-        const item=unscoped(n)
+        const parts=cells(n),first=parts[0]
         // A scope can grow from a single inline child to a block. Keep its
         // own flow around a button so later siblings cannot reparent it.
-        if(inline(item) && !(n.tag==='Theme' && hasPress(item))){
-          if(standalone && (item.tag==='Press' || item.tag==='Text' && unscoped(group.at(-1))?.tag==='Text'))flush()
+        if(parts.every(inline) && !(n.tag==='Theme' && hasPress(n))){
+          if(standalone && (first?.tag==='Press' || first?.tag==='Text' && last?.tag==='Text'))flush()
           group.push(n)
-          if(standalone && item.tag==='Press')flush()
+          last=parts.at(-1)??last
+          if(standalone && first?.tag==='Press')flush()
         }
         else{flush();out.push(node(n,context))}
       }
@@ -178,16 +186,16 @@ export function mount(root, send, preview, pick) {
         return {id,tag,fields,links:n.links,drag:n.drag,children:k.map(c=>node(c,'geometry'))}
       }
       if(tag==='Scene')Object.assign(fields,{through:frame.throughSeq,project:preview,invalidated:frame.invalidated,previewing:frame.preview})
-      if(tag==='Grid')fields.content=gridContent(k)
+      if(tag==='Grid')fields.content=gridContent(k,p.min)
       if(tag==='Row')rowDefaults(k,fields)
       if(tag==='Slider'||tag==='Switch')fields.liveId=id
       // Box/Surface group inline text like a document. When they supply a
       // gap themselves, transparent scopes must not add paragraph margins.
       // A card in a grid can be a reading without an extra Stack. Keep
       // mixed prose, explicit rows and sentences inside Text inline.
-      const panel=parent==='grid' && (tag==='Surface'||tag==='Box') && reading(k.flatMap(cells))
-      if(panel)markLabels(k,labels)
-      const context=tag==='Theme'?parent:panel?'stack':
+      const implicit=parent==='grid' && panel(n) && implicitReading(itemsOf(k))
+      if(implicit)markLabels(k,labels)
+      const context=tag==='Theme'?parent:implicit?'stack':
         tag==='Row'?(p.distribute==='equal'?'equal':'row'):
         tag==='Box'||tag==='Surface'?(p.gap==null?'standalone':'groupedStack'):
         tag==='Disclosure'||tag==='Quote'?'standalone':
@@ -200,8 +208,8 @@ export function mount(root, send, preview, pick) {
         tag==='Scene'?k.map(c=>node(c,'geometry')):
         context==='standalone'||context==='flow'||context==='groupedStack'?flow(k,context):
         k.map(child=>(context==='row'||context==='equal')&&child.p?.layout?
-          <layout.RowItem key={child.id} inline={passive} layout={child.p.layout}>{node(child,undefined,passive)}</layout.RowItem>:node(child,context,passive))
-      if(panel)return h(components[tag],{...fields,key:id},<layout.Stack metric gap={p.gap}>{children}</layout.Stack>)
+          <layout.RowItem key={child.id} inline={passive} layout={child.p.layout}>{node(child,'row-item',passive)}</layout.RowItem>:node(child,context,passive))
+      if(implicit)return h(component,{...fields,key:id},<layout.Stack metric gap={p.gap}>{children}</layout.Stack>)
       return Object.hasOwn(controls,tag)&&tag!=='Press'?
         <Editor key={id} component={component} fields={fields} through={frame.throughSeq}
           change={value=>dispatch('onChange',value)}>{children}</Editor>:

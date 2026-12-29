@@ -42,13 +42,61 @@ function underneath(label,plates,base){
   return base
 }
 
-function scaled({rect:r,style},ratio){
-  const x=style.textAnchor==='middle'?.5:style.textAnchor==='end'?1:0
-  const y=['middle','central'].includes(style.dominantBaseline)?.5:
-    ['hanging','text-before-edge'].includes(style.dominantBaseline)?.1:.8
-  const dw=r.width*(ratio-1),dh=r.height*(ratio-1)
-  return {left:r.left-x*dw,right:r.right+(1-x)*dw,top:r.top-y*dh,bottom:r.bottom+(1-y)*dh,
-    width:r.width+dw,height:r.height+dh}
+// Measure the original and intended sizes in two batches. Guessing the
+// ascent from the font size is especially unreliable for small CJK text.
+function place(items,t,bounds,labels,marks){
+  const next=new Map()
+  let minY=-Infinity,maxY=Infinity
+  for(const item of items){
+    const {rect:r,goal:g,cell}=item
+    const box={}
+    for(const k of ['left','right','top','bottom'])box[k]=r[k]+(g[k]-r[k])*t
+    box.width=box.right-box.left
+    box.height=box.bottom-box.top
+    next.set(item,box)
+    if(item.ratio<1)continue
+    const left=Math.max(bounds.left,cell?.left??-Infinity)+.5
+    const right=Math.min(bounds.right,cell?.right??Infinity)-.5
+    const limit=box.height*.45
+    const dx=Math.max(left-box.left,Math.min(0,right-box.right))
+    if(Math.abs(dx)>limit||box.right+dx>right+.001)return
+    box.left+=dx
+    box.right+=dx
+    box.dx=dx
+    // Keep one baseline for peers, even if only one is near an edge.
+    minY=Math.max(minY,-limit,Math.max(bounds.top,cell?.top??-Infinity)+.5-box.top)
+    maxY=Math.min(maxY,limit,Math.min(bounds.bottom,cell?.bottom??Infinity)-.5-box.bottom)
+    for(const other of labels){
+      if(other===item)continue
+      const o=next.get(other)??other.rect
+      if(items.has(other)){
+        // Independent captions on one line need a visible word space.
+        const gap=box.height*.25
+        if(next.has(other) && box.left<o.right+gap && box.right>o.left-gap &&
+          box.top<o.bottom && box.bottom>o.top)return
+        continue
+      }
+      if(box.left>=o.right+.5||box.right<=o.left-.5)continue
+      if(o.bottom<=r.top+.35*r.height)minY=Math.max(minY,o.bottom+1-box.top)
+      else if(o.top>=r.bottom-.35*r.height)maxY=Math.min(maxY,o.top-1-box.bottom)
+      else return
+    }
+    // Keep small data points that were clear of the label visible.
+    for(const {rect:o} of marks){
+      if(box.left>=o.right||box.right<=o.left||overlaps(r,o))continue
+      if(o.bottom<=r.top)minY=Math.max(minY,o.bottom-box.top)
+      else if(o.top>=r.bottom)maxY=Math.min(maxY,o.top-box.bottom)
+      else return
+    }
+    if(minY>maxY)return
+  }
+  const dy=Math.max(minY,Math.min(0,maxY))
+  for(const box of next.values()){
+    box.top+=dy
+    box.bottom+=dy
+    if(box.dx||dy)box.offset=[box.dx||0,dy]
+  }
+  return next
 }
 
 // Fit peers together. Growing one tick at a time produces uneven type.
@@ -75,39 +123,61 @@ function fit(labels,bounds,plates){
       }
     }
     if(explicit)smallest=Math.min(smallest,size)
-    // The legend, a centred heading and axis ticks may share the same
-    // declared size but have very different amounts of horizontal room.
-    const key=[size,body,explicit,style.textAnchor,style.fontWeight].join()
+    const key=[size,body,explicit,style.fontWeight].join()
     if(!groups.has(key))groups.set(key,{size,body,explicit,items:[]})
     groups.get(key).items.push(item)
   }
+  const peers=[]
   for(const {size,body,explicit,items} of groups.values()){
     const caption=Math.max(12,body-2)
     const goal=explicit?Math.max(size,Math.min(body,size*caption/smallest)):body
-    // A large viewBox can make 12 drawing units only 4 screen pixels.
-    // Let the available space and the host's type scale limit the fit.
-    const max=goal/size
-    if(Math.abs(1-max)<.001)continue
-    for(const fraction of [1,.75,.5,.25]){
-      const ratio=1+(max-1)*fraction
-      const next=new Map(items.map(item=>[item,scaled(item,ratio)]))
-      if(ratio>1&&items.some(item=>{
-        const r=next.get(item)
-        return !contains(bounds,r)||item.cell&&!contains(item.cell,r,1)||
-          labels.some(other=>item!==other&&overlaps(r,next.get(other)??other.rect))
-      }))continue
+    const ratio=goal/size
+    if(Math.abs(1-ratio)<.001)continue
+    // Fit real rows of labels, then aligned columns. An unrelated
+    // caption in a tight corner should not shrink the entire drawing.
+    const rows=new Map(),columns=new Map()
+    for(const item of items){
+      item.ratio=ratio
+      const row=Math.round(item.rect.top)
+      if(!rows.has(row))rows.set(row,[])
+      rows.get(row).push(item)
+    }
+    for(const row of [...rows.values()].sort((a,b)=>a[0].rect.top-b[0].rect.top)){
+      if(row.length>1){peers.push(row);continue}
+      const [item]=row,{rect:r,style}=item
+      const x=style.textAnchor==='middle'?(r.left+r.right)/2:style.textAnchor==='end'?r.right:r.left
+      const key=style.textAnchor+Math.round(x)
+      const column=columns.get(key)
+      if(column && r.top-column.at(-1).rect.bottom<=3*body)column.push(item)
+      else {
+        const fresh=[item]
+        columns.set(key,fresh)
+        peers.push(fresh)
+      }
+    }
+  }
+  const marks=plates.filter(p=>p.node?.matches('circle,ellipse'))
+  for(const item of labels)if(item.ratio)item.node.style.fontSize=item.font*item.ratio+'px'
+  for(const item of labels)if(item.ratio)item.goal=item.node.getBoundingClientRect()
+  for(const group of peers.sort((a,b)=>b.length-a.length)){
+    const items=new Set(group)
+    for(const t of [1,.875,.75,.625,.5,.375,.25,.125,0]){
+      const next=place(items,t,bounds,labels,marks)
+      if(!next)continue
       for(const item of items){
         item.rect=next.get(item)
-        item.size=item.font*ratio+'px'
+        item.size=item.font*(1+(item.ratio-1)*t)+'px'
       }
       break
     }
   }
+  for(const item of labels)if(item.ratio)item.node.style.fontSize=item.size||''
 }
 
 function restore(svg,disable=false){
   for(const node of svg.querySelectorAll('text[style]')){
     node.style.fontSize=''
+    node.style.translate=''
     node.style.fill=''
     node.style.stroke=''
     node.style.strokeWidth=''
@@ -116,11 +186,32 @@ function restore(svg,disable=false){
   }
 }
 
+// Two small labels justify zoom. A lone superscript does not. This
+// linear pass still works when the drawing is too dense for pairwise fit.
+function focusScale(text){
+  let first=Infinity,second=Infinity
+  for(const node of text){
+    const style=getComputedStyle(node)
+    if(style.stroke!=='none'||style.opacity!=='1'||style.fill==='none'||style.fillOpacity==='0')continue
+    const m=node.getCTM()
+    const px=m && parseFloat(style.fontSize)*Math.hypot(m.c,m.d)
+    if(px>0 && px<10 && px<second && node.getBoundingClientRect().width){
+      second=Math.max(first,px)
+      first=Math.min(first,px)
+      if(second<11/3)return 4
+    }
+  }
+  return Math.ceil(11/second)
+}
+
 function adjust(svg,passive){
   restore(svg)
   if(!svg.clientWidth||!svg.querySelector('text')||matchMedia('(forced-colors: active)').matches)return
-  const nodes=svg.querySelectorAll('rect,circle,line,path,polyline,polygon,text')
-  if(nodes.length>320||svg.querySelectorAll('text').length>80)return
+  const nodes=svg.querySelectorAll('rect,circle,ellipse,line,path,polyline,polygon,text')
+  const text=svg.querySelectorAll('text')
+  // Bound shape/label and label/label comparisons together. Hundreds
+  // of paths with two captions cost far less than hundreds of captions.
+  if((nodes.length+text.length)*text.length>32000)return passive?focusScale(text):0
   const bounds=svg.getBoundingClientRect(),base=paper(svg),plates=[],labels=[]
   for(const node of nodes){
     const style=getComputedStyle(node)
@@ -137,17 +228,7 @@ function adjust(svg,passive){
     else plates.push({node,rect,color})
   }
   fit(labels,bounds,plates)
-  // Use the fitted size in the unzoomed frame. Even an intentionally
-  // fixed label can be read by magnifying the whole drawing. A lone
-  // small superscript or watermark does not need its own zoom controls.
-  const small=[]
-  if(passive)for(const item of labels){
-    const {node,style,rect}=item
-    if(!rect.width||style.stroke!=='none'||style.opacity!=='1')continue
-    const m=node.getCTM()
-    const px=m && parseFloat(item.size||style.fontSize)*Math.hypot(m.c,m.d)
-    if(px>0 && px<10)small.push(px)
-  }
+  const scale=passive?focusScale(text):0
   for(const item of labels){
     const {node,style,color}=item
     if(!color||style.stroke!=='none')continue
@@ -159,8 +240,13 @@ function adjust(svg,passive){
     // Paint behind the glyphs only on a known, uniform background.
     if(item.crossing&&item.font)item.paper='rgb('+bg.join(' ')+')'
   }
-  for(const {node,size,ink,paper,font} of labels){
-    if(size)node.style.fontSize=size
+  for(const {node,rect} of labels){
+    if(!rect.offset)continue
+    const m=node.getScreenCTM()
+    if(m?.a&&m.d)rect.shift=rect.offset[0]/m.a+'px '+rect.offset[1]/m.d+'px'
+  }
+  for(const {node,size,ink,paper,font,rect} of labels){
+    if(rect.shift)node.style.translate=rect.shift
     node.toggleAttribute('data-ink',!!ink)
     if(ink)node.style.fill=ink
     if(paper){
@@ -169,9 +255,7 @@ function adjust(svg,passive){
       node.style.strokeWidth=.24*(size?parseFloat(size):font)+'px'
     }
   }
-  // Fit the second smallest label on the first zoom, within the camera's
-  // existing range. A very wide drawing may still be tiny at 2x.
-  if(small.length>1)return Math.ceil(11/small.sort((a,b)=>a-b)[1])
+  return scale
 }
 
 export function useDrawingLabels(ref,enabled,interactive,preview,passive){
@@ -182,6 +266,10 @@ export function useDrawingLabels(ref,enabled,interactive,preview,passive){
   useLayoutEffect(()=>{
     const svg=ref.current
     if(!enabled){restore(svg,true);return}
+    if(!paused.current){
+      const initial=adjust(svg,passive)
+      if(passive)setFactor(initial||0)
+    }
     let frame
     const schedule=()=>{
       if(!frame&&!paused.current)frame=requestAnimationFrame(()=>{

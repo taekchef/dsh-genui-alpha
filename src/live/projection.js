@@ -46,6 +46,16 @@ export function projection(handler,locals,definitions,point) {
           if(['+','-','*','/','%','**'].includes(n.operator)&&values.every(scalar))return derived(values)
           return
         }
+        case 'ConditionalExpression': {
+          // Check both branches even when the first pointer sample takes
+          // only one of them. Never call an author's predicate or getter.
+          const test=n.test
+          const args=test.type==='BinaryExpression' && ['<','>','<=','>=','===','!=='].includes(test.operator)
+            ? [test.left,test.right] : [test]
+          const values=[...args,n.consequent,n.alternate].map(kind)
+          if(values.every(scalar))return derived(values)
+          return
+        }
         case 'ArrayExpression':
         case 'ObjectExpression': {
           if(n.properties?.some(p=>p.type!=='Property'||p.kind!=='init'||p.computed||p.method||

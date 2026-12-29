@@ -129,6 +129,7 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
       }
       case 'Path':return <path key={id} d={d} {...attr}/>
       case 'Rect':return <rect key={id} x={at[0]} y={at[1]} width={size[0]} height={size[1]} rx={rx} ry={ry} {...attr}/>
+      case 'Ellipse':return <ellipse key={id} cx={at[0]} cy={at[1]} rx={rx} ry={ry} {...attr}/>
       case 'Circle':case 'Dot':return <circle key={id} cx={at[0]} cy={at[1]} r={radius(n)} {...attr}/>
       case 'Label':return <text key={id} x={at[0]} y={at[1]} data-fixed={(fields.adaptive??ink.adaptive)?undefined:''} {...attr}>{n.children}</text>
     }
@@ -313,7 +314,10 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
         if(n.tag==='Group')return null
         const {drag:{id}}=n
         // Enlarge the visible handle, not its invisible touch padding.
-        const point=current(id),hitRadius=Math.max(radius(n),padding)
+        const point=current(id)
+        if(n.tag==='Ellipse')return <ellipse key={id} class="grip" data-moving={preview?.id===id||undefined}
+          {...grip(n)} cx={point[0]} cy={point[1]} rx={Math.max(n.fields.rx,padding)} ry={Math.max(n.fields.ry,padding)}/>
+        const hitRadius=Math.max(radius(n),padding)
         return <circle key={id} class="grip" data-moving={preview?.id===id||undefined} {...grip(n)} cx={point[0]} cy={point[1]} r={hitRadius}/>
       })}
     </svg>

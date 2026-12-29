@@ -44,7 +44,7 @@ export const Meter=({min=0,max=100,value,label})=>
 
 export function RowItem({layout:{grow,shrink,alignSelf}, children,inline}){
   const Tag=inline?'span':'div'
-  return <Tag style={{flexGrow:grow,flexShrink:shrink,alignSelf}}>{children}</Tag>
+  return <Tag class="row-item" style={{flexGrow:grow,flexShrink:shrink,alignSelf}}>{children}</Tag>
 }
 export function Row({gap,align='center',justify='start',wrap=true,distribute,children,animate,iconLabel,inline}){
   const Tag=inline?'span':'div'

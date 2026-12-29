@@ -70,6 +70,32 @@ function Tick({y}) {return <line y1={y} x2="25" y2={y} {...style}/>}
   }
 })
 
+test('an accessible svg uses the Scene path and resolves common SVG units only on lengths',async t=>{
+  const app=await run(t,`@js
+const [p,setP]=useState([25,20])
+const drag=useDrag(p,{label:"光斑",onCommit:setP})
+const dims={rx:'8px',ry:'4px'}
+@end
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60" aria-label="投影">
+  <ellipse {...dims} cx="25px" {...drag.bind} stroke="body" stroke-width="1.5px"/>
+  <text x="5px" y="10" dy=".35em" font-size="12px">光斑</text>
+  <line x2="10px" stroke-dasharray="2px 3px" />
+</svg>`)
+  assert.deepEqual(app.nodes('Scene')[0].p,{box:[0,0,100,60],alt:'投影'})
+  const [spot]=app.nodes('Ellipse')
+  assert.deepEqual(spot.p,{at:[25,20],rx:8,ry:4,stroke:'body',strokeWidth:1.5})
+  assert.equal(spot.drag.label,'光斑')
+  assert.deepEqual(app.nodes('Label')[0].p,{at:[5,10],dy:'.35em',fontSize:12})
+  assert.deepEqual(app.nodes('Line')[0].p.strokeDasharray,[2,3])
+  assert.equal((await run(t,'<svg viewBox="0 0 10 10" aria-label="a" {...{xmlns:"other"}}/>')).fault,'PROP')
+  for(const bad of ['<svg viewBox="0 0 10 10"/>','<svg viewBox="0 0 10 10" alt="a" aria-label="b"/>',
+    '<svg aria-label="a" viewBox="0 0 10 10" onload="run()"/>',
+    scene('<svg aria-label="a" viewBox="0 0 10 10"/>')])assert.throws(()=>compile(bad))
+  for(const bad of ['<ellipse rx="-1px" ry="12"/>','<ellipse rx="4" ry="1e9px"/>',
+    '<text dy="1empx">a</text>','<text dx="url(#a)">a</text>','<g transform="translate(5px)"/>',
+    '<line opacity="1px"/>'])assert.equal((await run(t,scene(bad))).fault,'PROP')
+})
+
 test('SVG accepts only none for pointer-events, including in expressions and spreads',async t=>{
   const app=await run(t,scene(`
     <g pointerEvents="none">

@@ -45,8 +45,8 @@ export function checkpoints(body) {
     const layer=line.startsWith('<') && /<\/?(?:g|Group|Handle)\b/.test(line)
     const group=layer && line.endsWith('>') && !/\/>|<\//.test(line)
     nested=expression || group ? indent : Infinity
-    if (line.includes('<Scene')) { scene=true; loose=0 }
-    if (line.includes('</Scene>')) scene=false
+    if (/<(?:Scene|svg)\b/.test(line)) { scene=true; loose=0 }
+    if (/<\/(?:Scene|svg)\s*>/.test(line)) scene=false
     lastTag=line.endsWith('>')
     if (!empty && !flow && !line.endsWith('/>') &&
       !/<\/(?:[A-Za-z][$\p{ID_Continue}]*)?[ \t]*>$/u.test(line)) continue

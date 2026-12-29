@@ -139,3 +139,40 @@ const at=useInspect(show?[{id:"private-id"}]:[],"id")
   assert(app.nodes('Press')[1].events.includes('seek'))
   assert(app.nodes('Group')[0].events.includes('pin'))
 })
+
+test('direct field descriptors preserve units and never project unrelated columns',async t=>{
+  const app=await run(t,`@js
+const rows=[{id:1,rate:0.2,n:8,private:[7]},{id:2,rate:0,n:12}]
+const at=useInspect(rows,"id")
+@end
+<Table data={rows} columns={[{name:"rate",unit:"%"},{key:"n",unit:"人"}]} inspect={at}/>`)
+  const [table]=app.nodes('Table')
+  assert.deepEqual(table.p.columns,[{name:'rate',unit:'%'},{name:'n',unit:'人'}])
+  assert.deepEqual(table.p.data,[{id:1,rate:0.2,n:8},{id:2,rate:0,n:12}])
+  app.act(table.id,'pin',2)
+  assert.equal(app.nodes('Table')[0].p.inspect.pinned,2)
+  for(const column of ['{name:"n",key:"n"}','{key:"n",label:undefined}','{name:"n",value:null}',
+    '{key:"missing"}','{name:"bad"}','{name:"n",format:"bad"}','{get name(){return "n"}}','{key:"n"},"n"']){
+    assert((await run(t,'<Table data={[{n:42}]} columns={['+column+']}/>')).fault,column)
+  }
+})
+
+test('field-free numeric data uses the standard sequence while empty intervals remain records',async t=>{
+  const app=await run(t,`<LineChart data={[null,0,2]}/>
+
+<Plot data={[1,2,null]}><DotMark where={n=>n>1}/></Plot>
+
+<Plot data={[]}><LineMark where={n=>n>1}/></Plot>
+
+<Plot data={[]} xDomain={[0,24]}><IntervalMark row="d" start="a" end="b"/></Plot>`)
+  assert.deepEqual(app.nodes('LineChart')[0].p,{values:[null,0,2]})
+  const [dots,empty,interval]=app.nodes('Plot')
+  assert.deepEqual(dots.p.values,[1,2,null])
+  assert.deepEqual(dots.k[0].p.where,[2])
+  assert.deepEqual(empty.p.values,[])
+  assert.deepEqual(interval.p.data,[])
+  for(const attrs of ['data={[1,{}]}','data={[1,"2"]}','data={[1,2]} values={[3]}','data={[1,2]} x="t" y="v"',
+    'data={[{x:1}]}','data={[1,NaN]}','data={Array.from({length:5001},()=>0)}']){
+    assert((await run(t,'<LineChart '+attrs+'/>')).fault,attrs)
+  }
+})

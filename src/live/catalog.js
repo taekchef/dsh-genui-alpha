@@ -80,6 +80,8 @@ export const specs = {
     props:{at:'point!', size:'[nonnegative,nonnegative]!', rx:'nonnegative', ry:'nonnegative', ...presentation}},
   Circle: {family:'scene', result:'geometry', children:'none',
     props:{at:'point!', r:'nonnegative!', ...presentation}},
+  Ellipse: {family:'scene', result:'geometry', children:'none',
+    props:{at:'point!', rx:'nonnegative!', ry:'nonnegative!', ...presentation}},
   Dot: {family:'scene', result:'geometry', children:'none',
     props:{at:'point!', r:'positive!', ...presentation}},
   Label: {family:'scene', result:'geometry', children:'plainText',

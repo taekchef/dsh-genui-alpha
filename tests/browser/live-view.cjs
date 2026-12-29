@@ -33,6 +33,8 @@ const extra={
   checks32:require('./live-checks32.cjs').source,
   button32:require('./live-button32.cjs').source,
   drawingDesign:require('./live-drawing-design.cjs').source,
+  inlineDrawing:require('./live-inline-drawing.cjs').source,
+  sharedValues:require('./live-shared-values.cjs').source,
   compositionDesign:require('./live-composition-design.cjs').source,
   naturalComposition:require('./live-natural-composition.cjs').source,
   themedContainers:require('./live-themed-containers.cjs').source,
@@ -313,6 +315,8 @@ async function exercise(id,page,f){
     case 'checks32':return require('./live-checks32.cjs').exercise(page,f)
     case 'button32':return require('./live-button32.cjs').exercise(page,f)
     case 'drawingDesign':return require('./live-drawing-design.cjs').exercise(page,f)
+    case 'inlineDrawing':return require('./live-inline-drawing.cjs').exercise(page,f)
+    case 'sharedValues':return require('./live-shared-values.cjs').exercise(page,f)
     case 'compositionDesign':return require('./live-composition-design.cjs').exercise(page,f)
     case 'naturalComposition':return require('./live-natural-composition.cjs').exercise(page,f)
     case 'themedContainers':return require('./live-themed-containers.cjs').exercise(page,f)
@@ -369,10 +373,16 @@ async function exercise(id,page,f){
       break
     }
     case 'grid': {
-      const widths=()=>by('.grid').evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length))
+      // Count visible cells in the first line, including wrapping readings.
+      const widths=()=>by('.grid').evaluateAll(nodes=>nodes.map(el=>{
+        const top=el.firstElementChild.getBoundingClientRect().top
+        return [...el.children].filter(c=>Math.abs(c.getBoundingClientRect().top-top)<1).length
+      }))
       assert.deepEqual(await widths(),[3,3,2])
       await page.setViewportSize({width:340,height:850})
-      assert.deepEqual(await widths(),[3,1,1])
+      assert.deepEqual(await widths(),[3,1,2])
+      await page.setViewportSize({width:230,height:850})
+      assert.deepEqual(await widths(),[2,1,1])
       return
     }
     case 'motion': return require('./live-motion.cjs').verify(page,f)

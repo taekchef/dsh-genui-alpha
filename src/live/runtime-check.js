@@ -25,10 +25,10 @@ const within = (box,[x,y]) => x>=box[0] && y>=box[1] && x<=box[0]+box[2] && y<=b
 
 // Validate the geometry before either side uses it. An arc can leave
 // its box between two in-bounds endpoints, so check its extrema too.
-function trackInput(t,v) {
+function trackInput(t,v,editing=true) {
   return Array.isArray(t.value)?
-    pair(v) && v.every((x,i)=>inRange(axis(t,i),x,true)):
-    inRange(t,v,true)
+    pair(v) && v.every((x,i)=>inRange(axis(t,i),x,true,editing)):
+    inRange(t,v,true,editing)
 }
 function checkTrack(t,box) {
   const scale=s=>number(s.min) && number(s.max) && s.min<s.max &&
@@ -38,10 +38,10 @@ function checkTrack(t,box) {
   if(Array.isArray(t.value)){
     check(pair(t.min) && pair(t.max) && scale(axis(t,0)) && scale(axis(t,1)) &&
       onPage(t.from) && onPage(t.to) && t.from.every((v,i)=>Math.abs(v-t.to[i])>=1e-9) &&
-      Object.keys(t).length===6 && trackInput(t,t.value))
+      Object.keys(t).length===6 && trackInput(t,t.value,false))
     return trackPoint(t)
   }
-  check(scale(t) && inRange(t,t.value,true,false))
+  check(scale(t) && trackInput(t,t.value,false))
   if(t.angles!==undefined){
     check(Object.keys(t).length===7 && pair(t.center) && t.center.every(coordinate) &&
       coordinate(t.radius) && t.radius>0 && pair(t.angles) && t.angles.every(coordinate))
@@ -84,7 +84,7 @@ export function checkLinks(n,scene,drags,disabled) {
     else drags.set(id,{point:p[name],handle:false})
   }
   if (drag === undefined) return
-  check((tag==='Circle' || tag==='Dot' || tag==='Group') && record(drag) && drag.id===links.at)
+  check((tag==='Circle' || tag==='Ellipse' || tag==='Dot' || tag==='Group') && record(drag) && drag.id===links.at)
   check(typeof drag.label==='string' && drag.label.trim() && drag.label.length<=160)
   const ref=drags.get(drag.id)
   check(!ref.handle && (disabled || events.includes('onCommit')))
@@ -190,7 +190,7 @@ export function accepts(node,kind,value,nodes) {
     case 'onPress': return value == null && (tag === 'Press' || tag==='Group' && pressGroup(p))
     case 'onCommit':
       if (node.drag?.track) return boxes.has(node) && trackInput(node.drag.track,value)
-      if (node.drag) return (tag==='Circle' || tag==='Dot' || tag==='Group') && pair(value) && value.every(coordinate) &&
+      if (node.drag) return (tag==='Circle' || tag==='Ellipse' || tag==='Dot' || tag==='Group') && pair(value) && value.every(coordinate) &&
         boxes.has(node) && within(boxes.get(node),value)
       return (tag === 'Field' || tag === 'Slider') && validInput(tag,p,value)
     case 'onChange': return validInput(tag,p,value)
@@ -209,18 +209,20 @@ export function accepts(node,kind,value,nodes) {
 function normalizeChoices(p) {
   const items=p.options
   if (!Array.isArray(items) || !items.length || items.length>5000) return
-  const first=items[0]
-  if (items.every(v=>choice(v) && typeof v===typeof first)) {
-    p.options=items.map(value=>({value,label:String(value)}))
-    if (p.presentation===undefined && !p.multiple && !p.searchable && items.length>=2 && items.length<=5)
+  // Adding a description to one choice need not change the spelling of
+  // every other item. Keep author-supplied choices (and their flags) intact.
+  const plain=items.filter(choice)
+  if (plain.length && plain.every(v=>typeof v===typeof plain[0])) {
+    p.options=items.map(value=>choice(value)?{value,label:String(value)}:value)
+    if (plain.length===items.length && p.presentation===undefined && !p.multiple && !p.searchable && items.length>=2 && items.length<=5)
       p.presentation='segments'
-    return
   }
   // A leading empty single-choice placeholder means unselected. It must never
   // survive as a choice that an input event can commit.
+  const first=p.options[0]
   if (!p.multiple && items.length>1 && first?.value==='' && typeof first.label==='string' && first.label.trim() &&
       first.detail===undefined && (first.disabled===undefined || first.disabled===true)) {
-    p.options=items.slice(1)
+    p.options=p.options.slice(1)
     if (p.value==='') p.value=null
   }
 }
