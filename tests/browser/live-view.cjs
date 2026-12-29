@@ -222,7 +222,7 @@ async function run(){
         }
         port.onmessage=({data:m})=>{
           if(m.type==='ready')worker.postMessage({type:'boot',wasm})
-          if(m.type==='height')iframe.style.height=m.px+'px'
+          if(m.type==='height'||m.type==='painted')iframe.style.height=m.px+'px'
           if(m.type==='painted'){
             status.frames.push(m.frameRev)
             worker.postMessage({type:'ack',frameRev:m.frameRev})

@@ -149,7 +149,10 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
       'aria-pressed':link.pin?link.pinned===link.item:undefined
     })
     if(tag==='Group'){
-      if(fields.at)attr.transform='translate('+fields.at.join(' ')+')'+(attr.transform?' '+attr.transform:'')
+      // Place the authored origin at the current grip position. While a
+      // computed preview catches up only the remaining delta moves locally.
+      const [ox,oy]=n.drag?.origin??[0,0]
+      if(fields.at)attr.transform='translate('+(fields.at[0]-ox)+' '+(fields.at[1]-oy)+')'+(attr.transform?' '+attr.transform:'')
       const movable=n.drag && n.fields.onCommit && !viewMode
       if(movable)Object.assign(attr,grip(n))
       else if(fields.transfer && !viewMode && !selected)Object.assign(attr,fields.transfer)
@@ -170,7 +173,7 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
       }
       const childInk={fill:attr.fill??ink.fill,stroke:attr.stroke??ink.stroke,adaptive:fields.adaptive??ink.adaptive,control,definition:ink.definition}
       return <g key={id} {...attr}>
-        {movable&&<circle class="grip-pad" aria-hidden="true" r={padding}/>}
+        {movable&&<circle class="grip-pad" aria-hidden="true" cx={ox} cy={oy} r={padding}/>}
         {n.children.map(c=>draw(c,childInk))}
       </g>
     }

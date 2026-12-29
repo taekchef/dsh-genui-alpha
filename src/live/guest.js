@@ -191,10 +191,13 @@ export function guest(blocks) {
     return {state,project:apply(map,undefined,values)}
   }
   function handle(node,entry,hidden,site) {
-    const {value,label,onChange,__liveArgs,...path}=node.p
+    const {value,label,onChange,origin,__liveArgs,...path}=node.p
     check(typeof onChange==='function')
     const {id}=entry.slots[0]??={id:'d'+ ++dragSerial}
     node.drag={id,label}
+    // The artwork may already use this frame's coordinates. Its drawing
+    // origin is independent of the track, the input value and grip identity.
+    if(origin!==undefined)node.drag.origin=origin
     node.links={at:id}
     node.tag=node.k.length?'Group':'Dot'
     if(!node.k.length)node.drag.marker=true
@@ -318,6 +321,27 @@ export function guest(blocks) {
       }
       callbacks.unpin = () => { ref.pinned = ref.peek = null }
     }
+  }
+  // A matrix with explicit column names has the same meaning as records.
+  // Resolve it before inspection, without guessing keys or dropping cells.
+  function matrix(rows, columns) {
+    check(rows.length<=5000 && Array.isArray(columns) && columns.length && columns.length<=128,'DATA')
+    check(rows.length*columns.length<=50000,'BUDGET')
+    const names=Array.from(columns,name=>{
+      check(typeof name==='string' && name.trim(),'DATA')
+      return name
+    })
+    check(new Set(names).size===names.length,'DATA')
+    return Array.from(rows,row=>{
+      check(Array.isArray(row) && row.length===names.length,'DATA')
+      const result=Object.create(null)
+      names.forEach((name,i)=>{
+        const cell=Object.getOwnPropertyDescriptor(row,i)?.value
+        check(scalar(cell),'DATA')
+        result[name]=cell
+      })
+      return result
+    })
   }
   function table(p) {
     const rows = p.data
@@ -557,6 +581,8 @@ export function guest(blocks) {
       if (sequence) {
         p.values=p.data
         delete p.data
+      } else if (tag==='Table' && Array.isArray(p.data) && Array.isArray(Object.getOwnPropertyDescriptor(p.data,0)?.value)) {
+        p.data=matrix(p.data,p.columns)
       } else if (p.data !== undefined) records(p.data)
       if (p.values !== undefined) numbers(p.values)
       if (p.series !== undefined) {

@@ -99,4 +99,58 @@ const [p,setP]=useState([28,40])
   await f.getByText('纵坐标 40 米',{exact:true}).waitFor()
   assert(await focused(original))
   assert.deepEqual(await page.evaluate(()=>statusLog.faults),[])
+
+  // A drawing already positioned in the scene must move once, even as
+  // previews recalculate its absolute coordinates or a later layer arrives.
+  await page.evaluate(s=>setSource(s,'open'),`@js
+const [n,set]=useState(2)
+const [p,move]=useState([250,92])
+const x=32+n*24
+@end
+<Scene viewBox="0 0 320 130" alt="定位图">
+  <Handle label="刻度" value={n} onChange={set} min={0} max={10}
+    from={[32,45]} to={[272,45]} origin={[x,45]}>
+    <g><rect x={x-10} y="39" width="20" height="12" fill="accent"/></g>
+  </Handle>
+`)
+  const dial=f.getByRole('slider',{name:'刻度'})
+  const el=await dial.elementHandle(),bounds=await svg.boundingBox()
+  const center=async(locator,x,y)=>{
+    const r=await locator.boundingBox()
+    assert(Math.abs(r.x+r.width/2-bounds.x-x*bounds.width/320)<1)
+    assert(Math.abs(r.y+r.height/2-bounds.y-y*bounds.height/130)<1)
+  }
+  const check=async x=>{
+    await dial.locator('rect[x="'+(x-10)+'"]').waitFor()
+    await center(dial.locator('rect'),x,45)
+    await center(dial.locator('.grip-pad'),x,45)
+  }
+  const move=x=>page.mouse.move(bounds.x+x*bounds.width/320,bounds.y+45*bounds.height/130)
+  await check(80)
+  await move(73)
+  await page.mouse.down()
+  try{
+    await move(169)
+    await check(176)
+    await page.evaluate(s=>appendSource(s,'closed'),`  <Handle label="图章" value={p} onChange={move} origin={[300,-12]}>
+    <rect x="292" y="-16" width="16" height="8" fill="accent"/>
+  </Handle>
+</Scene>
+
+<Text>刻度 {n}</Text>`)
+    await f.getByText('刻度 6',{exact:true}).waitFor()
+    assert(await focused(el))
+    await check(176)
+    await page.keyboard.press('Escape')
+  }finally{await page.mouse.up()}
+  await f.getByText('刻度 2',{exact:true}).waitFor()
+  await check(80)
+  assert.deepEqual(await page.evaluate(()=>statusLog.events),[])
+  await dial.press('ArrowRight')
+  await check(104)
+  const stamp=f.getByRole('button',{name:/^图章/})
+  await center(stamp.locator('rect'),250,92)
+  await stamp.press('Shift+ArrowLeft')
+  await center(stamp.locator('rect'),240,92)
+  assert.deepEqual(await page.evaluate(()=>statusLog.faults),[])
 }

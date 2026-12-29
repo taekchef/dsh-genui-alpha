@@ -1,5 +1,5 @@
 import { current, connect } from './connection.js'
-import { assistantFences, liveSource, continuesMessage, pendingAppend } from './markdown.js'
+import { assistantFences, completeFence, liveSource, continuesMessage, pendingAppend } from './markdown.js'
 import { mountFrame } from './frame.js'
 import { liveConfig } from './live.js'
 import { liveSlot, maxActive } from './live-slot.js'
@@ -156,12 +156,20 @@ export function apply(ctx) {
       return watcher
     }
     if (id && snapshot) for (const row of document.querySelectorAll(rowSelector)) {
-      if (row.closest(exclude) || !row.querySelector('pre')) continue
+      if (row.closest(exclude)) continue
       const node = snapshot.nodes.get(row.dataset.chatNodeKey)
       if (node?.kind !== 'assistant-step') continue
       const running = node.data.status === 'running'
+      const hasCode = !!row.querySelector('pre')
+      if (!hasCode && (!running || requesting)) continue
       const items = assistantFences(node,parsed)
-      if (!items.some(item => item.lang === 'dsh-ui' || item.live)) continue
+      // Start only the small config read at the opening fence. Assets and
+      // execution still require agreement with the mounted code surface.
+      if (!requesting && items.some(item=>item.live)) {
+        requesting=true
+        liveConfig().catch(()=>null).then(value=>{options=value??null;schedule()})
+      }
+      if (!hasCode || !items.some(item => item.lang === 'dsh-ui' || item.live)) continue
       surfaces(row).forEach((block, index) => {
         const item = items[index]
         if (item?.live) {
@@ -183,10 +191,6 @@ export function apply(ctx) {
             return
           }
           if (options===undefined) {
-            if (!requesting) {
-              requesting=true
-              liveConfig().catch(()=>null).then(value=>{options=value??null;schedule()})
-            }
             // Keep raw program text from flashing while the local feature
             // flags are on their way. Disabled profiles restore the block.
             if (!mounts.has(block)) mounts.set(block,loading(block))
@@ -215,7 +219,8 @@ export function apply(ctx) {
         }
         if (item?.lang !== 'dsh-ui') return
         const existing = mounts.get(block)
-        if (!item.closed && running) {
+        const closed = completeFence(item,node.data.status)
+        if (!closed && running) {
           if (!existing?.loading || !existing.root.isConnected) {
             existing?.dispose()
             mounts.set(block, loading(block))
@@ -223,7 +228,7 @@ export function apply(ctx) {
           keep.add(block)
           return
         }
-        if (!item.closed || !item.html.trimStart().startsWith('<')) return
+        if (!closed || !item.html.trimStart().startsWith('<')) return
         // Different tabs/sessions may reuse an assistant node key. Only take
         // over a code surface that actually contains this response.
         if (block.querySelector('pre')?.textContent.trim() !== item.html.trim()) return

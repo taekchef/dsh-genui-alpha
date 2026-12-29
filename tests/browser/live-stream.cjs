@@ -211,3 +211,53 @@ exports.document=async({page,live,replies,streams,send})=>{
     streams.delete(prompt)
   }
 }
+
+// A chunk ending in three backticks is ambiguous until the line ends.
+// The HTML sandbox must execute once, and stay mounted during the reply.
+exports.html=async({page,replies,streams,send})=>{
+  const prompt='我想点一下试试人数。'
+  const first=['同行人数。','','```dsh-ui',
+    '<h3 hidden>人数测试</h3><button style="width:100%;height:50px;color:rgb(8,90,155)">1</button>',
+    '<script>const b=document.querySelector("button"); b.onclick=()=>b.textContent=String(+b.textContent+1);',
+    'ui.context(()=>({人数:b.textContent,颜色:getComputedStyle(b).color}))</script>','```'].join('\n')
+  const parts=[first,'x\n```\n','\n核对完毕。']
+  const gates=[Promise.withResolvers(),Promise.withResolvers()]
+  replies[prompt]=parts.join('')
+  streams.set(prompt,async(_,emit)=>{
+    emit(first)
+    for (const [i,gate] of gates.entries()) {await gate.promise;emit(parts[i+1])}
+  })
+  try {
+    await page.evaluate(()=>{
+      window.received=[]
+      window.addEventListener('message',e=>{
+        if(e.origin!=='null' || e.source!==document.querySelector('[data-genui=view] iframe')?.contentWindow)return
+        if(e.data.kind==='ready'||e.data.kind==='state') window.received.push(e.data)
+      })
+    })
+    const view=page.locator('[data-genui=view] iframe')
+    await send(prompt)
+    await page.locator('[data-genui=loading]').last().waitFor()
+    await delay(250)
+    assert.equal(await view.count(),0)
+    gates[0].resolve()
+    await page.waitForFunction(()=>received.some(e=>e.kind==='ready' && e.value==='人数测试'))
+    const original=await view.elementHandle()
+    await view.scrollIntoViewIfNeeded()
+    const box=await view.boundingBox()
+    await page.mouse.click(box.x+box.width/2,box.y+24)
+    await page.waitForFunction(()=>received.some(e=>e.kind==='state' && e.value && JSON.parse(e.value).人数==='2'))
+    await page.emulateMedia({colorScheme:'dark'})
+    gates[1].resolve()
+    await page.getByText('核对完毕。',{exact:true}).last().waitFor()
+    await delay(300)
+    assert(await original.evaluate(n=>n.isConnected))
+    const messages=await page.evaluate(()=>received)
+    assert.equal(messages.filter(e=>e.kind==='ready').length,1)
+    assert.deepEqual(JSON.parse(messages.findLast(e=>e.kind==='state' && e.value).value),
+      {人数:'2',颜色:'rgb(8, 90, 155)'})
+  }finally{
+    for(const gate of gates)gate.resolve()
+    streams.delete(prompt)
+  }
+}

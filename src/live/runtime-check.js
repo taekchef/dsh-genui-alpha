@@ -86,6 +86,7 @@ export function checkLinks(n,scene,drags,disabled) {
   if (drag === undefined) return
   check((tag==='Circle' || tag==='Ellipse' || tag==='Dot' || tag==='Group') && record(drag) && drag.id===links.at)
   check(typeof drag.label==='string' && drag.label.trim() && drag.label.length<=160)
+  if (drag.origin!==undefined) check(pair(drag.origin) && drag.origin.every(coordinate))
   const ref=drags.get(drag.id)
   check(!ref.handle && (disabled || events.includes('onCommit')))
   registerDrag(n,scene.p.box)

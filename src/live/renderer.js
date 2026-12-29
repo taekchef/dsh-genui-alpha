@@ -47,7 +47,7 @@ function attach(e) {
         getComputedStyle(control).visibility === 'visible')
   })
   function report(type, request) {
-    send({type,request,seq,frameRev:revision,eligible:controls().map(el=>el.dataset.liveId)})
+    send({type,request,seq,frameRev:revision,px:height,eligible:controls().map(el=>el.dataset.liveId)})
   }
   // Final native edits only. Guest callbacks have no access to the DOM, this
   // channel, the event's trusted flag or the decision to attach a value.
@@ -68,11 +68,11 @@ function attach(e) {
   }
   root.addEventListener('change',commit)
   root.addEventListener('click',commit)
-  const resize = () => {
-    const px = Math.ceil(root.getBoundingClientRect().height)
+  const measure = () => Math.ceil(root.getBoundingClientRect().height)
+  new ResizeObserver(()=>{
+    const px = measure()
     if (px !== height) send({type:'height',px:height=px})
-  }
-  new ResizeObserver(resize).observe(root)
+  }).observe(root)
   port.onmessage = ({data:m})=>{
     try {
       if (m.type === 'theme') {
@@ -83,7 +83,8 @@ function attach(e) {
         revision = m.frame.frameRev
         seq = Math.max(seq,m.frame.throughSeq,m.seq??0)
         preview.show(m.frame)
-        resize()
+        // One delivery for the new height and the corresponding receipt.
+        height=measure()
         report('painted')
       } else if (m.type === 'check') report('checked',m.request)
     } catch {fault()}

@@ -74,6 +74,41 @@ function Knob({n,set}) {
   assert.equal(app.find('Value')[0].k[0],7.5)
 })
 
+test('a drawing origin belongs to the artwork, not the drag scale or its identity',async t=>{
+  const app=await fragment(t)
+  app.source(`@js
+const [v,setV]=useState(2)
+const [p,setP]=useState([42,60])
+const x=20+v*8
+@end
+<Scene alt="两种图稿" viewBox="0 0 120 80">
+  <Handle label="刻度" value={v} onChange={setV} min={0} max={10}
+    from={[20,20]} to={[100,20]} origin={[x,20]}><circle cx={x} cy={20} r={5}/></Handle>
+  <Handle label="图章" value={p} onChange={setP} origin={[300,-12]}>
+    <rect x="292" y="-16" width="16" height="8"/>
+  </Handle>
+</Scene>`)
+  const [scaled,free]=app.find('Group')
+  assert.deepEqual(scaled.drag.origin,[36,20])
+  assert.deepEqual(free.p.at,[42,60])
+  assert(!free.drag.track)
+  assert(!accepts(free,'onCommit',free.drag.origin))
+  for(const bad of [null,7,[3],[3,4,5],['32',0],[3,NaN],[0,1e7]]){
+    const copy=structuredClone(app.last.tree)
+    copy[0].k[0].drag.origin=bad
+    assert.throws(()=>validateTree(copy),{code:'PROP'})
+  }
+  app.ack()
+  const draft=app.preview(scaled,6).find(n=>n.id===scaled.id)
+  assert.equal(draft.drag.id,scaled.drag.id)
+  assert.deepEqual(draft.drag.origin,[68,20])
+  assert.deepEqual(draft.p.at,[68,20])
+  app.input(free,'onCommit',[19,50])
+  const moved=app.find('Group')[1]
+  assert.deepEqual(moved.drag.origin,[300,-12])
+  assert.deepEqual(moved.p.at,[19,50])
+})
+
 test('point handles keep real coordinates distinct from SVG and reject forged ranges',async t=>{
   const app=await fragment(t)
   app.source(`const [p,save]=useState([3,2])

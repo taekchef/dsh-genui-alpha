@@ -103,7 +103,7 @@ export const specs = {
   // Authoring only. The guest emits an ordinary Dot or Group with a drag binding.
   Handle: {family:'scene', result:'geometry', children:'geometry',
     props:{label:'string!',value:'number|point!',onChange:'(number|point)=>void!',min:'number|point',max:'number|point',step:'positive',
-      from:'point',to:'point',center:'point',radius:'positive',angles:'point'}},
+      from:'point',to:'point',center:'point',radius:'positive',angles:'point',origin:'point'}},
   LineMark: {family:'plot', result:'mark', children:'none',
     props:{where:'(number)=>boolean', tone:'paint'}},
   DotMark: {family:'plot', result:'mark', children:'none',

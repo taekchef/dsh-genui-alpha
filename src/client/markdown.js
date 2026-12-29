@@ -14,7 +14,7 @@ export function fences(markdown, part = 0) {
       const live = parent.type === 'root' && (node.lang === 'genui' || node.lang === 'dsh-live') && node.meta === 'v1' &&
         /^(`{3,}|~{3,})[ \t]*(?:genui|dsh-live)[ \t]+v1[ \t]*(?:\r?\n|\r|$)/.test(raw)
       const closed = !!open && start.line < end.line && tail.startsWith(open) &&
-        [...tail].every(c=>c===open[0]) && (!live || /^ {0,3}(?:`+|~+)[ \t]*$/.test(last))
+        [...tail].every(c=>c===open[0]) && (parent.type!=='root' || /^ {0,3}(?:`+|~+)[ \t]*$/.test(last))
       const body = node.value.replace(/\r\n?/g,'\n')
       // mdast removes a final line break even at an open EOF. Preserve it for
       // the compiler's line boundary without inventing another line.
@@ -44,12 +44,17 @@ export function assistantFences(node,cache) {
   return items
 }
 
+// At the end of a chunk the closing delimiter can still turn into content.
+export function completeFence(item,status) {
+  return item.closed && (status==='settled' || status==='running' && item.terminated)
+}
+
 // The snapshot is the only source of executable bytes. The mounted code block
 // can lag behind the snapshot. Never run ahead of what both agree on.
 export function liveSource(item, rendered, status) {
   if (!item?.live || typeof rendered !== 'string') return
   const running = status === 'running'
-  const closed = item.closed && (status==='settled' || running && item.terminated)
+  const closed = completeFence(item,status)
   const dom = rendered.replace(/\r\n?/g,'\n')
   const actual = item.body
   const strip = s=>s.replace(/\n+$/,'')

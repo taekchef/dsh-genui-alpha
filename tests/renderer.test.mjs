@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { assistantFences, fences } from '../src/client/markdown.js'
+import { assistantFences, completeFence, fences } from '../src/client/markdown.js'
 import { isolatedDocument } from '../src/client/document.js'
 
 test('partial HTML stays inert until a matching closing fence, respecting Markdown ordinals',()=>{
@@ -39,5 +39,19 @@ test('the embedded guide fits the host budget and all its examples are complete 
   for (const example of examples) {
     assert.ok(example.closed)
     assert.ok(example.html.trimStart().startsWith('<'))
+  }
+})
+
+test('an HTML or live fence is final only at a line boundary or a settled message',()=>{
+  for (const tag of ['dsh-ui','genui v1','dsh-live v1']) {
+    const source='```'+tag+'\n<b>完整</b>\n'
+    const [end]=fences(source+'```')
+    assert(!completeFence(end,'running'))
+    assert(!completeFence(end,'interrupted'))
+    assert(completeFence(end,'settled'))
+    for(const tail of ['```foo','    ```','> ```','``']){
+      assert(!completeFence(fences(source+tail)[0],'settled'),tail)
+    }
+    assert(completeFence(fences(source+' ```  \r\n后文')[0],'running'))
   }
 })

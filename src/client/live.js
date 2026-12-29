@@ -8,7 +8,7 @@ import { placements } from './placements.js'
 
 const {id,files} = __LIVE_MANIFEST__
 const base = livePath+id+'/'
-let assets
+const assets = new Map()
 export async function liveConfig() {
   // The client caches the result for the page. Retry a transient read once,
   // never a disabled, mismatched or malformed configuration.
@@ -36,9 +36,10 @@ async function read(name,mime) {
   }
   return bytes
 }
-function resources() {
-  return assets ??= Promise.all([read('renderer.js','text/javascript'),read('qjs.wasm','application/wasm')])
-    .catch(error=>{assets=undefined;throw error})
+function resource(name,mime) {
+  if (!assets.has(name)) assets.set(name, read(name,mime)
+    .catch(error=>{assets.delete(name);throw error}))
+  return assets.get(name)
 }
 
 function display(script,channel) {
@@ -53,9 +54,9 @@ const check = ok=>{if (!ok) throw Error('视图通信已中断')}
 // Scope is implicit in the instance's private Worker and MessagePort. The
 // frame gets only checked snapshots. The Worker never gets the page's port.
 export function liveSession(stage,ui) {
-  let worker, frame, port, renderer, logicReady=false, ready=false, dead=false
+  let worker, frame, port, renderer, booted=false, logicReady=false, ready=false, dead=false
   let source, sourceRev=0, sentPrefix='', seq=0, shown, painting, acknowledged=0
-  let watchdog, startup, timer, last=0, dirty=false, working=0, request=0
+  let watchdog, paintTimer, startup, timer, last=0, dirty=false, working=0, request=0
   const pending = new Map()
   const edits = receipts(ui.offer,ui.revoke)
   let channel, replay=false, partial=''
@@ -67,6 +68,7 @@ export function liveSession(stage,ui) {
     relay.clear()
     clearTimeout(startup)
     clearTimeout(watchdog)
+    clearTimeout(paintTimer)
     clearTimeout(timer)
     window.removeEventListener('message',attach)
     port?.close()
@@ -87,12 +89,18 @@ export function liveSession(stage,ui) {
       catch(error) {fail(error.message?.startsWith('视图的') ? error.message : '视图通信已中断，请重置后重试')}
     }
   }
+  // Guest computation and delivery to the trusted iframe have independent
+  // clocks. A queued paint receipt must not spend the next action's budget.
   function deadline(progress=false) {
-    if (progress || !working && !painting) {
+    if (progress || !working) {
       clearTimeout(watchdog)
       watchdog=0
     }
-    if (working || painting) watchdog ||= setTimeout(()=>fail('视图响应超时，已停止计算'),2000)
+    if (working && logicReady) watchdog ||= setTimeout(()=>fail('视图响应超时，已停止计算'),2000)
+  }
+  function paint(f,resumeSeq) {
+    port.postMessage({type:'paint',frame:f,seq:resumeSeq})
+    paintTimer=setTimeout(()=>fail('视图绘制超时，请重置后重试'),6000)
   }
   function post(m) {
     if (working>=128) return fail('操作积压过多，已停止计算')
@@ -103,7 +111,9 @@ export function liveSession(stage,ui) {
   function sendSource() {
     clearTimeout(timer)
     timer=0
-    if (!ready || !logicReady || !dirty || dead) return
+    // Only the latest cumulative source is needed while the previous frame
+    // is in flight. Input events still go straight to the Worker, in order.
+    if (!booted || !dirty || dead || working || painting || replay) return
     if (source.phase==='open') {
       // An unfinished tail can't change the Worker program. Don't let a
       // stream of such tails delay the first potentially renderable block.
@@ -126,11 +136,9 @@ export function liveSession(stage,ui) {
     dirty=false
     post({type:'source',sourceRev:++sourceRev,body:source.body,phase:source.phase})
   }
-  function start() {
-    if (logicReady && ready) {
-      clearTimeout(startup)
-      sendSource()
-    }
+  function loading() {
+    clearTimeout(startup)
+    if (!logicReady || !ready) startup=setTimeout(()=>fail('本地视图加载超时'),10000)
   }
   function notice(){
     const message=partial ? (source.phase==='open' ? '后续内容仍在生成，已显示的部分可以继续操作。' :
@@ -141,9 +149,10 @@ export function liveSession(stage,ui) {
   function logic(m) {
     if (m.type==='fault') return fail(String(m.message).slice(0,240))
     if (m.type==='ready') {
-      check(!logicReady)
+      check(booted && !logicReady)
       logicReady=true
-      return start()
+      loading()
+      return deadline()
     }
     if (m.type==='preview'){
       check(working>0)
@@ -155,7 +164,8 @@ export function liveSession(stage,ui) {
       }
       if (port && previewPort===port)port.postMessage({...m,tree})
       previewPort=undefined
-      return deadline(!painting)
+      deadline(true)
+      return sendSource()
     }
     if (m.type==='idle') {
       check(working>0)
@@ -171,18 +181,19 @@ export function liveSession(stage,ui) {
         notice()
       }
       if(stable())relay.sync()
-      return deadline(!painting)
+      deadline(true)
+      return sendSource()
     }
     check(m.type==='frame' && !painting)
     const f=m.frame
     check(f.frameRev===acknowledged+1 && f.sourceRev>0 && f.sourceRev<=sourceRev &&
       f.throughSeq>=0 && f.throughSeq<=seq && Array.isArray(f.invalidated) && typeof f.hasField==='boolean')
     painting={frame:f,nodes:validateTree(f.tree)}
-    if (ready) port.postMessage({type:'paint',frame:f})
-    deadline()
+    if (ready && !replay) paint(f)
+    deadline(true)
   }
   function stable() {
-    return !dead && !partial && ready && !moving && source?.settled && !dirty && !painting && !working &&
+    return !dead && !partial && ready && !replay && !moving && source?.settled && !dirty && !painting && !working &&
       shown?.frame.sourceRev===sourceRev && shown.frame.throughSeq===seq && ui.visible()
   }
   function present(m) {
@@ -193,20 +204,20 @@ export function liveSession(stage,ui) {
         theme()
         if (painting || shown) {
           replay=!painting
-          port.postMessage({type:'paint',frame:(painting||shown).frame,seq})
+          paint((painting||shown).frame,seq)
         }
-        return start()
-      case 'height':
-        check(Number.isFinite(m.px))
-        frame.style.height=Math.min(4096,Math.max(1,m.px))+'px'
-        return
+        return loading()
+      case 'height': return resize(m.px)
       case 'painted':
-        if (replay && m.frameRev===acknowledged) {
+        check(m.frameRev===(replay ? acknowledged : painting?.frame.frameRev) && Array.isArray(m.eligible))
+        clearTimeout(paintTimer)
+        resize(m.px)
+        if (replay) {
           replay=false
+          if (painting) return paint(painting.frame)
           relay.sync()
-          return
+          return sendSource()
         }
-        check(m.frameRev===painting?.frame.frameRev && Array.isArray(m.eligible))
         shown=painting
         painting=undefined
         acknowledged=m.frameRev
@@ -215,7 +226,7 @@ export function liveSession(stage,ui) {
         notice()
         edits.painted(shown.frame,shown.nodes,m.eligible)
         relay.sync(shown.frame.invalidated)
-        return deadline(true)
+        return sendSource()
       case 'preview': {
         const n=shown?.nodes.get(m.target)
         if (working || painting || m.frameRev!==acknowledged || !n?.drag ||
@@ -255,6 +266,10 @@ export function liveSession(stage,ui) {
       default: fail('视图显示失败，可查看源码或重置')
     }
   }
+  function resize(px) {
+    check(Number.isFinite(px))
+    frame.style.height=Math.min(4096,Math.max(1,px))+'px'
+  }
   function attach(e) {
     if (dead || e.source!==frame.contentWindow || e.origin!=='null' || e.data!==channel) return
     window.removeEventListener('message',attach)
@@ -275,17 +290,28 @@ export function liveSession(stage,ui) {
     }
   }
   async function boot() {
-    // Load the isolated Worker alongside the two assets. Keep the boot
-    // message and renderer behind the same asset verification as before.
+    // Each side starts as soon as its own asset has passed verification.
     worker=new Worker(base+'worker.mjs',{type:'module',name:'GenUI Live'})
     worker.onmessage=guard(logic)
     worker.onerror=()=>fail('无法启动本地计算环境，请检查 Worker 和 WASM 支持')
-    const [script,engine]=await resources()
-    if (dead) return
-    const wasm=engine.slice(0)
-    worker.postMessage({type:'boot',wasm},[wasm])
-    renderer=new TextDecoder().decode(script)
-    mountRenderer()
+    await Promise.all([
+      resource('qjs.wasm','application/wasm').then(engine=>{
+        if (dead) return
+        const wasm=engine.slice(0)
+        worker.postMessage({type:'boot',wasm},[wasm])
+        booted=true
+        loading()
+        // The Worker can receive the first source while it initializes.
+        // Don't pay for a round trip through the busy chat event loop.
+        sendSource()
+      }),
+      resource('renderer.js','text/javascript').then(script=>{
+        if (dead) return
+        renderer=new TextDecoder().decode(script)
+        loading()
+        mountRenderer()
+      })
+    ])
   }
   function mountRenderer() {
     lastTheme=undefined
@@ -299,7 +325,7 @@ export function liveSession(stage,ui) {
     frame.srcdoc=display(renderer,channel)
     stage.append(frame)
   }
-  startup=setTimeout(()=>fail('本地视图加载超时'),10000)
+  loading()
   boot().catch(()=>fail('加载本地视图资源失败，请重置后重试'))
 
   return {
@@ -310,11 +336,12 @@ export function liveSession(stage,ui) {
       relay.clear()
       edits.reset()
       ready=false
+      replay=false
+      clearTimeout(paintTimer)
       port?.close()
       port=undefined
       frame.remove()
-      clearTimeout(startup)
-      startup=setTimeout(()=>fail('视图重新连接超时'),2000)
+      loading()
       mountRenderer()
     },
     update(next) {

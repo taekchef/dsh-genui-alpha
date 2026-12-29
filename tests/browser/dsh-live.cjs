@@ -53,6 +53,7 @@ const assets=[],errors=[]
       await test.nested({page,live,replies,streams,send})
       await test.recovery({page,live,replies,streams,send})
       await test.document({page,live,replies,streams,send})
+      await test.html({page,replies,streams,send})
       assert.deepEqual(errors,[])
       console.log('DSH stream pass')
       return

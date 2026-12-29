@@ -2,21 +2,21 @@
 @layer genui {
   :root {
     color-scheme: light;
-    --ink: #202329; --muted: #545e6b; --faint: #666f7b;
-    --paper: #fff; --soft: #f4f5f7; --line: #dce0e6;
-    --accent: #285ab5; --mild: #edf3fc;
+    --ink: var(--host-ink,#0f1115); --muted: var(--host-muted,#61666b); --faint: #666f7b;
+    --paper: var(--host-paper,#fff); --soft: #f5f6f7; --line: var(--host-line,#0000001a);
+    --accent: #2f60cd; --mild: #edf3fc;
     --blue: #2258a9; --green: #116748; --warn: #805208; --red: #ae3034;
     --sky: #eaf2ff; --mint: #e6f6ef; --sun: #fff3d7; --rose: #ffeded;
     --tone: var(--accent); --tint: var(--mild);
     --gap: 12px; --radius: 12px;
-    color: var(--ink); font: 15px/1.56 var(--host-font, system-ui, sans-serif);
+    color: var(--ink); font: var(--host-weight,400) var(--host-size,14px)/var(--host-leading,1.714286) var(--host-font,system-ui,sans-serif);
     -webkit-font-smoothing: antialiased; overflow-wrap: break-word;
   }
   :root[data-dark] {
     color-scheme: dark;
-    --ink: #eceef1; --muted: #bfc6d0; --faint: #a5afbc;
-    --paper: #202124; --soft: #2b2d31; --line: #43474e;
-    --accent: #99baff; --mild: #253650;
+    --ink: var(--host-ink,#f9fafb); --muted: var(--host-muted,#cfd3d6); --faint: #a5afbc;
+    --paper: var(--host-paper,#151517); --soft: #2c2c2e; --line: var(--host-line,#ffffff1f);
+    --accent: #7aaaff; --mild: #253650;
     --blue: #99c2ff; --green: #80dab3; --warn: #ffd181; --red: #ffacaa;
     --sky: #213653; --mint: #163e33; --sun: #49371a; --rose: #50272c;
   }

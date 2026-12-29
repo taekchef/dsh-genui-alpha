@@ -1,6 +1,6 @@
 {
   "name": "@changfenhuang/dsh-genui",
-  "version": "2.0.0-alpha.3-dev.29",
+  "version": "2.0.0-alpha.3-dev.30",
   "description": "Inline, isolated web views and message-scoped interaction context for DSH Web.",
   "type": "module",
   "license": "MIT",

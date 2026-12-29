@@ -292,3 +292,18 @@ test('coordinate records can use x and y directly, without guessing other column
     assert.deepEqual(explicit.nodes(tag)[0].p.data,[{t:3,z:4}])
   }
 })
+
+test('named rectangular rows keep cells and existing inspect keys, invalid matrices never shift columns',async t=>{
+  const app=await run(t,`@js
+const at=useInspect([{id:"甲"},{id:"乙"}],"id")
+@end
+<Table sortable columns={["id","数量","有效"]} data={[["甲",0,false],["乙",null,true]]} inspect={at}/>`)
+  const [table]=app.nodes('Table')
+  assert.deepEqual(table.p.data,[{id:"甲",数量:0,有效:false},{id:"乙",数量:null,有效:true}])
+  app.act(table.id,'pin','乙')
+  assert.equal(app.nodes('Table')[0].p.inspect.pinned,'乙')
+  for (const rows of ['[[1]]','[[1,2,3]]','[[1,2],{a:1,b:2}]','[[1,,]]','[[1,{}]]']) {
+    assert.equal((await run(t,'<Table columns={["a","b"]} data={'+rows+'}/>')).fault,'DATA',rows)
+  }
+  assert.equal((await run(t,'<Table columns={["a","a"]} data={[[1,2]]}/>')).fault,'DATA')
+})

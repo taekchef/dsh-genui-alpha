@@ -1,19 +1,14 @@
 import { isolatedDocument } from './document.js'
 import { limit } from '../shared/protocol.js'
+import { liveTheme } from './live-theme.js'
 import css from './theme.css'
 
 export function hostTheme(element) {
-  const style = getComputedStyle(element)
-  const token = name => style.getPropertyValue('--dsw-alias-' + name).trim()
-  const dark = !!element.closest('[data-ds-dark-theme],.dark,[data-theme="dark"]') ||
-    style.colorScheme === 'dark' ||
-    (!element.closest('[data-theme=light],[data-ds-light-theme]') && style.colorScheme === 'normal' && matchMedia('(prefers-color-scheme: dark)').matches)
-  const vars = {'--host-font':style.fontFamily}
-  for (const [key, name] of Object.entries({paper:'bg-base', ink:'label-primary', line:'border-l2'})) {
-    const value = token(name)
-    if (value && CSS.supports('color', value) && !value.includes('var(')) vars['--'+key] = value
-  }
-  return {dark, vars}
+  const {dark,vars,colors}=liveTheme(element)
+  const data={}
+  for (const key of ['font','size','weight','leading']) data['--host-'+key]=vars[key]??''
+  for (const key of ['paper','ink','muted','line']) data['--host-'+key]=colors[key]??''
+  return {dark, vars:data}
 }
 
 let charts
