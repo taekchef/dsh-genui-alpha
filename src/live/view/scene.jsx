@@ -148,6 +148,14 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
       if(gesture.current)project(gesture.current.target,null)
     }
   },[interactive])
+  // Collapsing the editor between pointerdown and pointerup moves the
+  // next button out from under the pointer. Keep keyboard dismissal immediate.
+  useLayoutEffect(()=>{
+    if(!selected)return
+    const outside=e=>{if(!svg.current.closest('.scene').contains(e.target))select(null)}
+    document.addEventListener('pointerup',outside,true)
+    return ()=>document.removeEventListener('pointerup',outside,true)
+  },[selected])
   useLayoutEffect(()=>{
     for(const [id,edit] of pending.current){
       if(through>=edit.seq||!valid(edit))pending.current.delete(id)
@@ -206,7 +214,12 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
     gesture.current={id,target:n.id,track:n.drag.track,value:reading(id),box:box.join(' '),pointer:e.pointerId,
       x:e.clientX,y:e.clientY,place:!hit,padTap,dx:base[0]-ptr[0],dy:base[1]-ptr[1]}
     svg.current.setPointerCapture(e.pointerId)
-    hit?.focus({preventScroll:true})
+    if(hit){
+      // Programmatic focus can inherit the previous keyboard ring. Keep
+      // focus for Escape and arrows without framing the art after a drag.
+      hit.dataset.pointer=''
+      hit.focus({preventScroll:true})
+    }
   }
   function drag(e,final=false){
     const g=gesture.current
@@ -274,17 +287,17 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
       // Chromium can still start a scroll from an unpainted SVG hit area.
       // Leave the rest of the figure and all multi-touch to the viewport.
       ontouchstart:e=>{if(e.cancelable&&e.touches.length===1)e.preventDefault()},
-      onKeyDown:e=>keyboard(e,id)
+      onBlur:e=>{delete e.currentTarget.dataset.pointer},
+      onKeyDown:e=>{delete e.currentTarget.dataset.pointer;keyboard(e,id)}
     }
   }
   // A handle may arrive after the drawing is already in use. Keep the
   // same plane and SVG so earlier groups keep focus and pointer capture.
   const chosen=handles.get(selected)
-  const first=handles.values().next().value
-  const subject=handles.size===1?'「'+first.drag.label+'」':handles.size+' 个对象'
   const focusHandle=()=>svg.current.querySelector('[data-selected]')?.focus({preventScroll:true})
   return <div class={'scene'+(chosen?' placing':'')} data-animate={animate||undefined}
     onFocusOut={e=>{
+      if(document.documentElement.matches(':active'))return
       const other=e.relatedTarget?.closest('[data-drag]')?.dataset.drag
       if(!gesture.current&&(!e.currentTarget.contains(e.relatedTarget)||other&&other!==selected))cancel()
     }}>
@@ -302,11 +315,12 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
       })}
     </svg>
     </div>
-    {interactive&&<div class="gesture-hint" id={hint}>
-      {viewMode?'缩放中，松手后可继续编辑。':chosen?
-       '已选中'+chosen.drag.label+'，点新位置或按 Esc 取消。':
-       subject+'可拖动或点选放置。方向键微调，按住 Shift 加速。'}
-      {chosen?.drag.track&&!viewMode&&<Position key={chosen.id+':'+reading(selected)} track={chosen.drag.track}
+    {interactive&&<div class="gesture-hint" hidden={!chosen||viewMode}>
+      <span id={hint}>
+        {chosen?'已选中'+chosen.drag.label+'，点新位置或按 Esc 取消。':'可拖动或点选放置。'}
+        <span class="gesture-keys">方向键微调，按住 Shift 加速。</span>
+      </span>
+      {chosen?.drag.track&&<Position key={chosen.id+':'+reading(selected)} track={chosen.drag.track}
         label={chosen.drag.label} value={reading(selected)}
         save={n=>{focusHandle();commit(selected,n)}} cancel={()=>{focusHandle();cancel()}}/>}
     </div>}

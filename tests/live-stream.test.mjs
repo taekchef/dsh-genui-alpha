@@ -51,6 +51,24 @@ test('loose paint is batched and a complete layer or binding flushes it',()=>{
   }
 })
 
+test('the first handle flushes a layer, but its attributes and nested marks do not',()=>{
+  const pre='const [p,move]=useState([30,40])\n<Scene viewBox="0 0 100 100" alt="点">\n'
+  const tag='  <Handle label="端点" value={p} onChange={move}'
+  for (const mark of [
+    tag+'/>',
+    tag.replaceAll(' value','\n    value').replaceAll(' onChange','\n    onChange')+'\n  />',
+    tag+'>\n'+'    <circle r="5"/>\n'.repeat(4)+'  </Handle>'
+  ]) for (const eol of ['\n','\r\n','\r']) {
+    const start=(pre+mark+'\n').replaceAll('\n',eol)
+    const open=start+'  <circle'
+    assert.deepEqual(checkpoints(open),[start.length])
+    const early=compile(open,'open')
+    assert.equal(early.length,start.length)
+    assert.equal(early.sites.at(-1).name,'Handle')
+    assert.deepEqual(early.sites,compile(open+' r="2"/>\n</Scene>').sites.slice(0,early.sites.length))
+  }
+})
+
 test('stream hints and compiler agree on raw boundaries for every split of mixed newlines',()=>{
   const blocks=[
     '<Text>🌱</Text>\n\n', '<Text>二</Text> \r\n\t\r\n',

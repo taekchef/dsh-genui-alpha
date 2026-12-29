@@ -1,4 +1,5 @@
 const assert=require('node:assert/strict')
+const {expect}=require('playwright/test')
 
 exports.source=`@js
 const [n,set]=useState(10)
@@ -44,6 +45,10 @@ exports.exercise=async (page,f)=>{
   const events=()=>page.evaluate(()=>statusLog.events.map(e=>e.value))
   const line=label('进度'),arc=label('角度')
   await value('进度',10)
+  const hint=f.locator('.gesture-hint')
+  assert.equal(await hint.isVisible(),false)
+  await expect(line).toHaveAccessibleDescription(/方向键微调/)
+  const initialHeight=(await f.locator('.scene').boundingBox()).height
   const marker=svg.locator('circle[data-direct]').first()
   await marker.evaluate(el=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))))
   assert(Math.abs((await marker.evaluate(e=>e.getBoundingClientRect().width))-14)<1)
@@ -58,6 +63,8 @@ exports.exercise=async (page,f)=>{
   await move(32)
   await total(0)
   await value('进度',0)
+  assert.equal(await hint.isVisible(),false)
+  assert.equal((await f.locator('.scene').boundingBox()).height,initialHeight)
   assert.deepEqual(await events(),[])
   await page.keyboard.press('Escape')
   await mouse.up()
@@ -73,6 +80,7 @@ exports.exercise=async (page,f)=>{
   assert.deepEqual(await events(),[15])
   await line.press('ArrowUp')
   await value('进度',15.5)
+  assert.equal(await hint.isVisible(),false)
   await line.press('Shift+ArrowLeft')
   await value('进度',10.5)
   await line.press('Home')
@@ -82,6 +90,8 @@ exports.exercise=async (page,f)=>{
   // A placed point projects onto the arc. Keyboard edits keep the same focus.
   await arc.press('Enter')
   await f.getByText(/已选中角度/).waitFor()
+  await hint.getByText(/方向键微调/).waitFor()
+  await expect(arc).toHaveAccessibleDescription(/按住 Shift 加速。$/)
   await mouse.click(...at(160,78))
   await value('角度',0)
   await arc.press('ArrowRight')
@@ -159,4 +169,13 @@ exports.exercise=async (page,f)=>{
   await spin.press('ArrowDown')
   await page.waitForFunction(()=>statusLog.events.length===15)
   assert.equal((await events()).at(-1),3)
+  const object=await small.boundingBox()
+  await mouse.move(object.x+22,object.y+22)
+  await mouse.down()
+  await mouse.move(object.x+34,object.y+22,{steps:4})
+  await mouse.up()
+  const ring=()=>small.evaluate(el=>el===document.activeElement&&getComputedStyle(el).outlineStyle)
+  assert.equal(await ring(),'none')
+  await page.keyboard.press('ArrowLeft')
+  assert.equal(await ring(),'solid')
 }

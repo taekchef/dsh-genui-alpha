@@ -75,4 +75,28 @@ exports.exercise=async(page,f)=>{
     await f.getByText('强调路线，终点 230，南门').waitFor()
     assert.deepEqual(await page.evaluate(()=>statusLog.faults),[])
   }
+  // A single Handle is useful before any subsequent paint or closing tags.
+  await page.evaluate(s=>setSource(s,'open'),`@js
+const [p,setP]=useState([28,40])
+@end
+<Stack>
+  <Scene viewBox="0 0 320 90" alt="测量">
+    <Handle label="起点"
+      value={p}
+      onChange={setP}/>
+`)
+  const point=f.getByRole('button',{name:/起点/})
+  await point.press('ArrowRight')
+  const original=await point.elementHandle()
+  await page.evaluate(s=>appendSource(s,'closed'),`  </Scene>
+
+  **横坐标** {p[0]}
+
+  纵坐标 {p[1]} 米
+
+</Stack>`)
+  await f.getByText('横坐标 29',{exact:true}).waitFor()
+  await f.getByText('纵坐标 40 米',{exact:true}).waitFor()
+  assert(await focused(original))
+  assert.deepEqual(await page.evaluate(()=>statusLog.faults),[])
 }

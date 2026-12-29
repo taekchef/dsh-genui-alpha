@@ -47,4 +47,9 @@ exports.grass=async function grass(page,f,shot){
   await read(120,140,25,25)
   await f.getByRole('button',{name:'离孩子 5 米'}).click()
   await read(180,220,45,5)
+  await handle.click()
+  await f.locator('.gesture-hint').waitFor()
+  await f.getByRole('button',{name:'离孩子 10 米'}).click()
+  await read(165,200,40,10)
+  await f.locator('.gesture-hint').waitFor({state:'hidden'})
 }

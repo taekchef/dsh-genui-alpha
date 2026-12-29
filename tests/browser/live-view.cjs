@@ -116,7 +116,7 @@ const rows=[{x:"甲",y:3},{x:"乙",y:4},{x:"丙",y:2}]
 
 <Switch label="显示全部" value={all} onChange={setAll} />
 
-<LineChart data={all ? rows : rows.slice(1)} x="x" y={["y"]} />`,
+<LineChart title="y" unit="米" data={all ? rows : rows.slice(1)} x="x" y={["y"]} />`,
   pages:`@js
 const rows=Array.from({length:107},(_,i)=>({序号:i+1,剩余:106-i}))
 @end
@@ -438,6 +438,8 @@ async function exercise(id,page,f){
     }
     case 'seriesKeys': {
       const chart=by('.chart')
+      assert.equal(await by('.plot figcaption strong').textContent(),'y')
+      assert.equal(await by('.plot .legend').textContent(),'米')
       assert(!await by('.chart-tip').isVisible())
       await chart.locator('circle').nth(1).click({force:true})
       const pinned=by('.chart-tip').filter({hasText:'乙'})
@@ -678,8 +680,11 @@ async function exercise(id,page,f){
       assert.match(await by('.series-line').getAttribute('d'),/^M.* L/)
       break
     case 'notes':
+      assert.equal(await by('.ed-heading span').isVisible(),false)
       await by('textarea').fill('第一行\n第二行\n第三行')
+      await by('.ed-heading span').filter({hasText:'3 行'}).waitFor()
       await button('更新预览')
+      assert.equal(await by('.ed-heading span').isVisible(),false)
       await by('.surface').filter({hasText:'第三行'}).waitFor()
       break
     case 'order':
@@ -705,10 +710,13 @@ async function exercise(id,page,f){
       await text('5 家符合预算')
       break
     case 'scatter':
+      assert.equal(await by('.la-hint').count(),0)
       await by('.la-duplicate').click()
       await by('tr.pin').first().waitFor()
+      await by('.chart-tip.fixed').filter({hasText:'同点 1 / 2'}).waitFor()
       await by('.la-duplicate').click()
       await by('tr.pin').filter({hasText:'F'}).waitFor()
+      await by('.chart-tip.fixed').filter({hasText:'同点 2 / 2'}).waitFor()
       break
     case 'search': {
       await button('移除 木框')

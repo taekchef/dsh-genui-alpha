@@ -2,7 +2,7 @@
 // object to h() or spread model attributes onto a DOM or SVG node.
 import {h, render, Fragment} from 'preact'
 import {useState} from 'preact/hooks'
-import {props, specs} from '../catalog.js'
+import {inlineTag, props, specs} from '../catalog.js'
 import * as layout from './layout.jsx'
 import * as scene from './scene.jsx'
 import * as controls from './controls.jsx'
@@ -67,10 +67,7 @@ function relation(a,send) {
   }
 }
 
-function inline(n){
-  return typeof n!=='object' || specs[n.tag]?.result==='inline' ||
-    ['Bold','Code','Emphasis','Break','Formula'].includes(n.tag)
-}
+const inline=n=>typeof n!=='object'||inlineTag(n.tag)
 const hasPress=n=>n?.tag==='Press' || n?.k?.some(hasPress)
 
 // A local component is already expanded. Look through color scopes when

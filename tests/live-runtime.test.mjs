@@ -125,6 +125,33 @@ const [n,write]=useState(0)
   assert.equal(app.find('Value')[0].k[0],6)
 })
 
+test('a wrapped setter previews only its state even when a second state reused the initial pair',async t=>{
+  const app=await fragment(t)
+  app.source(`@js
+const [p,move]=useState([30,40])
+const [other,place]=useState(p)
+const d=useDrag(p,{label:"镜像",onCommit:move})
+@end
+
+<Scene alt="两点" viewBox="0 0 100 100">
+  <Handle label="目标" value={p} onChange={q=>move(q)}/>
+  <Handle label="另一个" value={other} onChange={place}/>
+  <Circle at={d.point} r={5} {...d.bind}/>
+</Scene>
+
+<Value>{p[0]+other[0]}</Value>`)
+  const [target,other]=app.find('Dot'),[mirror]=app.find('Circle')
+  app.ack()
+  for(const node of [target,mirror,other]){
+    const draft=app.preview(node,[8,20])
+    assert.equal(draft.find(n=>n.tag==='Value').k[0],38)
+    assert.deepEqual(draft.filter(n=>n.drag).map(n=>n.p.at[0]),node===other?[30,8,30]:[8,30,8])
+  }
+  assert.equal(app.find('Value')[0].k[0],60)
+  app.input(target,'onCommit',[8,20])
+  assert.equal(app.find('Value')[0].k[0],38)
+})
+
 test('derived handles preview nested helpers and local math, preserving actions until release',async t=>{
   const app=await fragment(t)
   const source=`@js

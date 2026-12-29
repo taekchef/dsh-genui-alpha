@@ -112,9 +112,9 @@ export function guest(blocks) {
   const math=Object.freeze(Object.defineProperties(Object.create(null),Object.getOwnPropertyDescriptors(Math)))
   // Preview and appended source borrow plain state without exposing live
   // arrays/objects to a failed render. Keep cycles and shared references.
-  function readDraft(value,state,pass) {
+  function readDraft(value,pass) {
     if(value===null || typeof value!=='object')return value
-    if(value===pass.input && (!pass.state || pass.state===state))return pass.point
+    if(value===pass.input)return pass.point
     if(pass.copies.has(value))return pass.copies.get(value)
     if(jsx.has(value) || assets.has(value) || bindings.has(value) || handles.has(value) ||
         descriptions.has(value) || points.has(value) || value===missingBinding)return value
@@ -124,7 +124,7 @@ export function guest(blocks) {
     pass.copies.set(value,copy)
     for(const key of Reflect.ownKeys(value)){
       const desc=Object.getOwnPropertyDescriptor(value,key)
-      if(Object.hasOwn(desc,'value'))desc.value=readDraft(desc.value,state,pass)
+      if(Object.hasOwn(desc,'value'))desc.value=readDraft(desc.value,pass)
       Object.defineProperty(copy,key,desc)
     }
     if(!Object.isExtensible(value))Object.preventExtensions(copy)
@@ -134,17 +134,15 @@ export function guest(blocks) {
     const state = slot('state', site, () => ({value:typeof value === 'function' ? value() : value}))
     if (staged && !owner.fresh && state.value && typeof state.value==='object' && !staged.saved.has(state)) {
       staged.saved.set(state,state.value)
-      state.value=readDraft(state.value,state,staged)
+      state.value=readDraft(state.value,staged)
     }
     const set=change => {
       check(editable && !owner, 'HOOK')
       state.value = typeof change === 'function' ? change(state.value) : change
     }
     if(!draft)registerSetter(set,state)
-    // Two different inputs can have the same numeric value. Only the
-    // setter captured by the handle identifies the state to preview.
-    if(draft?.handle && draft.state===state)return [draft.point,set]
-    return [draft?readDraft(state.value,state,draft):state.value,set]
+    if(draft?.state===state)return [draft.point,set]
+    return [draft?readDraft(state.value,draft):state.value,set]
   }
   // A point reads like any other coordinate pair in formulas. Passing the
   // pair itself to a point-valued prop also links it to the local preview.
@@ -154,16 +152,21 @@ export function guest(blocks) {
     const {id}=slot('drag',site,()=>({id:'d'+ ++dragSerial}))
     check(Array.isArray(value) && value.length===2 && value.every(Number.isFinite))
     check(typeof onCommit==='function' && typeof label==='string' && label.trim() && label.length<=160)
-    if (!draft) {
-      const state=getSetter(onCommit)
-      dragInputs.set(id,{input:value,state:state?.value===value ? state : null})
-    }
+    bindDrag(id,value,onCommit)
     const point=draft?.id===id ? draft.point : Object.freeze([value[0],value[1]])
     const binding=Object.freeze({})
     const drag={id,label,onCommit,value:point,input:value}
     points.set(point,drag)
     handles.set(binding,drag)
     return {point,bind:{binding}}
+  }
+  // Prefer the bound state over object identity. Two independent states
+  // may share their initial pair. Nested points can still bind by reference.
+  function bindDrag(id,value,commit,site,args) {
+    if(draft)return
+    const state=getSetter(commit)
+    const target=state ? state.value===value && {state} : mapping(site,args,value)
+    dragInputs.set(id,target || {input:value})
   }
   function mapping(site,args,value) {
     if(!isArray(args) || !hasOwn(root.maps,site))return
@@ -174,9 +177,9 @@ export function guest(blocks) {
     }
     const state=getSetter(read(0))
     if(!state || point!==null && point!==isArray(value))return
-    // A real state pair already follows the pointer by identity, even if a
-    // wrapper clamps that pair on release. Preserve that existing behavior.
-    if(isArray(value) && state.value===value)return
+    // A bound pair follows the pointer directly, even if a wrapper clamps
+    // that pair on release.
+    if(isArray(value) && state.value===value)return {state}
     // No array iteration, user coercion or accessors in a projection.
     const values={__proto__:null,length:map.length,0:math}
     for(let i=1;i<map.length;i++){
@@ -204,15 +207,7 @@ export function guest(blocks) {
         {from:path.min,to:path.max,step:1,...path,value}:
         {min:0,max:100,step:1,...path,value}
     }
-    if(!draft){
-      const state=getSetter(onChange)
-      // A pair passed by reference can also be previewed through readDraft
-      // when a callback (e.g. a final clamp) wraps the setter. Never run the
-      // callback during preview or infer a numeric state from equality.
-      dragInputs.set(id,{handle:true,state:state?.value===value?state:null,
-        input:Array.isArray(value)?value:undefined,
-        ...(!state && mapping(site,__liveArgs,value))})
-    }
+    bindDrag(id,value,onChange,site,__liveArgs)
     if(!hidden){
       node.events=['onCommit']
       actions.set(node.id,{onCommit:onChange})
@@ -420,7 +415,7 @@ export function guest(blocks) {
       }
       check(jsx.has(item), 'CHILD')
       const {tag,k:own} = item
-      const {__liveSite:site, __liveDef:def, key, children:forwarded, ...p} = item.p || {}
+      const {__liveSite:site, __liveDef:def, __liveProse:prose, key, children:forwarded, ...p} = item.p || {}
       // Nested JSX overrides a wrapper's spread props. A single supplied
       // expression stays one value, even when it is an array or undefined.
       let k = own.length || !Object.hasOwn(item.p,'children') ? own : [forwarded]
@@ -554,7 +549,10 @@ export function guest(blocks) {
       }
       node.k = expand(k,id,hidden || (tag === 'Disclosure' && !p.open),depth+1,tag === 'Plot' ? p : plot)
       if(p.data!=null)project(node)
-      out.push(node)
+      // An interpolation can resolve to a block. Unwrap only an implicit
+      // paragraph, leaving explicitly authored Text subject to inline rules.
+      if (tag==='Text' && prose && needsBox(node.k)) out.push(...node.k)
+      else out.push(node)
     }
     return out
   }
@@ -605,7 +603,7 @@ export function guest(blocks) {
       const {id,value}=parse(json)
       check(dragInputs.has(id),'PROTOCOL')
       const saved={prior,actions}
-      draft={id,...dragInputs.get(id),point:Object.freeze(value),copies:new WeakMap()}
+      draft={__proto__:null,id,...dragInputs.get(id),point:Object.freeze(value),copies:new WeakMap()}
       try {
         if(hasOwn(draft,'project'))draft.point=draft.project(draft.point)
         return this.render()

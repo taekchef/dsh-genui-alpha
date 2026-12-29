@@ -50,6 +50,13 @@ const [reverse,swap]=useState(false)
     <text x="108" y="105">300</text>
   </g>
   <Theme scheme="dark"><rect x="345" y="27" width="65" height="20" fill="light-dark(blue,red)"/></Theme>
+</Scene>
+
+<Scene viewBox="0 0 900 120" alt="宽幅原图">
+  <line x1="0" x2="600" y1="59" y2="65" stroke="accent" strokeWidth={3}/>
+  <text x="100" y="70" font-size="12">起点</text>
+  <text x="740" y="70" font-size="12">终点</text>
+  <text x="420" y="70" font-size="12" adaptive={false}>坐标</text>
 </Scene>`
 
 exports.exercise=async(page,f)=>{
@@ -66,6 +73,12 @@ exports.exercise=async(page,f)=>{
     await f.locator('html[data-theme='+(dark?'dark':'light')+']').waitFor()
     await wait()
     const x=await read()
+    const lineLabels=await f.locator('svg[aria-label="宽幅原图"] text').evaluateAll(nodes=>
+      nodes.map(n=>[getComputedStyle(n).paintOrder,getComputedStyle(n).stroke]))
+    assert.equal(lineLabels[0][0],'stroke')
+    assert.notEqual(lineLabels[0][1],'none')
+    assert.equal(lineLabels[1][1],'none')
+    assert.equal(lineLabels[2][1],'none')
     const line=await svg.locator('line').evaluate(n=>[getComputedStyle(n).stroke,getComputedStyle(n).vectorEffect])
     assert.deepEqual(line,[dark?'rgb(116, 214, 196)':'rgb(8, 112, 99)','non-scaling-stroke'])
     assert.equal(x.标注.x,'12')
@@ -84,16 +97,20 @@ exports.exercise=async(page,f)=>{
     assert.equal(x[100].size,x[200].size)
     assert.equal(x[100].size,x[300].size)
     assert.equal(await f.locator('.scene rect').last().evaluate(n=>getComputedStyle(n).fill),'rgb(255, 0, 0)')
-    const ticks=await f.locator('.scene svg').last().locator('g[font-size] text').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().toJSON()))
+    const ticks=await f.locator('svg[aria-label="动态底板"] g[font-size] text').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().toJSON()))
     assert(ticks[0].right<=ticks[1].left+.5)
     assert(x.放大.size>x.本地.size)
-    if(width===329)assert(x.原样.size<10)
+    if(width===329){
+      assert(x.原样.size<10)
+      assert(x.起点.size>=11.99&&x.起点.size===x.终点.size)
+      assert(x.坐标.size<5)
+    }
   }
   const a=await read()
   const toggle=async()=>{
     await f.getByRole('button',{name:'切换底板'}).click()
     await wait()
-    await f.locator('.scene svg').last().evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished)))
+    await f.locator('svg[aria-label="动态底板"]').evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished)))
     await wait()
     return (await read()).读数.ink
   }

@@ -180,7 +180,7 @@ export function Chart({
   const labels=tickLabels(ticks,width,height,row?px:NaN,!!time,font)
   const groups=dot?groupsOf(rows,quantitative?r=>r[x]:(_,i)=>i,center,dot.where):[]
   const group=groups.find(g=>g.includes(index))
-  const overlap=groups.some(g=>g.length>1)
+  const overlap=group?.length>1?'同点 '+(group.indexOf(index)+1)+' / '+group.length:''
 
   function locate(e,cycle){
     const box=ref.current.getBoundingClientRect()
@@ -274,7 +274,7 @@ export function Chart({
   const identified=scatter&&typeof a.key==='string'&&a.key!==x
   const position=r=>identified?r[a.key]:scatter?String(x)+' '+fromX(r[x]):fromX(r[x])
   const describe=r=>[position(r),...(identified?[String(x)+' '+fromX(r[x])]:[]),
-    ...y.map(k=>k+read(r[k])),...(band?[area.lower+read(lower(r)),area.upper+read(upper(r))]:[]),
+    ...y.map(k=>k+read(r[k])),...(overlap?[overlap]:[]),...(band?[area.lower+read(lower(r)),area.upper+read(upper(r))]:[]),
     ...(pinned&&selected>=0?['已固定 '+position(rows[selected])]:[])].join('，')
   // Keep the scale readable on the left and leave a gap beside the active point.
   const onLeft=px>width/2
@@ -284,7 +284,7 @@ export function Chart({
   const tone=(line||bar||dot)?.tone
   const color=tone?{'--series':paint(tone)}:undefined
   const sample=line?<svg width="20" height="8" aria-hidden="true"><path d="M1 4H19" class="line-key"/></svg>:<i class={bar||area?'block-key':''}/>
-  const named=!plain||!!label
+  const named=(!plain||!!label)&&(y.length!==1||title!==y[0]||band||rules.length>0)
   const showLegend=named||band||rules.length>0||unit
   // A narrow plot can reuse its legend row without covering the drawing.
   // Preserve extra legend keys. Measure the actual text, including units
@@ -336,7 +336,7 @@ export function Chart({
         </svg>
       </div>
       {active&&<div ref={panel} class={'chart-tip'+(fixed?' fixed':'')} style={tip}>
-        <strong>{position(row)}
+        <strong>{position(row)}{overlap&&' · '+overlap}
           {fixed&&<button type="button" aria-label="取消固定" title="取消固定" onClick={()=>{a.clear();move(null);ref.current.focus({preventScroll:true})}}>
             <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
           </button>}
@@ -346,10 +346,9 @@ export function Chart({
         {band&&[area.lower,area.upper].map(k=><div key={k}><span>{k}</span><b>{read(row[k])}</b></div>)}
       </div>}
     </div>
-    {(overlap||clipped||time)&&<div class="la-hint">
+    {(clipped||time)&&<div class="la-hint">
       {time&&<span>{timeZone!==zone?'时区不支持，已改用 ':''}{zone}</span>}
       {clipped&&<span>部分数值超出纵轴范围。</span>}
-      {overlap&&<span>{group?.length>1&&typeof a.key==='string'?group.map(i=>keys[i]).join('、'):'数据点'} 重合，连点轮换</span>}
     </div>}
   </figure>
 }

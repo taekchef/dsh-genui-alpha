@@ -212,6 +212,8 @@ function lower(source, script, tree) {
     const fields = Object.create(null), chunks = []
     let group, publicKey
     let current = [['__liveSite',literal(start)]]
+    if (internal && name==='Text' && node.children.some(c=>c.type==='mdxTextExpression'))
+      current.push(['__liveProse',literal(true)])
     if (!spec && !internal) current.push(['__liveDef',literal(locals[name])])
     for (const {key,value,pos,quoted} of attrs) {
       if (key===null) {
@@ -403,11 +405,12 @@ function lower(source, script, tree) {
           return element(cell,'MarkdownCell',props,cell.children.flatMap(c=>md(c,true)),root,doc,true)
         }),root,doc,true)))
       case 'paragraph':
-        // Keep a sentence in a single flex item without merging standalone
-        // readings or turning a control into a child of a text span.
-        if (stack && n.children.length>1 && n.children.some(c=>c.type==='text' && c.value.trim()) &&
-            n.children.every(c=>['text','strong','emphasis','inlineCode','break','liveMath'].includes(c.type) ||
-              c.type==='mdxJsxTextElement' && c.name==='Value')) return block('Text')
+        // Keep Markdown paragraphs intact in a Stack, including unstyled
+        // interpolations. Explicit JSX siblings still define their own items.
+        if (stack && n.children.some(c=>c.type==='text' ? c.value.trim() :
+              ['strong','emphasis','inlineCode','link','liveMath'].includes(c.type)) &&
+            !n.children.some(c=>c.type==='mdxTextExpression' && jsxResult(expression(c)) ||
+              c.type==='mdxJsxTextElement' && c.name!=='Value')) return block('Text')
         if (inside || n.children.every(c=>c.type==='mdxJsxTextElement' || (c.type==='text' && !c.value.trim()))) {
           return n.children.flatMap(c=>md(c,true))
         }
@@ -432,7 +435,8 @@ function lower(source, script, tree) {
           return {key:a.name, pos:doc+a.position.start.offset, quoted:typeof v==='string',
             value:v===null?literal(true):typeof v==='string'?literal(v):js(expression(v),root,doc)}
         })
-        const children=n.children.flatMap(c=>md(c,true,n.name==='Stack'))
+        const inStack=n.name==='Stack' || stack && (n.name===null || specs[n.name]?.result==='transparent')
+        const children=n.children.flatMap(c=>md(c,true,inStack))
         return element(n,n.name ?? 'Fragment',attrs,children,root,doc)
       }
       case 'mdxFlowExpression':

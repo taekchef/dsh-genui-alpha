@@ -21,11 +21,13 @@ const overlaps=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b
 
 // Sample the topmost painted layer under the centre and the ends of the
 // label, in the shape's own coordinate system. Never guess on a split fill.
-function underneath({rect:box,end},plates,base){
+function underneath(label,plates,base){
+  const {rect:box,end}=label
   let checks=0
   for(let i=end-1;i>=0;i--){
     const {node,rect,color}=plates[i]
     if(!overlaps(box,rect))continue
+    if(plates[i].line){label.crossing=true;continue}
     if(++checks>8||node.getAttribute('d')?.length>4096)return
     const inverse=plates[i].inverse??=node.getScreenCTM()?.inverse()
     if(!inverse||!Number.isFinite(inverse.a)||!node.isPointInFill)return
@@ -63,14 +65,18 @@ function fit(labels,bounds){
     const body=(parseFloat(style.getPropertyValue('--host-size'))||14)*Number(style.getPropertyValue('--scale'))
     if(!Number.isFinite(size)||!size||!body)continue
     if(explicit)smallest=Math.min(smallest,size)
-    const key=[size,body,explicit].join()
+    // The legend, a centred heading and axis ticks may share the same
+    // declared size but have very different amounts of horizontal room.
+    const key=[size,body,explicit,style.textAnchor,style.fontWeight].join()
     if(!groups.has(key))groups.set(key,{size,body,explicit,items:[]})
     groups.get(key).items.push(item)
   }
   for(const {size,body,explicit,items} of groups.values()){
     const caption=Math.max(12,body-2)
     const goal=explicit?Math.max(size,Math.min(body,size*caption/smallest)):body
-    const max=Math.min(1.5,goal/size)
+    // A large viewBox can make 12 drawing units only 4 screen pixels.
+    // Let the available space and the host's type scale limit the fit.
+    const max=goal/size
     if(Math.abs(1-max)<.001)continue
     for(const fraction of [1,.75,.5,.25]){
       const ratio=1+(max-1)*fraction
@@ -93,6 +99,9 @@ function restore(svg,disable=false){
   for(const node of svg.querySelectorAll('text[style]')){
     node.style.fontSize=''
     node.style.fill=''
+    node.style.stroke=''
+    node.style.strokeWidth=''
+    node.style.paintOrder=''
     if(disable)node.removeAttribute('data-ink')
   }
 }
@@ -100,12 +109,17 @@ function restore(svg,disable=false){
 function adjust(svg){
   restore(svg)
   if(!svg.clientWidth||!svg.querySelector('text')||matchMedia('(forced-colors: active)').matches)return
-  const nodes=svg.querySelectorAll('rect,circle,path,polyline,polygon,text')
+  const nodes=svg.querySelectorAll('rect,circle,line,path,polyline,polygon,text')
   if(nodes.length>320||svg.querySelectorAll('text').length>80)return
   const bounds=svg.getBoundingClientRect(),base=paper(svg),plates=[],labels=[]
   for(const node of nodes){
     const style=getComputedStyle(node)
-    if(style.fill==='none'||style.fillOpacity==='0'||style.opacity==='0'||node.classList.contains('grip'))continue
+    if(style.opacity==='0'||node.classList.contains('grip'))continue
+    if(node.localName==='line'||style.fill==='none'||style.fillOpacity==='0'){
+      if(style.stroke!=='none'&&style.strokeOpacity!=='0'&&node.matches('line,polyline,path'))
+        plates.push({line:true,rect:node.getBoundingClientRect()})
+      continue
+    }
     const rect=node.getBoundingClientRect()
     const color=style.fillOpacity==='1'&&!node.closest('[opacity]:not([opacity="1"])')?solid(style.fill):null
     // Fixed labels still occupy space when their neighbours grow.
@@ -118,12 +132,21 @@ function adjust(svg){
     if(!color||style.stroke!=='none')continue
     if(node.closest('[fill^="light-dark("],[color^="light-dark("]'))continue
     const bg=underneath(item,plates,base)
-    if(bg)item.ink=readable(color,bg,true)
+    if(!bg)continue
+    item.ink=readable(color,bg,true)
+    // A label on a rule needs separation from the line, not a larger box.
+    // Paint behind the glyphs only on a known, uniform background.
+    if(item.crossing&&item.font)item.paper='rgb('+bg.join(' ')+')'
   }
-  for(const {node,size,ink} of labels){
+  for(const {node,size,ink,paper,font} of labels){
     if(size)node.style.fontSize=size
     node.toggleAttribute('data-ink',!!ink)
     if(ink)node.style.fill=ink
+    if(paper){
+      node.style.paintOrder='stroke'
+      node.style.stroke=paper
+      node.style.strokeWidth=.24*(size?parseFloat(size):font)+'px'
+    }
   }
 }
 

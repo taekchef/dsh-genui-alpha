@@ -39,20 +39,21 @@ export function checkpoints(body) {
     if (line && indent>nested) continue
     // A condition or list can finish on its own line, including the
     // dedented end of a multiline callback. Only the MDX tree can confirm it.
-    const flow=line.endsWith('}') && (line.startsWith('{') && line.includes('<') ||
+    const flow=line.endsWith('}') && (line.startsWith('{') && (scene || line.includes('<')) ||
       nested!==Infinity || /^[)\]}\s]+}$/.test(line))
     const expression=line.startsWith('{') && !line.endsWith('}')
-    const group=/^<(?:g|Group)\b/.test(line) && !/\/>|<\//.test(line)
+    const layer=line.startsWith('<') && /<\/?(?:g|Group|Handle)\b/.test(line)
+    const group=layer && line.endsWith('>') && !/\/>|<\//.test(line)
     nested=expression || group ? indent : Infinity
     if (line.includes('<Scene')) { scene=true; loose=0 }
     if (line.includes('</Scene>')) scene=false
     lastTag=line.endsWith('>')
-    if (!empty && !flow && !(scene && line.endsWith('}')) && !line.endsWith('/>') &&
+    if (!empty && !flow && !line.endsWith('/>') &&
       !/<\/(?:[A-Za-z][$\p{ID_Continue}]*)?[ \t]*>$/u.test(line)) continue
     // Batch loose paint (often just a backdrop or a label). Flush groups,
     // expressions and potential interactions without waiting for more marks.
-    if (scene && !empty && !line.endsWith('}') &&
-        !/<\/(?:g|Group)>|{\s*\.\.\.|\.\s*point\b|\bonPress\s*=/.test(line) && ++loose<3) continue
+    if (scene && !empty && !flow && !layer && line.startsWith('<') &&
+        !/{\s*\.\.\.|\.\s*point\b|\bonPress\s*=/.test(line) && ++loose<3) continue
     loose=0
     first ||= start
     if (ends.length===4) ends.shift()

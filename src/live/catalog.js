@@ -123,6 +123,7 @@ export const inspectsItem = tag => tag==='Press' || specs[tag]?.family==='scene'
 // Null parent denotes the document, null child denotes a text/number leaf.
 // Transparent groups delegate their children to the enclosing context.
 const inline = new Set(['Bold','Emphasis','Break','Code','Formula'])
+export const inlineTag = tag => specs[tag]?.result==='inline' || inline.has(tag)
 const containers = {
   Formula:'plainText', MarkdownCell:'inline',
   Paragraph:'inline', Bold:'inline', Emphasis:'inline', Code:'plainText', Break:'none',
@@ -148,7 +149,7 @@ export function allowsChild(parent,tag) {
     case 'geometry': return specs[tag]?.family==='scene'
     case 'oneScene': return tag==='Scene'
     case 'inline': case 'passiveInline':
-      return (slot!=='passiveInline' || tag!=='Press') && (specs[tag]?.result==='inline' || inline.has(tag))
+      return (slot!=='passiveInline' || tag!=='Press') && inlineTag(tag)
     case 'document': return tag!=='Item' && !['plot','scene'].includes(specs[tag]?.family)
     default: return false
   }
