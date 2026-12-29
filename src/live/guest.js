@@ -408,10 +408,14 @@ export function guest(blocks) {
 
   // Keys are scoped per siblings array and retain their primitive type. Reuse
   // only the immediately preceding generation. A removed child never revives.
-  function instance(identity) {
-    const old = prior.get(identity)
+  function instance(identity, geometry) {
+    let old = prior.get(identity)
+    // A draft may reposition its own track as a function of the input.
+    // A committed change still retires the old target and its queued events.
+    if (old && old.geometry !== geometry && !(draft && old.slots[0]?.id === draft.id)) old = undefined
     const slots=old?.slots ?? []
     const item = {id:old?.id ?? 'n'+ ++serial, slots:draft || staged ? slots.map(s=>s.kind==='inspect'?{...s}:s) : slots, index:0, fresh:!old}
+    if (geometry !== undefined) item.geometry = geometry
     next.set(identity, item)
     return item
   }
@@ -494,12 +498,13 @@ export function guest(blocks) {
       const flag=tag==='Checkbox'?'value':tag==='Disclosure'?'open':null
       const independent=flag && !Object.hasOwn(p,flag)
       if (flag) check(independent ? !Object.hasOwn(p,'onChange') : p.disabled===true || Object.hasOwn(p,'onChange'))
-      // A coordinate-space change cancels any queued drag in the old space.
+      // Keep the scene, binding kind and value domain stable even in a draft.
+      const geometry = tag==='Handle' ? JSON.stringify([p.from,p.to,p.center,p.radius]) : undefined
       const identity = JSON.stringify([parent, local ? [def,tag.name] : tag, key,
         key === undefined ? [site,pos] : null, tag==='Scene' ? p.box ?? p.viewBox : handles.get(p.binding)?.id,
-        tag==='Handle' ? [Array.isArray(p.value),p.from,p.to,p.min,p.max,p.step,p.center,p.radius,p.angles] :
+        tag==='Handle' ? [Array.isArray(p.value),p.from!==undefined,p.min,p.max,p.step,p.angles] :
         !local && (tag==='Box'||tag==='Surface'||tag==='Group') ? [p.drag,p.dropGroup] : independent ? flag : null])
-      const entry = instance(identity), id = entry.id
+      const entry = instance(identity,geometry), id = entry.id
       // The usual keyed component slot survives streaming and reordering.
       // Switching ownership retires the previous control and its events.
       if (independent) [p[flag],p.onChange]=invoke(entry,()=>useState(false,tag))

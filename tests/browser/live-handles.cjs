@@ -33,6 +33,48 @@ const [linked,setLinked]=useState(3.125)
 <NumberField label="步进量" value={linked} onChange={setLinked} min={0} max={10} step={0.5}/>
 `
 
+exports.movingTrack=`@js
+const [x,set]=useState(0)
+const y=80-x*x/200
+@end
+<Scene alt="轨道随高度移动" viewBox="0 0 120 100">
+  <Handle label="位置" value={x} onChange={set} min={0} max={100}
+    from={[10,y]} to={[110,y]} origin={[10+x,y]}>
+    <circle cx={10+x} cy={y} r={4} fill="accent"/>
+  </Handle>
+</Scene>
+
+<Text>高度 {y}</Text>`
+
+exports.exerciseTrack=async (page,f)=>{
+  const box=await f.locator('.scene svg').boundingBox()
+  const scale=box.width/120
+  const at=(x,y)=>[box.x+x*scale,box.y+y*scale]
+  const dot=f.locator('.scene circle[r="4"]')
+  const check=async (x,y)=>{
+    await f.getByText('高度 '+y,{exact:true}).waitFor()
+    const b=await dot.boundingBox()
+    const [cx,cy]=at(x,y)
+    assert(Math.hypot(b.x+b.width/2-cx,b.y+b.height/2-cy)<1)
+  }
+  await check(10,80)
+  for(const cancel of [true,false]){
+    await page.mouse.move(...at(10,80))
+    await page.mouse.down()
+    await page.mouse.move(...at(50,80),{steps:4})
+    await check(50,72)
+    await page.mouse.move(...at(90,80),{steps:4})
+    await check(90,48)
+    assert.equal(await page.evaluate(()=>statusLog.events.length),0)
+    if(cancel)await page.keyboard.press('Escape')
+    await page.mouse.up()
+    if(cancel)await check(10,80)
+  }
+  await page.waitForFunction(()=>statusLog.events.length===1)
+  assert.equal(await page.evaluate(()=>statusLog.events[0].value),80)
+  await check(90,48)
+}
+
 exports.exercise=async (page,f)=>{
   const svg=f.locator('.scene svg')
   const box=await svg.boundingBox()

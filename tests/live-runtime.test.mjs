@@ -1181,6 +1181,38 @@ test('drag bindings fail closed across transforms and duplicate or missing handl
   }
 })
 
+test('a drag can preview its own moving track without committing a new input space',async t=>{
+  const source=`@js
+const [x,move]=useState(0)
+const y=80-x*x/200
+@end
+
+<Scene alt="移动" viewBox="0 0 120 100">
+  <Handle label="位置" value={x} onChange={move} min={0} max={100} from={[10,y]} to={[110,y]}/>
+</Scene>
+
+<Value>{y}</Value>`
+  const app=await fragment(t)
+  app.source(source)
+  const [old]=app.find('Dot')
+  app.ack()
+  const draft=app.preview(old,40)
+  assert.deepEqual(draft.find(n=>n.drag).p.at,[50,72])
+  assert.equal(draft.find(n=>n.tag==='Value').k[0],72)
+  assert.equal(app.find('Value')[0].k[0],80)
+  app.input(old,'onCommit',40)
+  assert.deepEqual(app.find('Dot')[0].p.at,[50,72])
+  assert.notEqual(app.find('Dot')[0].id,old.id)
+  app.ack()
+  app.input(old,'onCommit',60)
+  assert.equal(app.messages.at(-1).rejected,true)
+  assert.equal(app.find('Value')[0].k[0],72)
+  const rescaled=await fragment(t)
+  rescaled.source(source.replace('max={100}','max={100+x}'))
+  rescaled.ack()
+  assert.equal(rescaled.preview(rescaled.find('Dot')[0],40),undefined)
+})
+
 test('a changed scene invalidates its old handles even if coordinates are still in range',async t=>{
   const app=await fragment(t)
   app.source(drawing.replace('@js','@js\nconst [size,resize]=useState(240)')

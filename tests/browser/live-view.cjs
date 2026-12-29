@@ -22,6 +22,7 @@ const ids=fs.existsSync(folder)?fs.readdirSync(folder)
   .filter(n=>n.endsWith('.md')).map(n=>n.slice(0,-3)):[]
 const extra={
   handles:require('./live-handles.cjs').source,
+  movingTrack:require('./live-handles.cjs').movingTrack,
   choices:require('./live-choices.cjs').source,
   precision:require('./live-precision.cjs').source,
   documentLive:require('./live-document.cjs').source,
@@ -289,6 +290,7 @@ async function exercise(id,page,f){
   const toggle=()=>f.getByRole('switch').first().click()
   switch(id) {
     case 'handles':return require('./live-handles.cjs').exercise(page,f)
+    case 'movingTrack':return require('./live-handles.cjs').exerciseTrack(page,f)
     case 'choices':return require('./live-choices.cjs').exercise(page,f)
     case 'precision':return require('./live-precision.cjs').exercise(page,f)
     case 'documentLive':return require('./live-document.cjs').exercise(page,f)

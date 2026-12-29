@@ -88,7 +88,14 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
     const saved=pending.current.get(id)
     if(saved?.seq>through&&valid(saved))return saved
   }
-  const current=id=>edit(id)?.point??handles.get(id)?.fields.at
+  function current(id){
+    const n=handles.get(id), change=edit(id)
+    if(!change)return n?.fields.at
+    // Read the pointer on the press-time track, draw the latest input on
+    // the track computed by the preview. Moving the track cannot feed back
+    // into the gesture's input coordinates.
+    return previewing && n.drag.track ? trackPoint(n.drag.track,change.value) : change.point
+  }
   const reading=id=>edit(id)?.value??handles.get(id)?.drag.track?.value
   function draw(n,ink={adaptive}){
     if(typeof n!=='object')return n
