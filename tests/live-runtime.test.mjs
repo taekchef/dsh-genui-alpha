@@ -5,6 +5,7 @@ import { setTimeout as pause } from 'node:timers/promises'
 import { createRuntime } from '../src/live/runtime.js'
 import { accepts } from '../src/live/runtime-check.js'
 import { validateTree } from '../src/live/validate.js'
+import { trackPoint,trackValue,trackStep } from '../src/live/track.js'
 
 const wasm = await readFile(new URL(import.meta.resolve('@jitl/quickjs-wasmfile-release-sync/wasm')))
 
@@ -36,6 +37,286 @@ async function fragment(t) {
     dispose:runtime.dispose
   }
 }
+
+test('one scalar previews only its own state, including zero, and survives streaming',async t=>{
+  const app=await fragment(t)
+  const source=`@js
+const [a,setA]=useState(4)
+const [b,setB]=useState(4)
+function Knob({n,set}) {
+  return <Handle label="位置" value={n} onChange={set} min={0} max={10} step={0.5}
+    from={[10,60]} to={[90,20]}><rect x={-5} y={-6} width={10} height={12}/></Handle>
+}
+@end
+
+<Scene alt="位置" viewBox="0 0 100 80"><Knob n={a} set={setA}/></Scene>
+
+<Value>{a+b}</Value>
+
+`
+  app.source(source,'open')
+  const [h]=app.find('Group')
+  assert.deepEqual(h.p.at,[42,44])
+  assert.equal(trackValue(h.drag.track,[50,40]),5)
+  for(const v of [0,10,3.5])assert(accepts(h,'onCommit',v))
+  for(const v of [0.1,11,NaN,Infinity,[],null,[50,40],-1])assert(!accepts(h,'onCommit',v))
+  app.ack()
+  const preview=app.preview(h,0)
+  assert.equal(preview.find(n=>n.tag==='Value').k[0],4)
+  assert.deepEqual(preview.find(n=>n.drag).p.at,[10,60])
+  assert.equal(app.find('Value')[0].k[0],8)
+  assert.equal(app.preview(h,5.1),undefined)
+  app.input(h,'onCommit',3.5)
+  app.ack()
+  app.source(source+'<Slider label="同步" min={0} max={10} step={0.5} value={a} onChange={setA}/>')
+  assert.equal(app.find('Group')[0].id,h.id)
+  assert.equal(app.find('Slider')[0].p.value,3.5)
+  assert.equal(app.find('Value')[0].k[0],7.5)
+})
+
+test('point handles keep real coordinates distinct from SVG and reject forged ranges',async t=>{
+  const app=await fragment(t)
+  app.source(`const [p,save]=useState([3,2])
+
+<Scene alt="定位" viewBox="0 0 120 80">
+  <Handle label="点" value={p} onChange={save} min={[0,0]} max={[10,5]} step={0.5} from={[10,65]} to={[110,15]}/>
+</Scene>
+
+<Value>{p[0]+p[1]}</Value>`)
+  const [n]=app.find('Dot'),track=n.drag.track
+  assert.deepEqual(n.p.at,[40,45])
+  assert.deepEqual(trackValue(track,[-50,0]),[0,5])
+  assert.deepEqual(trackValue(track,[38,41]),[3,2.5])
+  assert.deepEqual(trackStep(track,track.value,[0,-1]),[3,2.5])
+  for(const p of [[-1,0],[0,6],[1.3,0],4,[0,0,0]])assert(!accepts(n,'onCommit',p))
+  const bad=structuredClone(app.last.tree)
+  bad[0].k[0].p.at[1]++
+  assert.throws(()=>validateTree(bad),{code:'PROP'})
+  app.ack()
+  assert.equal(app.preview(n,[0,3]).find(c=>c.tag==='Value').k[0],3)
+  app.input(n,'onCommit',[0,3])
+  assert.deepEqual(app.find('Dot')[0].p.at,[10,35])
+})
+
+test('free handles and custom callbacks retain the original preview / commit boundary',async t=>{
+  const app=await fragment(t)
+  app.source(`@js
+const [p,set]=useState([30,40])
+const [n,write]=useState(0)
+@end
+<Scene alt="两点" viewBox="0 0 90 80">
+  <Handle label="位置" value={p} onChange={set}/>
+  <Handle label="计数" value={[20,25]} onChange={()=>write(n+1)}/>
+  <Handle label="同一个点" value={p} onChange={q=>set([Math.max(5,q[0]),q[1]])}/>
+</Scene>
+
+<Value>{p[0]+n}</Value>`)
+  const [first,second,third]=app.find('Dot')
+  app.ack()
+  assert(!accepts(first,'onCommit',[91,40]))
+  assert.equal(app.preview(first,[0,0]).find(n=>n.tag==='Value').k[0],0)
+  assert.equal(app.preview(second,[5,1]).find(n=>n.tag==='Value').k[0],30)
+  assert.equal(app.preview(third,[2,1]).find(n=>n.tag==='Value').k[0],2)
+  assert.equal(app.find('Value')[0].k[0],30)
+  app.input(second,'onCommit',[5,1])
+  assert.equal(app.find('Value')[0].k[0],31)
+  app.ack()
+  app.input(third,'onCommit',[2,1])
+  assert.equal(app.find('Value')[0].k[0],6)
+})
+
+test('derived handles preview nested helpers and local math, preserving actions until release',async t=>{
+  const app=await fragment(t)
+  const source=`@js
+const [p,save]=useState({x:2,y:3})
+const [saved,remember]=useState(0)
+const factor=10
+const clamp=(n,hi)=>Math.min(hi,Math.max(n,0))
+const decode=q=>({x:clamp(q[0]/factor,8),y:clamp((100-q[1])/factor,7)})
+const round=n=>Math.round(n*10)/10
+const move=q=>{
+  const x=round(q[0]/factor), y=round((100-q[1])/factor)
+  save({x,y})
+}
+@end
+<Scene alt="位置" viewBox="0 0 100 100">
+  <Handle label="限制" value={[p.x*factor,100-p.y*factor]} onChange={q=>save(decode(q))}/>
+  <Handle label="取整" value={[p.x*factor,100-p.y*factor]} onChange={move}/>
+</Scene>
+
+<Press onPress={()=>remember(p.x+p.y)}>记录</Press>
+
+<Value>{p.x+p.y+saved}</Value>
+
+`
+  app.source(source,'open')
+  const [a,b]=app.find('Dot')
+  app.ack()
+  const value=(node,point)=>app.preview(node,point).find(n=>n.tag==='Value').k[0]
+  assert.equal(value(a,[99,0]),15)
+  assert.equal(value(b,[23.7,51.2]),2.4+4.9)
+  assert.equal(value(b,[0,100]),0)
+  // Dropping a preview doesn't rewrite the captured value for other actions.
+  app.input(app.find('Press')[0],'onPress')
+  assert.equal(app.find('Value')[0].k[0],10)
+  app.ack()
+  app.source(source+'<Value>{p.x}</Value>')
+  app.ack()
+  assert.equal(value(a,[50,80]),12)
+  app.input(a,'onCommit',[50,80])
+  assert.deepEqual(app.find('Value').map(n=>n.k[0]),[12,5])
+})
+
+test('preview never runs an effectful handler, shadowed helper, getter or value coercion',async t=>{
+  const app=await fragment(t)
+  app.source(`@js
+const [x,save]=useState(5)
+const [n,count]=useState(0)
+globalThis.calls??=0
+const side={get offset(){globalThis.calls++;return 2}}
+const unsafe={valueOf(){globalThis.calls++;return 3}}
+const unit=10
+const convert=p=>p[0]/unit
+const callback=p=>{count(n+1);save(p[0])}
+const fake=v=>{globalThis.calls++;save(v)}
+function Child({unit}) {
+  return <Handle label="同名" value={[x,60]} onChange={p=>save(convert(p))}/>
+}
+@end
+<Scene alt="位置" viewBox="0 0 100 100">
+  <Handle label="属性" value={[x,10]} onChange={p=>save(p[0]+side.offset)}/>
+  <Handle label="对象" value={[x,20]} onChange={p=>save(p[0]*unsafe)}/>
+  <Handle label="多次写" value={[x,30]} onChange={callback}/>
+  <Handle label="转发" value={[x,40]} onChange={p=>fake(p[0])}/>
+  <Handle label="异步" value={[x,50]} onChange={async p=>{await task.delay(5);save(p[0])}}/>
+  <Child unit={2}/>
+</Scene>
+
+<Value>{x+100*n+1000*globalThis.calls}</Value>`)
+  app.ack()
+  const handles=app.find('Dot')
+  for(const dot of handles) {
+    const frame=app.preview(dot,[40,20])
+    assert.equal(frame.find(n=>n.tag==='Value').k[0],5,dot.drag.label)
+  }
+  app.input(handles[2],'onCommit',[40,20])
+  assert.equal(app.find('Value')[0].k[0],140)
+})
+
+test('a scalar projection uses only the captured setter and built-in Math',async t=>{
+  const app=await fragment(t)
+  app.source(`@js
+const [x,save]=useState(5)
+const [y,setY]=useState(5)
+globalThis.calls??=0
+Math.trunc=v=>{globalThis.calls++;return v}
+@end
+<Scene alt="位置" viewBox="0 0 100 100">
+  <Handle label="量" value={x*2} min={0} max={180} from={[0,10]} to={[100,10]} onChange={v=>save(Math.trunc(v/2))}/>
+  <Handle label="角" value={[x,y]} onChange={q=>save(Math.atan2(q[1],q[0])*180/Math.PI)}/>
+</Scene>
+
+<Value>{x+y+100*globalThis.calls}</Value>`)
+  app.ack()
+  const [h,angle]=app.find('Dot')
+  assert.equal(app.preview(h,0).find(n=>n.tag==='Value').k[0],5)
+  assert.equal(app.preview(h,8).find(n=>n.tag==='Value').k[0],9)
+  assert.equal(app.preview(angle,[10,10]).find(n=>n.tag==='Value').k[0],50)
+  app.input(h,'onCommit',8)
+  assert.equal(app.find('Value')[0].k[0],109)
+})
+
+test('linked numeric controls display values between ticks but accept only their own steps',async t=>{
+  const app=await fragment(t)
+  app.source(`@js
+const [x,setX]=useState(1)
+@end
+<Scene alt="距离" viewBox="0 0 100 40">
+  <Handle label="点" value={[10*x,20]} onChange={q=>setX(q[0]/10)}/>
+</Scene>
+
+<NumberField label="输入" min={0} max={10} step={0.5} value={x} onChange={setX}/>
+
+<Slider label="试算" min={0} max={10} step={0.5} value={x} onChange={setX}/>`)
+  const [dot]=app.find('Dot')
+  app.ack()
+  const controls=app.preview(dot,[0,20]).filter(n=>['NumberField','Slider'].includes(n.tag))
+  assert.deepEqual(controls.map(n=>n.p.value),[0,0])
+  app.input(dot,'onCommit',[31.25,20])
+  for (const tag of ['Slider','NumberField']) {
+    const [control]=app.find(tag)
+    assert.equal(control.p.value,3.125)
+    assert(!accepts(control,'onChange',3.125))
+    assert(accepts(control,'onChange',3.5))
+    const bad=structuredClone(app.last.tree)
+    bad.find(n=>n.tag===tag).p.value=10.25
+    assert.throws(()=>validateTree(bad),{code:'PROP'})
+  }
+})
+
+test('a wider edit takes an off-scale slider out of service, then restores it',async t=>{
+  const app=await fragment(t)
+  app.source(`@js
+const [n,set]=useState(5)
+@end
+<NumberField label="时长" min={-10} max={100} value={n} onChange={set}/>
+
+<Slider label="短时" min={0} max={10} value={n} onChange={set}/>
+
+<Value>{n*2}</Value>`)
+  for(const value of [80,-5,7]){
+    app.ack()
+    app.input(app.find('NumberField')[0],'onChange',value)
+    const [scale]=app.find('Slider')
+    assert.equal(scale.p.value,value)
+    assert.equal(app.find('Value')[0].k[0],2*value)
+    assert.equal(accepts(scale,'onChange',7),value===7)
+    assert(!accepts(scale,'onChange',80))
+    if(value!==7)assert.deepEqual(scale.events,[])
+  }
+})
+
+test('arcs round-trip clockwise and reverse across zero, with step and seam handling',async t=>{
+  const app=await fragment(t)
+  app.source(`@js
+const [t,set]=useState(15)
+@end
+<Scene alt="转动" viewBox="0 0 100 100">
+  <Handle label="时间" value={t} onChange={set} min={0} max={20} step={0.01} center={[50,50]} radius={50} angles={[-90,30]}/>
+</Scene>`)
+  const [n]=app.find('Dot')
+  const track=n.drag.track
+  assert.deepEqual(n.p.at,[100,50])
+  assert.equal(trackValue(track,[50,50]),15)
+  assert.equal(trackValue(track,[50,-20]),0)
+  assert.equal(trackValue(track,[50,90]),20)
+  for(const angles of [[-90,30],[310,425],[120,-80],[270,-90],[0,360]]){
+    const t={...track,angles}
+    for(const v of [0,0.01,2.3,10,16.36,19.99,20])assert.equal(trackValue(t,trackPoint(t,v),v),v)
+  }
+  app.ack()
+  app.input(n,'onCommit',0)
+  assert.deepEqual(app.find('Dot')[0].p.at,[50,0])
+})
+
+test('an invalid handle cannot turn into an action or escape its scene',async t=>{
+  for(const extra of [
+    'from={[0,10]} to={[0,10]}','from={[0,0]} to={[110,10]}','from={[10,0]}',
+    'from={[10,0]} to={[50,0]} step={0}', 'from={[10,0]} to={[50,0]} max={-2}',
+    'center={[50,51]} radius={50} angles={[0,180]}',
+    'center={[50,50]} radius={30} angles={[0,380]}',
+    'center={[50,50]} radius={30} angles={[0,180]} from={[0,0]}'
+  ]){
+    const app=await fragment(t)
+    app.source(`@js
+const [n,set]=useState(3)
+@end
+<Scene alt="区域" viewBox="0 0 100 100">
+  <Handle label="量" value={n} onChange={set} ${extra}/>
+</Scene>`)
+    assert.equal(app.fault?.code,'PROP',extra)
+  }
+})
 
 const beginning = `@js
 const [n,set] = useState(8)

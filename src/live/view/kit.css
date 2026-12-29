@@ -57,14 +57,29 @@
 .scene g[aria-disabled=true]{opacity:.55}
 .scene .scene-press:active{opacity:.78}
 .grip{cursor:grab;fill:transparent;pointer-events:all;touch-action:none;outline:none;vector-effect:non-scaling-stroke}
-.grip:hover,.grip[data-moving],.grip[aria-pressed=true]{fill:color-mix(in srgb,var(--accent) 9%,transparent);stroke:var(--accent);stroke-width:1.5}
+.grip-pad{fill:none;stroke:none;pointer-events:all}
+.grip:hover,.grip[data-moving],.grip[data-selected]{fill:color-mix(in srgb,var(--accent) 9%,transparent);stroke:var(--accent);stroke-width:1.5}
 .grip:focus-visible{stroke:var(--focus);stroke-width:3}
 .scene g[data-drag]{cursor:grab;touch-action:none;user-select:none;outline:none}
 .scene g[data-drag] *{touch-action:none}
 .scene g[data-drag]:active{cursor:grabbing}
-.scene g[data-drag]:is(:focus-visible,[aria-pressed=true]){outline:1.5px solid var(--focus);outline-offset:2px}
+.scene g[data-drag]:is(:focus-visible,[data-selected]):not(:active){outline:1.5px solid var(--focus);outline-offset:2px}
 .placing svg{cursor:crosshair}
 .gesture-hint{color:var(--muted);font-size:var(--small);line-height:1.5;margin-top:var(--sm)}
+.reading{border-radius:var(--r-xs);min-width:3ch;justify-content:flex-end;min-height:24px}
+.reading:is(:hover,:focus-visible){color:var(--action);text-decoration:underline dotted;text-underline-offset:4px}
+.exact,.exact label{display:inline-flex;align-items:baseline;gap:var(--xs);min-width:0}
+.exact input{
+  appearance:textfield;width:8ch;min-width:0;max-width:100%;padding:0 4px;
+  margin:0;border:1px solid var(--rule);background:var(--surface);color:var(--body);
+  text-align:end;border-radius:var(--r-xs);font-variant-numeric:tabular-nums;
+}
+.exact input::-webkit-inner-spin-button,.exact input::-webkit-outer-spin-button{appearance:none}
+.exact input:user-invalid{border-color:var(--danger)}
+.position.exact{display:flex;flex-wrap:wrap;align-items:center;margin-top:var(--xs);gap:var(--sm)}
+.position input{height:var(--hit);font-size:var(--control)}
+.position button{min-height:var(--hit);color:var(--action);padding:0 var(--sm);border-radius:var(--r-sm)}
+.position button:hover{background:var(--hover)}
 @container(max-width:510px){
   .scene svg{font-size:20px}
   .size-display{font-size:max(18px,1.8 * var(--text))}
@@ -120,10 +135,11 @@ button:not(.press,.switch):enabled:active{filter:brightness(.93)}
   line-height:1.57;font-size:var(--control)
 }
 .slider,.duo-heading{display:grid;grid-template-columns:minmax(0,1fr) fit-content(50%);align-items:baseline;column-gap:var(--sm)}
-.slider>span,.duo-heading>span{color:var(--muted);text-wrap:balance}
-.slider b,.duo-heading b{font-weight:500;text-align:end;font-variant-numeric:tabular-nums}
-.slider:has(input:enabled:active) b,.duo:has(.duo-hit:active) b{color:var(--action)}
-.slider input{
+.slider>label,.slider>span,.duo-heading>span{color:var(--muted);text-wrap:balance}
+.slider>small{grid-column:1/-1;color:var(--muted);font-size:var(--small);line-height:var(--hit)}
+.slider b,.reading,.duo-heading b{font-weight:500;text-align:end;font-variant-numeric:tabular-nums}
+.slider:has(>input:enabled:active) .reading,.duo:has(.duo-hit:active) b{color:var(--action)}
+.slider>input{
   grid-column:1/-1;cursor:pointer;min-width:0;width:100%;margin:0;height:var(--hit);background:none;appearance:none;
   touch-action:pan-y pinch-zoom;
   /* The browser stops the thumb centre half a thumb from each end. */
@@ -131,23 +147,23 @@ button:not(.press,.switch):enabled:active{filter:brightness(.93)}
   --bar:linear-gradient(90deg,var(--fill) var(--progress),var(--bed) var(--progress))
 }
 @media(hover:hover){
-  .slider input:enabled:hover,.duo-thumb:hover{--ring:0 0 0 3px var(--hover)}
+  .slider>input:enabled:hover,.duo-thumb:hover{--ring:0 0 0 3px var(--hover)}
 }
-.slider input:enabled:active,.duo-hit:active .duo-thumb:focus{--ring:0 0 0 5px color-mix(in srgb,var(--action) 16%,transparent)}
-.slider input:enabled:focus-visible{--ring:0 0 0 2px var(--paper),0 0 0 4px var(--focus);outline:none}
-.slider input::-webkit-slider-runnable-track{height:var(--rail);background:var(--bar);border-radius:999px}
-.slider input::-webkit-slider-thumb{
+.slider>input:enabled:active,.duo-hit:active .duo-thumb:focus{--ring:0 0 0 5px color-mix(in srgb,var(--action) 16%,transparent)}
+.slider>input:enabled:focus-visible{--ring:0 0 0 2px var(--paper),0 0 0 4px var(--focus);outline:none}
+.slider>input::-webkit-slider-runnable-track{height:var(--rail);background:var(--bar);border-radius:999px}
+.slider>input::-webkit-slider-thumb{
   appearance:none;width:var(--knob);height:var(--knob);border-radius:50%;background:var(--thumb);
   border:var(--thumb-border);margin-top:calc((var(--rail) - var(--knob))/2);box-shadow:var(--ring),var(--thumb-shadow)
 }
-.slider input::-moz-range-track{height:var(--rail);background:var(--bar);border-radius:999px}
-.slider input::-moz-range-thumb{
+.slider>input::-moz-range-track{height:var(--rail);background:var(--bar);border-radius:999px}
+.slider>input::-moz-range-thumb{
   box-sizing:border-box;width:var(--knob);height:var(--knob);border-radius:50%;background:var(--thumb);
   border:var(--thumb-border);box-shadow:var(--ring),var(--thumb-shadow)
 }
 @media(prefers-reduced-motion:no-preference){
-  .slider input::-webkit-slider-thumb{transition:box-shadow var(--feedback)}
-  .slider input::-moz-range-thumb{transition:box-shadow var(--feedback)}
+  .slider>input::-webkit-slider-thumb{transition:box-shadow var(--feedback)}
+  .slider>input::-moz-range-thumb{transition:box-shadow var(--feedback)}
 }
 
 /* Use the first line as the anchor even when a label wraps. Keep the
@@ -296,7 +312,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
   .segments input:checked+span,.press[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-2px}
   .check.task input{appearance:auto}
   .check>svg{display:none}
-  .slider input:enabled:focus-visible,.field input:focus-visible,.ed-multiline textarea:focus-visible,.ed-box:focus-within{outline:2px solid Highlight}
-  .slider input::-webkit-slider-runnable-track{border:1px solid ButtonText}
-  .slider input::-moz-range-track{border:1px solid ButtonText}
+  .slider>input:enabled:focus-visible,.field input:focus-visible,.ed-multiline textarea:focus-visible,.ed-box:focus-within{outline:2px solid Highlight}
+  .slider>input::-webkit-slider-runnable-track{border:1px solid ButtonText}
+  .slider>input::-moz-range-track{border:1px solid ButtonText}
 }

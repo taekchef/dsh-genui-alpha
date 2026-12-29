@@ -26,6 +26,19 @@ async function run(t,body) {
   }
 }
 
+test('explicit axes take record values through the shared chart checks',async t=>{
+  const fields='values={[{day:1,count:2}]} x="day" y="count" alt="出勤" height={220}'
+  for(const tag of ['LineChart','Plot']){
+    const render=extra=>run(t,`<${tag} ${fields} ${extra}>${tag==='Plot'?'<LineMark/>':''}</${tag}>`)
+    const p=(await render('')).nodes(tag)[0].p
+    assert.deepEqual(p.data,[{day:1,count:2}])
+    assert.equal(p.values,undefined)
+    assert.equal(p.height,220)
+    assert.equal(p.alt,'出勤')
+    assert.equal((await render('data={[]}')).fault,'DATA')
+  }
+})
+
 test('duplicate chart keys are diagnosed before the view can overwrite data',async t=>{
   for(const source of [
     '<LineChart series={[{name:"总额",values:[1,2]},{name:"总额",values:[5,9]}]}/>',

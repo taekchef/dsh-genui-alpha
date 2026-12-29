@@ -29,6 +29,36 @@ async function run(t,body,phase='closed') {
   }
 }
 
+test('Grid min accepts decimal widths with or without px only on the source path',async t=>{
+  const app=await run(t,`@js
+const width="150"
+function Cells(props){return <Grid {...props}/>}
+@end
+
+<Grid min="200px"/>
+<Grid min="150"/>
+<Grid min={width+"px"}/>
+<Cells min={"125.5px"}/>
+<Grid min={1000000}/>`)
+  assert.deepEqual(app.nodes('Grid').map(n=>n.p.min),[200,150,150,125.5,1000000])
+  const tree=p=>[{tag:'Grid',id:'n1',p,k:[],events:[]}]
+  assert.throws(()=>validateTree(tree({min:'200px'})),{code:'PROP'})
+  assert.throws(()=>verifyTree(tree({columns:'2'})),{code:'PROP'})
+  for(const min of [0,1000001,'','0px','-2','1000001px','20%','2em','20px extra','0x10',true,[10]]){
+    assert.throws(()=>verifyTree(tree({min})),{code:'PROP'})
+  }
+})
+
+test('streaming Grid only uses known valid minimum widths',()=>{
+  for(const min of ['"200px"','{"150"}','{"125.5px"}','{125}']){
+    const body='<Grid columns={2} min='+min+'>\n<Press onPress={()=>{}}>确认</Press>\n'
+    assert.equal(compile(body,'open').code,compile(body+'</Grid>').code)
+  }
+  for(const min of ['{width}','"0px"','"1em"','"1000001px"']){
+    assert.equal(compile('<Grid columns={2} min='+min+'>\n<Press onPress={()=>{}}>确认</Press>\n','open'),null)
+  }
+})
+
 test('Value accepts one numeric source across MDX, JSX, forwarding and streaming',async t=>{
   const body=`@js
 const [n,set]=useState(0)

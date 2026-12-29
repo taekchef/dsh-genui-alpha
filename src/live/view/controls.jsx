@@ -1,6 +1,7 @@
 import {toChildArray} from 'preact'
 import {useId,useRef,useState,useLayoutEffect} from 'preact/hooks'
 import {Icon} from './icons.jsx'
+import {Reading} from './precision.jsx'
 import {TemporalField} from './temporal.jsx'
 import {MenuSelect, TextField} from './editing.jsx'
 import {inspectItem} from './inspect.js'
@@ -35,14 +36,33 @@ export const Checkbox=({label,value,onChange,disabled,presentation})=>
     <span>{label}</span>
   </label>
 
+const betweenTicks=t=>Math.abs(t-Math.round(t))>=1e-7
+// A linked coordinate may have far more digits than a control can show.
+// Keep the actual number for editing, announcements, calculations and events.
+function displayNumber(n,min,step){
+  const full=String(n)
+  if(full.length<=8||!betweenTicks((n-min)/step))return full
+  const short=Number(n.toPrecision(5))
+  return Number.isFinite(short)&&short!==n?'≈'+short:full
+}
+
 export function Slider({min=0,max=100,step=1,label,value,unit='',disabled,onChange,onCommit,liveId}){
+  const id=useId()
   const gesture=useRef(null)
-  const begin=e=>gesture.current??={start:value,pointer:e.pointerId,key:e.key}
+  // Escape must never send an off-step value back as a slider edit. When the
+  // starting value came from between ticks, keep this one draft local.
+  const [draft,edit]=useState(null)
+  const begin=e=>gesture.current??={start:value,local:betweenTicks((value-min)/step),pointer:e.pointerId,key:e.key}
   const done=e=>{
     const g=gesture.current
     if(!g||e.type==='keyup'&&g.key!==e.key||e.type==='pointerup'&&g.pointer!==e.pointerId)return
     gesture.current=null
-    if(g.changed&&!g.cancelled&&!disabled)onCommit?.(e.currentTarget.valueAsNumber)
+    if(g.local)edit(null)
+    if(g.changed&&!g.cancelled&&!disabled){
+      const next=e.currentTarget.valueAsNumber
+      if(g.local)onChange(next)
+      onCommit?.(next)
+    }
   }
   function cancel(e){
     const g=gesture.current
@@ -53,12 +73,23 @@ export function Slider({min=0,max=100,step=1,label,value,unit='',disabled,onChan
     if(g.cancelled)return
     g.cancelled=true
     e.currentTarget.value=g.start
-    if(g.changed&&!disabled)onChange(g.start)
+    if(g.local)edit(null)
+    else if(g.changed&&!disabled)onChange(g.start)
   }
-  const reading=unit?value+' '+unit:String(value)
-  return <label class="slider" data-live-id={liveId}>
-    <span>{label}</span><b aria-hidden="true">{reading}</b>
-    <input aria-label={label} aria-valuetext={reading} type="range" value={value}
+  const shown=draft??value
+  const outside=shown<min||shown>max
+  if(outside&&disabled)return <div class="slider">
+    <span>{label}</span><b>{shown}{unit?' '+unit:''}</b>
+    <small>已超出滑杆范围（{min}–{max}）</small>
+  </div>
+  const suffix=unit?' '+unit:''
+  const reading=displayNumber(shown,min,step)+suffix
+  return <div class="slider" data-live-id={liveId}>
+    <label htmlFor={id}>{label}</label>
+    <Reading key={[shown,min,max,step,!!disabled].join('/')} label={label} reading={reading}
+      value={shown} min={min} max={max} step={step} unit={unit} disabled={disabled}
+      save={n=>{onChange(n);onCommit?.(n)}}/>
+    <input id={id} aria-label={label} aria-valuetext={shown+suffix} type="range" value={shown}
       min={min} max={max} step={step} disabled={disabled}
       onPointerDown={e=>{if(e.button===0&&e.isPrimary)begin(e)}} onPointerUp={done} onPointerCancel={cancel}
       onKeyDown={e=>{
@@ -72,9 +103,10 @@ export function Slider({min=0,max=100,step=1,label,value,unit='',disabled,onChan
         const g=begin(e)
         if(g.cancelled){e.currentTarget.value=g.start;return}
         g.changed=true
-        onChange(e.currentTarget.valueAsNumber)
-      }} style={{'--position':(value-min)/(max-min)}}/>
-  </label>
+        if(g.local)edit(e.currentTarget.valueAsNumber)
+        else onChange(e.currentTarget.valueAsNumber)
+      }} style={{'--position':(shown-min)/(max-min)}}/>
+  </div>
 }
 
 // Measure how much room the labels actually need, independent of the visible
@@ -181,12 +213,16 @@ export function Field(props){
 
 export function NumberField({label,value,min,max,step=1,unit,onChange,readOnly,disabled}){
   const id=useId(),[draft,edit]=useState(null),[err,warn]=useState(''),composing=useRef(false)
+  const [focused,focus]=useState(false)
   const restore=()=>{edit(null);warn('')}
   const n=draft===null?value:Number(draft),rel=(n-(min??0))/step
   const valid=draft===null||/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(draft.trim())&&
     Number.isFinite(n)&&!(n<min||n>max)&&Math.abs(rel-Math.round(rel))<1e-7
   function advance(n,d){
-    const next=Number((n+d*step).toPrecision(14))
+    const base=min??0
+    const ticks=(n-base)/step
+    const k=betweenTicks(ticks)?(d>0?Math.ceil(ticks):Math.floor(ticks)):Math.round(ticks)+d
+    const next=Number((base+k*step).toPrecision(14))
     return next<min||next>max||!Number.isFinite(next)?n:next
   }
   function commit(d=0){
@@ -216,11 +252,12 @@ export function NumberField({label,value,min,max,step=1,unit,onChange,readOnly,d
           role="spinbutton" aria-valuemin={min} aria-valuemax={max} aria-valuenow={valid?n:value}
           aria-labelledby={id+'label'} aria-invalid={!!err}
           aria-describedby={[unit&&id+'unit',err&&id+'err'].filter(Boolean).join(' ')||undefined}
-          value={draft??String(value)}
+          value={draft??(focused?String(value):displayNumber(value,min??0,step))}
+          onFocus={()=>focus(true)}
           oncompositionstart={()=>{composing.current=true}}
           oncompositionend={()=>{composing.current=false}}
           onInput={e=>{edit(e.currentTarget.value);warn('')}}
-          onBlur={()=>{if(draft!==null)commit()}}
+          onBlur={()=>{focus(false);if(draft!==null)commit()}}
           onKeyDown={e=>{
             if(e.isComposing||composing.current||readOnly||e.keyCode===229)return
             if(e.key==='Escape')restore()

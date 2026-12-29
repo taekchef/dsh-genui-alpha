@@ -20,9 +20,12 @@ function Zone({name,x,closed}) {
 @end
 
 <Scene viewBox="0 0 300 60" alt="可用分区">
-  <Zone name="东" x={5} closed={false}/>
-  <Zone name="中" x={105} closed={true}/>
-  <Zone name="西" x={205} closed={false}/>
+  <g pointerEvents="none">
+    <Zone name="东" x={5} closed={false}/>
+    <Zone name="中" x={105} closed={true}/>
+    <Zone name="西" x={205} closed={false}/>
+  </g>
+  <g pointer-events="none"><rect width="300" height="60" fill="transparent"/></g>
 </Scene>
 
 {"当前选择"+picked+"区"}
@@ -32,7 +35,7 @@ function Zone({name,x,closed}) {
     <line a={[35,45]} b={handle.point} stroke="accent" strokeWidth={2}/>
     <circle cx={point[0]} cy={point[1]} r={7} {...handle.bind} fill="accent"/>
     <circle cx={35} cy={45} r={13} fill="muted" {...at.bind("起点")}/>
-    <Group label="恢复位置" onPress={()=>save([150,45])}>
+    <Group label="恢复位置" onPress={()=>save([150,45])} pointerEvents="none">
       <text x={261} y={50} textAnchor="middle" fill="accent">恢复</text>
       <rect x={228} y={27} width={66} height={36} fill="transparent"/>
     </Group>
@@ -108,7 +111,7 @@ exports.verifyRegions=async (page,f)=>{
   await button('平移模式').click()
   await restore.waitFor({state:'detached'})
   assert.equal(await grip.count(),0)
-  await f.locator('rect[fill="transparent"]').click()
+  await f.locator('.viewport rect[fill="transparent"]').click()
   await button('退出平移').click()
   await f.getByRole('button',{name:'复位',exact:true}).click()
   assert.equal((await presses()).length,4)

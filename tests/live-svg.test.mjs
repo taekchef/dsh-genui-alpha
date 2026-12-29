@@ -9,6 +9,13 @@ import { segments, validateTree } from '../src/live/validate.js'
 const wasm=await readFile(new URL(import.meta.resolve('@jitl/quickjs-wasmfile-release-sync/wasm')))
 const scene=contents=>'<Scene viewBox="0 0 100 60" alt="示意图">'+contents+'</Scene>'
 
+test('a shared boolean annotation policy leaves SVG geometry alone',async t=>{
+  const app=await run(t,scene('<line x2={4} y2={2} adaptive={false}/><circle r={3} adaptive/>'))
+  assert.deepEqual(app.nodes('Line')[0].p.b,[4,2])
+  assert.equal(app.nodes('Circle')[0].p.r,3)
+  assert.equal((await run(t,scene('<line x2={4} y2={2} adaptive="off"/>'))).fault,'PROP')
+})
+
 async function run(t,body) {
   let frame,fault,seq=0
   const app=await createRuntime(wasm,m=>{
@@ -61,6 +68,24 @@ function Tick({y}) {return <line y1={y} x2="25" y2={y} {...style}/>}
     const [svg,live]=app.nodes(tag)
     assert.deepEqual(svg.p,live.p)
   }
+})
+
+test('SVG accepts only none for pointer-events, including in expressions and spreads',async t=>{
+  const app=await run(t,scene(`
+    <g pointerEvents="none">
+      <line x2="4" pointer-events={"none"}/>
+      <text {...{"pointer-events":"none"}}>装饰</text>
+    </g>
+  `))
+  for(const tag of ['Group','Line','Label'])assert.equal(app.nodes(tag)[0].p.pointerEvents,'none')
+  const [root]=app.nodes('Scene'),[group]=root.k
+  for(const value of ['auto','all','none;fill:red','var(--mode)',true]){
+    const body=scene('<g {...{"pointer-events":'+JSON.stringify(value)+'}}/>')
+    assert.equal((await run(t,body)).fault,'PROP')
+    const bad={...group,p:{pointerEvents:value}}
+    assert.throws(()=>validateTree([{...root,k:[bad]}]),{code:'PROP'})
+  }
+  assert.throws(()=>compile(scene('<g pointerEvents="none" pointer-events="none"/>')),{code:'PROP'})
 })
 
 test('polygon keeps its closed shape through mapped JSX, point updates and inspection',async t=>{

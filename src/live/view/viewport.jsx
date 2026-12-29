@@ -95,7 +95,7 @@ export function Viewport({pan=true,zoom=true,children}){
   }
   function begin(e){
     if(!zoom||e.button!==0||!e.target.closest('svg'))return
-    const background=engaged||!e.target.closest('[role=button],.placing')
+    const background=engaged||!e.target.closest('[role=button],[data-drag],.placing')
     if(!background)lastTap.current=null
     if(!background&&e.pointerType!=='touch')return
     // The first target can disappear before pointerup during streaming.

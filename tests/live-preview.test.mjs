@@ -3,14 +3,14 @@ import assert from 'node:assert/strict'
 import {previews} from '../src/live/view/preview.js'
 
 function session(t){
-  const tasks=[],sent=[],painted=[]
+  const tasks=[],sent=[],painted=[],frames=[]
   const original=globalThis.requestAnimationFrame
   globalThis.requestAnimationFrame=fn=>tasks.push(fn)-1
   t.after(()=>{
     if(original)globalThis.requestAnimationFrame=original
     else delete globalThis.requestAnimationFrame
   })
-  const view=previews(m=>sent.push(m),frame=>painted.push(frame.tree))
+  const view=previews(m=>sent.push(m),frame=>{painted.push(frame.tree);frames.push(frame)})
   const show=(frameRev,invalidated=[])=>view.show({frameRev,tree:'frame'+frameRev,invalidated})
   const move=x=>view.update('a',[x,5])
   const tick=()=>{
@@ -20,8 +20,19 @@ function session(t){
   }
   const respond=(m,tree)=>view.result({...m,tree})
   show(1)
-  return {view,move,show,tick,respond,sent,painted,tasks}
+  return {view,move,show,tick,respond,sent,painted,tasks,frames}
 }
+
+test('cancel resumes drawing measurement without replaying a previous invalidation',async t=>{
+  const {view,move,show,tick,respond,frames}=session(t)
+  show(2,['b'])
+  move(10)
+  respond(tick(),'temporary')
+  assert.equal(frames.at(-1).preview,true)
+  view.update('a',null)
+  await Promise.resolve()
+  assert.deepEqual(frames.at(-1),{frameRev:2,tree:'frame2',invalidated:[],restored:true})
+})
 
 test('a drag keeps one preview in flight, follows streaming updates and ignores late responses',async t=>{
   const {view,move,show,tick,respond,painted,tasks,sent}=session(t)

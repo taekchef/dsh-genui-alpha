@@ -21,6 +21,9 @@ const examples={order:'采购',drag:'绕行',commute:'通勤',course:'课程',li
 const ids=fs.existsSync(folder)?fs.readdirSync(folder)
   .filter(n=>n.endsWith('.md')).map(n=>n.slice(0,-3)):[]
 const extra={
+  handles:require('./live-handles.cjs').source,
+  choices:require('./live-choices.cjs').source,
+  precision:require('./live-precision.cjs').source,
   documentLive:require('./live-document.cjs').source,
   dataView:require('./live-data.cjs').source,
   temporal:require('./live-temporal.cjs').source,
@@ -203,7 +206,7 @@ async function run(){
         }
         const bus=new MessageChannel()
         port=bus.port1
-        const status=window.statusLog={events:[],frames:[],faults:[]}
+        const status=window.statusLog={events:[],frames:[],faults:[],commits:[]}
         worker=new Worker('/worker.mjs',{type:'module'})
         iframe=document.createElement('iframe')
         iframe.sandbox='allow-scripts'
@@ -218,6 +221,7 @@ async function run(){
             worker.postMessage({type:'ack',frameRev:m.frameRev})
           }
           if(m.type==='event'){status.events.push(m.event);worker.postMessage(m)}
+          if(m.type==='commit')status.commits.push(m)
           if(m.type==='preview'){status.previews=(status.previews||0)+1;worker.postMessage(m)}
           if(m.type==='fault')status.faults.push(m)
         }
@@ -277,6 +281,9 @@ async function exercise(id,page,f){
   const slider=()=>by('input[type=range]').first()
   const toggle=()=>f.getByRole('switch').first().click()
   switch(id) {
+    case 'handles':return require('./live-handles.cjs').exercise(page,f)
+    case 'choices':return require('./live-choices.cjs').exercise(page,f)
+    case 'precision':return require('./live-precision.cjs').exercise(page,f)
     case 'documentLive':return require('./live-document.cjs').exercise(page,f)
     case 'dataView':return require('./live-data.cjs').exercise(page,f)
     case 'temporal':return require('./live-temporal.cjs').exercise(page,f)

@@ -1,7 +1,8 @@
-import { checkProperties, key, segments } from './properties.js'
+import { checkProperties, choice, gridMinimum, key, segments } from './properties.js'
 import { size } from '../shared/protocol.js'
 import { iconNames, props, specs, inspectsItem, allowsChild } from './catalog.js'
 import { normalizeSvg } from './svg.js'
+import { axis,trackPoint } from './track.js'
 
 // QuickJS is the guest. Validate its serialized output in the Worker before
 // storing an action table, starting timers or forwarding anything to the page.
@@ -10,7 +11,7 @@ const scalar = x => x === null || typeof x === 'string' || typeof x === 'boolean
 const record = x => x !== null && typeof x === 'object' && !Array.isArray(x)
 const fail = code => { throw Object.assign(new Error(code), {code}) }
 const check = (ok,code='PROP') => { if (!ok) fail(code) }
-const typedSet = list => Array.isArray(list) && list.every(key) && new Set(list).size === list.length
+const typedSet = (list,valid=key) => Array.isArray(list) && list.every(valid) && new Set(list).size === list.length
 const pair = x => Array.isArray(x) && x.length === 2 && x.every(number)
 const coordinate = n => number(n) && Math.abs(n)<=1e6
 const nonnegative = n => coordinate(n) && n>=0
@@ -21,6 +22,41 @@ const boxes = new WeakMap()
 const sources=new WeakMap()
 export const dragKey=node=>sources.get(node)
 const within = (box,[x,y]) => x>=box[0] && y>=box[1] && x<=box[0]+box[2] && y<=box[1]+box[3]
+
+// Validate the geometry before either side uses it. An arc can leave
+// its box between two in-bounds endpoints, so check its extrema too.
+function trackInput(t,v) {
+  return Array.isArray(t.value)?
+    pair(v) && v.every((x,i)=>inRange(axis(t,i),x,true)):
+    inRange(t,v,true)
+}
+function checkTrack(t,box) {
+  const scale=s=>number(s.min) && number(s.max) && s.min<s.max &&
+    (s.max-s.min)/s.step>=1 && (s.max-s.min)/s.step<=Number.MAX_SAFE_INTEGER
+  check(record(t) && number(t.step) && t.step>0)
+  const onPage=p=>pair(p) && p.every(coordinate) && within(box,p)
+  if(Array.isArray(t.value)){
+    check(pair(t.min) && pair(t.max) && scale(axis(t,0)) && scale(axis(t,1)) &&
+      onPage(t.from) && onPage(t.to) && t.from.every((v,i)=>Math.abs(v-t.to[i])>=1e-9) &&
+      Object.keys(t).length===6 && trackInput(t,t.value))
+    return trackPoint(t)
+  }
+  check(scale(t) && trackInput(t,t.value))
+  if(t.angles!==undefined){
+    check(Object.keys(t).length===7 && pair(t.center) && t.center.every(coordinate) &&
+      coordinate(t.radius) && t.radius>0 && pair(t.angles) && t.angles.every(coordinate))
+    const [start,end]=t.angles
+    check(start!==end && Math.abs(end-start)<=360)
+    for(let a=Math.ceil(Math.min(start,end)/90)*90;a<=Math.max(start,end);a+=90){
+      check(onPage(trackPoint(t,t.min+(t.max-t.min)*(a-start)/(end-start))))
+    }
+    check(onPage(trackPoint(t,t.min)) && onPage(trackPoint(t,t.max)))
+  }else{
+    check(Object.keys(t).length===6 && onPage(t.from) && onPage(t.to) &&
+      Math.hypot(t.to[0]-t.from[0],t.to[1]-t.from[1])>=1e-9)
+  }
+  return trackPoint(t)
+}
 
 // The trusted receiver records the enclosing box. It is not an authored prop,
 // and a commit can never choose its own bounds or a different scene.
@@ -49,13 +85,13 @@ export function checkLinks(n,scene,drags,disabled) {
   registerDrag(n,scene.p.box)
   ref.handle=true
 }
-function inRange(p, value, slider) {
+function inRange(p, value, slider, editing=true) {
   const min = p.min ?? (slider ? 0 : -Infinity)
   const max = p.max ?? (slider ? 100 : Infinity)
   const step = p.step ?? 1
   const ticks = (value - (p.min ?? 0)) / step
   return number(value) && value >= min && value <= max && number(step) && step > 0 &&
-    Number.isFinite(ticks) && Math.abs(ticks-Math.round(ticks)) < 1e-7
+    Number.isFinite(ticks) && (!editing || Math.abs(ticks-Math.round(ticks)) < 1e-7)
 }
 function validInput(tag,p,value) {
   switch (tag) {
@@ -67,8 +103,8 @@ function validInput(tag,p,value) {
     case 'Select': {
       if (!Array.isArray(p.options)) return false
       const keys = new Set(p.options.filter(opt=>!opt.disabled).map(opt=>opt.value))
-      if (!p.multiple) return key(value) && keys.has(value)
-      return typedSet(value) && value.every(k=>keys.has(k))
+      if (!p.multiple) return choice(value) && keys.has(value)
+      return typedSet(value,choice) && value.every(k=>keys.has(k))
     }
     default: return false
   }
@@ -147,6 +183,7 @@ export function accepts(node,kind,value,nodes) {
     }
     case 'onPress': return value == null && (tag === 'Press' || tag==='Group' && pressGroup(p))
     case 'onCommit':
+      if (node.drag?.track) return boxes.has(node) && trackInput(node.drag.track,value)
       if (node.drag) return (tag==='Circle' || tag==='Dot' || tag==='Group') && pair(value) && value.every(coordinate) &&
         boxes.has(node) && within(boxes.get(node),value)
       return (tag === 'Field' || tag === 'Slider') && validInput(tag,p,value)
@@ -161,13 +198,34 @@ export function accepts(node,kind,value,nodes) {
   }
 }
 
+// Short literal scales can use the existing width-aware radio group.
+// Only the Worker expands shorthand. The host still requires typed options.
+function normalizeChoices(p) {
+  const items=p.options
+  if (!Array.isArray(items) || !items.length || items.length>5000) return
+  const first=items[0]
+  if (items.every(v=>choice(v) && typeof v===typeof first)) {
+    p.options=items.map(value=>({value,label:String(value)}))
+    if (p.presentation===undefined && !p.multiple && !p.searchable && items.length>=2 && items.length<=5)
+      p.presentation='segments'
+    return
+  }
+  // A leading empty single-choice placeholder means unselected. It must never
+  // survive as a choice that an input event can commit.
+  if (!p.multiple && items.length>1 && first?.value==='' && typeof first.label==='string' && first.label.trim() &&
+      first.detail===undefined && (first.disabled===undefined || first.disabled===true)) {
+    p.options=items.slice(1)
+    if (p.value==='') p.value=null
+  }
+}
+
 export function checkControl(tag,p) {
   if (tag==='Checkbox' && p.presentation!==undefined) check(p.presentation==='task')
   if (tag === 'Select') {
     check(Array.isArray(p.options) && p.options.length > 0 && p.options.length <= 5000)
     check(p.options.every(o=>record(o) && typeof o.label === 'string' &&
       (o.detail === undefined || typeof o.detail === 'string') &&
-      (o.disabled === undefined || typeof o.disabled === 'boolean')) && typedSet(p.options.map(o=>o.value)))
+      (o.disabled === undefined || typeof o.disabled === 'boolean')) && typedSet(p.options.map(o=>o.value),choice))
     if (p.presentation!==undefined && p.presentation!=='menu') {
       check(!p.searchable && (p.presentation==='list' || p.presentation==='segments' && !p.multiple))
     }
@@ -175,14 +233,22 @@ export function checkControl(tag,p) {
       if (p.value === null) return
       // A linked control can supply a value between presets. Displaying it
       // never grants permission to send it as a choice (see validInput).
-      check(key(p.value))
       const match=p.options.find(o=>o.value===p.value)
-      check(match ? !match.disabled : p.options.some(o=>!o.disabled && typeof o.value===typeof p.value))
+      check(match ? !match.disabled : choice(p.value) && p.options.some(o=>!o.disabled && typeof o.value===typeof p.value))
       return
     }
   }
   if (tag === 'Field') check(!p.rows || p.rows === 1 || !p.type || p.type === 'text')
   if (tag === 'Slider' || tag === 'RangeSlider') check((p.min ?? 0) < (p.max ?? 100))
+  // A position supplied by another input can be between ticks. Its exact
+  // value remains in state. Only edits from these controls must be on a tick.
+  if (tag==='Slider' || tag==='NumberField') {
+    // Disabled scales have no events. Their readout can describe an
+    // external value, but live edits still require inRange in validInput.
+    if(tag==='Slider' && p.disabled && (p.value<(p.min??0)||p.value>(p.max??100)))return
+    check(inRange(p,p.value,tag==='Slider',false))
+    return
+  }
   if (tag === 'Meter') {
     check((p.min ?? 0) < (p.max ?? 100) && (p.min ?? 0) <= p.value && p.value <= (p.max ?? 100))
     return
@@ -329,6 +395,8 @@ function checkTree(tree,source) {
     if (typeof n === 'string' || number(n)) return 1
     check(record(n),'CHILD')
     const {id,tag,p,k,events:actions} = n
+    // Handle is a source form only, never a renderer component.
+    check(tag!=='Handle','PROTOCOL')
     check(typeof id === 'string' && /^n\d{1,9}$/.test(id) && !nodes.has(id),'KEY')
     check(typeof tag==='string' && Object.hasOwn(props,tag) && record(p) && Array.isArray(k) && Array.isArray(actions),'PROTOCOL')
     const disabled=hidden || p.disabled || p.readOnly
@@ -336,8 +404,16 @@ function checkTree(tree,source) {
     const region=checkActions(n,disabled,inside)
     const geometry=specs[tag]?.family==='scene'
     if (source && (tag==='Scene' || geometry)) normalizeSvg(tag,p,props[tag],check)
+    if (source && tag==='Grid' && typeof p.min==='string') p.min=gridMinimum(p.min)
+    if (source && tag==='Select') normalizeChoices(p)
     if (tag==='Scene') scene={points:0,p}
     if (p.transform!==undefined) transformed=true
+    if(n.drag?.track!==undefined) {
+      check(scene && (tag==='Group'||tag==='Dot'))
+      const point=checkTrack(n.drag.track,scene.p.box)
+      if(source)p.at=point
+      else check(pair(p.at)&&point.every((v,i)=>v===p.at[i]))
+    }
     if (n.links!==undefined || n.drag!==undefined) checkLinks(n,transformed?null:scene,drags,disabled)
     if (geometry) {
       check(scene && (parent==='Scene'||parent==='Group'),'CHILD')

@@ -77,12 +77,12 @@ async function engine(wasm) {
     }
   }
   return {
-    install(code) {
+    install({code,maps}) {
       deadline=performance.now()+200
       jobs=0
       // The only executable text received here is compiler output, evaluated
       // inside this QuickJS realm. Inputs and table values are always data.
-      const factory=unwrap(ctx.evalCode('({h,useState,useInspect,useDrag,asset,data,task})=>('+code+')'))
+      const factory=unwrap(ctx.evalCode('({h,useState,useInspect,useDrag,asset,data,task})=>({render:'+code+',maps:'+maps+'})'))
       invoke('install',factory)
     },
     accept() { invoke('accept') },
@@ -228,7 +228,7 @@ export async function createRuntime(wasm,send) {
       next.streaming=m.phase==='open'
       // Closing an open layout can just confirm its existing children.
       if (!next.streaming || next.code!==program?.code) {
-        vm.install(next.code)
+        vm.install(next)
         installed=true
         frame=readFrame(next)
       }

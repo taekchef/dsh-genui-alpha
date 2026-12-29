@@ -1,6 +1,15 @@
 // Public Live v1 syntax. The compiler checks static names, the Worker rechecks
 // all values after evaluating expressions and expanding local components.
-import { presentation, lettering, textPosition } from './svg.js'
+import { presentation as svgPresentation, lettering, textPosition } from './svg.js'
+
+// Keep the label policy at the Live layer. Sharing it with a line or
+// shape has no effect there and never creates a native SVG attribute.
+const presentation={...svgPresentation,adaptive:'boolean'}
+const chart={
+  data:'records',x:'string',y:'string[]',values:'(number|null)[]',series:'series[]',
+  title:'string',alt:'string',label:'string',unit:'string',height:'positive',
+  xType:'category|number|time',timeZone:'ianaZone',yDomain:'[number,number]',inspect:'Inspect'
+}
 
 export const iconNames = ["check","close","info","warning","plus","minus","arrow-left","arrow-right","reset","play","pause","chevron-down"]
 const layout = {gap:'space',animate:'boolean'}
@@ -44,12 +53,15 @@ export const specs = {
     props:{}},
   Table: {family:'general', result:'block', children:'none',
     props:{data:'records!', columns:'column[]!', title:'string', unit:'string', sortable:'boolean', inspect:'Inspect'}},
-  LineChart: {family:'general', result:'block', children:'none',
-    props:{data:'records', x:'string', y:'string[]', values:'(number|null)[]', series:'series[]', title:'string', label:'string', unit:'string', xType:'category|number|time', timeZone:'ianaZone', yDomain:'[number,number]', inspect:'Inspect'}},
+  LineChart: {family:'general', result:'block', children:'none',props:chart},
   Plot: {family:'general', result:'block', children:'marks',
-    props:{data:'records', x:'string', y:'string[]', values:'(number|null)[]', series:'series[]', title:'string', label:'string', unit:'string', xType:'category|number|time', timeZone:'ianaZone', yDomain:'[number,number]', inspect:'Inspect', xDomain:'[number,number]'}},
+    props:{...chart,xDomain:'[number,number]'}},
   Scene: {family:'general', result:'block', children:'geometry',
     props:{box:'[number,number,positive,positive]!', alt:'string!', animate:'boolean', adaptive:'boolean'}},
+  // Authoring only. The guest emits an ordinary Dot or Group with a drag binding.
+  Handle: {family:'scene', result:'geometry', children:'geometry',
+    props:{label:'string!',value:'number|point!',onChange:'(number|point)=>void!',min:'number|point',max:'number|point',step:'positive',
+      from:'point',to:'point',center:'point',radius:'positive',angles:'point'}},
   LineMark: {family:'plot', result:'mark', children:'none',
     props:{where:'(number)=>boolean', tone:'paint'}},
   DotMark: {family:'plot', result:'mark', children:'none',
@@ -57,7 +69,7 @@ export const specs = {
   RuleY: {family:'plot', result:'mark', children:'none',
     props:{value:'number!', label:'string'}},
   Group: {family:'scene', result:'geometry', children:'geometry',
-    props:{...presentation, ...lettering, ...transfer, adaptive:'boolean', at:'point', selected:'boolean', onPress:'()=>void'}},
+    props:{...presentation, ...lettering, ...transfer, at:'point', selected:'boolean', onPress:'()=>void'}},
   Line: {family:'scene', result:'geometry', children:'none',
     props:{a:'point!', b:'point!', ...presentation}},
   Polyline: {family:'scene', result:'geometry', children:'none',
@@ -71,13 +83,13 @@ export const specs = {
   Dot: {family:'scene', result:'geometry', children:'none',
     props:{at:'point!', r:'positive!', ...presentation}},
   Label: {family:'scene', result:'geometry', children:'plainText',
-    props:{at:'point!', ...presentation, ...lettering, ...textPosition, adaptive:'boolean'}},
+    props:{at:'point!', ...presentation, ...lettering, ...textPosition}},
   Path: {family:'scene', result:'geometry', children:'none',
     props:{d:'pathData!', ...presentation}},
   Checkbox: {family:'general', result:'block', children:'none',
     props:{label:'string!', value:'boolean!', onChange:'(boolean)=>void!', disabled:'boolean', presentation:'task'}},
   Select: {family:'general', result:'block', children:'none',
-    props:{label:'string!', options:'{value:Key,label:string,detail?:string,disabled?:boolean}[]!', value:'Key|null or Key[]!', onChange:'(Key | Key[])=>void!', disabled:'boolean', presentation:'menu|segments|list', searchable:'boolean', multiple:'boolean'}},
+    props:{label:'string!', options:'{value:Choice,label:string,detail?:string,disabled?:boolean}[]!', value:'Choice|null or Choice[]!', onChange:'(Choice | Choice[])=>void!', disabled:'boolean', presentation:'menu|segments|list', searchable:'boolean', multiple:'boolean'}},
   NumberField: {family:'general', result:'block', children:'none',
     props:{label:'string!', value:'number!', min:'number', max:'number', step:'positive', unit:'string', onChange:'(number)=>void!', disabled:'boolean', readOnly:'boolean'}},
   Disclosure: {family:'general', result:'block', children:'document',

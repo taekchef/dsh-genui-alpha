@@ -4,6 +4,8 @@ import { object } from '../shared/protocol.js'
 
 const positiveInteger = n => Number.isSafeInteger(n) && n>0 && n<=4096
 export const key = x=>Number.isSafeInteger(x) || typeof x === 'string' && !!x.trim()
+// Fractional presets (e.g. playback speeds) are values, not record IDs.
+export const choice = x=>key(x) || Number.isFinite(x) && !Number.isInteger(x)
 const coord = x=>Number.isFinite(x) && Math.abs(x) <= 1e6
 const tuple = (v,n)=>Array.isArray(v) && v.length === n && v.every(coord)
 const oneOf = (v,options)=>typeof v === 'string' && options.split('|').includes(v)
@@ -12,6 +14,12 @@ const hex = v=>typeof v === 'string' && /^#[\da-f]{6}$/i.test(v)
 const aligns = 'start|center|end|baseline|stretch'
 const point = v=>tuple(v,2)
 const numbers = v=>Array.isArray(v) && v.every(n=>n === null || Number.isFinite(n))
+export function gridMinimum(value) {
+  if (typeof value!=='string') return value
+  const match=/^(\d+(?:\.\d+)?|\.\d+)(?:px)?$/.exec(value.trim())
+  const n=match && Number(match[1])
+  return property('positive',n) ? n : value
+}
 function expect(ok,field='数据') {
   if (!ok) throw Object.assign(Error('视图的'+field+'不符合 Live v1 规范'),{code:'PROP'})
 }
@@ -63,7 +71,7 @@ function property(type,v) {
     case 'positive': return length(v) && v>0
     case 'nonnegative': return length(v)
     case 'positiveInteger': return positiveInteger(v)
-    case 'task': return v==='task'
+    case 'task': case 'none': return v===type
     case 'boolean': case 'string': return typeof v === type
     case 'ianaZone': return typeof v==='string' && v.length<128
     case 'int(0..20)': return Number.isInteger(v) && v>=0 && v<=20
@@ -97,9 +105,9 @@ function property(type,v) {
     case 'string[]': return Array.isArray(v) && v.length<=5000 && v.every(s=>typeof s==='string')
     case 'series[]': return Array.isArray(v) && v.length<=128 && v.every(s=>object(s)&&typeof s.name==='string'&&numbers(s.values))
     case '(number|null)[]': case '(number)=>boolean': return numbers(v)
-    case 'Key|null or Key[]': return v===null || key(v) || Array.isArray(v) && v.every(key)
-    case '{value:Key,label:string,detail?:string,disabled?:boolean}[]':
-      return Array.isArray(v) && v.length<=5000 && v.every(o=>object(o)&&key(o.value)&&typeof o.label==='string'&&
+    case 'Choice|null or Choice[]': return v===null || choice(v) || Array.isArray(v) && v.every(choice)
+    case '{value:Choice,label:string,detail?:string,disabled?:boolean}[]':
+      return Array.isArray(v) && v.length<=5000 && v.every(o=>object(o)&&choice(o.value)&&typeof o.label==='string'&&
         (o.detail===undefined||typeof o.detail==='string')&&(o.disabled===undefined||typeof o.disabled==='boolean'))
     default: return type.includes('|') && oneOf(v,type)
   }

@@ -32,7 +32,7 @@ export function motion(root) {
   let source
   return (frame,render)=>{
     // Initial paint, replay and streaming appends have no old state to animate.
-    const enabled=!frame.preview && frame.throughSeq>0 && source===frame.sourceRev &&
+    const enabled=!frame.preview && !frame.restored && frame.throughSeq>0 && source===frame.sourceRev &&
       !reduce.matches && !root.hasAttribute('data-picking')
     source=frame.sourceRev
     root.toggleAttribute('data-motion',enabled)

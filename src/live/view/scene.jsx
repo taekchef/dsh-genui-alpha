@@ -1,6 +1,8 @@
 import {h} from 'preact'
 import {useContext,useId,useLayoutEffect,useRef,useState} from 'preact/hooks'
 import {svgAttributes,svgPaint} from '../svg.js'
+import {trackPoint,trackValue,trackStep} from '../track.js'
+import {Position} from './precision.jsx'
 import {themeStyle} from './layout.jsx'
 import {ViewportMode} from './viewport.jsx'
 import {useMeasure} from './measure.js'
@@ -42,7 +44,7 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
   let hasRegions=false, adjustLabels=adaptive
   function collect(nodes){
     for(const n of nodes){
-      if(n.fields?.adaptive===true)adjustLabels=true
+      if((n.tag==='Label'||n.tag==='Group')&&n.fields?.adaptive===true)adjustLabels=true
       if(n.fields?.inspect || n.tag==='Group' && n.fields.label)hasRegions=true
       if(n.drag&&n.fields.onCommit)handles.set(n.drag.id,n)
       if(n.tag==='Group'||n.tag==='Theme')collect(n.children)
@@ -53,14 +55,18 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
   useMeasure(svg,interactive?el=>resize(el.clientWidth):null,[interactive])
   useDrawingLabels(svg,adjustLabels,interactive,previewing||!!preview)
   const [left,top,w,hgt]=box
+  const padding=width?22*w/(width*zoom):0
+  // The default control has a screen size. Authored art keeps its own units.
+  const radius=n=>n.drag?.marker && padding ? padding*n.fields.r/22 : n.fields.r
   const limit=([x,y])=>[bound(x,left,w),bound(y,top,hgt)]
   const valid=g=>g&&handles.get(g.id)?.id===g.target&&g.box===box.join(' ')
-  function current(id){
+  function edit(id){
+    if(preview?.id===id&&valid(preview))return preview
     const saved=pending.current.get(id)
-    if(valid(preview)&&preview.id===id)return preview.point
-    if(saved?.seq>through&&valid(saved))return saved.point
-    return handles.get(id)?.fields.at
+    if(saved?.seq>through&&valid(saved))return saved
   }
+  const current=id=>edit(id)?.point??handles.get(id)?.fields.at
+  const reading=id=>edit(id)?.value??handles.get(id)?.drag.track?.value
   function draw(n,ink={adaptive}){
     if(typeof n!=='object')return n
     if(n.tag==='Theme')return <g key={n.id} style={{...themeStyle(n.fields),colorScheme:n.fields.scheme}}>{n.children.map(c=>draw(c,ink))}</g>
@@ -73,6 +79,10 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
     if(n.links)attr['data-direct']=''
     const {tag,id}=n
     const link=fields.inspect
+    // SVG inherits pointer-events. A decorative layer can pass hits through,
+    // but a nested control and its painted children must keep their hit area.
+    const control=!!(ink.control||n.drag||link||fields.transfer||fields.label)
+    if(control)attr['pointer-events']='auto'
     if(link && !viewMode && !selected)Object.assign(attr,inspectItem(link,true),{
       class:'inspect-item',role:'button',tabindex:0,
       'aria-label':fields.label??link.key+' '+link.item,
@@ -80,7 +90,8 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
     })
     if(tag==='Group'){
       if(fields.at)attr.transform='translate('+fields.at.join(' ')+')'+(attr.transform?' '+attr.transform:'')
-      if(n.drag && n.fields.onCommit && !viewMode)Object.assign(attr,grip(n))
+      const movable=n.drag && n.fields.onCommit && !viewMode
+      if(movable)Object.assign(attr,grip(n))
       else if(fields.transfer && !viewMode && !selected)Object.assign(attr,fields.transfer)
       else if(fields.label && (!link || fields.onPress) && !viewMode && !selected){
         Object.assign(attr,{role:'button','aria-label':fields.label,'aria-pressed':fields.selected})
@@ -97,10 +108,13 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
           })
         }
       }
-      const childInk={fill:attr.fill??ink.fill,stroke:attr.stroke??ink.stroke,adaptive:fields.adaptive??ink.adaptive}
-      return <g key={id} {...attr}>{n.children.map(c=>draw(c,childInk))}</g>
+      const childInk={fill:attr.fill??ink.fill,stroke:attr.stroke??ink.stroke,adaptive:fields.adaptive??ink.adaptive,control}
+      return <g key={id} {...attr}>
+        {movable&&<circle class="grip-pad" aria-hidden="true" r={padding}/>}
+        {n.children.map(c=>draw(c,childInk))}
+      </g>
     }
-    const {a,b,at,r,rx,ry,size,points,d}=fields
+    const {a,b,at,rx,ry,size,points,d}=fields
     const solid=tag==='Dot'||tag==='Label'||tag==='Polygon'
     attr.fill??=ink.fill??(solid?'currentColor':'none')
     attr.stroke??=ink.stroke??(solid||tag==='Rect'||tag!=='Line'&&attr.fill!=='none'?'none':'currentColor')
@@ -112,7 +126,7 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
       }
       case 'Path':return <path key={id} d={d} {...attr}/>
       case 'Rect':return <rect key={id} x={at[0]} y={at[1]} width={size[0]} height={size[1]} rx={rx} ry={ry} {...attr}/>
-      case 'Circle':case 'Dot':return <circle key={id} cx={at[0]} cy={at[1]} r={r} {...attr}/>
+      case 'Circle':case 'Dot':return <circle key={id} cx={at[0]} cy={at[1]} r={radius(n)} {...attr}/>
       case 'Label':return <text key={id} x={at[0]} y={at[1]} data-fixed={(fields.adaptive??ink.adaptive)?undefined:''} {...attr}>{n.children}</text>
     }
   }
@@ -151,26 +165,46 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
     const {x,y}=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse())
     return Number.isFinite(x)&&Number.isFinite(y)?[x,y]:null
   }
-  function commit(id,point){
+  function commit(id,value){
     const n=handles.get(id)
     if(!n||viewMode)return cancel()
-    const seq=n.fields.onCommit(point)
-    if(Number.isSafeInteger(seq))pending.current.set(id,{id,target:n.id,point,box:box.join(' '),seq})
+    const point=n.drag.track?trackPoint(n.drag.track,value):value
+    const seq=n.fields.onCommit(value)
+    if(Number.isSafeInteger(seq))pending.current.set(id,{id,target:n.id,point,value,box:box.join(' '),seq})
     show(null)
     select(null)
+  }
+  // The transparent padding of a later mark must not steal its neighbour's
+  // centre. Only arbitrate within actual hit areas, never over the background.
+  function target(e,[x,y]){
+    let hit=e.target.closest('[data-drag]')
+    if(!hit||!e.target.matches('.grip,.grip-pad'))return hit
+    let best=Infinity
+    for(const el of document.elementsFromPoint(e.clientX,e.clientY)){
+      const item=el.closest('[data-drag]')
+      if(!item||!svg.current.contains(item))continue
+      const [a,b]=current(item.dataset.drag)
+      const distance=Math.hypot(x-a,y-b)
+      if(distance<best){best=distance;hit=item}
+    }
+    return hit
   }
   function start(e){
     if(gesture.current?.pointer===e.pointerId)cancel()
     if(viewMode||e.button!==0||gesture.current||!e.isPrimary)return
-    const hit=e.target.closest('[data-drag]')
-    const id=hit?.dataset.drag??selected
     const ptr=local(e)
-    if(!ptr||!handles.has(id))return
+    if(!ptr)return
+    const hit=target(e,ptr),id=hit?.dataset.drag??selected,n=handles.get(id)
+    if(!n)return
     e.stopPropagation()
     e.preventDefault()
     const base=current(id)
-    gesture.current={id,target:handles.get(id).id,box:box.join(' '),pointer:e.pointerId,
-      x:e.clientX,y:e.clientY,place:!hit,dx:base[0]-ptr[0],dy:base[1]-ptr[1]}
+    // Once selected, the extra touch padding should not swallow a nearby
+    // destination. A second tap on the visible handle still deselects it.
+    const padTap=selected===id&&e.target.matches('.grip,.grip-pad')&&
+      Math.hypot(base[0]-ptr[0],base[1]-ptr[1])>Math.max(radius(n)??0,3*padding/22)
+    gesture.current={id,target:n.id,track:n.drag.track,value:reading(id),box:box.join(' '),pointer:e.pointerId,
+      x:e.clientX,y:e.clientY,place:!hit,padTap,dx:base[0]-ptr[0],dy:base[1]-ptr[1]}
     svg.current.setPointerCapture(e.pointerId)
     hit?.focus({preventScroll:true})
   }
@@ -182,49 +216,78 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
     const p=local(e)
     if(!p)return cancel()
     g.moved||=Math.hypot(e.clientX-g.x,e.clientY-g.y)>3
-    const point=limit(g.place?p:[p[0]+g.dx,p[1]+g.dy])
+    const place=g.place||g.padTap&&!g.moved
+    const raw=place?p:[p[0]+g.dx,p[1]+g.dy]
+    // Keep the press-time track and the last projected value. In particular
+    // a delayed preview must not change the side of a circular seam.
+    const value=g.track?trackValue(g.track,raw,g.value):limit(raw)
     if(!final){
       if(g.moved&&!g.place){
-        show({...g,point})
-        project(g.target,point)
+        g.value=value
+        show({...g,point:g.track?trackPoint(g.track,value):value})
+        project(g.target,value)
       }
       return
     }
     gesture.current=null
-    if(!g.place&&!g.moved)select(g.id===selected?null:g.id)
+    if(!place&&!g.moved)select(g.id===selected?null:g.id)
     else if(g.place&&g.moved)cancel()
-    else commit(g.id,point)
+    else commit(g.id,value)
   }
   function keyboard(e,id){
     if(viewMode)return
+    if(e.key==='Tab'&&!e.shiftKey&&id===selected){
+      const editor=svg.current.closest('.scene').querySelector('.position input')
+      if(editor){e.preventDefault();editor.focus()}
+      return
+    }
     if(e.key==='Escape'){
       e.stopPropagation()
       cancel()
       return
     }
-    if(gesture.current)return
+    if(gesture.current||e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return
+    const {track}=handles.get(id).drag
     const delta={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
     const toggle=e.key==='Enter'||e.key===' '
-    if(!Array.isArray(delta)&&!toggle)return
+    const plane=Array.isArray(track?.value)
+    const end=track&&!plane&&(e.key==='Home'||e.key==='End')
+    if(!Array.isArray(delta)&&!toggle&&!end)return
     e.stopPropagation()
     e.preventDefault()
-    if(toggle)select(selected===id?null:id)
-    else commit(id,limit(current(id).map((v,i)=>v+delta[i]*(e.shiftKey?10:1))))
+    const step=e.shiftKey?10:1
+    if(toggle){if(!e.repeat)select(selected===id?null:id)}
+    else if(end)commit(id,e.key==='Home'?track.min:trackStep(track,track.max,0))
+    else if(plane)commit(id,trackStep(track,reading(id),delta.map(v=>v*step)))
+    else if(track)commit(id,trackStep(track,reading(id),(delta[0]-delta[1])*step))
+    else commit(id,limit(current(id).map((v,i)=>v+delta[i]*step)))
   }
   function pointerCancel(e){
     if(e.pointerId===gesture.current?.pointer)cancel()
   }
-  function grip({drag:{id,label}}){
+  function grip({drag:{id,label,track}}){
     return {
-      'data-drag':id,role:'button',tabindex:0,
-      'aria-pressed':selected===id,'aria-label':label+'　'+position(current(id)),'aria-describedby':hint,
-      onKeyDown:e=>keyboard(e,id),onBlur:()=>{if(!gesture.current)cancel()}
+      'data-drag':id,tabindex:0,'aria-describedby':hint,'data-selected':selected===id||undefined,
+      ...(track&&!Array.isArray(track.value)?{role:'slider','aria-label':label,'aria-valuenow':reading(id),
+        'aria-valuemin':track.min,'aria-valuemax':track.max}:
+        {role:'button','aria-pressed':selected===id,'aria-label':label+'　'+position(track?reading(id):current(id))}),
+      // Chromium can still start a scroll from an unpainted SVG hit area.
+      // Leave the rest of the figure and all multi-touch to the viewport.
+      ontouchstart:e=>{if(e.cancelable&&e.touches.length===1)e.preventDefault()},
+      onKeyDown:e=>keyboard(e,id)
     }
   }
   // A handle may arrive after the drawing is already in use. Keep the
   // same plane and SVG so earlier groups keep focus and pointer capture.
   const chosen=handles.get(selected)
-  return <div class={'scene'+(chosen?' placing':'')} data-animate={animate||undefined}>
+  const first=handles.values().next().value
+  const subject=handles.size===1?'「'+first.drag.label+'」':handles.size+' 个对象'
+  const focusHandle=()=>svg.current.querySelector('[data-selected]')?.focus({preventScroll:true})
+  return <div class={'scene'+(chosen?' placing':'')} data-animate={animate||undefined}
+    onFocusOut={e=>{
+      const other=e.relatedTarget?.closest('[data-drag]')?.dataset.drag
+      if(!gesture.current&&(!e.currentTarget.contains(e.relatedTarget)||other&&other!==selected))cancel()
+    }}>
     <div class="scene-plane">
     <svg ref={svg} viewBox={box.join(' ')} role={interactive||hasRegions?'group':'img'} aria-label={alt}
       {...interactive && {onPointerDown:start,onPointerMove:e=>drag(e),onPointerUp:e=>drag(e,true),
@@ -232,16 +295,20 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
       {children.map(n=>draw(n))}
       {!viewMode&&[...handles.values()].map(n=>{
         if(n.tag==='Group')return null
-        const {drag:{id},fields:{r}}=n
+        const {drag:{id}}=n
         // Enlarge the visible handle, not its invisible touch padding.
-        const point=current(id),hitRadius=Math.max(r,22*w/Math.max(1,width*zoom))
+        const point=current(id),hitRadius=Math.max(radius(n),padding)
         return <circle key={id} class="grip" data-moving={preview?.id===id||undefined} {...grip(n)} cx={point[0]} cy={point[1]} r={hitRadius}/>
       })}
     </svg>
     </div>
     {interactive&&<div class="gesture-hint" id={hint}>
       {viewMode?'缩放中，松手后可继续编辑。':chosen?
-       '已选中'+chosen.drag.label+'，点新位置或按 Esc 取消。':'拖动或点选放置，方向键可微调。'}
+       '已选中'+chosen.drag.label+'，点新位置或按 Esc 取消。':
+       subject+'可拖动或点选放置。方向键微调，按住 Shift 加速。'}
+      {chosen?.drag.track&&!viewMode&&<Position key={chosen.id+':'+reading(selected)} track={chosen.drag.track}
+        label={chosen.drag.label} value={reading(selected)}
+        save={n=>{focusHandle();commit(selected,n)}} cancel={()=>{focusHandle();cancel()}}/>}
     </div>}
   </div>
 }

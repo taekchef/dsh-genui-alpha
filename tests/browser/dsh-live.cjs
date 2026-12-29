@@ -269,6 +269,17 @@ const assets=[],errors=[]
     assert.equal(await original.evaluate(e=>e.isConnected && e===document.activeElement),true)
     assert.equal(assets.filter(r=>r.path.endsWith('worker.mjs')).length,1)
     assert.equal(await range.inputValue(),'0')
+    // A local draft is not a receipt. Only confirmed numeric edits on this
+    // same slider should be available for the one-shot follow-up.
+    const precise=purchaseView.locator('.slider .exact input')
+    for(const [v,key,expected] of [['7','Enter','7'],['12','Escape','7'],['0','Enter','0']]){
+      await purchaseView.locator('.slider .reading').click()
+      await precise.fill(v)
+      await precise.press(key)
+      await purchaseView.locator('.slider .reading').waitFor()
+      await purchaseView.locator('input[type=range][aria-valuetext^="'+expected+' "]').waitFor()
+      assert.equal(await range.inputValue(),expected)
+    }
     await purchaseView.getByRole('button',{name:'20 查值',exact:true}).click()
     await purchaseView.getByText(/每包 20 份/).waitFor()
     await shot('purchase')

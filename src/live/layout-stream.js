@@ -1,4 +1,5 @@
 import {specs} from './catalog.js'
+import {gridMinimum} from './properties.js'
 
 // Match the layout after Markdown paragraphs and transparent scopes disappear.
 // Never evaluate author code or guess how many cells a local component returns.
@@ -52,7 +53,7 @@ export function acceptsLayout(node){
       prop(node,'distribute','natural')==='natural' &&
       items.every(c=>compact(c) || result(c)==='inline' && c.name!=='Meter')
   }
-  const columns=prop(node,'columns'), min=prop(node,'min')
+  const columns=prop(node,'columns'), min=gridMinimum(prop(node,'min'))
   return Number.isSafeInteger(columns) && columns>0 && (min===undefined || Number.isFinite(min) && min>0) &&
     items.every(isCell) && items.some(c=>ordinary(c,min!==undefined))
 }

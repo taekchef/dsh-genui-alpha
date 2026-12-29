@@ -5,7 +5,7 @@ export const presentation={
   fill:'svgPaint', stroke:'svgPaint', opacity:'alpha', fillOpacity:'alpha', strokeOpacity:'alpha',
   fillRule:'nonzero|evenodd', strokeWidth:'nonnegative', strokeLinecap:'butt|round|square',
   strokeLinejoin:'miter|round|bevel', strokeDasharray:'dasharray', strokeDashoffset:'coordinate',
-  color:'svgPaint', vectorEffect:'none|non-scaling-stroke', transform:'svgTransform'
+  color:'svgPaint', vectorEffect:'none|non-scaling-stroke', transform:'svgTransform', pointerEvents:'none'
 }
 export const lettering={
   fontSize:'positive', fontWeight:'fontWeight', textAnchor:'start|middle|end',

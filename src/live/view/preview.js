@@ -11,24 +11,26 @@ export function previews(send,render) {
     if(restore && drawn){
       const previous=base
       queueMicrotask(()=>{
-        if(!active && base===previous)render({...previous,preview:true})
+        // Refit any labels recreated by the temporary drawing. A cancel is
+        // neither another active preview nor a new committed animation.
+        if(!active && base===previous)render({...previous,restored:true,invalidated:[]})
       })
     }
   }
   function flush(){
     tick=null
-    if(!queued || flight)return
+    if(queued==null || flight)return
     flight={gesture:active,request:++serial}
     send({type:'preview',target:active.target,request:flight.request,frameRev:base.frameRev,value:queued})
     queued=null
   }
   function schedule(){
-    if(!flight && tick==null && queued)tick=requestAnimationFrame(flush)
+    if(!flight && tick==null && queued!=null)tick=requestAnimationFrame(flush)
   }
   return {
     update(target,value) {
       if(settling || !base || active && active.target!==target)return
-      if(!value)return finish(true)
+      if(value==null)return finish(true)
       active??={target}
       active.latest=queued=value
       schedule()

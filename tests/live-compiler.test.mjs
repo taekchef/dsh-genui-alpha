@@ -240,8 +240,8 @@ test('invalid syntax and reserved bindings produce source locations without leak
 })
 
 test('all public tags share one catalog; missing required names and forbidden children are checked',()=>{
-  assert.equal(Object.keys(specs).length,43)
-  assert.equal(tags.length,57)
+  assert.equal(Object.keys(specs).length,44)
+  assert.equal(tags.length,58)
   for (const tag of ['MarkdownTable','MarkdownRow','MarkdownCell','Formula'])
     assert.throws(()=>compile('<'+tag+'/>'),{code:'NAME'})
   for (const [name,spec] of Object.entries(specs)) {

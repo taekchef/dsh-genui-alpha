@@ -106,6 +106,10 @@ export function guest(blocks) {
   // A temporary render borrows its value. No setter or user callback runs.
   let draft, staged, dragInputs=new Map()
   const setters=new WeakMap()
+  const getSetter=setters.get.bind(setters), registerSetter=setters.set.bind(setters)
+  const {hasOwn,getOwnPropertyDescriptor:descriptor}=Object
+  const isArray=Array.isArray, finite=Number.isFinite, apply=Reflect.apply, parse=JSON.parse
+  const math=Object.freeze(Object.defineProperties(Object.create(null),Object.getOwnPropertyDescriptors(Math)))
   // Preview and appended source borrow plain state without exposing live
   // arrays/objects to a failed render. Keep cycles and shared references.
   function readDraft(value,state,pass) {
@@ -136,7 +140,10 @@ export function guest(blocks) {
       check(editable && !owner, 'HOOK')
       state.value = typeof change === 'function' ? change(state.value) : change
     }
-    if(!draft)setters.set(set,state)
+    if(!draft)registerSetter(set,state)
+    // Two different inputs can have the same numeric value. Only the
+    // setter captured by the handle identifies the state to preview.
+    if(draft?.handle && draft.state===state)return [draft.point,set]
     return [draft?readDraft(state.value,state,draft):state.value,set]
   }
   // A point reads like any other coordinate pair in formulas. Passing the
@@ -148,7 +155,7 @@ export function guest(blocks) {
     check(Array.isArray(value) && value.length===2 && value.every(Number.isFinite))
     check(typeof onCommit==='function' && typeof label==='string' && label.trim() && label.length<=160)
     if (!draft) {
-      const state=setters.get(onCommit)
+      const state=getSetter(onCommit)
       dragInputs.set(id,{input:value,state:state?.value===value ? state : null})
     }
     const point=draft?.id===id ? draft.point : Object.freeze([value[0],value[1]])
@@ -157,6 +164,59 @@ export function guest(blocks) {
     points.set(point,drag)
     handles.set(binding,drag)
     return {point,bind:{binding}}
+  }
+  function mapping(site,args,value) {
+    if(!isArray(args) || !hasOwn(root.maps,site))return
+    const {map,point}=root.maps[site]
+    const read=i=>{
+      const d=descriptor(args,i)
+      return d && hasOwn(d,'value') ? d.value : undefined
+    }
+    const state=getSetter(read(0))
+    if(!state || point!==null && point!==isArray(value))return
+    // A real state pair already follows the pointer by identity, even if a
+    // wrapper clamps that pair on release. Preserve that existing behavior.
+    if(isArray(value) && state.value===value)return
+    // No array iteration, user coercion or accessors in a projection.
+    const values={__proto__:null,length:map.length,0:math}
+    for(let i=1;i<map.length;i++){
+      const v=read(i)
+      if(!finite(v))return
+      values[i]=v
+    }
+    return {state,project:apply(map,undefined,values)}
+  }
+  function handle(node,entry,hidden,site) {
+    const {value,label,onChange,__liveArgs,...path}=node.p
+    check(typeof onChange==='function')
+    const {id}=entry.slots[0]??={id:'d'+ ++dragSerial}
+    node.drag={id,label}
+    node.links={at:id}
+    node.tag=node.k.length?'Group':'Dot'
+    if(!node.k.length)node.drag.marker=true
+    node.p=node.k.length?{}:{r:7,fill:'accent',stroke:'surface',strokeWidth:2,vectorEffect:'non-scaling-stroke'}
+    if(Array.isArray(value) && !Object.keys(path).length){
+      node.p.at=value
+    }else{
+      check(Number.isFinite(value) || Array.isArray(value))
+      // Only trusted Worker code maps a validated scale to SVG coordinates.
+      node.drag.track=Array.isArray(value)?
+        {from:path.min,to:path.max,step:1,...path,value}:
+        {min:0,max:100,step:1,...path,value}
+    }
+    if(!draft){
+      const state=getSetter(onChange)
+      // A pair passed by reference can also be previewed through readDraft
+      // when a callback (e.g. a final clamp) wraps the setter. Never run the
+      // callback during preview or infer a numeric state from equality.
+      dragInputs.set(id,{handle:true,state:state?.value===value?state:null,
+        input:Array.isArray(value)?value:undefined,
+        ...(!state && mapping(site,__liveArgs,value))})
+    }
+    if(!hidden){
+      node.events=['onCommit']
+      actions.set(node.id,{onCommit:onChange})
+    }
   }
   function link(node, callbacks) {
     const {tag,p}=node
@@ -383,6 +443,7 @@ export function guest(blocks) {
       // A coordinate-space change cancels any queued drag in the old space.
       const identity = JSON.stringify([parent, local ? [def,tag.name] : tag, key,
         key === undefined ? [site,pos] : null, tag==='Scene' ? p.box ?? p.viewBox : handles.get(p.binding)?.id,
+        tag==='Handle' ? [Array.isArray(p.value),p.from,p.to,p.min,p.max,p.step,p.center,p.radius,p.angles] :
         !local && (tag==='Box'||tag==='Surface'||tag==='Group') ? [p.drag,p.dropGroup] : null])
       const entry = instance(identity), id = entry.id
       if (local) {
@@ -409,6 +470,12 @@ export function guest(blocks) {
         continue
       }
       const node = {id,tag,p,k:[],events:[]}
+      if(tag==='Handle'){
+        node.k=expand(k,id,hidden,depth+1,plot)
+        handle(node,entry,hidden,site)
+        out.push(node)
+        continue
+      }
       const callbacks = Object.create(null)
       for (const name of ['onChange','onCommit','onPress','onDrop']) {
         if (!Object.hasOwn(p,name)) continue
@@ -439,8 +506,17 @@ export function guest(blocks) {
         check(p.selected===undefined || typeof p.selected==='boolean')
         check(p.disabled===undefined || typeof p.disabled==='boolean')
       }
+      if (tag==='Plot'||tag==='LineChart') {
+        // Explicit fields identify a row series. Pass it through the same
+        // validation, inspection and column projection as data.
+        if (p.x!==undefined && p.y!==undefined && p.values!==undefined) {
+          check(p.data===undefined && p.series===undefined,'DATA')
+          p.data=p.values
+          delete p.values
+        }
+        if(typeof p.y==='string')p.y=[p.y]
+      }
       if (p.data !== undefined) records(p.data)
-      if ((tag==='Plot'||tag==='LineChart') && typeof p.y==='string') p.y=[p.y]
       if (p.values !== undefined) numbers(p.values)
       if (p.series !== undefined) {
         check(Array.isArray(p.series),'DATA')
@@ -466,6 +542,11 @@ export function guest(blocks) {
         else { check(tag === 'Image' && ref.src, 'ASSET'); p.asset = ref.src }
       }
       if (p.share !== undefined || p.dropGroup !== undefined) node.site = site
+      // A linked quantity can move beyond a local scale. Keep its real value
+      // and withdraw this control's authority until it comes back in range.
+      if(tag==='Slider' && finite(p.value) && getSetter(callbacks.onChange)?.value===p.value &&
+          (p.min===undefined||finite(p.min)) && (p.max===undefined||finite(p.max)) &&
+          (p.value<(p.min??0)||p.value>(p.max??100)))p.disabled=true
       if (tag === 'Value') check(k.length === 1 && (k[0] === null || Number.isFinite(k[0])), 'CHILD')
       if (!hidden && !p.disabled && !p.readOnly) {
         node.events = Object.keys(callbacks)
@@ -521,11 +602,12 @@ export function guest(blocks) {
         dragInputs.clear()
         return this.render()
       }
-      const {id,value}=JSON.parse(json)
+      const {id,value}=parse(json)
       check(dragInputs.has(id),'PROTOCOL')
       const saved={prior,actions}
       draft={id,...dragInputs.get(id),point:Object.freeze(value),copies:new WeakMap()}
       try {
+        if(hasOwn(draft,'project'))draft.point=draft.project(draft.point)
         return this.render()
       } finally {
         prior=saved.prior
@@ -543,7 +625,7 @@ export function guest(blocks) {
         count = 0
         next = new Map()
         actions = new Map()
-        tree = expand(invoke(instance('root'), root), 'root', false, 1)
+        tree = expand(invoke(instance('root'), root.render), 'root', false, 1)
         prior = next
         // A transient hover belongs to its active source. Recalculate the
         // dependent summary before publishing if the source disappeared.

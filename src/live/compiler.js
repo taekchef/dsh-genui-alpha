@@ -1,5 +1,5 @@
-// This module lives in the dedicated Worker. Its only executable output is a
-// function expression for the guest VM. No author callback runs during parsing.
+// This module lives in the dedicated Worker. Generated render and projection
+// functions run only inside the guest VM. No author callback runs during parsing.
 import { Parser } from 'acorn'
 import jsx from 'acorn-jsx'
 import { generate } from 'astring'
@@ -12,6 +12,7 @@ import { mathSyntax, mathNodes } from './tex.js'
 import { allowsChild, specs } from './catalog.js'
 import { acceptsLayout } from './layout-stream.js'
 import { stateDeclarations, usesPair } from './declarations.js'
+import { projection } from './projection.js'
 import { normalizeSvg, svgTags } from './svg.js'
 import { checkpoints, maxSource } from '../shared/live.js'
 
@@ -151,6 +152,8 @@ function lower(source, script, tree) {
   const {logic,offset,doc} = script
   const shares = [], sites = [], names = new Set(), placements=new Map()
   const known = new WeakMap()
+  const functions = new Map(), maps=[]
+  let mapSpace=maxSource/4
   let spreads = false
   function fail(code, pos, reason) { problem(source,code,pos,reason) }
   function scope(parent, statements, base, params=[], fn) {
@@ -164,7 +167,11 @@ function lower(source, script, tree) {
     for (const p of params) bindings(p,declare)
     if (fn) declare(fn)
     for (const n of statements) {
-      if (n.type==='VariableDeclaration') for (const d of n.declarations) bindings(d.id,declare)
+      if (n.type==='VariableDeclaration') for (const d of n.declarations) {
+        bindings(d.id,declare)
+        if(n.kind==='const' && d.id.type==='Identifier' && d.init?.type==='ArrowFunctionExpression')
+          functions.set(base+d.id.start,{fn:d.init,scope:locals})
+      }
       if (n.type==='FunctionDeclaration' || n.type==='ClassDeclaration') declare(n.id)
     }
     return locals
@@ -263,6 +270,21 @@ function lower(source, script, tree) {
       }
     }
     if (chunks.length) spreads=true
+    if(name==='Handle' && mapSpace>0){
+      const handler=attrs.find(a=>a.key==='onChange')?.value
+      const plan=handler && (projection(handler,locals,functions,true) ?? projection(handler,locals,functions,false))
+      if(plan){
+        const code=generate(plan.map)
+        if(code.length<=mapSpace){
+          mapSpace-=code.length
+          maps.push([start,obj([['point',literal(plan.point)],['map',plan.map]])])
+          // Read only lexical identifiers. A forward reference in a closure
+          // must not turn a valid render into a temporal-dead-zone error.
+          const read={type:'ArrowFunctionExpression',params:[],body:plan.args}
+          current.push(['__liveArgs',call('__liveRead',[read])])
+        }
+      }
+    }
     const props = chunks.length ? call('__liveMerge',[...chunks,obj(current)]) : obj(current)
     if(group)placements.set(start,{tag:name,group,publicKey})
     // Identity comes from the real opening offset, including on a growing
@@ -427,8 +449,9 @@ function lower(source, script, tree) {
   const program = generate({type:'Program',body:[...logic,{type:'ReturnStatement',argument:result}]})
   // Bind generated calls outside the author scope. Names such as h (height)
   // remain usable in root formulas, function arguments and loop variables.
-  const code = 'function(){\n'+strict+(spreads?merge:'')+'return ((__liveH)=>{\n'+program+'\n})(h)\n}'
-  return {code,sites,shares,placements}
+  const read=maps.length?'function __liveRead(f){try{return f()}catch{}}\n':''
+  const code = 'function(){\n'+strict+read+(spreads?merge:'')+'return ((__liveH)=>{\n'+program+'\n})(h)\n}'
+  return {code,sites,shares,placements,maps:generate(obj(maps))}
 }
 
 // A fenced code block inside a list or quote can auto-close before the last node.

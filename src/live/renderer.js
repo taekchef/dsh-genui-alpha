@@ -60,7 +60,8 @@ function attach(e) {
     if (!e.isTrusted || preview.active) return
     const el = e.target.closest('[data-live-id]')
     if (!el || !controls().includes(el)) return
-    const range = e.type === 'change' && e.target.matches('input[type=range]')
+    const range = e.type === 'change' && (e.target.matches('input[type=range]') ||
+      e.target.matches('.slider .exact input[type=number]:enabled:valid'))
     if (!range && !(e.type === 'click' && el.matches('button[role=switch]'))) return
     const value = range ? e.target.valueAsNumber : toggles.get(e)
     send({type:'commit',target:el.dataset.liveId,seq,value})

@@ -113,7 +113,7 @@ function groupsOf(rows,x,center,where){
 }
 
 export function Chart({
-  x,y,data:rows,xType='category',timeZone='UTC',unit='',inspect:a,marks,title,label,yDomain,xDomain,values:plain
+  x,y,data:rows,xType='category',timeZone='UTC',unit='',inspect:a,marks,title,alt,label,yDomain,xDomain,values:plain,height:requested
 }){
   const ref=useRef(),[width,size]=useState(540),[cursor,move]=useState(null)
   const [font,setFont]=useState('600 12px sans-serif')
@@ -134,7 +134,7 @@ export function Chart({
   const vertical=axis(values.length?values:[0],yDomain)
   const clipped=yDomain&&values.some(v=>v<vertical.lo||v>vertical.hi)
   const rules=marks.filter(m=>m.tag==='RuleY')
-  const compact=width<410,height=compact?214:238
+  const compact=width<410,height=Math.max(160,Math.min(640,requested??(compact?214:238)))
   const left=Math.min(Math.max(24,width-70),Math.max(28,...vertical.ticks.map(t=>textWidth(short(t),font)+13)))
   const right=width-(bar?4:22),high=bar?22:16,low=height-(bar?36:31)
   const col=(right-left)/Math.max(1,rows.length-(bar?0:1))
@@ -314,7 +314,7 @@ export function Chart({
     <div class="chart-box">
       <div ref={ref} class="chart" tabIndex={0} role="slider" aria-valuemin={1}
         aria-valuemax={rows.length} aria-valuenow={current+1}
-        aria-label={(title||label||'图表')+'，方向键逐条查看，回车固定，Esc 取消'}
+        aria-label={(alt||title||label||'图表')+'，方向键逐条查看，回车固定，Esc 取消'}
         aria-valuetext={describe(rows[current])}
         onPointerDown={start} onPointerMove={reveal} onPointerUp={finish} onPointerCancel={cancel}
         onClick={click} onPointerLeave={e=>{if(e.pointerType!=='touch'&&cursor==null)a.leave()}}

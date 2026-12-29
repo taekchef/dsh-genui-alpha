@@ -281,7 +281,9 @@ test('external single values do not relax type, disabled, duplicate or multi-sel
     inspect([disabled])
     assert(!accepts(disabled,'onChange',4))
     assert(!accepts(select(6),'onChange',5))
-    for(const value of [5,'4','6',false,{},4.5,[],[4],undefined])assert.throws(()=>inspect([select(value)]))
+    inspect([select(4.5)])
+    assert(!accepts(select(4.5),'onChange',4.5))
+    for(const value of [5,'4','6',false,{},[],[4],undefined])assert.throws(()=>inspect([select(value)]))
     for(const value of [[6],[4,5],[4,4],['4'],null,4])assert.throws(()=>inspect([select(value,{multiple:true})]))
     for(const choices of [[],[...options,options[0]],[options[1]]])assert.throws(()=>inspect([select(6,{options:choices})]))
   }
