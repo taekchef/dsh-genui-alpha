@@ -10,10 +10,20 @@ const {id,files} = __LIVE_MANIFEST__
 const base = livePath+id+'/'
 let assets
 export async function liveConfig() {
-  const res = await fetch(livePath+'config',{cache:'no-store',signal:AbortSignal.timeout(5000)})
-  if (!res.ok) return
-  const config = await res.json()
-  if (config.id===id && config.read===true) return {share:config.share===true}
+  // The client caches the result for the page. Retry a transient read once,
+  // never a disabled, mismatched or malformed configuration.
+  for (let attempt=0;attempt<2;attempt++) {
+    try {
+      const res = await fetch(livePath+'config',{cache:'no-store',signal:AbortSignal.timeout(5000)})
+      if ([500,502,503,504].includes(res.status)) continue
+      if (!res.ok) return
+      const config = await res.json()
+      if (config?.id!==id || config.read!==true) return
+      return {share:config.share===true}
+    } catch (error) {
+      if (error instanceof SyntaxError) return
+    }
+  }
 }
 async function read(name,mime) {
   const res = await fetch(base+name,{signal:AbortSignal.timeout(9500),redirect:'error'})

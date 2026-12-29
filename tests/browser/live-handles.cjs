@@ -52,6 +52,11 @@ exports.exercise=async (page,f)=>{
   const marker=svg.locator('circle[data-direct]').first()
   await marker.evaluate(el=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))))
   assert(Math.abs((await marker.evaluate(e=>e.getBoundingClientRect().width))-14)<1)
+  assert.deepEqual(await marker.evaluate(e=>{
+    const style=getComputedStyle(e)
+    return [style.strokeWidth,style.fill,style.stroke!=='none']
+  }),['2.5px','none',true])
+  assert.equal(await svg.locator('circle.handle-mark[r="2"]').count(),0)
   assert(Math.abs((await line.evaluate(e=>e.getBoundingClientRect().width))-44)<1)
   assert.equal(await line.getAttribute('aria-valuemin'),'0')
   assert.equal(await line.getAttribute('aria-valuemax'),'20')

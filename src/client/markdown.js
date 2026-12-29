@@ -11,8 +11,8 @@ export function fences(markdown, part = 0) {
       const open = /^(`{3,}|~{3,})/.exec(raw)?.[1]
       const last = raw.split(/\r\n?|\n/).at(-1)
       const tail = last.trim().replace(/^(>\s*)+/, '')
-      const live = parent.type === 'root' && node.lang === 'dsh-live' && node.meta === 'v1' &&
-        /^(`{3,}|~{3,})[ \t]*dsh-live[ \t]+v1[ \t]*(?:\r?\n|\r|$)/.test(raw)
+      const live = parent.type === 'root' && (node.lang === 'genui' || node.lang === 'dsh-live') && node.meta === 'v1' &&
+        /^(`{3,}|~{3,})[ \t]*(?:genui|dsh-live)[ \t]+v1[ \t]*(?:\r?\n|\r|$)/.test(raw)
       const closed = !!open && start.line < end.line && tail.startsWith(open) &&
         [...tail].every(c=>c===open[0]) && (!live || /^ {0,3}(?:`+|~+)[ \t]*$/.test(last))
       const body = node.value.replace(/\r\n?/g,'\n')
@@ -38,7 +38,7 @@ export function assistantFences(node,cache) {
   // Only Markdown parsing is cached. liveSource still checks each mounted pre.
   const last=cache?.get(node)
   if (last && last.parts.length===blocks.length && blocks.every((b,i)=>textOf(b)===last.parts[i])) return last.items
-  if (!blocks.some(b=>b?.kind === 'text' && /dsh-(?:ui|live)/.test(b.text))) return []
+  if (!blocks.some(b=>b?.kind === 'text' && /genui|dsh-(?:ui|live)/.test(b.text))) return []
   const items=blocks.flatMap((b,i)=>b?.kind === 'text' ? fences(b.text,i) : [])
   cache?.set(node,{parts:blocks.map(textOf),items})
   return items

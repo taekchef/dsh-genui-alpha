@@ -1,7 +1,7 @@
-import { checkProperties, choice, gridMinimum, key, segments } from './properties.js'
+import { checkProperties, choice, sourceProperty, key, segments } from './properties.js'
 import { size } from '../shared/protocol.js'
-import { iconNames, props, specs, inspectsItem, allowsChild, normalizeTextColor } from './catalog.js'
-import { normalizeSvg } from './svg.js'
+import { iconNames, props, specs, inspectsItem, allowsChild, normalizeTextColor, continuousX } from './catalog.js'
+import { localReference, normalizeSvg } from './svg.js'
 import { axis,trackPoint } from './track.js'
 
 // QuickJS is the guest. Validate its serialized output in the Worker before
@@ -75,7 +75,7 @@ export function checkLinks(n,scene,drags,disabled) {
   const {tag,p,links,drag,events}=n
   check(scene && record(links) && Object.keys(links).length>0)
   for (const [name,id] of Object.entries(links)) {
-    check(['at','a','b'].includes(name) && (props[tag][name]==='point!' || tag==='Group' && name==='at') && pair(p[name]))
+    check(['at','a','b'].includes(name) && (['point!','svgPoint!'].includes(props[tag][name]) || tag==='Group' && name==='at') && pair(p[name]))
     check(typeof id==='string' && /^d\d{1,9}$/.test(id) && p[name].every(coordinate))
     const ref=drags.get(id)
     // Another Scene may read the position. Only the single owning handle
@@ -234,9 +234,8 @@ export function checkControl(tag,p) {
     check(p.options.every(o=>record(o) && typeof o.label === 'string' &&
       (o.detail === undefined || typeof o.detail === 'string') &&
       (o.disabled === undefined || typeof o.disabled === 'boolean')) && typedSet(p.options.map(o=>o.value),choice))
-    if (p.presentation!==undefined && p.presentation!=='menu') {
-      check(!p.searchable && (p.presentation==='list' || p.presentation==='segments' && !p.multiple))
-    }
+    // Presentation and filtering are local view choices. Every shape
+    // uses the same single value or array of enabled, distinct choices.
     if (!p.multiple) {
       if (p.value === null) return
       // A linked control can supply a value between presets. Displaying it
@@ -253,7 +252,11 @@ export function checkControl(tag,p) {
   if (tag==='Slider' || tag==='NumberField') {
     // Disabled scales have no events. Their readout can describe an
     // external value, but live edits still require inRange in validInput.
-    if(tag==='Slider' && p.disabled && (p.value<(p.min??0)||p.value>(p.max??100)))return
+    if(p.disabled){
+      const min=p.min??(tag==='Slider'?0:-Infinity),max=p.max??(tag==='Slider'?100:Infinity)
+      check(min<=max)
+      if(p.value<min||p.value>max)return
+    }
     check(inRange(p,p.value,tag==='Slider',false))
     return
   }
@@ -292,27 +295,57 @@ function checkData(tag,p,kids,source) {
   for (const domain of [p.xDomain,p.yDomain]) {
     if (domain !== undefined) check(pair(domain) && domain[0] < domain[1] && number(domain[1]-domain[0]),'DATA')
   }
+  const measure = v => v === null || number(v)
   const interval = kids.find(n=>n.tag === 'IntervalMark')
   if (interval) {
-    const {row,start,end,rows,label} = interval.p
-    check(kids.length === 1 && p.data && p.y===undefined && p.x===undefined,'DATA')
+    // Spans and milestones share one categorical row axis. Their positions
+    // all belong to the same quantitative scale, including reference rules.
+    const {row}=interval.p
+    check(p.data && !p.yDomain && (!p.y || p.y.length===1 && p.y[0]===row),'DATA')
+    check(p.x===undefined || p.x===interval.p.start || kids.some(n=>n.tag==='DotMark' && (n.p.x??p.x)===p.x),'FIELD')
+    check(p.data.length*kids.length<=50000,'BUDGET')
     field(row,x=>typeof x==='string',true)
-    field(start,number,true)
-    field(end,number,true)
-    if (label!==undefined) field(label,scalar)
-    const groups=rows && new Set(rows)
-    if (groups) check(groups.size===rows.length && rows.every(key),'DATA')
-    check(p.data.every(r=>r[start]<r[end] && (!groups || groups.has(r[row]))),'DATA')
+    let lo=Infinity,hi=-Infinity,groups,format
+    const include=v=>{if(number(v)){lo=Math.min(lo,v);hi=Math.max(hi,v)}}
+    for(const {tag,p:layer} of kids){
+      if(tag==='RuleX'){include(layer.value);continue}
+      if(tag==='DotMark'){
+        const x=layer.x??p.x??interval.p.end
+        field(x,measure)
+        for(const r of p.data)include(r[x])
+        continue
+      }
+      const {start,end,rows,label}=layer
+      check(tag==='IntervalMark' && layer.row===row,'DATA')
+      if(layer.format){
+        check(!format || layer.format===format,'DATA')
+        format=layer.format
+      }
+      if(rows){
+        check(!groups || rows.length===groups.length && rows.every((v,i)=>v===groups[i]),'DATA')
+        groups=rows
+      }
+      field(start,number,true)
+      field(end,number,true)
+      if (label!==undefined) field(label,scalar)
+      for(const r of p.data){
+        check(r[start]<r[end],'DATA')
+        include(r[start]);include(r[end])
+      }
+    }
+    if(groups){
+      const listed=new Set(groups)
+      check(listed.size===groups.length && groups.every(key) && p.data.every(r=>listed.has(r[row])),'DATA')
+    }
     if (p.xDomain===undefined) {
       // Only the Worker infers bounds. The host always receives a complete
       // scale, including while a filter has left no records to draw.
       check(source,'DATA')
-      p.xDomain=p.data.length ? [Math.min(...p.data.map(r=>r[start])),Math.max(...p.data.map(r=>r[end]))] : [0,1]
+      p.xDomain=p.data.length ? [lo,hi] : [0,1]
       check(number(p.xDomain[1]-p.xDomain[0]),'DATA')
     }
     return
   }
-  const measure = v => v === null || number(v)
   // The renderer uses series names as row keys, legend keys and selectors.
   // Check uniqueness before it can overwrite a previous column.
   const names = p.data ? p.y : p.series?.map(s=>s.name)
@@ -329,8 +362,19 @@ function checkData(tag,p,kids,source) {
     check(p.inspect===undefined && p.x===undefined && p.y===undefined,'DATA')
   }
   const ordered = (lo,hi) => lo==null || hi==null || lo<=hi
+  const continuous=continuousX(p.xType,kids.some(n=>n.tag==='BarMark'),p.x,p.data)
   for (const {tag,p:layer} of kids) {
-    if (tag === 'BarMark') check(layer.stack || (names?.length ?? 1)===1,'DATA')
+    if (tag==='DotMark' && layer.x!==undefined)check(layer.x===p.x,'FIELD')
+    if (tag==='RuleX'&&!continuous){
+      // Quantitative coordinates can fall between samples. In ordinal
+      // mode a rule must identify a single existing category.
+      if(!p.data){
+        const count=(p.values??p.series[0].values).length
+        check(!count || Number.isInteger(layer.value) && layer.value>=1 && layer.value<=count,'DATA')
+      }else if(p.data.length){
+        check(p.data.filter(r=>Object.hasOwn(r,p.x)&&r[p.x]===layer.value).length===1,'FIELD')
+      }
+    }
     if (tag === 'AreaMark' && (layer.lower!==undefined || layer.upper!==undefined)) {
       const {lower,upper}=layer
       if (p.data) {
@@ -395,6 +439,31 @@ export function validateTree(tree) {
   return checkTree(tree).nodes
 }
 
+// Resolve references after all siblings are known, so source order is
+// immaterial. Definitions can only borrow colour from a leaf gradient.
+// No chains of use, recursive patterns or user-selected DOM targets.
+function svgWork({defs,refs}) {
+  let work=0
+  function resolve(id) {
+    const target=defs.get(id)
+    if(!target)throw Object.assign(new Error('PROP'),{code:'PROP',missingDefinition:true})
+    return target
+  }
+  for(const item of defs.values())for(const id of item.fills) {
+    const target=resolve(id)
+    check(target.tag==='LinearGradient'||target.tag==='RadialGradient')
+    item.cost+=target.cost
+  }
+  for(const {ref,kind,count} of refs){
+    const target=resolve(ref)
+    check(kind==='paint' ?
+      ['LinearGradient','RadialGradient','Pattern'].includes(target.tag) :
+      kind==='use' ? target.tag==='SvgSymbol'||specs[target.tag].result==='geometry' : target.tag===kind)
+    work+=target.cost*count
+  }
+  return work
+}
+
 function checkTree(tree,source) {
   const nodes = new Map(), resources = new Set(), names = new Set(), drags = new Map()
   let budget = 2048, events = 0, rows = 0, cells = 0, dataBytes = 0, bytes = 0, pixels = 0
@@ -404,10 +473,13 @@ function checkTree(tree,source) {
     dataBytes += new TextEncoder().encode(JSON.stringify(records)).length
     check(width <= 128 && rows <= 5000 && cells <= 50000 && dataBytes <= 1048576,'BUDGET')
   }
-  function verify(n,hidden,depth,scene,inside,parent,transformed=false) {
+  function verify(n,hidden,depth,scene,inside,parent,transformed=false,definition) {
     check(--budget >= 0 && depth <= 48,'BUDGET')
     check(allowsChild(parent,n?.tag),'CHILD')
-    if (typeof n === 'string' || number(n)) return 1
+    if (typeof n === 'string' || number(n)) {
+      if(definition)definition.cost+=String(n).length
+      return 1
+    }
     check(record(n),'CHILD')
     const {id,tag,p,k,events:actions} = n
     // Handle is a source form only, never a renderer component.
@@ -420,10 +492,13 @@ function checkTree(tree,source) {
     const geometry=specs[tag]?.family==='scene'
     if (source && (tag==='Scene' || geometry)) normalizeSvg(tag,p,props[tag],check)
     if (source) normalizeTextColor(tag,p,check)
-    if (source && tag==='Grid' && typeof p.min==='string') p.min=gridMinimum(p.min)
+    if (source && !geometry) for (const key of Object.keys(p)) p[key]=sourceProperty(tag,key,p[key])
     if (source && tag==='Select') normalizeChoices(p)
-    if (tag==='Scene') scene={points:0,p}
+    if (tag==='Scene') scene={points:0,p,defs:new Map(),refs:[]}
     if (p.transform!==undefined) transformed=true
+    // Pointer coordinates must be bounded independently of the rendered
+    // content. Browser-measured artwork never supplies event authority.
+    if(n.drag!==undefined)check(scene?.p.box!==undefined,'BOUNDS')
     if(n.drag?.track!==undefined) {
       check(scene && (tag==='Group'||tag==='Dot'))
       const point=checkTrack(n.drag.track,scene.p.box)
@@ -431,13 +506,35 @@ function checkTree(tree,source) {
       else check(pair(p.at)&&point.every((v,i)=>v===p.at[i]))
     }
     if (n.links!==undefined || n.drag!==undefined) checkLinks(n,transformed?null:scene,drags,disabled)
+    // Definition artwork is inert, including children of a named group.
+    const initialPoints=scene?.points
     if (geometry) {
-      check(scene && (parent==='Scene'||parent==='Group'),'CHILD')
-      scene.points+=tag==='Path'?segments(p.d):(tag==='Polyline'||tag==='Polygon')?p.points?.length:tag==='Line'?2:1
-      if (!(scene.points<=8192)) throw Object.assign(Error('视图的图形点数不符合 Live v1 规范'),{code:'BUDGET'})
+      check(scene,'CHILD')
+      if(parent==='Defs'){
+        check(p.id!==undefined && !scene.defs.has(p.id),'KEY')
+        definition={tag,fills:[],cost:0}
+      }else check(p.id===undefined)
+      if(definition)check(!n.drag && !n.links && !actions.length && !p.inspect &&
+        p.label===undefined && p.drag===undefined && p.href===undefined)
+      const points=tag==='Path'?segments(p.d):(tag==='Polyline'||tag==='Polygon')?p.points?.length:tag==='Line'?2:1
+      scene.points+=points
+      if(scene.points>8192) throw Object.assign(Error('视图的图形点数不符合 Live v1 规范'),{code:'BUDGET'})
+      if(typeof p.href==='string')scene.refs.push({ref:p.href.slice(1),kind:tag==='TextPath'?'Path':'use',count:1})
+      for(const key of ['fill','stroke','markerStart','markerMid','markerEnd','clipPath','mask']){
+        const ref=localReference(p[key])
+        if(!ref)continue
+        if(definition){
+          check((key==='fill'||key==='stroke') && definition.tag!=='ClipPath' && definition.tag!=='Marker')
+          definition.fills.push(ref)
+        }else{
+          const kind=key==='clipPath'?'ClipPath':key==='mask'?'Mask':key.startsWith('marker')?'Marker':'paint'
+          scene.refs.push({ref,kind,count:key==='markerMid'?points:1})
+        }
+      }
     }
     if (parent==='Plot') check(specs[tag]?.family==='plot','CHILD')
-    if (tag==='Value') check(!k.length || k.length===1 && number(k[0]),'CHILD')
+    if (tag==='Value') check(!k.length || k.length===1 &&
+      (number(k[0]) || typeof k[0]==='string' && p.digits===undefined),'CHILD')
     if (p.share !== undefined) {
       check(!names.has(p.share) && (!source || source.shares.some(s=>s.start===n.site && s.name===p.share && s.tag===tag)),'SHARE')
       names.add(p.share)
@@ -488,14 +585,22 @@ function checkTree(tree,source) {
     const transparent=specs[tag]?.result==='transparent'
     let children=0
     for (const child of k) children+=verify(child,hidden || tag==='Disclosure' && !p.open,depth+1,
-      scene,region,transparent?parent:tag,transformed || tag==='Group' && p.at!==undefined)
+      scene,region,transparent?parent:tag,transformed || tag==='Group' && p.at!==undefined,definition)
     if (tag==='Split') check(children===2,'CHILD')
     if (tag==='Viewport') check(children===1,'CHILD')
+    if (parent==='Defs') {
+      definition.cost+=scene.points-initialPoints
+      scene.defs.set(p.id,definition)
+    }
+    if(tag==='Scene')check((marks+=svgWork(scene))<=50000,'BUDGET')
     checkData(tag,p,k,source)
     if (tag==='Plot' || tag==='LineChart') {
       // Bound expanded work, not just the serialized size of the data.
       // A tiny list of layers can otherwise multiply into millions of marks.
-      const length = p.data?.length ?? p.values?.length ?? p.series[0].values.length
+      // An interval axis may include explicitly named empty rows. Rules
+      // and grid lines are drawn on those rows as well.
+      let length = p.data?.length ?? p.values?.length ?? p.series[0].values.length
+      for(const m of k)if(m.tag==='IntervalMark' && m.p.rows)length=Math.max(length,m.p.rows.length)
       const series = p.y?.length ?? p.series?.length ?? 1
       marks += length * series * Math.max(k.length,1)
       check(marks<=50000,'BUDGET')

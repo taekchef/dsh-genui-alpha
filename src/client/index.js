@@ -2,7 +2,7 @@ import { current, connect } from './connection.js'
 import { assistantFences, liveSource, continuesMessage, pendingAppend } from './markdown.js'
 import { mountFrame } from './frame.js'
 import { liveConfig } from './live.js'
-import { liveSlot } from './live-slot.js'
+import { liveSlot, maxActive } from './live-slot.js'
 
 const rowSelector = '[data-chat-flow-kind="assistant-step"][data-chat-node-key]'
 const exclude = '[data-chat-group-part="reasoning"],[data-tool],[data-sidebar-chat],[data-sidebar-right-session],[data-sidebar-right-panel],[data-panel-conversation],[data-plugin-panel]'
@@ -126,7 +126,7 @@ export function apply(ctx) {
   const live = new Map(), active = new Set()
   let options, requesting=false
   function acquire(root) {
-    if (active.size>=4) return false
+    if (active.size>=maxActive) return false
     active.add(root)
     return true
   }

@@ -140,6 +140,77 @@ const at=useInspect(rows,"id")
   }
 })
 
+test('grouped and stacked bars use the same typed records, inspection keys and sparse measurements',async t=>{
+  const app=await run(t,`@js
+const rows=[{k:"甲",a:3,b:-2},{k:"乙",a:null,b:5},{k:"丙",a:0}]
+const at=useInspect(rows,"k")
+@end
+<Plot data={rows} x="k" y={["a","b"]} inspect={at}><BarMark/></Plot>
+<Plot data={rows} x="k" y={["a","b"]} inspect={at}><BarMark stack/></Plot>
+<Plot series={[{name:"A",values:[1,2]},{name:"B",values:[4,0]}]}><BarMark stack={false}/></Plot>`)
+  const [grouped,stacked]=app.nodes('Plot')
+  assert.deepEqual(grouped.p.data,stacked.p.data)
+  assert.deepEqual(grouped.p.data[1],{k:'乙',a:null,b:5})
+  assert.deepEqual(app.nodes('BarMark').map(n=>n.p.stack),[undefined,true,false])
+  app.act(grouped.id,'pin','乙')
+  assert.equal(app.nodes('Plot')[1].p.inspect.pinned,'乙')
+})
+
+test('one interval scale covers all layers, local dots, rules and inspect bindings',async t=>{
+  const app=await run(t,`@js
+const rows=[{k:"甲",a:2,b:5,c:4,d:8,t:-1,extra:"private"},{k:"乙",a:4,b:8,c:6,d:9,t:null}]
+const at=useInspect(rows,"k")
+function Milestones(){return <><DotMark x="t" where={t=>t<0}/><RuleX value={12} label="上限"/></>}
+@end
+<Plot data={rows} inspect={at}>
+  <Milestones/>
+  <IntervalMark row="k" start="a" end="b" format="number"/>
+  <IntervalMark row="k" start="c" end="d"/>
+</Plot>
+<Table data={rows} columns={["k"]} inspect={at}/>
+<Plot data={rows} x="t" y="k"><IntervalMark row="k" start="a" end="b"/><DotMark/></Plot>
+<Plot data={rows}><IntervalMark row="k" start="a" end="b"/><DotMark where={n=>n>6}/></Plot>`)
+  const [full,inherit,end]=app.nodes('Plot')
+  assert.deepEqual(full.p.xDomain,[-1,12])
+  assert.deepEqual(inherit.p.xDomain,[-1,8])
+  assert.deepEqual(end.p.xDomain,[2,8])
+  assert.deepEqual(app.nodes('DotMark').map(n=>n.p.where),[[-1],undefined,[8]])
+  assert.equal(full.p.data[0].t,-1)
+  assert.equal(full.p.data[0].d,8)
+  assert.doesNotMatch(JSON.stringify(app.frame),/private/)
+  app.act(full.id,'pin','甲')
+  assert.equal(app.nodes('Table')[0].p.inspect.pinned,'甲')
+  const bad=structuredClone(full)
+  bad.p.xDomain=[5,5]
+  for(const check of [verifyTree,validateTree])assert.throws(()=>check([bad]),{code:'DATA'})
+})
+
+test('independent dot filters and interval bounds survive on each quantitative layer',async t=>{
+  const source=`<Plot data={[{t:0,v:2,w:4,l:1,h:3,b:-4,c:6},{t:1,v:5,w:8,l:4,h:6,b:-2,c:9}]} x="t" y={["v","w"]}>
+  <AreaMark lower="b" upper="c"/>
+  <AreaMark lower="l" upper="h"/>
+  <DotMark where={n=>n<4} tone="danger"/>
+  <DotMark where={n=>n>=4}/>
+</Plot>`
+  const app=await run(t,source)
+  assert.deepEqual(app.nodes('DotMark').map(n=>n.p.where),[[2],[4,5,8]])
+  assert.deepEqual(app.nodes('AreaMark').map(n=>n.p),[{lower:'b',upper:'c'},{lower:'l',upper:'h'}])
+  assert.equal((await run(t,source.replace('upper="h"','upper="absent"'))).fault,'FIELD')
+})
+
+test('a shared axis rejects incompatible marks and broken bindings instead of dropping a layer',async t=>{
+  const start='<Plot data={[{r:"甲",a:0,b:6}]}><IntervalMark row="r" start="a" end="b" format="number"/>'
+  for(const [extra,code] of [
+    ['<RuleY value={9}/>','DATA'],['<BarMark/>','DATA'],['<LineMark/>','DATA'],
+    ['<DotMark x="missing"/>','FIELD'],['<DotMark x="r"/>','DATA'],
+    ['<IntervalMark row="r" start="a" end="b" format="day"/>','DATA'],
+    ['<IntervalMark row="other" start="a" end="b"/>','DATA']
+  ])assert.equal((await run(t,start+extra+'</Plot>')).fault,code,extra)
+  const local=await run(t,'@js\nfunction RuleX(){return <Text>旧记录</Text>}\n@end\n<RuleX/>')
+  assert.equal(local.nodes('Text').length,1)
+  assert.equal((await run(t,'<Plot data={[{r:"甲",n:1}]} x="r" y="n"><BarMark/><RuleX value={2}/></Plot>')).fault,'FIELD')
+})
+
 test('joins use actual record keys, never a calculated table label or a positional series',async t=>{
   const setup='@js\nconst at=useInspect([{id:1}],"id")\n@end\n\n'
   for(const body of [
@@ -206,5 +277,18 @@ test('field-free numeric data uses the standard sequence while empty intervals r
   for(const attrs of ['data={[1,{}]}','data={[1,"2"]}','data={[1,2]} values={[3]}','data={[1,2]} x="t" y="v"',
     'data={[{x:1}]}','data={[1,NaN]}','data={Array.from({length:5001},()=>0)}']){
     assert((await run(t,'<LineChart '+attrs+'/>')).fault,attrs)
+  }
+})
+
+test('coordinate records can use x and y directly, without guessing other columns',async t=>{
+  for (const tag of ['Plot','LineChart']){
+    const source=attrs=>'<'+tag+' '+attrs+'>'+(tag==='Plot'?'<DotMark/>':'')+'</'+tag+'>'
+    const app=await run(t,source('data={[{x:0,y:2,other:45},{x:1,y:null,other:3}]}'))
+    const {p}=app.nodes(tag)[0]
+    assert.deepEqual([p.x,p.y,p.data],['x',['y'],[{x:0,y:2},{x:1,y:null}]])
+    assert.equal((await run(t,source('data={[{a:1,b:2}]}'))).fault,'FIELD')
+    assert.equal((await run(t,source('data={[{x:1,y:2},{a:3,b:4}]}'))).fault,'FIELD')
+    const explicit=await run(t,source('data={[{x:1,y:2,t:3,z:4}]} x="t" y="z"'))
+    assert.deepEqual(explicit.nodes(tag)[0].p.data,[{t:3,z:4}])
   }
 })

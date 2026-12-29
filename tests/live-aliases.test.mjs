@@ -59,7 +59,8 @@ function Cells(props){return <Grid {...props}/>}
   assert.deepEqual(app.nodes('Grid').map(n=>n.p.min),[200,150,150,125.5,1000000])
   const tree=p=>[{tag:'Grid',id:'n1',p,k:[],events:[]}]
   assert.throws(()=>validateTree(tree({min:'200px'})),{code:'PROP'})
-  assert.throws(()=>verifyTree(tree({columns:'2'})),{code:'PROP'})
+  assert.throws(()=>validateTree(tree({columns:'2'})),{code:'PROP'})
+  assert.equal(verifyTree(tree({columns:'2'})).nodes.get('n1').p.columns,2)
   for(const min of [0,1000001,'','0px','-2','1000001px','20%','2em','20px extra','0x10',true,[10]]){
     assert.throws(()=>verifyTree(tree({min})),{code:'PROP'})
   }
@@ -73,6 +74,61 @@ test('streaming Grid only uses known valid minimum widths',()=>{
   for(const min of ['{width}','"0px"','"1em"','"1000001px"']){
     assert.equal(compile('<Grid columns={2} min='+min+'>\n<Press onPress={()=>{}}>确认</Press>\n','open'),null)
   }
+})
+
+test('configuration literals keep their units and meaning across local components, streams and the renderer',async t=>{
+  const open=`@js
+function Item(p){return <Value {...p} digits="1"/>}
+@end
+<Grid columns="2" min="104px" gap="6px">
+<Box fill="#abc" pad="2.5px" radius="8"><Heading level="3">数量</Heading><Item value={3.25}/></Box>
+`
+  const app=await run(t,open,'open')
+  const [grid]=app.nodes('Grid')
+  assert.deepEqual(grid.p,{columns:2,min:104,gap:6})
+  assert.equal(app.nodes('Heading')[0].p.level,3)
+  assert.deepEqual(app.nodes('Box')[0].p,{fill:'#aabbcc',pad:2.5,radius:8})
+  assert.equal(app.nodes('Value')[0].p.digits,1)
+  app.send({type:'source',sourceRev:2,phase:'closed',body:open+`
+  <Split min="42px"><Text size="14px">说明</Text><Value value="007"/></Split>
+</Grid>
+<Slider label="间隔" min="-3" max="8" step=".5" value={1} onChange={()=>{}}/>
+<LineChart values={[1,2]} height="180px"/>`})
+  assert.equal(app.nodes('Grid')[0].id,grid.id)
+  assert.equal(app.nodes('Split')[0].p.min,42)
+  assert.equal(app.nodes('Text')[0].p.size,14)
+  assert.deepEqual(app.nodes('Value')[1].k,['007'])
+  assert.equal(app.nodes('LineChart')[0].p.height,180)
+  assert.equal(app.nodes('Slider')[0].p.step,.5)
+  for(const src of ['<Grid columns="1px"/>','<Grid gap="1em"/>','<Grid gap="9px;background:red"/>',
+    '<Value digits="1px">{1}</Value>','<Slider value="3" label="量" onChange={()=>{}}/>',
+    '<Box fill="#ggg"/>','<Text size="0px"/>','<Theme scale="2px"/>'])
+    assert.equal((await run(t,src)).fault,'PROP',src)
+})
+
+test('text labels and click callbacks stay inside the same typed event protocol',async t=>{
+  const app=await run(t,`@js
+const [n,set]=useState(1)
+function Go(p){return <Press {...p}/>}
+@end
+<Checkbox>任务 {n}</Checkbox>
+<Switch value={n>1} onChange={v=>set(v?2:1)}>启用</Switch>
+<Go onClick={()=>set(n+1)}>前进</Go>
+<Scene alt="按钮" viewBox="0 0 40 20"><g label="回退" onClick={()=>set(n-1)}><circle r="10"/></g></Scene>`)
+  const [button]=app.nodes('Press')
+  const [group]=app.nodes('Group')
+  assert.deepEqual(button.events,['onPress'])
+  assert.deepEqual(group.events,['onPress'])
+  assert(!('onClick' in group.p))
+  assert.equal(app.nodes('Checkbox')[0].p.label,'任务 1')
+  app.send({type:'event',event:{seq:1,target:button.id,kind:'onPress'}})
+  assert.equal(app.nodes('Switch')[0].p.value,true)
+  app.send({type:'event',event:{seq:2,target:group.id,kind:'onPress'}})
+  assert.equal(app.nodes('Switch')[0].p.value,false)
+  for(const source of ['<Checkbox label="甲">乙</Checkbox>','<Checkbox><Press>甲</Press></Checkbox>',
+    '<Press onClick={()=>{}} onPress={()=>{}}/>','<Press onClick="run()"/>',
+    '<Box onClick={()=>{}}/>','<Checkbox {...{label:"甲"}}>乙</Checkbox>'])
+    assert.ok((await run(t,source)).fault,source)
 })
 
 test('Value accepts one numeric source across MDX, JSX, forwarding and streaming',async t=>{
@@ -98,11 +154,13 @@ test('Value conflicts and invalid data stay rejected, including via spreads and 
   assert.throws(()=>compile('<Value value={2}>{1}</Value>'),{code:'CHILD'})
   assert.throws(()=>compile('<Value value={2} value={1}/>'),{code:'PROP'})
   for(const source of [
-    '<Value {...{value:1}}>{null}</Value>', '<Value value="2"/>',
+    '<Value {...{value:1}}>{null}</Value>', '<Value value="2" digits={1}/>',
     '<Value value={undefined}/>','<Value value={true}/>','<Value value={[1]}/>','<Value value={Infinity}/>'
   ])assert.equal((await run(t,source)).fault,'CHILD',source)
   const forged=[{tag:'Value',id:'n1',p:{value:9},k:[2],events:[]}]
   for(const validate of [verifyTree,validateTree])assert.throws(()=>validate(forged))
+  const formattedText=[{tag:'Value',id:'n1',p:{digits:1},k:['2'],events:[]}]
+  for(const validate of [verifyTree,validateTree])assert.throws(()=>validate(formattedText))
 })
 
 test('Table field labels project only displayed scalar cells and the inspection key',async t=>{
@@ -159,6 +217,15 @@ test('Table rejects ambiguous labels, missing fields, accessors and non-scalar c
   ]){
     const source='<Table data={['+row+']} columns={['+column+']}/>'
     assert.equal((await run(t,source)).fault,'DATA',source)
+  }
+})
+
+test('a nested Theme can refer to the surrounding accent without introducing arbitrary CSS',async t=>{
+  const app=await run(t,'<Theme accent="teal"><Theme accent="accent"><Value color="accent">{3}</Value></Theme></Theme>')
+  assert.equal(app.nodes('Theme').length,2)
+  assert.equal(app.nodes('Value').length,1)
+  for(const accent of ['var(--accent)','url(x)','dangerous']){
+    assert.equal((await run(t,'<Theme accent="'+accent+'"><Text>test</Text></Theme>')).fault,'PROP')
   }
 })
 

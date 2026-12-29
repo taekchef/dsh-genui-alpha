@@ -39,7 +39,7 @@ test('an invalid appended program cannot replace existing hook slots, callbacks 
   app.ack()
   app.press(id)
   for(const [body,code] of [
-    ['<Value value="5"/>','CHILD'],
+    ['<Value value="5" digits={2}/>','CHILD'],
     ['<Text size={-1}>bad</Text>','PROP'],
     ['<Split><Text>only one</Text></Split>','CHILD'],
     ['<LineChart series={[{name:"x",values:[3]},{name:"x",values:[4]}]}/>','SERIES'],

@@ -18,7 +18,7 @@ const samples=[{t:0,n:2},{t:1,n:4},{t:4,n:3}]
   <Checkbox label="地点"/>
 </Disclosure>
 
-<Plot x="t" y="n" data={samples}><LineMark/></Plot>
+<Plot x="t" y="n" data={samples}><LineMark/><RuleX value={2} label="门槛"/></Plot>
 <LineChart x="t" y="n" xType="category" data={samples}/>
 <LineChart x="t" y="n" data={samples.map(({t,n})=>({t:String(t),n}))}/>`
 
@@ -46,6 +46,7 @@ exports.exercise=async(page,f)=>{
     const [a,b,c]=await chart.locator('.series-line').evaluate(path=>
       path.getAttribute('d').split(/[ML]/).slice(1).map(s=>parseFloat(s)))
     assert(Math.abs((b-a)/(c-a)-ratio)<.0001)
+    if(!i)assert(Math.abs(Number(await chart.locator('line.rule').getAttribute('x1'))-(a+c)/2)<.01)
     await chart.click({position:{x:b,y:50}})
     await f.locator('.chart-tip.fixed strong').filter({hasText:/^1$/}).waitFor()
     assert.equal(await chart.getAttribute('aria-valuenow'),'2')

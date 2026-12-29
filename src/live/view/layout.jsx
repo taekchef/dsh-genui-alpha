@@ -11,6 +11,7 @@ const textSize=size=>sizes.includes(size)?'size-'+size:''
 const typeStyle=size=>typeof size==='number'?{fontSize:size+'px'}:{}
 const tones=['muted','body','accent','danger']
 const ink=tone=>tones.includes(tone)?'ink-'+tone:''
+const readingStyles={metric:'metric-label',detail:'size-caption',peer:'text-reading'}
 
 export function Paragraph({children}){
   const nodes=toChildArray(children)
@@ -19,20 +20,20 @@ export function Paragraph({children}){
   const role=only?.props?.size==='caption'?'caption':only?.type===Value?'readout':''
   return <p class={only?.type===Text?'single-text '+role:role}>{children}</p>
 }
-export function Heading({level=2,children}){
+export function Heading({sublevel,level=sublevel??2,children}){
   const tag=[1,2,3,4,5,6].includes(level)?'h'+level:'h2'
-  return h(tag,null,children)
+  return h(tag,sublevel?{class:'subheading'}:null,children)
 }
 export function Text({children,size,weight='regular',tone,family='sans',align,labelRole}){
   const metric=labelRole==='metric'||labelRole==='detail'
-  const role=labelRole==='action'?'action-label':metric&&size==null?(labelRole==='detail'?'size-caption':'metric-label'):''
+  const role=labelRole==='action'?'action-label':size==null?readingStyles[labelRole]??'':''
   return <span class={['txt',role,textSize(size),metric&&tone==null?'metric-ink':ink(tone),'wt-'+weight,'font-'+family].join(' ')}
     style={{...typeStyle(size),textAlign:align}}>{children}</span>
 }
 export function Value({children:value,digits,tone,size,unit,label}){
   const number=<span class={['value',size==null?'auto':textSize(size),ink(tone)].join(' ')} style={typeStyle(size)}>
     {value==null?<span role="img" aria-label="缺测">—</span>:
-     <><b>{(digits==null?String(value):value.toFixed(digits)).replace(/^-/,'−')}</b>
+     <><b>{typeof value==='string'?value:(digits==null?String(value):value.toFixed(digits)).replace(/^-/,'−')}</b>
        {unit&&<small class={/^(?:[%％‰‱°℃℉]|°[CF])$/.test(unit)?'symbol':undefined}>{unit}</small>}</>}
   </span>
   return label?<Stack inline metric><Text labelRole="metric">{label}</Text>{number}</Stack>:number

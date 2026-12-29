@@ -3,7 +3,7 @@ import {useId,useRef,useState,useLayoutEffect} from 'preact/hooks'
 import {Icon} from './icons.jsx'
 import {Reading} from './precision.jsx'
 import {TemporalField} from './temporal.jsx'
-import {MenuSelect, TextField} from './editing.jsx'
+import {MenuSelect, TextField, SearchIcon, filterChoices} from './editing.jsx'
 import {inspectItem} from './inspect.js'
 import {useMeasure} from './measure.js'
 export {RangeSlider} from './inputs.jsx'
@@ -155,34 +155,65 @@ function SegmentChip({index,value}){
   return <i class="segment-chip" ref={chip} aria-hidden="true"/>
 }
 
-function ChoiceGroup({label,options,value,onChange,disabled,presentation,multiple}){
+function ChoiceGroup({label,options,value,onChange,disabled,presentation,multiple,searchable}){
   const id=useId(),[shape,resize]=useState('segments')
+  const [query,setQuery]=useState(''),search=useRef()
+  useLayoutEffect(()=>{if(!searchable||disabled)setQuery('')},[searchable,disabled])
+  // Search changes only the visible choices. Keep the full selection and
+  // measure all labels so typing never flips between a list and segments.
+  const visible=searchable?filterChoices(options,query,o=>o.label+' '+(o.detail||'')):options
   const adaptive=presentation==='segments'&&!options.some(o=>o.detail)
   const segmented=adaptive&&shape!=='list'
-  const index=segmented?options.findIndex(o=>!o.disabled&&o.value===value):-1
+  const index=segmented&&!multiple?visible.findIndex(o=>!o.disabled&&o.value===value):-1
   const keys=multiple?new Set(value):null
   function choose(key){
     if(!multiple)return onChange(key)
     onChange(keys.has(key)?value.filter(k=>k!==key):value.concat(key))
   }
-  return <fieldset class={'radios '+(adaptive?shape:'list')} disabled={disabled}>
+  function searchKey(e){
+    if(e.isComposing||e.keyCode===229||disabled)return
+    if(e.key==='Escape'&&query){
+      e.preventDefault()
+      setQuery('')
+      search.current.focus()
+    }else if(e.target===search.current){
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+        e.preventDefault()
+        const inputs=e.currentTarget.querySelectorAll('.radio-line input:enabled')
+        inputs[e.key==='ArrowDown'?0:inputs.length-1]?.focus()
+      }else if(e.key==='Enter'&&!e.repeat){
+        const items=visible.filter(o=>!o.disabled)
+        if(items.length===1&&(multiple||value!==items[0].value))choose(items[0].value)
+      }
+    }
+  }
+  return <fieldset class={'radios '+(adaptive?shape:'list')} disabled={disabled} onKeyDown={searchable?searchKey:undefined}>
     <legend>{label}</legend>
-    <div class="radio-line">{options.map((o,i)=>
-      <label key={typeof o.value+o.value} class={multiple?'check':undefined}>
+    {searchable&&<div class="ed-box">
+      <SearchIcon/>
+      <input ref={search} type="search" aria-label={'搜索'+label} placeholder="输入名称筛选" autoComplete="off"
+        value={query} onInput={e=>setQuery(e.currentTarget.value)}/>
+    </div>}
+    {searchable&&<div role="status" class={visible.length?'ed-vh':'ed-none'}>
+      {visible.length?'找到 '+visible.length+' 项':'没有匹配项'}
+    </div>}
+    {visible.length>0&&<div class="radio-line">{visible.map((o,i)=>
+      <label key={typeof o.value+o.value} class={multiple&&!segmented?'check':undefined}>
         <input type={multiple?'checkbox':'radio'} name={id} aria-label={o.label}
           aria-describedby={o.detail?id+'-d'+i:undefined} disabled={o.disabled}
           checked={!o.disabled&&(multiple?keys.has(o.value):value===o.value)} onChange={()=>choose(o.value)}/>
-        <span>{o.label}{o.detail&&<small id={id+'-d'+i}>{o.detail}</small>}</span>
+        <span>{multiple&&segmented&&keys.has(o.value)&&<Icon name="check" size={12}/>}
+          {o.label}{o.detail&&<small id={id+'-d'+i}>{o.detail}</small>}</span>
       </label>
-    )}{index>=0&&<SegmentChip index={index} value={value}/>}</div>
+    )}{index>=0&&<SegmentChip index={index} value={value}/>}</div>}
     {adaptive&&<SegmentProbe options={options} resize={resize}/>}
   </fieldset>
 }
 
 export function Select(props){
   const {multiple,presentation,searchable,value,options,label}=props
-  const Control=!searchable&&(presentation==='segments'||presentation==='list'||
-      multiple&&presentation!=='menu')?ChoiceGroup:MenuSelect
+  const Control=presentation==='segments'||presentation==='list'||
+      multiple&&!searchable&&!presentation?ChoiceGroup:MenuSelect
   if(!multiple&&value!=null&&!options.some(o=>o.value===value)){
     // Keep the external value visible without making it an extra option.
     // Bound the accessible label too, preserving whole Unicode code points.
@@ -215,6 +246,11 @@ export function NumberField({label,value,min,max,step=1,unit,onChange,readOnly,d
   const id=useId(),[draft,edit]=useState(null),[err,warn]=useState(''),composing=useRef(false)
   const [focused,focus]=useState(false)
   const restore=()=>{edit(null);warn('')}
+  useLayoutEffect(()=>{if(disabled||readOnly)restore()},[disabled,readOnly])
+  if(disabled&&(value<min||value>max))return <div class="slider">
+    <span>{label}</span><b>{value}{unit?' '+unit:''}</b>
+    <small>{value<min?'低于输入下限 '+min:'高于输入上限 '+max}</small>
+  </div>
   const n=draft===null?value:Number(draft),rel=(n-(min??0))/step
   const valid=draft===null||/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(draft.trim())&&
     Number.isFinite(n)&&!(n<min||n>max)&&Math.abs(rel-Math.round(rel))<1e-7

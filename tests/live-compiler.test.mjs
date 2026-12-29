@@ -7,6 +7,7 @@ import { newQuickJSWASMModuleFromVariant } from 'quickjs-emscripten-core'
 import variant from '@jitl/quickjs-wasmfile-release-sync'
 import { compile } from '../src/live/compiler.js'
 import { specs, tags } from '../src/live/catalog.js'
+import {svgTags} from '../src/live/svg.js'
 import { fences } from '../src/client/markdown.js'
 import { createRuntime } from '../src/live/runtime.js'
 import { validateTree } from '../src/live/validate.js'
@@ -30,6 +31,37 @@ test('emphasis can touch MDX expressions and components without whitespace',()=>
   assert.equal(items[3].k[0].tag,'Value')
   assert.deepEqual(items[5].k,[6,' 元'])
   assert.equal(record('`**{2}**`')[0].k[0].k[0],'**{2}**')
+})
+
+test('standalone XML comments between SVG layers preserve stream checkpoints and source locations',()=>{
+  const first='<Scene alt="两个圆" viewBox="0 0 50 50">\n  <!-- 左图 📐 -->\t\n'+
+    '  <g>\n    <circle cx="8" cy="10" r="4"/>\n  </g>\n'
+  const both=first+'  <text x="8" y="24">左</text>\n  <!-- 右图 {ignored} <script/> -->\n'+
+    '  <g>\n    <circle cx="30" cy="10" r="4"/>\n  </g>\n'
+  const source=both+'</Scene>'
+  const early=compile(first,'open')
+  assert.equal(early.length,first.length)
+  assert.equal(compile(first+'  <!-- 未完成','open').length,first.length)
+  const next=compile(both,'open',early.length)
+  assert.equal(next.length,both.length)
+  assert.deepEqual(next.sites.slice(0,early.sites.length),early.sites)
+  assert.deepEqual(compile(source.replaceAll('\n','\r\n')).sites.slice(0,-1),next.sites)
+  const [scene]=record(source)
+  assert.deepEqual(scene.k.map(n=>n.tag),['Group','Label','Group'])
+  assert.equal(scene.k[2].p.__liveSite,source.lastIndexOf('<g>'))
+  assert.throws(()=>compile('<!-- 标注 -->\n<script/>'),{code:'NAME',line:2,column:1})
+  for(const raw of ['<!-- 未完成','<!-- 内部 -- 断开 -->','<!-- 多\n行 -->','<!-- 图 --> <Text>额外内容</Text>']){
+    assert.throws(()=>compile(raw+'\n<Text>正文</Text>'),{code:'SYNTAX'})
+  }
+})
+
+test('XML comment syntax stays literal inside JS, expressions, attributes and Markdown code',()=>{
+  const literal='前\n<!-- 字面量 -->\n后'
+  assert.equal(record('@js\nconst v=`'+literal+'`\n@end\n<Text>{v}</Text>')[0].k[0],literal)
+  assert.equal(record('答 {`'+literal+'`}。')[0].k[1],literal)
+  assert.equal(record('<Scene alt="'+literal+'" viewBox="0 0 10 10"/>')[0].p.alt,literal)
+  assert.equal(record('```xml\n'+literal+'\n```')[0].k[0],literal)
+  assert.equal(record('`'+literal+'`')[0].k[0].k[0],literal)
 })
 
 test('JS delimiter requires a complete program, including templates, block comments and JSX',()=>{
@@ -253,16 +285,29 @@ test('Field only donates its label to a single explicit input, without masking m
   assert.throws(()=>compile(slider),/label/)
 })
 
+test('inline emphasis becomes Markdown in both syntaxes, never an HTML element',()=>{
+  for(const body of ['<Text><strong>甲</strong><em>乙</em></Text>',
+    '@js\nfunction LineItem(){return <Text><strong>甲</strong><em>乙</em></Text>}\n@end\n<LineItem/>']){
+    assert.deepEqual(record(body)[0].k.map(n=>n.tag),['Bold','Emphasis'])
+  }
+  for (const body of ['<strong style="color:red">甲</strong>', '<em {...attrs}>乙</em>'])
+    assert.throws(()=>compile(body),{code:'PROP'})
+  assert.throws(()=>compile('<div>甲</div>'),{code:'NAME'})
+})
+
 test('all public tags share one catalog; missing required names and forbidden children are checked',()=>{
-  assert.equal(Object.keys(specs).length,45)
-  assert.equal(tags.length,59)
+  assert.equal(new Set(tags).size,tags.length)
+  for(const name of [...Object.keys(specs),...Object.values(svgTags)])assert.ok(tags.includes(name),name)
   for (const tag of ['MarkdownTable','MarkdownRow','MarkdownCell','Formula'])
     assert.throws(()=>compile('<'+tag+'/>'),{code:'NAME'})
   for (const [name,spec] of Object.entries(specs)) {
     const required=Object.keys(spec.props).filter(k=>spec.props[k].endsWith('!'))
     const fields=required.map(k=>k+'={x}').join(' ')
     const tag='<'+name+' '+fields+'/>'
-    const wrap=t=>spec.family==='scene'?'<Scene box={box} alt="示意图">'+t+'</Scene>':
+    const scoped=t=>spec.result==='textRun'?'<text>'+t+'</text>':
+      name==='Stop'?'<defs><linearGradient id="a">'+t+'</linearGradient></defs>':
+      spec.result==='definition'?'<defs>'+t+'</defs>':t
+    const wrap=t=>spec.family==='scene'?'<Scene box={box} alt="示意图">'+scoped(t)+'</Scene>':
       spec.family==='plot'?'<Plot values={values}>'+t+'</Plot>':t
     assert.ok(compile(wrap(tag)).sites.some(s=>s.name===name))
     for (const key of required) {

@@ -7,7 +7,7 @@ exports.verify=async ({page,live,replies,streams,send})=>{
   const prompt='哪段水位升得快？'
   const drawing=`第二段每小时升了五厘米。
 
-\`\`\`dsh-live v1
+\`\`\`genui v1
 @js
 const rows=[{段:"甲",升幅:3},{段:"乙",升幅:5}]
 const at=useInspect(rows,"段",{fallback:"甲"})

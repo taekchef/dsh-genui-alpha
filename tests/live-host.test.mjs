@@ -16,13 +16,49 @@ test('Live is opt-in. Writing and confirmed sharing independently require readin
   assert.deepEqual(capabilities(),{read:false,write:false,share:false})
 })
 
-test('only literal root v1 in an assistant text block can run. Keep the absolute code ordinal',()=>{
+test('Live configuration retries transient reads once without overriding a host decision',async t=>{
+  globalThis.__LIVE_MANIFEST__={id:'current',files:{}}
+  t.after(()=>{delete globalThis.__LIVE_MANIFEST__})
+  const {liveConfig}=await import('../src/client/live.js')
+  const enabled=()=>Response.json({id:'current',read:true,share:true})
+  const timeout=t.mock.method(AbortSignal,'timeout',()=>new AbortController().signal)
+  let queue
+  const request=t.mock.method(globalThis,'fetch',async ()=>{
+    const reply=queue.shift()
+    if (reply instanceof Error) throw reply
+    return reply
+  })
+  async function check(expected,...replies) {
+    const start=request.mock.callCount()
+    queue=replies.slice()
+    assert.deepEqual(await liveConfig(),expected)
+    assert.equal(request.mock.callCount()-start,replies.length)
+  }
+  await check({share:true},enabled())
+  for (const error of [new TypeError('offline'),new DOMException('timeout','TimeoutError'),
+    new Response(null,{status:503})]) await check({share:true},error,enabled())
+  await check(undefined,new TypeError('offline'),new Response(null,{status:502}))
+  await check(undefined,new Response(null,{status:500}),Response.json({id:'current',read:false}))
+  for (const reply of [new Response(null,{status:403}),new Response(null,{status:501}),
+    new Response('{'),Response.json(null),Response.json({id:'current',read:false}),
+    Response.json({id:'stale',read:true}),Response.json({id:'current',read:'true'})]) {
+    await check(undefined,reply)
+  }
+  for (const [i,call] of request.mock.calls.entries()) {
+    assert.deepEqual(timeout.mock.calls[i].arguments,[5000])
+    assert.deepEqual(call.arguments,['api/genui/live/config',{cache:'no-store',signal:timeout.mock.calls[i].result}])
+  }
+})
+
+for (const lang of ['genui','dsh-live']) test(lang+' requires a literal root v1 in an assistant text block and keeps code ordinals',()=>{
   const code=(lang,text='<Text>读数</Text>')=>'```'+lang+'\n'+text+'\n```'
-  const sample=code('dsh-live v1')
-  assert.equal(fences(code('dsh-live'))[0].live,false)
+  const sample=code(lang+' v1')
+  for (const info of [lang,lang+' snapshot',lang+' v1.0',lang.toUpperCase()+' v1',lang.replace('i','&#105;')+' v1']) {
+    assert.equal(fences(code(info))[0].live,false,info)
+  }
   const text=[
-    code('js','1'), code('dsh-ui','<b>好</b>'), code('dsh-live v2'), code('dsh-live v1 extra'),
-    code('dsh-live v&#49;'),sample.replace(/^/gm,'> '),'- 内容\n\n'+sample.replace(/^/gm,'  '),
+    code('js','1'), code('dsh-ui','<b>好</b>'), code(lang+' v2'), code(lang+' v1 extra'),
+    code(lang+' v&#49;'),sample.replace(/^/gm,'> '),'- 内容\n\n'+sample.replace(/^/gm,'  '),
     '````md\n'+sample+'\n````'
   ].join('\n\n')
   const node={kind:'assistant-step',data:{blocks:[
@@ -37,9 +73,21 @@ test('only literal root v1 in an assistant text block can run. Keep the absolute
   assert.deepEqual(assistantFences({...node,kind:'user'}),[])
 })
 
+test('old and new fences can occur side by side without promoting a snapshot or unversioned source',()=>{
+  const text=[
+    '~~~genui v1','<Text>第一段</Text>','~~~',
+    '```genui','{"status":"current"}','```',
+    '```dsh-live v1','<Text>第二段</Text>','```'
+  ].join('\n')
+  const items=assistantFences({kind:'assistant-step',data:{blocks:[{kind:'text',text}]}})
+  assert.deepEqual(items.map(x=>[x.lang,x.live,x.closed]),[
+    ['genui',true,true],['genui',false,true],['dsh-live',true,true]
+  ])
+})
+
 test('repeated scans can reuse a running parse only while the visible text and block ordinals agree',()=>{
   const cache=new WeakMap()
-  const body='```dsh-live v1\n<Text>正在写</Text>\n\n'
+  const body='```genui v1\n<Text>正在写</Text>\n\n'
   const blocks=[{kind:'tool'},{kind:'text',text:body}]
   const node={kind:'assistant-step',data:{status:'running',blocks}}
   const read=()=>assistantFences(node,cache)
@@ -60,8 +108,8 @@ test('repeated scans can reuse a running parse only while the visible text and b
   assert.equal(read()[0].part,0)
 })
 
-test('streamed source requires DOM agreement. A provisional closing line does not finalize a program',()=>{
-  const raw='```dsh-live v1\r\n<Text>文字</Text>\r\n\r\n'
+for (const lang of ['genui','dsh-live']) test(lang+' streaming checks DOM agreement and provisional closing lines',()=>{
+  const raw='```'+lang+' v1\r\n<Text>文字</Text>\r\n\r\n'
   const body='<Text>文字</Text>\n\n'
   const get=s=>fences(raw+s)[0]
   assert.equal(get('').body,body)

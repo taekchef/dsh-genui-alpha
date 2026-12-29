@@ -341,6 +341,8 @@ const assets=[],errors=[]
   } catch(e) {
     console.error(clean(e.stack),errors,requests)
     if(page){
+      const faults=await page.locator('[data-genui="live"][data-state="failed"] details').allTextContents()
+      if(faults.length) console.log('Live diagnostics',faults)
       console.log(clean(await page.locator('body').innerText()).slice(-1000))
       console.log(await page.locator('pre').evaluateAll(list=>list.map(el=>[el.className,el.parentElement.className,el.textContent.slice(-100)]).slice(-4)))
       await page.screenshot({path:join(output,'fail.png')})

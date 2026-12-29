@@ -1,15 +1,25 @@
 // Public Live v1 syntax. The compiler checks static names, the Worker rechecks
 // all values after evaluating expressions and expanding local components.
-import { presentation as svgPresentation, lettering, textPosition } from './svg.js'
+import { presentation as svgPresentation, lettering, textPosition, markers } from './svg.js'
 
 // Keep the label policy at the Live layer. Sharing it with a line or
 // shape has no effect there and never creates a native SVG attribute.
 const presentation={...svgPresentation,adaptive:'boolean'}
+const shape={...presentation,id:'svgId'}
+const units='objectBoundingBox|userSpaceOnUse'
+const gradient={id:'svgId!',gradientUnits:units,gradientTransform:'svgTransform',spreadMethod:'pad|reflect|repeat'}
+const viewBox='[number,number,positive,positive]'
+const bounds={x:'svgCoord',y:'svgCoord',width:'svgLength',height:'svgLength'}
+const definitionShapes=new Set(['Line','Polyline','Polygon','Path','Rect','Circle','Ellipse','Dot'])
 const chart={
   data:'records',x:'string',y:'string[]',values:'(number|null)[]',series:'series[]',
   title:'string',alt:'string',label:'string',unit:'string',height:'positive',
   xType:'category|number|time',timeZone:'ianaZone',yDomain:'[number,number]',inspect:'Inspect'
 }
+// Continuous coordinates follow numeric samples. Anonymous series and
+// bar slots use ordinal positions unless explicitly configured otherwise.
+export const continuousX=(type,bar,x,rows)=>type!=null ? type!=='category' :
+  !bar && typeof x==='string' && rows.every(r=>Number.isFinite(r[x]))
 
 export const iconNames = ["check","close","info","warning","plus","minus","arrow-left","arrow-right","reset","play","pause","chevron-down"]
 const layout = {gap:'space',animate:'boolean'}
@@ -29,7 +39,7 @@ export function normalizeTextColor(tag,p,check) {
 export const specs = {
   Text: {family:'general', result:'inline', children:'inline',
     props:{size:'textSize', tone:'textTone', weight:'regular|medium|bold', family:'sans|serif|mono', align:'start|center|end'}},
-  Value: {family:'general', result:'inline', children:'number|null',
+  Value: {family:'general', result:'inline', children:'number|string|null',
     props:{size:'textSize', tone:'textTone', label:'string', unit:'string', digits:'int(0..20)'}},
   Heading: {family:'general', result:'block', children:'passiveInline',
     props:{level:'int(1..6)'}},
@@ -69,7 +79,27 @@ export const specs = {
   Plot: {family:'general', result:'block', children:'marks',
     props:{...chart,xDomain:'[number,number]'}},
   Scene: {family:'general', result:'block', children:'geometry',
-    props:{box:'[number,number,positive,positive]!', alt:'string!', animate:'boolean', adaptive:'boolean'}},
+    props:{box:'[number,number,positive,positive]', alt:'string!', animate:'boolean', adaptive:'boolean'}},
+  Defs: {family:'scene', result:'definitions', children:'definitions', props:{}},
+  LinearGradient: {family:'scene', result:'definition', children:'stops',
+    props:{...gradient,x1:'svgCoord',y1:'svgCoord',x2:'svgCoord',y2:'svgCoord'}},
+  RadialGradient: {family:'scene', result:'definition', children:'stops',
+    props:{...gradient,cx:'svgCoord',cy:'svgCoord',r:'svgLength',fx:'svgCoord',fy:'svgCoord'}},
+  Stop: {family:'scene', result:'stop', children:'none',
+    props:{offset:'alpha!',stopColor:'svgPaint',stopOpacity:'alpha'}},
+  Marker: {family:'scene', result:'definition', children:'shapes',
+    props:{id:'svgId!',viewBox:'[number,number,positive,positive]',refX:'coordinate',refY:'coordinate',
+      markerWidth:'positive',markerHeight:'positive',orient:'markerOrient',markerUnits:'strokeWidth|userSpaceOnUse'}},
+  ClipPath: {family:'scene', result:'definition', children:'shapes',
+    props:{id:'svgId!',clipPathUnits:'userSpaceOnUse|objectBoundingBox',transform:'svgTransform'}},
+  Pattern: {family:'scene', result:'definition', children:'shapes',
+    props:{id:'svgId!',...bounds,width:'svgLength!',height:'svgLength!',viewBox,
+      patternUnits:units,patternContentUnits:units,patternTransform:'svgTransform'}},
+  Mask: {family:'scene', result:'definition', children:'shapes',
+    props:{id:'svgId!',...bounds,maskUnits:units,maskContentUnits:units,maskType:'luminance|alpha'}},
+  SvgSymbol: {family:'scene', result:'definition', children:'shapes',props:{id:'svgId!',viewBox}},
+  SvgUse: {family:'scene', result:'geometry', children:'none',
+    props:{href:'svgHref!',...bounds,...presentation}},
   // Authoring only. The guest emits an ordinary Dot or Group with a drag binding.
   Handle: {family:'scene', result:'geometry', children:'geometry',
     props:{label:'string!',value:'number|point!',onChange:'(number|point)=>void!',min:'number|point',max:'number|point',step:'positive',
@@ -77,29 +107,35 @@ export const specs = {
   LineMark: {family:'plot', result:'mark', children:'none',
     props:{where:'(number)=>boolean', tone:'paint'}},
   DotMark: {family:'plot', result:'mark', children:'none',
-    props:{where:'(number)=>boolean', tone:'paint'}},
+    props:{where:'(number)=>boolean', tone:'paint', x:'string'}},
+  RuleX: {family:'plot', result:'mark', children:'none',
+    props:{value:'number!', label:'string'}},
   RuleY: {family:'plot', result:'mark', children:'none',
     props:{value:'number!', label:'string'}},
   Group: {family:'scene', result:'geometry', children:'geometry',
-    props:{...presentation, ...lettering, ...transfer, at:'point', selected:'boolean', onPress:'()=>void'}},
+    props:{...shape, ...lettering, ...transfer, at:'point', selected:'boolean', onPress:'()=>void'}},
   Line: {family:'scene', result:'geometry', children:'none',
-    props:{a:'point!', b:'point!', ...presentation}},
+    props:{a:'svgPoint!', b:'svgPoint!', ...shape, ...markers}},
   Polyline: {family:'scene', result:'geometry', children:'none',
-    props:{points:'point[]!', ...presentation}},
+    props:{points:'point[]!', ...shape, ...markers}},
   Polygon: {family:'scene', result:'geometry', children:'none',
-    props:{points:'point[]!', ...presentation}},
+    props:{points:'point[]!', ...shape, ...markers}},
   Rect: {family:'scene', result:'geometry', children:'none',
-    props:{at:'point!', size:'[nonnegative,nonnegative]!', rx:'nonnegative', ry:'nonnegative', ...presentation}},
+    props:{at:'svgPoint!', size:'svgSize!', rx:'svgLength', ry:'svgLength', ...shape}},
   Circle: {family:'scene', result:'geometry', children:'none',
-    props:{at:'point!', r:'nonnegative!', ...presentation}},
+    props:{at:'svgPoint!', r:'nonnegative!', ...shape}},
   Ellipse: {family:'scene', result:'geometry', children:'none',
-    props:{at:'point!', rx:'nonnegative!', ry:'nonnegative!', ...presentation}},
+    props:{at:'svgPoint!', rx:'nonnegative!', ry:'nonnegative!', ...shape}},
   Dot: {family:'scene', result:'geometry', children:'none',
-    props:{at:'point!', r:'positive!', ...presentation}},
-  Label: {family:'scene', result:'geometry', children:'plainText',
-    props:{at:'point!', ...presentation, ...lettering, ...textPosition}},
+    props:{at:'point!', r:'positive!', ...shape}},
+  Label: {family:'scene', result:'geometry', children:'svgText',
+    props:{at:'svgPoint!', ...presentation, ...lettering, ...textPosition}},
+  TSpan: {family:'scene', result:'textRun', children:'svgText',
+    props:{x:'textOffset',y:'textOffset',...svgPresentation,...lettering,...textPosition}},
+  TextPath: {family:'scene', result:'textRun', children:'svgText',
+    props:{href:'svgHref!',startOffset:'svgCoord',...svgPresentation,...lettering}},
   Path: {family:'scene', result:'geometry', children:'none',
-    props:{d:'pathData!', ...presentation}},
+    props:{d:'pathData!', ...shape, ...markers}},
   Checkbox: {family:'general', result:'block', children:'none',
     props:{label:'string!', value:'boolean!', onChange:'(boolean)=>void!', disabled:'boolean', presentation:'task'}},
   Select: {family:'general', result:'block', children:'none',
@@ -111,7 +147,7 @@ export const specs = {
   BarMark: {family:'plot', result:'layer', children:'none',
     props:{tone:'paint', stack:'boolean'}},
   RangeSlider: {family:'general', result:'block', children:'none',
-    props:{label:'string!', value:'[number,number]!', min:'number!', max:'number!', step:'positive', unit:'string', disabled:'boolean', onChange:'([number,number])=>void!'}},
+    props:{label:'string!', value:'[number,number]!', min:'number', max:'number', step:'positive', unit:'string', disabled:'boolean', onChange:'([number,number])=>void!'}},
   AreaMark: {family:'plot', result:'mark', children:'none',
     props:{lower:'string', upper:'string'}},
   IntervalMark: {family:'plot', result:'mark', children:'none',
@@ -120,7 +156,8 @@ export const specs = {
     props:{pan:'boolean', zoom:'boolean'}},
 }
 
-// Markdown nodes are renderer internals, never accepted as JSX tags.
+// Markdown node names are renderer internals. The compiler lowers a few
+// inline formatting spellings to the same nodes, without accepting HTML.
 const markdown = {
   Formula:{display:'boolean'}, MarkdownTable:{}, MarkdownRow:{}, MarkdownCell:{header:'boolean',align:'left|center|right'},
   Paragraph:{}, Bold:{}, Emphasis:{}, Code:{}, Break:{}, List:{ordered:'boolean', start:'number'},
@@ -132,7 +169,7 @@ export const props = {
 }
 export const tags = Object.keys(props)
 // A binding names one record. Tables and charts instead inspect a whole data set.
-export const inspectsItem = tag => tag==='Press' || specs[tag]?.family==='scene'
+export const inspectsItem = tag => tag==='Press' || specs[tag]?.result==='geometry'
 
 // Null parent denotes the document, null child denotes a text/number leaf.
 // Transparent groups delegate their children to the enclosing context.
@@ -148,19 +185,24 @@ export function allowsChild(parent,tag) {
   if (parent==='MarkdownRow' || tag==='MarkdownCell') return parent==='MarkdownRow' && tag==='MarkdownCell'
   const slot=parent==null ? 'document' : specs[parent]?.children ?? containers[parent]
   if (slot==='none') return false
+  if (slot==='definitions') return specs[tag]?.result==='definition'||definitionShapes.has(tag)||tag==='Group'
+  if (slot==='stops') return tag==='Stop'
+  if (slot==='shapes') return definitionShapes.has(tag) ||
+    (parent==='Pattern'||parent==='Mask'||parent==='SvgSymbol') && (tag==='Group'||tag==='Label')
+  if (slot==='svgText') return tag==null||tag==='TSpan'||parent==='Label'&&tag==='TextPath'
   if (tag==null) return !['items','marks','geometry','oneScene'].includes(slot)
   // Plot consumes layer descriptors directly, Value consumes one scalar.
   // Neither has a visual child that a nested theme could style.
-  if (tag==='Theme' && (slot==='marks'||slot==='number|null')) return false
+  if (tag==='Theme' && (slot==='marks'||slot==='number|string|null')) return false
   if (specs[tag]?.result==='transparent' || slot==='context') return true
   // A single button can lay out its label. Its entire subtree must remain
   // passive, including components that expand after compilation.
   if (parent==='Press' && (tag==='Stack' || tag==='Row')) return true
   switch (slot) {
     case 'items': return tag==='Item'
-    case 'plainText': case 'number|null': return false
+    case 'plainText': case 'number|string|null': return false
     case 'marks': return specs[tag]?.family==='plot'
-    case 'geometry': return specs[tag]?.family==='scene'
+    case 'geometry': return specs[tag]?.result==='geometry' || parent==='Scene' && tag==='Defs'
     case 'oneScene': return tag==='Scene'
     case 'inline': case 'passiveInline':
       return (slot!=='passiveInline' || tag!=='Press') && inlineTag(tag)

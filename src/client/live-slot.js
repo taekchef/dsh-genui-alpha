@@ -1,5 +1,8 @@
 import { liveSession } from './live.js'
 
+// Each running fragment owns a worker and a VM, even when off screen.
+export const maxActive=6
+
 // Only the parent owns the source/reset buttons and any sharing affordances.
 // The same slot can outlive a Markdown code node while its text is appended.
 export function liveSlot(block, row, index, watcher, acquire, release) {
@@ -133,7 +136,7 @@ export function liveSlot(block, row, index, watcher, acquire, release) {
     reset.hidden=false
     stop()
     if (!acquire(root)) {
-      status.textContent='已打开 4 个交互片段。关闭一个后可加载此处。'
+      status.textContent=`已打开 ${maxActive} 个交互片段。关闭一个后可加载此处。`
       reset.textContent='加载'
       root.dataset.state='paused'
       arrange()

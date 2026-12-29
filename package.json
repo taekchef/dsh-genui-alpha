@@ -1,6 +1,6 @@
 {
   "name": "@changfenhuang/dsh-genui",
-  "version": "2.0.0-alpha.3-dev.25",
+  "version": "2.0.0-alpha.3-dev.29",
   "description": "Inline, isolated web views and message-scoped interaction context for DSH Web.",
   "type": "module",
   "license": "MIT",
@@ -44,6 +44,15 @@
     "access": "public",
     "tag": "next"
   },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser/live-view.cjs",
+    "test:dsh": "npm run build && node tests/browser/dsh-live.cjs",
+    "check": "npm run test && npm run build",
+    "prepack": "npm run build",
+    "preview": "node scripts/preview.mjs"
+  },
   "devDependencies": {
     "@jitl/quickjs-wasmfile-release-sync": "0.31.0",
     "acorn": "8.19.2",
@@ -63,12 +72,5 @@
   "peerDependencies": {
     "@deepseek-ai/dsh-llm": "^0.2.2-rc.1"
   },
-  "scripts": {
-    "build": "node scripts/build.mjs",
-    "test": "node --test tests/*.test.mjs",
-    "test:browser": "node tests/browser/live-view.cjs",
-    "test:dsh": "npm run build && node tests/browser/dsh-live.cjs",
-    "check": "npm run test && npm run build",
-    "preview": "node scripts/preview.mjs"
-  }
+  "packageManager": "pnpm@11.7.0"
 }

@@ -281,7 +281,7 @@ const [x,setX]=useState(1)
   }
 })
 
-test('a wider edit takes an off-scale slider out of service, then restores it',async t=>{
+test('a wider edit pauses narrower numeric controls and restores them without clamping the state',async t=>{
   const app=await fragment(t)
   app.source(`@js
 const [n,set]=useState(5)
@@ -290,16 +290,60 @@ const [n,set]=useState(5)
 
 <Slider label="短时" min={0} max={10} value={n} onChange={set}/>
 
+<NumberField label="精调" min="0" max="10" value={n} onChange={set}/>
+
 <Value>{n*2}</Value>`)
   for(const value of [80,-5,7]){
     app.ack()
     app.input(app.find('NumberField')[0],'onChange',value)
-    const [scale]=app.find('Slider')
-    assert.equal(scale.p.value,value)
     assert.equal(app.find('Value')[0].k[0],2*value)
-    assert.equal(accepts(scale,'onChange',7),value===7)
-    assert(!accepts(scale,'onChange',80))
-    if(value!==7)assert.deepEqual(scale.events,[])
+    for(const control of [app.find('Slider')[0],app.find('NumberField')[1]]){
+      assert.equal(control.p.value,value)
+      assert.equal(accepts(control,'onChange',7),value===7)
+      assert(!accepts(control,'onChange',80))
+      if(value!==7)assert.deepEqual(control.events,[])
+    }
+  }
+  const bad=structuredClone(app.last.tree)
+  Object.assign(bad.filter(n=>n.tag==='NumberField')[1],{events:[],p:{label:'无效范围',disabled:true,min:2,max:1,value:5}})
+  assert.throws(()=>validateTree(bad),{code:'PROP'})
+})
+
+test('permanently disabled and read-only controls need no fake handlers, edits still require one',async t=>{
+  const app=await fragment(t)
+  app.source(`@js
+function Locked(){return <NumberField label="固定" value={8} readOnly={true}/>}
+@end
+<Stack>
+  <Locked/>
+  <Checkbox label="确认" checked disabled/>
+  <Switch label="状态" value={false} disabled/>
+  <Slider label="范围" value={12} disabled/>
+  <RangeSlider label="区间" value={[0,8]} disabled/>
+  <Select label="日期" value={1} options={[1,2]} disabled/>
+  <Field label="说明" value="只读" readOnly/>
+</Stack>`)
+  const controls=app.find('Stack')[0].k
+  assert.equal(controls.length,7)
+  assert(app.last.hasField)
+  for(const control of controls){
+    assert.deepEqual(control.events,[])
+    assert(!accepts(control,'onChange',control.p.value))
+    const forged=structuredClone(control)
+    forged.events.push('onChange')
+    assert.throws(()=>validateTree([forged]),{code:'PROTOCOL'})
+  }
+  for(const body of [
+    '<NumberField label="输入" value={1} readOnly={false}/>',
+    '<Select label="选择" value={1} options={[1,2]} disabled={false}/>',
+    '<Checkbox label="确认" disabled checked={false} onChange="none"/>',
+    '<Checkbox label="确认" checked {...{disabled:false}}/>',
+    '<Switch label="状态" value={false} disabled={1===1}/>',
+    '<Switch label="状态" disabled/>'
+  ]){
+    const invalid=await fragment(t)
+    invalid.source(body)
+    assert.equal(invalid.fault?.code,'PROP',body)
   }
 })
 
@@ -324,6 +368,31 @@ const [t,set]=useState(15)
   app.ack()
   app.input(n,'onCommit',0)
   assert.deepEqual(app.find('Dot')[0].p.at,[50,0])
+})
+
+test('unmapped arcs measure swept degrees while explicit scales keep their own units',async t=>{
+  for(const [angles,extra,max] of [
+    [[0,360],'',360], [[0,90],'',90], [[90,-180],'',270], [[-90,630],'',720], [[0,.5],'',.5],
+    [[0,90],'min={0} max={100}',100], [[0,360],'max={60}',60]
+  ]){
+    const app=await fragment(t)
+    app.source(`@js
+const [a,set]=useState(${max/2})
+@end
+<Scene alt="弧线" viewBox="0 0 100 100">
+  <Handle label="位置" value={a} onChange={set} ${extra} center={[50,50]} radius={50} angles={${JSON.stringify(angles)}}/>
+</Scene>
+<Value>{a}</Value>`)
+    const [n]=app.find('Dot')
+    assert.equal(n.drag.track.max,max)
+    const mid=(angles[0]+angles[1])*Math.PI/360
+    assert(Math.abs(n.p.at[0]-50-50*Math.cos(mid))<1e-7)
+    assert(Math.abs(n.p.at[1]-50-50*Math.sin(mid))<1e-7)
+    assert.equal(trackValue(n.drag.track,n.p.at,max/2),max/2)
+    app.ack()
+    app.input(n,'onCommit',max)
+    assert.equal(app.find('Value')[0].k[0],max)
+  }
 })
 
 test('a scalar arc can cross the seam repeatedly in either direction without losing the turn count',async t=>{
@@ -810,6 +879,23 @@ const at=useInspect([{id:1},{id:2}],"id",{fallback:1})
   app.ack()
   app.input(app.find('Switch')[0],'onChange',false)
   assert.deepEqual(app.find('Value')[0].k,[1])
+})
+
+test('RangeSlider defaults match Slider, including when one bound is supplied',async t=>{
+  const app=await fragment(t)
+  app.source(`@js
+const [pair,move]=useState([10,65])
+@end
+<RangeSlider value={pair} label="默认" onChange={move}/>
+<RangeSlider min={-20} value={pair} label="起点" onChange={move}/>
+<RangeSlider max={200} value={pair} label="终点" onChange={move}/>`)
+  const [both,lower,upper]=app.find('RangeSlider')
+  for(const pair of [[-1,35],[35,101],[99,42],[10.1,11]])assert.ok(!accepts(both,'onChange',pair))
+  assert.ok(accepts(lower,'onChange',[-20,100]))
+  assert.ok(accepts(upper,'onChange',[0,200]))
+  app.ack()
+  app.input(both,'onChange',[0,100])
+  assert.deepEqual(app.find('RangeSlider').map(n=>n.p.value),[[0,100],[0,100],[0,100]])
 })
 
 test('only eligible options and ordered, aligned pairs cross the action boundary',async t=>{

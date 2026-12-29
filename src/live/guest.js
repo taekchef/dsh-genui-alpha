@@ -34,6 +34,7 @@ export function guest(blocks) {
       if(Array.isArray(p.y))p.y.forEach(include)
       for(const mark of k) {
         if(mark.tag==='AreaMark')for(const key of ['lower','upper'])include(mark.p[key])
+        if(mark.tag==='DotMark')include(mark.p.x)
         if(mark.tag==='IntervalMark')for(const key of ['row','start','end','label'])include(mark.p[key])
       }
     }
@@ -203,9 +204,13 @@ export function guest(blocks) {
     }else{
       check(Number.isFinite(value) || Array.isArray(value))
       // Only trusted Worker code maps a validated scale to SVG coordinates.
+      // Without a separate value domain, an arc measures degrees travelled
+      // from its start. Supplying either bound keeps the usual mapped scale.
+      const sweep=Array.isArray(path.angles) && path.min===undefined && path.max===undefined
+        ? Math.abs(path.angles[1]-path.angles[0]) : 100
       node.drag.track=Array.isArray(value)?
         {from:path.min,to:path.max,step:1,...path,value}:
-        {min:0,max:100,step:1,...path,value}
+        {min:0,max:sweep,step:sweep<1?sweep/100:1,...path,value}
     }
     bindDrag(id,value,onChange,site,__liveArgs)
     if(!hidden){
@@ -362,11 +367,12 @@ export function guest(blocks) {
       return column.unit === undefined ? name : {name,unit:column.unit}
     })
   }
-  function mask(p, plot) {
-    check(plot && (plot.values || plot.series || Array.isArray(plot.data) && Array.isArray(plot.y)), 'DATA')
+  function mask(p, plot, interval) {
+    const fields=interval?[p.x ?? plot.x ?? interval.p.end]:plot.y
+    check(plot.values || plot.series || Array.isArray(plot.data) && Array.isArray(fields), 'DATA')
     const values = plot.values ?? (plot.series
       ? plot.series.flatMap(s => s.values)
-      : plot.data.flatMap(row => plot.y.map(field => Object.getOwnPropertyDescriptor(row,field)?.value ?? null)))
+      : plot.data.flatMap(row => fields.map(field => Object.getOwnPropertyDescriptor(row,field)?.value ?? null)))
     const where = p.where
     check(typeof where === 'function')
     p.where = [...new Set(numbers(values))].filter(n => {
@@ -413,7 +419,7 @@ export function guest(blocks) {
     }
     return items.some(visit)
   }
-  function expand(items, parent, hidden, depth, plot) {
+  function expand(items, parent, hidden, depth) {
     check(depth <= 48, 'BUDGET')
     const out = [], keys = new Set()
     let i = 0
@@ -423,7 +429,7 @@ export function guest(blocks) {
       if (item == null || typeof item === 'boolean') continue
       if (scalar(item)) { out.push(item); continue }
       if (Array.isArray(item)) {
-        out.push(...expand(item, parent+'.'+pos, hidden, depth+1, plot))
+        out.push(...expand(item, parent+'.'+pos, hidden, depth+1))
         continue
       }
       check(jsx.has(item), 'CHILD')
@@ -442,6 +448,19 @@ export function guest(blocks) {
         p.value=p.checked
         delete p.checked
       }
+      if ((tag==='Checkbox'||tag==='Switch') && k.length) {
+        check(!Object.hasOwn(p,'label') && k.every(v=>typeof v==='string'||finite(v)), 'CHILD')
+        p.label=k.join('').trim()
+        check(p.label,'CHILD')
+        k=[]
+      }
+      // This is a guest callback alias. It receives no browser Event and
+      // cannot supply a DOM event handler or coexist with a second action.
+      if ((tag==='Press'||tag==='Group') && Object.hasOwn(p,'onClick')) {
+        check(!Object.hasOwn(p,'onPress') && typeof p.onClick==='function')
+        p.onPress=p.onClick
+        delete p.onClick
+      }
       if (key !== undefined) {
         check(isNodeKey(key) && !keys.has(key), 'KEY')
         keys.add(key)
@@ -449,8 +468,8 @@ export function guest(blocks) {
       const local = typeof tag === 'function'
       check(def === undefined || local, 'NAME')
       const flag=tag==='Checkbox'?'value':tag==='Disclosure'?'open':null
-      if (flag) check(Object.hasOwn(p,flag)===Object.hasOwn(p,'onChange'))
       const independent=flag && !Object.hasOwn(p,flag)
+      if (flag) check(independent ? !Object.hasOwn(p,'onChange') : p.disabled===true || Object.hasOwn(p,'onChange'))
       // A coordinate-space change cancels any queued drag in the old space.
       const identity = JSON.stringify([parent, local ? [def,tag.name] : tag, key,
         key === undefined ? [site,pos] : null, tag==='Scene' ? p.box ?? p.viewBox : handles.get(p.binding)?.id,
@@ -464,7 +483,7 @@ export function guest(blocks) {
         const {layout, ...fields} = p
         if (k.length) fields.children = k.length===1 ? k[0] : k
         const children = invoke(entry, tag, fields)
-        const result = expand([children],id,hidden,depth+1,plot)
+        const result = expand([children],id,hidden,depth+1)
         // An ordinary multi-block return is a single layout item. Explicit
         // Fragments and array expressions authored by the parent stay flat.
         if (Array.isArray(children) && needsBox(result)) {
@@ -480,12 +499,12 @@ export function guest(blocks) {
       }
       if (tag === 'Fragment') {
         check(p.layout === undefined)
-        out.push(...expand(k,id,hidden,depth+1,plot))
+        out.push(...expand(k,id,hidden,depth+1))
         continue
       }
       const node = {id,tag,p,k:[],events:[]}
       if(tag==='Handle'){
-        node.k=expand(k,id,hidden,depth+1,plot)
+        node.k=expand(k,id,hidden,depth+1)
         handle(node,entry,hidden,site)
         out.push(node)
         continue
@@ -516,7 +535,6 @@ export function guest(blocks) {
         // Check before hiding callbacks in closed or disabled regions.
         check(callbacks.onPress && p.inspect===undefined &&
           (p.binding===undefined || bindings.get(p.binding)?.relation.wire.pin===false))
-        check(typeof p.label==='string' && p.label.trim() && p.label.length<=160)
         check(p.selected===undefined || typeof p.selected==='boolean')
         check(p.disabled===undefined || typeof p.disabled==='boolean')
       }
@@ -557,7 +575,6 @@ export function guest(blocks) {
       // Join against the original keys, before a computed column can create
       // a property with the same display name as a missing key.
       if (tag === 'Table') table(p)
-      if (p.where != null) mask(p,plot)
       if (p.asset != null) {
         const ref = assets.get(p.asset)
         check(ref, 'ASSET')
@@ -567,18 +584,47 @@ export function guest(blocks) {
       if (p.share !== undefined || p.dropGroup !== undefined) node.site = site
       // A linked quantity can move beyond a local scale. Keep its real value
       // and withdraw this control's authority until it comes back in range.
-      if(tag==='Slider' && finite(p.value) && getSetter(callbacks.onChange)?.value===p.value &&
-          (p.min===undefined||finite(p.min)) && (p.max===undefined||finite(p.max)) &&
-          (p.value<(p.min??0)||p.value>(p.max??100)))p.disabled=true
-      if (tag === 'Value') check(k.length === 1 && (k[0] === null || Number.isFinite(k[0])), 'CHILD')
+      if((tag==='Slider'||tag==='NumberField') && finite(p.value) && getSetter(callbacks.onChange)?.value===p.value &&
+          (p.disabled===undefined||p.disabled===false)){
+        const min=p.min??(tag==='Slider'?0:-Infinity),max=p.max??(tag==='Slider'?100:Infinity)
+        // Decimal strings are normalized and validated by the Worker. Only
+        // compare primitive bounds here, without invoking object coercions.
+        if((typeof min==='number'||typeof min==='string') && (typeof max==='number'||typeof max==='string') &&
+          (p.value<min||p.value>max))p.disabled=true
+      }
+      if (tag === 'Value') check(k.length === 1 && (k[0] === null || Number.isFinite(k[0]) ||
+        typeof k[0] === 'string' && p.digits===undefined), 'CHILD')
       if (!hidden && !p.disabled && !p.readOnly) {
         node.events = Object.keys(callbacks)
         if (node.events.length) actions.set(id, callbacks)
       }
-      node.k = expand(k,id,hidden || (tag === 'Disclosure' && !p.open),depth+1,tag === 'Plot' ? p : plot)
-      if (sequence && !p.values.length && node.k.some(c=>c.tag==='IntervalMark')) {
-        p.data=p.values
-        delete p.values
+      node.k = expand(k,id,hidden || (tag === 'Disclosure' && !p.open),depth+1)
+      if (tag==='Group' && callbacks.onPress) {
+        // A single direct text child can name the button, even when it came
+        // from a component. Do not guess amongst several labels or shapes.
+        if (p.label===undefined) {
+          const labels=node.k.filter(c=>c.tag==='Label')
+          if (labels.length===1) {
+            const text=n=>typeof n==='object'?n.k.map(text).join(''):String(n)
+            p.label=text(labels[0]).trim()
+          }
+        }
+        check(typeof p.label==='string' && p.label.trim() && p.label.length<=160)
+      }
+      if (tag==='Plot'||tag==='LineChart') {
+        const interval=node.k.find(c=>c.tag==='IntervalMark')
+        // A list of coordinate pairs needs no extra axis mapping. Do not
+        // infer from column order or apply this to a timeline.
+        if (!interval && p.x===undefined && p.y===undefined && p.data?.length &&
+            p.data.every(row=>Object.hasOwn(row,'x') && Object.hasOwn(row,'y'))) {
+          p.x='x'
+          p.y=['y']
+        }
+        if (sequence && !p.values.length && interval) {
+          p.data=p.values
+          delete p.values
+        }
+        for(const c of node.k)if(c.p?.where!=null)mask(c.p,p,interval)
       }
       if(p.data!=null)project(node)
       // An interpolation can resolve to a block. Unwrap only an implicit
@@ -594,10 +640,10 @@ export function guest(blocks) {
     // active one. Keep the actual hooks and callbacks, not a JSON replay of
     // user input. A rejected tail must not install even a single new action.
     install(factory) {
-      if (root) {
-        staged={root,prior,actions,dragInputs,saved:new Map(),copies:new WeakMap()}
-        dragInputs=new Map()
-      }
+      // The very first Scene can also need rollback while a later <defs>
+      // is still in flight. Keep the empty initial render as a safe baseline.
+      staged={root,prior,actions,dragInputs,saved:new Map(),copies:new WeakMap()}
+      dragInputs=new Map()
       root = factory({h, useState, useInspect, useDrag, data, asset, task})
     },
     accept() { staged=null },

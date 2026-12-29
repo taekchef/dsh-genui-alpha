@@ -34,9 +34,12 @@ const extra={
   button32:require('./live-button32.cjs').source,
   drawingDesign:require('./live-drawing-design.cjs').source,
   inlineDrawing:require('./live-inline-drawing.cjs').source,
+  nativeSvg:require('./live-svg-native.cjs').source,
+  componentSyntax:require('./live-component-syntax.cjs').source,
   sharedValues:require('./live-shared-values.cjs').source,
   compositionDesign:require('./live-composition-design.cjs').source,
   independent:require('./live-independent.cjs').source,
+  chartComposition:require('./live-chart-composition.cjs').source,
   naturalComposition:require('./live-natural-composition.cjs').source,
   themedContainers:require('./live-themed-containers.cjs').source,
   layoutStream:require('./live-layout-stream.cjs').source,
@@ -317,9 +320,12 @@ async function exercise(id,page,f){
     case 'button32':return require('./live-button32.cjs').exercise(page,f)
     case 'drawingDesign':return require('./live-drawing-design.cjs').exercise(page,f)
     case 'inlineDrawing':return require('./live-inline-drawing.cjs').exercise(page,f)
+    case 'nativeSvg':return require('./live-svg-native.cjs').exercise(page,f)
+    case 'componentSyntax':return require('./live-component-syntax.cjs').exercise(page,f)
     case 'sharedValues':return require('./live-shared-values.cjs').exercise(page,f)
     case 'compositionDesign':return require('./live-composition-design.cjs').exercise(page,f)
     case 'independent':return require('./live-independent.cjs').exercise(page,f)
+    case 'chartComposition':return require('./live-chart-composition.cjs').exercise(page,f)
     case 'naturalComposition':return require('./live-natural-composition.cjs').exercise(page,f)
     case 'themedContainers':return require('./live-themed-containers.cjs').exercise(page,f)
     case 'layoutStream':return require('./live-layout-stream.cjs').exercise(page,f)

@@ -1,5 +1,22 @@
 const assert=require('node:assert/strict')
 
+const lightSource=tone=>`<Theme accent="${tone}">
+  <Scene viewBox="0 0 480 76" alt="局部光源 ${tone}">
+    <defs>
+      <radialGradient id="glow">
+        <stop offset="0%" stopColor="accent"/>
+        <stop offset="100%" stopColor="accent" stopOpacity="0"/>
+      </radialGradient>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+        <path d="M0 0 L10 5 L0 10 Z" fill="accent"/>
+      </marker>
+    </defs>
+    <circle cx="45" cy="38" r="35" fill="url(#glow)"/>
+    <line x1="84" y1="38" x2="350" y2="38" stroke="accent" strokeWidth="2" markerEnd="url(#arrow)"/>
+    <text x="370" y="43" fontSize="12">方向</text>
+  </Scene>
+</Theme>`
+
 exports.source=`@js
 const [reverse,swap]=useState(false)
 @end
@@ -58,6 +75,38 @@ const [reverse,swap]=useState(false)
   <text x="380" y="48" font-size="11">其他月份</text>
 </Scene>
 
+<Scene viewBox="0 0 600 110" alt="细线与标注">
+  <g stroke="rule" stroke-width="1.5" stroke-dasharray="4 4">
+    <line x1="10" y1="10" x2="590" y2="10"/>
+    <line x1="10" y1="20" x2="590" y2="20" adaptive={false}/>
+    <line x1="10" y1="30" x2="590" y2="30" stroke="#9456ab"/>
+  </g>
+  <rect x="10" y="40" width="60" height="60" fill="soft" stroke="soft"/>
+  <text x="90" y="72" font-size="10">下一站</text>
+  <rect x="150" y="48" width="160" height="50" fill="accent"/>
+  <rect x="370" y="63" width="140" height="12" fill="accent"/>
+  <text x="440" y="72.5" text-anchor="middle" font-size="10" fill="surface">换乘点</text>
+</Scene>
+<Scene viewBox="0 0 560 96" alt="同层双标注">
+  <rect x="0" y="0" width="560" height="96" fill="surface"/>
+  <g font-size="12">
+    <text x="24" y="30">第一行标注</text>
+    <text x="56" y="28" text-anchor="middle">小标题</text>
+    <circle cx="56" cy="64" r="24" fill="soft" />
+    <text x="170" y="30">固定标注</text>
+    <text x="172" y="30" adaptive={false}>锁定</text>
+    <text x="300" y="30" fill="muted">叠印</text>
+    <text x="300" y="30">叠印</text>
+    <text x="440" y="30">紧挨线</text>
+    <text x="441" y="30">不能挪</text>
+    <line x1="438" y1="14" x2="520" y2="14" stroke="accent"/>
+  </g>
+</Scene>
+
+${lightSource('teal')}
+
+${lightSource('amber')}
+
 <Scene viewBox="0 0 900 120" alt="宽幅原图">
   <line x1="0" x2="600" y1="59" y2="65" stroke="accent" strokeWidth={3}/>
   <text x="100" y="70" font-size="12">起点</text>
@@ -79,6 +128,47 @@ exports.exercise=async(page,f)=>{
     await f.locator('html[data-theme='+(dark?'dark':'light')+']').waitFor()
     await wait()
     const x=await read()
+    const guide=f.locator('svg[aria-label="细线与标注"]')
+    const [rule,fixed,literal]=await guide.locator('line').evaluateAll(nodes=>nodes.map(n=>{
+      const s=getComputedStyle(n)
+      const ctx=document.createElement('canvas').getContext('2d')
+      ctx.fillStyle=s.stroke
+      ctx.fillRect(0,0,1,1)
+      return {alpha:ctx.getImageData(0,0,1,1).data[3],stroke:s.stroke,width:s.strokeWidth,dash:s.strokeDasharray}
+    }))
+    assert(rule.alpha>fixed.alpha)
+    assert.equal(rule.width,'1.5px')
+    assert.equal(rule.dash,fixed.dash)
+    assert.equal(literal.stroke,'rgb(148, 86, 171)')
+    assert(await guide.locator('rect').first().evaluate(n=>getComputedStyle(n).fill!==getComputedStyle(n).stroke))
+    const plate=await guide.locator('rect').nth(1).boundingBox()
+    const name=await guide.locator('text').first().boundingBox()
+    assert(name.x+name.width<=plate.x+.5)
+    assert(x.换乘点.size<=(await guide.locator('rect').last().boundingBox()).height)
+    const captions=await f.locator('svg[aria-label="同层双标注"] text').evaluateAll(nodes=>nodes.map(n=>{
+      const r=n.getBoundingClientRect()
+      return {top:r.top,bottom:r.bottom,shift:n.style.translate}
+    }))
+    assert(captions[0].bottom<=captions[1].top)
+    for(const c of captions.slice(2))assert.equal(c.shift,'')
+    const lights=await f.locator('svg[aria-label^="局部光源"]').evaluateAll(svgs=>svgs.map(svg=>{
+      const gradient=svg.querySelector('defs radialGradient'),marker=svg.querySelector('defs marker')
+      const target=url=>document.getElementById(url.match(/#([^'")]+)/)?.[1])
+      return {
+        ids:[gradient.id,marker.id],
+        local:target(getComputedStyle(svg.querySelector('circle')).fill)===gradient &&
+          target(getComputedStyle(svg.querySelector('line')).markerEnd)===marker,
+        stop:getComputedStyle(gradient.firstElementChild).stopColor,
+        tip:getComputedStyle(marker.querySelector('path')).fill,
+        fade:getComputedStyle(gradient.lastElementChild).stopOpacity
+      }
+    }))
+    const ids=lights.flatMap(l=>l.ids)
+    assert.equal(new Set(ids).size,4)
+    assert(ids.every(id=>id&&id!=='glow'&&id!=='arrow'))
+    assert(lights.every(l=>l.local&&l.stop===l.tip&&l.fade==='0'))
+    assert.deepEqual(lights.map(l=>l.stop),dark?
+      ['rgb(116, 214, 196)','rgb(255, 183, 106)']:['rgb(8, 112, 99)','rgb(152, 77, 18)'])
     const lineLabels=await f.locator('svg[aria-label="宽幅原图"] text').evaluateAll(nodes=>
       nodes.map(n=>[getComputedStyle(n).paintOrder,getComputedStyle(n).stroke]))
     assert.equal(lineLabels[0][0],'stroke')

@@ -149,4 +149,64 @@ exports.exercise=async(page,f)=>{
     assert.deepEqual(after.numbers[0],before.numbers[0])
     for(const values of after.numbers)assert(Math.max(...values)-Math.min(...values)<1)
   }
+  // A status should occupy the same place as the reading it replaces.
+  await page.evaluate(src=>setSource(src),`@js
+const [ready,toggle]=useState(false)
+function Status(){
+  return <Stack><Text>方向</Text>{ready?<Value unit="°">{30}</Value>:<Text>向北</Text>}</Stack>
+}
+@end
+<Stack>
+  <Theme accent="rose"><Heading>风向</Heading></Theme>
+  <Grid columns={2} min={115}>
+    <Surface><Stack><Heading>实时</Heading><Checkbox label="订阅"/></Stack></Surface>
+    <Surface><Heading level={2}>明天</Heading></Surface>
+  </Grid>
+  <Row>
+    <Stack><Text>距离</Text><Value unit="米">{54}</Value></Stack>
+    <Theme accent="teal"><Status/></Theme>
+  </Row>
+  <Grid columns={2}>
+    <Stack><Text>风速</Text><Value>{4}</Value></Stack>
+    <Stack><Text>风力</Text><Text size={18} tone="accent">微风</Text></Stack>
+  </Grid>
+  <Row gap={9}><Text>气温</Text><Value unit="℃">{18}</Value></Row>
+  <Stack gap={7}><Text>气压</Text><Value>{998}</Value><Text>上升</Text><Text>来自气象站</Text></Stack>
+  <Row><Stack><Text>今天</Text><Text>多云</Text></Stack><Stack><Text>明天</Text><Text>下雨</Text></Stack></Row>
+  <Heading>降雨</Heading>
+  <Press onPress={()=>toggle(!ready)}>切换风向</Press>
+</Stack>`)
+  await f.getByRole('heading',{name:'实时',level:3}).waitFor()
+  const inspect=()=>live.evaluate(root=>{
+    const box=n=>n.getBoundingClientRect()
+    const size=n=>parseFloat(getComputedStyle(n).fontSize)
+    const [row,pair,prose]=root.querySelectorAll('.row')
+    const [title,unit,explicit,last]=root.querySelectorAll('h2,h3')
+    const [a,b]=row.querySelectorAll('.metric-label')
+    const value=root.querySelector('.txt.ink-accent')
+    return {
+      headings:[title,unit,explicit,last].map(n=>[n.tagName,size(n)]),
+      labels:[a,b,pair.querySelector('.txt'),pair.nextElementSibling.firstElementChild].map(size),
+      x:box(b).x,y:box(b).y-box(a).y,explicit:size(value),gap:getComputedStyle(pair).gap,
+      prose:[...prose.querySelectorAll('.txt')].map(size)
+    }
+  })
+  for(const width of [320,664]){
+    await page.setViewportSize({width,height:850})
+    const before=await inspect()
+    const [title,group,fixed,sibling]=before.headings
+    assert.equal(title[0],'H2')
+    assert.equal(group[0],'H3')
+    assert(group[1]<title[1])
+    assert.deepEqual(fixed,title)
+    assert.deepEqual(sibling,title)
+    assert(before.prose.every(size=>size===before.prose[0]))
+    assert(before.labels.every(size=>size===before.labels[0] && size<before.prose[0]))
+    assert.equal(before.gap,'9px')
+    assert.equal(before.explicit,18)
+    assert(before.x>width*.45 && Math.abs(before.y)<1)
+    await f.getByRole('button',{name:'切换风向'}).click()
+    await f.getByText('向北').waitFor({state:width===320?'detached':'visible'})
+    assert.deepEqual(await inspect(),before)
+  }
 }

@@ -81,11 +81,13 @@ function place(items,t,bounds,labels,marks){
       else if(o.top>=r.bottom-.35*r.height)maxY=Math.min(maxY,o.top-1-box.bottom)
       else return
     }
-    // Keep small data points that were clear of the label visible.
-    for(const {rect:o} of marks){
+    // Keep data points, coloured bars and keys clear. A line box also
+    // includes leading above and below the visible glyphs.
+    for(const {rect:o,node} of marks){
       if(box.left>=o.right||box.right<=o.left||overlaps(r,o))continue
-      if(o.bottom<=r.top)minY=Math.max(minY,o.bottom-box.top)
-      else if(o.top>=r.bottom)maxY=Math.min(maxY,o.top-box.bottom)
+      const spare=node.localName==='rect'?Math.min(box.height*.15,2):0
+      if(o.bottom<=r.top)minY=Math.max(minY,o.bottom-box.top-spare)
+      else if(o.top>=r.bottom)maxY=Math.min(maxY,o.top-box.bottom+spare)
       else return
     }
     if(minY>maxY)return
@@ -113,11 +115,11 @@ function fit(labels,bounds,plates){
     const size=item.font*m.d,explicit=!!node.closest('[font-size]')
     const body=(parseFloat(style.getPropertyValue('--host-size'))||14)*Number(style.getPropertyValue('--scale'))
     if(!Number.isFinite(size)||!size||!body)continue
-    // Respect an existing cell or bar when the original label fits it.
-    // An axis label crossing a bar by design stays a free label.
+    // Text line boxes include a little leading. Keep the label in its bar
+    // when only that leading spills out, not when it crosses an axis.
     for(let i=item.end-1;i>=0;i--){
       const plate=plates[i]
-      if(plate.node?.localName==='rect' && contains(plate.rect,item.rect)){
+      if(plate.node?.localName==='rect' && contains(plate.rect,item.rect,-Math.min(2,item.rect.height*.2))){
         item.cell=plate.rect
         break
       }
@@ -156,7 +158,10 @@ function fit(labels,bounds,plates){
       }
     }
   }
-  const marks=plates.filter(p=>p.node?.matches('circle,ellipse'))
+  // A tinted background can extend underneath an axis. Treat opaque
+  // coloured bars as obstacles, while keeping labels inside their cells.
+  const marks=plates.filter(({node,color})=>node?.matches('circle,ellipse') ||
+    node?.localName==='rect' && color && !['var(--soft)','var(--surface)'].includes(node.getAttribute('fill')))
   for(const item of labels)if(item.ratio)item.node.style.fontSize=item.font*item.ratio+'px'
   for(const item of labels)if(item.ratio)item.goal=item.node.getBoundingClientRect()
   for(const group of peers.sort((a,b)=>b.length-a.length)){
@@ -171,11 +176,41 @@ function fit(labels,bounds,plates){
       break
     }
   }
+  separate(labels,plates,bounds)
   for(const item of labels)if(item.ratio)item.node.style.fontSize=item.size||''
 }
 
+// Two different captions written on top of each other may fit on adjacent
+// lines. Keep their horizontal anchors and paint order. Only use clear
+// space on the same plate, without moving either by more than one line.
+function separate(labels,plates,bounds){
+  for(let i=0;i<labels.length;i++){
+    const a=labels[i],r=a.rect
+    if(!a.font||r.offset)continue
+    for(let j=i+1;j<labels.length;j++){
+      const b=labels[j],s=b.rect
+      if(!b.font||s.offset||a.cell!==b.cell||!overlaps(r,s))continue
+      if(Math.min(r.bottom,s.bottom)-Math.max(r.top,s.top)<.6*Math.max(r.height,s.height) ||
+        Math.min(r.right,s.right)-Math.max(r.left,s.left)<.5*Math.min(r.width,s.width))continue
+      if(a.node.parentElement!==b.node.parentElement||a.node.textContent===b.node.textContent||
+        a.node.closest('[data-drag],[role="button"]'))continue
+      const up=Math.min(r.height,r.top-bounds.top-.5,r.bottom-s.top+1)
+      const down=r.bottom+1-up-s.top
+      if(up<=0||down>s.height||s.bottom+down>bounds.bottom-.5)continue
+      const band={left:Math.min(r.left,s.left),right:Math.max(r.right,s.right),top:r.top-up,bottom:s.bottom+down}
+      if(labels.some(l=>l!==a&&l!==b&&overlaps(band,l.rect))||
+        plates.some(p=>overlaps(band,p.rect)&&!(p.node?.localName==='rect'&&contains(p.rect,band))))continue
+      for(const [item,dy] of [[a,-up],[b,down]]){
+        const {left,right,top,bottom,width,height}=item.rect
+        item.rect={left,right,top:top+dy,bottom:bottom+dy,width,height,offset:[0,dy]}
+      }
+      break
+    }
+  }
+}
+
 function restore(svg,disable=false){
-  for(const node of svg.querySelectorAll('text[style]')){
+  for(const node of svg.querySelectorAll('text[style]:not(defs *)')){
     node.style.fontSize=''
     node.style.translate=''
     node.style.fill=''
@@ -206,9 +241,10 @@ function focusScale(text){
 
 function adjust(svg,passive){
   restore(svg)
-  if(!svg.clientWidth||!svg.querySelector('text')||matchMedia('(forced-colors: active)').matches)return
-  const nodes=svg.querySelectorAll('rect,circle,ellipse,line,path,polyline,polygon,text')
-  const text=svg.querySelectorAll('text')
+  // Marker artwork in defs uses its own coordinates and isn't painted here.
+  const text=svg.querySelectorAll('text:not(defs *)')
+  if(!svg.clientWidth||!text.length||matchMedia('(forced-colors: active)').matches)return
+  const nodes=svg.querySelectorAll(':is(rect,circle,ellipse,line,path,polyline,polygon,text):not(defs *)')
   // Bound shape/label and label/label comparisons together. Hundreds
   // of paths with two captions cost far less than hundreds of captions.
   if((nodes.length+text.length)*text.length>32000)return passive?focusScale(text):0

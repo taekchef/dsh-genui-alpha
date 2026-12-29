@@ -62,7 +62,8 @@ const switcher=[
 const replies={
   [mixed]:['普通代码、内联视图和本地操作。',fence('js','const answer = 42'),
     fence('dsh-ui','<button style="width:100%;height:48px" onclick="ui.context({legacy:123})">旧视图</button>'),
-    fence('dsh-live v2','<Text>未知版本</Text>'),fence('dsh-live v1',switcher)].join('\n\n'),
+    fence('dsh-live v2','<Text>未知版本</Text>'),fence('genui','<Text>未指定版本</Text>'),
+    fence('genui v1',switcher)].join('\n\n'),
   [revoke]:'本次检查完毕。',[confirm]:'再次检查完毕。',
   '只需要一句话。':'这是普通文字。',
   [purchase]:read('examples/live/采购.md'),
@@ -109,7 +110,7 @@ async function respond(req,res){
   const snapshots=parts.slice(last+1).filter(p=>p.startsWith('[GENUI_SNAPSHOT] ')).map(p=>JSON.parse(p.slice('[GENUI_SNAPSHOT] '.length)))
   const text=prompt===follow ? followUp(snapshots) : Object.hasOwn(replies,prompt) ? replies[prompt] :
     manual ? (parts[0]?.startsWith('Generate the session title') ? '本地回放' : usage) : '本地测试'
-  const guide=JSON.stringify(data.system).includes('dsh-live v1')
+  const guide=/(?:genui|dsh-live) v1/.test(JSON.stringify(data.system))
   if(!manual && Object.hasOwn(replies,prompt))requests.push({prompt,snapshots,guide})
   const message={type:'message',role:'assistant',id:'msg_'+randomUUID(),model:data.model,content:[],stop_reason:null,
     stop_sequence:null,usage:{input_tokens:20,output_tokens:0}}

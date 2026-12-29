@@ -25,6 +25,20 @@ async function fixture(t){
 const component=body=>'@js\nfunction Layout(){return '+body+'}\n@end\n<Layout/>'
 const tags=items=>items.map(n=>n.tag??n)
 
+test('numeric comparisons stay text in Markdown without rewriting JSX, code or a streaming suffix',async t=>{
+  const {source}=await fixture(t)
+  const first='<Text>0<x<10，x<=3，y<-1，z<.5。</Text>\n\n'
+  const [label]=source(first,'open').tree
+  assert.equal(label.k.join(''),'0<x<10，x<=3，y<-1，z<.5。')
+  const final=source(first+'若 x<1，`x<2`，{1<2?"对":"错"}。\n\n<Checkbox>确认</Checkbox>')
+  assert.equal(final.tree[0].id,label.id)
+  assert.deepEqual(final.tree[1].k[1].k,['x<2'])
+  assert.equal(final.tree[1].k[3],'对')
+  assert.equal(final.tree[2].p.label,'确认')
+  assert.throws(()=>compile(first+'<Unknown/>'),{code:'NAME',line:3})
+  assert.equal(compile(first+'<Text>半段','open').length,first.length)
+})
+
 test('formatting between structural children does not introduce extra items in JSX or Markdown',async t=>{
   const layout=`<Grid>
   <Split> <Theme> <Text> left </Text> <Value> {/* value */} {4} </Value> </Theme> </Split>

@@ -11,6 +11,7 @@ const messages = {
   SYNTAX:'片段语法不完整。', NAME:'组件名称无效。', CHILD:'组件内的内容不符合要求。',
   PROP:'请检查组件的属性、取值和范围。', KEY:'键须唯一，记录标识须为非空文字或安全整数。',
   FIELD:'找不到所需字段，请检查列名和每条记录的横坐标。',
+  BOUNDS:'拖动范围需要固定坐标，请给 Scene 指定 viewBox 或同时写出 width 和 height。',
   SERIES:'图表系列重名，请给各系列不同的名称，或去掉重复的字段。',
   BINDING:'查值目标与数据集不匹配，请检查绑定的记录键。',
   DATA:'请检查数据、字段和数值类型。', HOOK:'状态声明的位置或顺序发生变化。',
@@ -21,7 +22,7 @@ const check = (ok, code='PROTOCOL') => { if (!ok) throw Object.assign(new Error(
 const bytes = text => new TextEncoder().encode(text).length
 // Only authoring errors in an appended candidate can be rolled back.
 // Source changes, execution limits, sharing and protocol faults stay terminal.
-const recoverable = new Set(['SYNTAX','NAME','CHILD','PROP','KEY','DATA','FIELD','BINDING','SERIES','EXEC','HOOK','ASSET'])
+const recoverable = new Set(['SYNTAX','NAME','CHILD','PROP','KEY','DATA','FIELD','BINDING','BOUNDS','SERIES','EXEC','HOOK','ASSET'])
 function diagnostic(err) {
   const code=Object.hasOwn(messages,err?.code) ? err.code : 'EXEC'
   // No guest exception text or values may escape. Compiler diagnostics
@@ -233,12 +234,18 @@ export async function createRuntime(wasm,send) {
         frame=readFrame(next)
       }
     } catch (err) {
+      // A complete layer can precede its definitions. Wait without exposing
+      // dangling references or replacing the current interaction handlers.
+      if(installed && m.phase==='open' && err?.missingDefinition) {
+        vm.rollback()
+        return
+      }
       if (!program?.streaming || !m.body.slice(prefix.length).trim() || !recoverable.has(err?.code)) throw err
       if (installed) vm.rollback()
       partial=diagnostic(err)
       return
     }
-    if (installed && program) vm.accept()
+    if (installed) vm.accept()
     program=next
     prefix=m.body.slice(0,next.length).trimEnd()
     partial=undefined

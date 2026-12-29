@@ -4,6 +4,11 @@ import {Icon} from './icons.jsx'
 const asKey = k => typeof k + '-' + String(k)
 const isIME = (e, composing) => composing.current || e.isComposing || e.keyCode===229
 const plain = s => String(s).normalize('NFKC').toLocaleLowerCase('zh-CN').trim()
+export function filterChoices(options,query,name){
+  const keyword=plain(query)
+  return keyword?options.filter(o=>plain(name(o)).includes(keyword)):options
+}
+export const SearchIcon=()=> <svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
 
 // Answer frames cannot paint outside their bounds. A list can scroll, but
 // a calendar or time picker needs enough room for the entire panel.
@@ -59,8 +64,7 @@ export function MenuSelect({label,options,value,onChange,multiple=false,searchab
   const detail=o=>o.detail||(duplicate.has(o.label)?String(o.value):'')
   const name=o=>o.label+(detail(o)?' · '+detail(o):'')
   const current=!multiple&&activeKeys.length>0?name(byKey.get(activeKeys[0])):''
-  const keyword=plain(query)
-  const matches=keyword?options.filter(o=>plain(name(o)).includes(keyword)):options
+  const matches=filterChoices(options,query,name)
   const available=matches.filter(o=>!o.disabled)
   const active=available.find(o=>o.value===cursor)
   const ids=new Map(options.map((o,i)=>[o.value,uid+'-opt-'+i]))
@@ -155,7 +159,7 @@ export function MenuSelect({label,options,value,onChange,multiple=false,searchab
           <span>{current||'请选择'}</span><Icon name="chevron-down" size={16}/>
         </button>
       </div>:<div class="ed-box">
-        <svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <SearchIcon/>
         <input {...combo} type="text" autoComplete="off"
           placeholder={current||'输入名称筛选'} aria-autocomplete="list"
           onFocus={()=>setOpen(true)} onClick={()=>setOpen(true)}

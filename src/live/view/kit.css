@@ -3,6 +3,8 @@
 .txt.wt-medium{font-weight:500}
 .txt.wt-bold{font-weight:600}
 .size-caption{font-size:var(--caption);line-height:1.6}
+h3.subheading{font-size:calc(var(--text) + 2px);font-weight:600}
+.text-reading{font-size:calc(var(--text) + 1px)}
 .metric-label{font-size:var(--small);line-height:1.54;text-wrap:balance}
 .size-display{font-size:calc(2 * var(--text));line-height:1.24;letter-spacing:-.02em}
 /* Size the number and suffix together. If a reading exceeds its entire
@@ -64,7 +66,10 @@ span.stack.metric{display:inline-flex;max-width:100%;vertical-align:middle}
 .scene .scene-press:active{opacity:.78}
 .grip{cursor:grab;fill:transparent;pointer-events:all;touch-action:none;outline:none;vector-effect:non-scaling-stroke}
 .grip-pad{fill:none;stroke:none;pointer-events:all}
+.scene .handle-mark{fill:none;stroke:var(--accent);stroke-width:2.5;vector-effect:non-scaling-stroke}
 .grip:hover,.grip[data-moving],.grip[data-selected]{fill:color-mix(in srgb,var(--accent) 9%,transparent);stroke:var(--accent);stroke-width:1.5}
+.grip[data-marker]:is(:hover,[data-moving],[data-selected]){stroke:none;fill:color-mix(in srgb,var(--accent) 15%,transparent)}
+.grip[data-moving]{cursor:grabbing}
 .grip:focus-visible:not([data-pointer]){stroke:var(--focus);stroke-width:3}
 .scene g[data-drag]{cursor:grab;touch-action:none;user-select:none;outline:none}
 .scene g[data-drag] *{touch-action:none}
@@ -199,7 +204,7 @@ button:not(.press,.switch):enabled:active{filter:brightness(.93)}
   --mark:clamp(16px,var(--control) + 2px,22px);
   display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;line-height:1.43
 }
-.check input,.list input{
+.check input,.list .radio-line input{
   margin:0;margin-block-start:max(0px,(var(--control) * 1.43 - var(--mark))/2);
   width:var(--mark);height:var(--mark);cursor:inherit;accent-color:var(--action)
 }
@@ -225,6 +230,7 @@ button:not(.press,.switch):enabled:active{filter:brightness(.93)}
 /* The compact track shares space equally. In a narrower parent the longest
    label can borrow unused space from shorter ones before we need a list. */
 .radios{border:0;padding:0;min-inline-size:0;max-inline-size:100%}
+.radios .ed-box{margin-bottom:var(--sm);padding-inline-end:var(--sm)}
 .radios legend{padding:0;max-width:100%;margin-bottom:calc(1.5 * var(--xs));color:var(--muted)}
 .radio-probe{height:0;overflow:hidden;visibility:hidden;pointer-events:none;min-width:0}
 .segments .radio-line,.radio-measure{
@@ -238,7 +244,7 @@ button:not(.press,.switch):enabled:active{filter:brightness(.93)}
 .segments.fill .radio-line{width:100%}
 .segments label{position:relative;z-index:1;cursor:pointer;min-width:0;user-select:none;-webkit-tap-highlight-color:transparent}
 /* The whole track height is interactive, including the inset above and below the chip. */
-.segments input{appearance:none;position:absolute;width:100%;height:calc(100% + 6px);margin:0;opacity:0;cursor:inherit;inset:-3px 0;touch-action:manipulation}
+.segments .radio-line input{appearance:none;position:absolute;width:100%;height:calc(100% + 6px);margin:0;opacity:0;cursor:inherit;inset:-3px 0;touch-action:manipulation}
 .segments .radio-line span,.radios .radio-measure i{
   display:grid;place-items:center;min-width:48px;padding:2px 16px;min-height:calc(var(--hit) - 6px);
   font-style:normal;font-weight:500;font-size:var(--small);line-height:1.54;color:color-mix(in srgb,var(--fg) 73%,transparent);
@@ -248,10 +254,13 @@ button:not(.press,.switch):enabled:active{filter:brightness(.93)}
 .segments span{transition:color .12s ease}
 .segments input:checked+span{color:light-dark(#161c20,#fff);-webkit-text-stroke:.23px}
 .segment-chip{
-  position:absolute;inset:3px auto 3px 0;pointer-events:none;border-radius:var(--r-sm);
+  position:absolute;inset:3px auto 3px 0;pointer-events:none;border-radius:var(--r-sm)
+}
+.segments input[type=checkbox]:checked+span,.segment-chip{
   background:light-dark(#fff,#55565b);
   box-shadow:0 1px 3px light-dark(#10152028,#0004),0 0 0 .5px light-dark(#10152012,#ffffff12)
 }
+.segments .radio-line svg{position:absolute;inset-inline-start:3px;pointer-events:none}
 .segment-chip[data-slide]{transition:transform .16s ease,width .16s ease}
 .segments input:focus-visible+span{outline:2px solid var(--focus);outline-offset:1px}
 @media(hover:hover){

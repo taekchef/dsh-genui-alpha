@@ -42,14 +42,26 @@ function Summary(){return <Stack><Value>8</Value><Value unit="元"> -2.50 </Valu
   assert.deepEqual(nodes.find(n=>n.tag==='Text').k,['8'])
 })
 
-test('Value keeps strings, mixed children and conflicting sources invalid',async()=>{
-  assert.throws(()=>compile('<Value value={8}>8</Value>'),{code:'CHILD'})
+test('Value preserves a single textual reading without coercing or formatting it',async()=>{
   for (const source of [
     '<Value value="8"/>','<Value children="8"/>','<Value>{"8"}</Value>',
-    '<Value>8{0}</Value>','<Value {...{value:8}}>8</Value>',
     '@js\nconst n="8"\n@end\n<Value>{n}</Value>',
     '@js\nfunction V(){return <Value>{"8"}</Value>}\n@end\n<V/>',
     '@js\nfunction V({children}){return <Value>{children}</Value>}\n@end\n<V>8</V>'
+  ]){
+    const nodes=await render(source)
+    assert.deepEqual(nodes.find(n=>n.tag==='Value').k,['8'],source)
+  }
+  const nodes=await render('<Row><Value label="状态" value="待开始"/><Value label="方向">向左</Value></Row>')
+  assert.deepEqual(nodes.filter(n=>n.tag==='Value').map(n=>n.k),[['待开始'],['向左']])
+})
+
+test('Value rejects numeric formatting of text, mixed children and conflicting sources',async()=>{
+  assert.throws(()=>compile('<Value value={8}>8</Value>'),{code:'CHILD'})
+  for (const source of [
+    '<Value value="8" digits={1}/>','<Value digits={2}>等待</Value>',
+    '<Value>8{0}</Value>','<Value {...{value:8}}>8</Value>',
+    '<Value>{false}</Value>','<Value>{["8"]}</Value>'
   ]) assert.equal(await render(source),'CHILD',source)
 })
 
@@ -57,5 +69,8 @@ test('Value does not round unsafe decimal text or infer units and other notation
   for (const text of [
     '9007199254740992','-9007199254740993','9007199254740991.1','0.10000000000000001',
     '8 元','8%','008','1,000','1e3','0x10','Infinity','NaN'
-  ]) assert.equal(await render('<Value>'+text+'</Value>'),'CHILD',text)
+  ]){
+    const nodes=await render('<Value>'+text+'</Value>')
+    assert.deepEqual(nodes.find(n=>n.tag==='Value').k,[text],text)
+  }
 })

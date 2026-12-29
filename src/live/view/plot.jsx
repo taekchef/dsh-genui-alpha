@@ -2,6 +2,7 @@ import {useMeasure} from './measure.js'
 import {useLayoutEffect, useRef, useState} from 'preact/hooks'
 import {paint} from './scene.jsx'
 import {Area, Bars, Dots, stackRow} from './layers.jsx'
+import {continuousX} from '../catalog.js'
 
 const finite=Number.isFinite
 const fmt=v=>v==null?'缺测':String(v).replace(/^-/,'−')
@@ -100,8 +101,8 @@ function Line({rows,y,xAt,Y,index,mark,points}){
   })
 }
 
-function groupsOf(rows,x,center,where){
-  const byPoint=new Map(),allowed=where&&new Set(where)
+function groupsOf(rows,x,center,allowed){
+  const byPoint=new Map()
   rows.forEach((r,i)=>{
     const v=center(r)
     if(!finite(v)||(allowed&&!allowed.has(v)))return
@@ -111,6 +112,8 @@ function groupsOf(rows,x,center,where){
   })
   return [...byPoint.values()]
 }
+
+const ink=i=>i%6?{'--s0':'var(--s'+(i%6)+')'}:undefined
 
 export function Chart({
   x,y,data:rows,xType,timeZone='UTC',unit='',inspect:a,marks,title,alt,label,yDomain,xDomain,values:plain,height:requested
@@ -126,25 +129,43 @@ export function Chart({
   const bar=layer('BarMark'),area=layer('AreaMark'),dot=layer('DotMark'),line=layer('LineMark')
   // Keep actual distances between numerical samples, for both plotting and
   // hit-testing. Anonymous series positions and bar slots are categories.
-  const quantitative=xType!=null ? xType!=='category' :
-    !bar && typeof x==='string' && rows.every(r=>finite(r[x]))
-  const scatter=dot&&quantitative&&!line
-  const band=!!(area?.lower&&area?.upper)
-  const center=r=>r[y[0]],lower=r=>band?r[area.lower]:0,upper=r=>band?r[area.upper]:center(r)
-  const stack=bar?rows.map(r=>stackRow(r,y)):[]
-  const values=bar?stack.flatMap(s=>s?[s.negative,s.positive]:[]):
-    rows.flatMap(r=>area?[lower(r),upper(r),center(r)]:y.map(name=>r[name])).filter(finite)
-  for(const m of marks)if(m.tag==='RuleY')values.push(m.fields.value)
+  const quantitative=continuousX(xType,bar,x,rows)
+  const scatter=dot&&quantitative&&!line&&!bar
+  const areas=marks.filter(m=>m.tag==='AreaMark').map(m=>m.fields)
+  const bands=areas.filter(f=>f.lower!=null)
+  const bounds=[...new Set(bands.flatMap(f=>[f.lower,f.upper]))].filter(k=>!y.includes(k))
+  const columns=marks.filter(m=>m.tag==='BarMark')
+  const stack=columns.some(m=>m.fields.stack)?rows.map(r=>stackRow(r,y)):[]
+  const raw=!bar||line||area||dot||columns.some(m=>!m.fields.stack)
+  const values=raw?rows.flatMap(r=>y.map(name=>r[name])).filter(finite):[]
+  if(bar||areas.length>bands.length)values.push(0)
+  for(const s of stack)if(s)values.push(s.negative,s.positive)
+  for(const row of rows)for(const key of bounds)if(finite(row[key]))values.push(row[key])
+  const rules=marks.filter(m=>m.tag==='RuleY'||m.tag==='RuleX')
+  const guides=[]
+  for(const m of rules)(m.tag==='RuleX'?guides:values).push(m.fields.value)
   const vertical=axis(values.length?values:[0],yDomain)
   const clipped=yDomain&&values.some(v=>v<vertical.lo||v>vertical.hi)
-  const rules=marks.filter(m=>m.tag==='RuleY')
   const compact=width<410,height=Math.max(160,Math.min(640,requested??(compact?214:238)))
   const left=Math.min(Math.max(24,width-70),Math.max(28,...vertical.ticks.map(t=>textWidth(short(t),font)+13)))
   const right=width-(bar?4:22),high=bar?22:16,low=height-(bar?36:31)
-  const col=(right-left)/Math.max(1,rows.length-(bar?0:1))
-  const horizontal=quantitative?axis(rows.map(r=>r[x]),xDomain,compact?3:5):null
-  const xPos=n=>left+(right-left)*(n-horizontal.lo)/(horizontal.hi-horizontal.lo)
+  const horizontal=quantitative?axis(rows.map(r=>r[x]).concat(guides),xDomain,compact?3:5):null
+  const guideClipped=horizontal&&guides.some(n=>n<horizontal.lo||n>horizontal.hi)
+  let col=(right-left)/Math.max(1,rows.length-(bar?0:1))
+  let insetX=0
+  if(quantitative&&bar){
+    // Reserve half a group on each edge. Irregularly spaced samples still
+    // share the same coordinate system as their reference lines.
+    const sorted=rows.map(r=>r[x]).sort((a,b)=>a-b)
+    for(let i=1;i<sorted.length;i++){
+      const gap=sorted[i]-sorted[i-1]
+      if(gap>0)col=Math.min(col,(right-left)*gap/(horizontal.hi-horizontal.lo+gap))
+    }
+    insetX=col/2
+  }
+  const xPos=n=>left+insetX+(right-left-2*insetX)*(n-horizontal.lo)/(horizontal.hi-horizontal.lo)
   const xAt=i=>quantitative?xPos(rows[i][x]):rows.length===1?(left+right)/2:left+col*(i+(bar?.5:0))
+  const ruleX=n=>quantitative?xPos(n):xAt(rows.findIndex(r=>r[x]===n))
   const Y=n=>low-(n-vertical.lo)*(low-high)/(vertical.hi-vertical.lo)
   let time,zone=timeZone
   if(xType==='time'){
@@ -182,8 +203,22 @@ export function Chart({
   const current=Math.max(0,index)
   const row=rows[index],px=row?xAt(index):0
   const labels=tickLabels(ticks,width,height,row?px:NaN,!!time,font)
-  const groups=dot?groupsOf(rows,quantitative?r=>r[x]:(_,i)=>i,center,dot.where):[]
-  const group=groups.find(g=>g.includes(index))
+  // Draw and hit-test exactly the same points, including per-layer filters.
+  const dots=new Map(),activeY=new Set()
+  const xKey=quantitative?r=>r[x]:(_,i)=>i
+  let group
+  for(const {tag,fields} of marks)if(tag==='DotMark'){
+    const allowed=fields.where&&new Set(fields.where)
+    dots.set(fields,y.map(field=>{
+      const center=r=>r[field],groups=groupsOf(rows,xKey,center,allowed)
+      const hit=groups.find(g=>g.includes(index))
+      if(hit){
+        activeY.add(center(row))
+        if(!group||group.length<hit.length)group=hit
+      }
+      return {center,groups}
+    }))
+  }
   const overlap=group?.length>1?'同点 '+(group.indexOf(index)+1)+' / '+group.length:''
 
   function locate(e,cycle){
@@ -197,7 +232,7 @@ export function Chart({
       return nearest
     }
     let best=38**2,match
-    for(const g of groups){
+    for(const series of dots.values())for(const {groups,center} of series)for(const g of groups){
       const dist=(xAt(g[0])-x)**2+(Y(center(rows[g[0]]))-y)**2
       if(dist<=best){best=dist;match=g}
     }
@@ -268,32 +303,41 @@ export function Chart({
   function draw({tag,fields},i){
     switch(tag){
       case 'LineMark':return <Line key={i} {...{rows,y,xAt,Y,index}} mark={fields} points={col>=32&&rows.length<=10&&y.length<=3}/>
-      case 'AreaMark':return <Area key={i} {...{rows,xAt,Y,lower,upper,band,index}} standalone={!line&&!dot}/>
-      case 'BarMark':return <Bars key={i} {...{stack,xAt,Y,col}} tone={fields.tone}/>
-      case 'DotMark':return <Dots key={i} {...{groups,rows,xAt,Y,center,index}} tone={fields.tone}/>
+      case 'AreaMark':{
+        const band=fields.lower!=null
+        const lower=band?r=>r[fields.lower]:()=>0
+        return (band?[fields.upper]:y).map((key,j)=><g key={i+'-'+j} style={ink(band?bands.indexOf(fields):j)}>
+          <Area {...{rows,xAt,Y,lower,band,index}} upper={r=>r[key]} standalone={!line&&!dot}/>
+        </g>)
+      }
+      case 'BarMark':return <Bars key={i} {...{rows,y,xAt,Y,col}} stack={fields.stack?stack:null} tone={fields.tone}/>
+      case 'DotMark':return dots.get(fields).map((points,j)=><g key={i+'-'+j} style={ink(j)}>
+        <Dots {...{rows,xAt,Y,index}} {...points} tone={fields.tone}/>
+      </g>)
       case 'RuleY':return <line key={'rule'+i} class="rule" x1={left} x2={right} y1={Y(fields.value)} y2={Y(fields.value)}/>
+      case 'RuleX':return <line key={'rule'+i} class="rule" x1={ruleX(fields.value)} x2={ruleX(fields.value)} y1={high} y2={low}/>
     }
   }
   const read=v=>finite(v)?fmt(v)+(unit&&unit!=='%'?' ':'')+unit:'缺测'
   const identified=scatter&&typeof a.key==='string'&&a.key!==x
   const position=r=>identified?r[a.key]:scatter?String(x)+' '+fromX(r[x]):fromX(r[x])
   const describe=r=>[position(r),...(identified?[String(x)+' '+fromX(r[x])]:[]),
-    ...y.map(k=>k+read(r[k])),...(overlap?[overlap]:[]),...(band?[area.lower+read(lower(r)),area.upper+read(upper(r))]:[]),
+    ...y.concat(bounds).map(k=>k+read(r[k])),...(overlap?[overlap]:[]),
     ...(pinned&&selected>=0?['已固定 '+position(rows[selected])]:[])].join('，')
   // Keep the scale readable on the left and leave a gap beside the active point.
   const onLeft=px>width/2
   const inset=onLeft&&px-left>=146?left:0
   const room=Math.max(134,(onLeft?px-inset:width-px)-12)
   const tip={'--tip-limit':Math.min(260,room,width)+'px','--tip-left':onLeft?inset+'px':'auto'}
-  const tone=(line||bar||dot)?.tone
+  const tone=(line||bar||(dots.size===1&&dot))?.tone
   const color=tone?{'--series':paint(tone)}:undefined
   const sample=line?<svg width="20" height="8" aria-hidden="true"><path d="M1 4H19" class="line-key"/></svg>:<i class={bar||area?'block-key':''}/>
-  const named=(!plain||!!label)&&(y.length!==1||title!==y[0]||band||rules.length>0)
-  const showLegend=named||band||rules.length>0||unit
+  const named=(!plain||!!label)&&(y.length!==1||title!==y[0]||bands.length>0||rules.length>0)
+  const showLegend=named||bands.length>0||rules.length>0||unit
   // A narrow plot can reuse its legend row without covering the drawing.
   // Preserve extra legend keys. Measure the actual text, including units
   // and the space needed for the close button, before switching positions.
-  const inline=compact&&named&&!band&&!rules.length
+  const inline=compact&&named&&!bands.length&&!rules.length
   useLayoutEffect(()=>{
     const el=panel.current
     if(!el)return
@@ -307,11 +351,11 @@ export function Chart({
         {named&&y.map((k,j)=><span class={'s'+j%6} style={color} key={k}>{sample}{k}
           {y.length===1&&unit&&<span class="plot-unit">{unit}</span>}
         </span>)}
-        {band&&<span><b class="la-key"/>{area.lower} 至 {area.upper}</span>}
+        {bands.map(({lower,upper},i)=><span key={'bound'+i}><b class="la-key" style={ink(i)}/>{lower} 至 {upper}</span>)}
         {unit&&(!named||y.length>1)&&<span class="plot-unit">{unit}</span>}
-        {rules.map(({fields:f},i)=><span class="rule-key" key={'rule'+i}>
-          <svg width="18" height="8" aria-hidden="true"><path d="M0 4H18" class="rule"/></svg>
-          {f.label||'参考线'}{!f.label?.includes(String(f.value))&&' '+fmt(f.value)}
+        {rules.map(({tag,fields:f},i)=><span class="rule-key" key={'rule'+i}>
+          <svg width="18" height="12" aria-hidden="true"><path d={tag==='RuleX'?'M9 0V12':'M0 6H18'} class="rule"/></svg>
+          {f.label||'参考线'}{!f.label?.includes(String(f.value))&&' '+(tag==='RuleX'?fromX(f.value):fmt(f.value))}
         </span>)}
       </div>}
     </figcaption>}
@@ -331,9 +375,9 @@ export function Chart({
             <text x={left-9} y={Y(n)+4} class="tick" text-anchor="end">{short(n)}</text>
           </g>)}
           {row&&!bar&&<line class={'guide'+(fixed?' pinned':'')} x1={px} x2={px} y1={high} y2={low}/>}
-          {row&&scatter&&finite(center(row))&&<line class="guide" x1={left} x2={right} y1={Y(center(row))} y2={Y(center(row))}/>}
+          {row&&scatter&&[...activeY].map(v=><line key={v} class="guide" x1={left} x2={right} y1={Y(v)} y2={Y(v)}/>)}
           <svg y={high-16} height={low-high+32} overflow="hidden">
-            <g transform={'translate(0 '+(16-high)+')'}>{rules.map(draw)}{marks.map((m,i)=>m.tag==='RuleY'?null:draw(m,i))}</g>
+            <g transform={'translate(0 '+(16-high)+')'}>{rules.map(draw)}{marks.map((m,i)=>rules.includes(m)?null:draw(m,i))}</g>
           </svg>
           {pinned&&selected>=0&&!fixed&&<line class="guide pinned" x1={xAt(selected)} x2={xAt(selected)} y1={high} y2={low}/>}
           {labels}
@@ -347,12 +391,13 @@ export function Chart({
         </strong>
         {identified&&<div><span>{String(x)}</span><b>{fromX(row[x])}</b></div>}
         {y.map((k,j)=><div key={k} class={'s'+j%6} style={color}>{sample}<span>{k}</span><b>{read(row[k])}</b></div>)}
-        {band&&[area.lower,area.upper].map(k=><div key={k}><span>{k}</span><b>{read(row[k])}</b></div>)}
+        {bounds.map(k=><div key={k}><span>{k}</span><b>{read(row[k])}</b></div>)}
       </div>}
     </div>
-    {(clipped||time)&&<div class="la-hint">
+    {(clipped||guideClipped||time)&&<div class="la-hint">
       {time&&<span>{timeZone!==zone?'时区不支持，已改用 ':''}{zone}</span>}
       {clipped&&<span>部分数值超出纵轴范围。</span>}
+      {guideClipped&&<span>部分参考线超出横轴范围。</span>}
     </div>}
   </figure>
 }

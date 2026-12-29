@@ -1,5 +1,5 @@
 import {specs} from './catalog.js'
-import {gridMinimum} from './properties.js'
+import {sourceProperty} from './properties.js'
 import {svgTags} from './svg.js'
 
 export const sourceTag=name=>Object.hasOwn(svgTags,name)?svgTags[name]:name
@@ -68,7 +68,8 @@ export function acceptsLayout(node){
       prop(node,'distribute','natural')==='natural' &&
       items.every(c=>compact(c) || result(c)==='inline' && c.name!=='Meter')
   }
-  const columns=prop(node,'columns'), min=gridMinimum(prop(node,'min'))
+  const columns=sourceProperty('Grid','columns',prop(node,'columns'))
+  const min=sourceProperty('Grid','min',prop(node,'min'))
   return Number.isSafeInteger(columns) && columns>0 && (min===undefined || Number.isFinite(min) && min>0) &&
     items.every(isCell) && items.some(c=>ordinary(c,min!==undefined))
 }

@@ -18,9 +18,80 @@ import { checkpoints, maxSource } from '../shared/live.js'
 
 const JS = Parser.extend(jsx({allowNamespaces:false}))
 const syntax = {ecmaVersion:2022}
+
+// A standalone XML comment is a token with no output node. Leave the
+// original source intact, including offsets for diagnostics and controls.
+function commentLine(effects,ok,nok) {
+  let at=0,dashes=0
+  return start
+  function start(code) {
+    if(code!=='<!--'.charCodeAt(at))return nok(code)
+    if(!at)effects.enter('liveComment')
+    effects.consume(code)
+    return ++at===4 ? body : start
+  }
+  function body(code) {
+    if(code===null||code<=-3)return nok(code)
+    if(dashes===2){
+      if(code!==62)return nok(code)
+      effects.consume(code)
+      return end
+    }
+    dashes=code===45 ? dashes+1 : 0
+    effects.consume(code)
+    return body
+  }
+  function end(code) {
+    if(code===null||code<=-3){
+      effects.exit('liveComment')
+      return ok(code)
+    }
+    // Space, tab, or the rest of a tab stop.
+    if(code!==32 && code!==-2 && code!==-1)return nok(code)
+    effects.consume(code)
+    return end
+  }
+}
+
+// MDX normally throws on '<!' before any text is parsed. Inside a
+// paragraph, defer this one construct to the text parser: it might be
+// part of a multiline code span, a template or a JSX attribute.
+const mdx=mdxjs({addResult:true,acornOptions:syntax})
+const jsxFlow=mdx.flow[60][0] // '<'
+const comment={name:'liveComment',tokenize:commentLine}
+mdx.flow[60][0]={...jsxFlow,tokenize(effects,ok,nok){
+  const fallback=jsxFlow.tokenize.call(this,effects,ok,nok)
+  return this.interrupt ? effects.check(comment,nok,fallback) : effects.attempt(comment,ok,fallback)
+}}
+mdx.text[60].unshift({tokenize(effects,ok,nok){
+  const lineStart=this.previous<=-3 || this.events.at(-1)?.[1].type==='linePrefix'
+  return lineStart ? commentLine(effects,ok,nok) : nok
+}})
+
+// In prose, x<10 and 0<x<10 are comparisons. Consume literal text only
+// when the sequence cannot open a JSX tag. Leave code, expressions, and
+// the original offsets used for streaming and diagnostics untouched.
+mdx.text[60].unshift({tokenize(effects,ok,nok){
+  return code=>{
+    effects.enter('data')
+    effects.consume(code)
+    return next
+  }
+  function next(code) {
+    if (code===61 || code>=48 && code<=57 || code===45 || code===46) return done(code)
+    if (!(code>=65 && code<=90 || code>=97 && code<=122)) return nok(code)
+    effects.consume(code)
+    return after=>after===60 || after===8804 ? done(after) : nok(after)
+  }
+  function done(code) {
+    effects.exit('data')
+    return ok(code)
+  }
+}})
+
 // A later reference definition must not reinterpret an already committed paragraph.
 const markdown = {
-  extensions:[mdxjs({addResult:true, acornOptions:syntax}),gfmTable(),mathSyntax,{
+  extensions:[mdx,gfmTable(),mathSyntax,{
     disable:{null:['definition']},
     // MDX expressions and inline components can touch emphasis without a
     // space, e.g. 共**{n}**件. Keep the original source offsets intact.
@@ -30,10 +101,14 @@ const markdown = {
 }
 const strict = '"use strict";\n'
 const componentName = /^[A-Z][$\p{ID_Continue}]*$/u
+const emphasis = {strong:'Bold',em:'Emphasis'}
 const arity = {useState:1, useInspect:3, useDrag:2}
 // Only names interpreted by the compiler need to be reserved. Plain helper
 // objects live in the outer JS scope and can be shadowed like any other name.
-const reserved = new Set([...Object.keys(arity),...Object.keys(specs)])
+// Existing answers can have a local Stop (e.g. a bus stop) or a RuleX.
+// Plot layers and SVG definitions may be shadowed by local components.
+const reserved = new Set([...Object.keys(arity),...Object.keys(specs).filter(k=>
+  specs[k].family!=='plot' && (specs[k].family!=='scene'||specs[k].result==='geometry'))])
 const forbidden = new Set(['constructor','prototype','__proto__'])
 const literal = value => ({type:'Literal', value})
 const expression = node => node.data.estree.body[0]?.expression
@@ -132,7 +207,7 @@ function jsxText(value) {
 // shape or control value. Do not cross a text or custom component boundary.
 function structuralChildren(node,name){
   const slot=specs[sourceTag(name)]?.children
-  if(!['none','geometry','marks','oneScene','number|null'].includes(slot) &&
+  if(!['none','geometry','definitions','stops','shapes','marks','oneScene','number|string|null'].includes(slot) &&
      !['Grid','Split','Row','Stack'].includes(name))return
   function clean(parent){
     if(name==='Stack' && sentence(parent.children))return
@@ -248,9 +323,16 @@ function lower(source, script, tree) {
   // author components as lexical identifiers, built-ins as literal names.
   function element(node, name, attrs, children, locals, base, internal=false) {
     const {start,end} = location(node,base)
+    // Both Markdown and a local JSX component may spell inline emphasis this
+    // way. Lower to Markdown nodes only, with no browser attrs or spreads.
+    if (!internal && Object.hasOwn(emphasis,name)) {
+      if (attrs.some(a=>a.key!=='key')) fail('PROP',start,'行内强调只接收文字内容和 key')
+      name=emphasis[name]
+      internal=true
+    }
     const svg=!internal && Object.hasOwn(svgTags,name)
     if (svg) name=svgTags[name]
-    const spec = Object.hasOwn(specs,name) ? specs[name] : null
+    const spec = Object.hasOwn(specs,name) && (svg || internal || !(name in locals)) ? specs[name] : null
     const drawing = spec?.family==='scene' || name==='Scene'
     if (!internal && (!componentName.test(name) || (!spec && !(name in locals)))) {
       fail('NAME',start,'请使用内置组件，或先定义大写开头的局部组件')
@@ -299,13 +381,24 @@ function lower(source, script, tree) {
       fields[key]=pos
       current.push([key,value])
     }
-    // xmlns is checked on the evaluated source, never a render attribute.
-    if(name==='Scene')delete fields.xmlns
+    // Check the attribute names here and the actual dimensions after
+    // evaluation, including width/height contributed by a spread.
+    if(name==='Scene'){
+      delete fields.xmlns
+      if(!chunks.length && !('box' in fields || 'viewBox' in fields) && ('width' in fields)!==('height' in fields))
+        fail('PROP',start,'Scene 的 width 和 height 需要成对填写，也可只写 viewBox')
+    }
     if (drawing) normalizeSvg(name,fields,spec.props,ok=>{
       if (!ok && !chunks.length) fail('PROP',start,'请勿重复指定图形属性')
     },svg)
     if (spec) {
-      if (spec.children==='none' && inputs.length) fail('CHILD',start,name+' 不接收子项')
+      if (spec.children==='none' && inputs.length) {
+        if ((name!=='Checkbox' && name!=='Switch') || 'label' in fields)
+          fail('CHILD',start,name+' 不接收子项')
+        // Plain children can supply the accessible name. The VM checks
+        // their actual types after forwarding through a local component.
+        fields.label=start
+      }
       normalizeTextColor(name,fields,ok=>{
         if (!ok) fail('PROP',fields.color,'color 和 tone 只能指定一个')
       })
@@ -314,12 +407,16 @@ function lower(source, script, tree) {
         fields.value=fields.checked
         delete fields.checked
       }
+      if (spec.props.onPress && 'onClick' in fields) {
+        if ('onPress' in fields) fail('PROP',fields.onClick,'onClick 和 onPress 只能指定一个')
+        delete fields.onClick
+      }
       for (const [key,pos] of Object.entries(fields)) {
         if (key==='children') continue
-        // The guest folds this input into the single numeric child after
+        // The guest folds this input into the single scalar child after
         // spreads are resolved. It never becomes a renderer property.
         if (name==='Value' && key==='value') {
-          if (inputs.length) fail('CHILD',pos,'Value 的数值只能在属性或子项中写一次')
+          if (inputs.length) fail('CHILD',pos,'Value 的内容只能在属性或子项中写一次')
           continue
         }
         if (!Object.hasOwn(spec.props,key) && key!=='key' && key!=='layout') {
@@ -331,8 +428,13 @@ function lower(source, script, tree) {
       const flag=name==='Checkbox'?'value':name==='Disclosure'?'open':null
       const independent=flag && !(flag in fields) && !('onChange' in fields)
       if (!chunks.length) for (const [k,t] of Object.entries(spec.props)) {
+        if (!t.endsWith('!') || k in fields) continue
         if (independent && (k===flag || k==='onChange')) continue
-        if (t.endsWith('!') && !(k in fields)) fail('PROP',start,name+' 缺少 '+k+' 属性')
+        // A permanently locked input can display a value without an edit
+        // handler. Dynamic flags can unlock later and still need a binding.
+        if (k==='onChange' && attrs.some(a=>(a.key==='disabled'||a.key==='readOnly') &&
+          a.value.type==='Literal' && a.value.value===true)) continue
+        fail('PROP',start,name+' 缺少 '+k+' 属性')
       }
     }
     if (chunks.length) spreads=true
@@ -524,7 +626,7 @@ function lower(source, script, tree) {
         const content=inStack && n.type==='mdxJsxTextElement' && n.children.length>1 && sentence(n.children)
           ? [{type:'paragraph',children:n.children,position:{start:n.children[0].position.start,end:n.children.at(-1).position.end}}]
           : n.children
-        const children=content.flatMap(sourceTag(n.name)==='Label'?labelText:c=>md(c,true,inStack))
+        const children=content.flatMap(specs[sourceTag(n.name)]?.children==='svgText'?labelText:c=>md(c,true,inStack))
         return element(n,n.name ?? 'Fragment',attrs,children,root,doc)
       }
       case 'mdxFlowExpression':
@@ -561,6 +663,9 @@ const growing=new Set(['Stack','Surface','Box','Theme','Fragment','Scene',null])
 function layout(node) {
   if (node.type!=='mdxJsxFlowElement' || node.position.end ||
       node.attributes.some(a=>!a.name || ['drag','dropGroup','onDrop'].includes(a.name))) return false
+  // Without declared coordinates the browser needs the complete drawing
+  // to fit it once. Avoid resizing the viewport with each extra path.
+  if (sourceTag(node.name)==='Scene' && !node.attributes.some(a=>['viewBox','box','width'].includes(a.name))) return false
   return growing.has(sourceTag(node.name)) || acceptsLayout(node)
 }
 

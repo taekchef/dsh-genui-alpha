@@ -16,7 +16,13 @@ const [final,save]=useState(25)
   <Slider label="锁定" value={x} onChange={set} disabled/>
 </Theme></Surface>
 
-<Text>上次确认 {final}</Text>`
+<Text>上次确认 {final}</Text>
+
+<NumberField label="低价微调" value={cost} onChange={price} step={0.5} max={15} unit="元"/>
+
+<NumberField label="当前单价" value={cost} unit="元" readOnly/>
+
+<Switch label="不可操作" value={true} disabled/>`
 
 exports.exercise=async(page,f)=>{
   const input=f.getByRole('slider',{name:'阅读进度'})
@@ -80,4 +86,17 @@ exports.exercise=async(page,f)=>{
   await pair(70)
   await local.press('ArrowLeft')
   await f.locator('.slider input[aria-valuetext="14.5 元"]').waitFor()
+  const budget=f.getByRole('spinbutton',{name:'低价微调'})
+  const snapshot=f.getByRole('spinbutton',{name:'当前单价'})
+  assert(await snapshot.evaluate(el=>el.readOnly))
+  assert(await f.getByRole('switch',{name:'不可操作'}).isDisabled())
+  await local.press('End')
+  await f.getByText('高于输入上限 15').waitFor()
+  assert.equal(await budget.count(),0)
+  assert.equal(await snapshot.inputValue(),'25')
+  await local.press('Home')
+  await budget.waitFor()
+  await budget.press('ArrowUp')
+  await f.locator('.slider input[aria-valuetext="5.5 元"]').waitFor()
+  assert.equal(await snapshot.inputValue(),'5.5')
 }

@@ -1,6 +1,6 @@
 import {h} from 'preact'
 import {useContext,useId,useLayoutEffect,useRef,useState} from 'preact/hooks'
-import {svgAttributes,svgPaint} from '../svg.js'
+import {svgAttributes,svgPaint,localReference} from '../svg.js'
 import {trackPoint,trackValue,trackStep} from '../track.js'
 import {Position} from './precision.jsx'
 import {themeStyle} from './layout.jsx'
@@ -11,16 +11,19 @@ import {activateSvg,inspectItem} from './inspect.js'
 
 export const paint=v=>['body','muted','accent','danger','surface','rule','soft'].includes(v)?'var(--'+v+')':
   svgPaint(v)?v:'currentColor'
+const transform=v=>Array.isArray(v)?'matrix('+v.join(' ')+')':v
 
 // The catalog decides which presentation attributes can reach SVG. Keep
 // geometry and gesture bindings separate from this list of browser names.
-function attributes(fields){
+function attributes(fields,scope){
   const out={}
   for(const [key,name] of svgAttributes){
     const v=fields[key]
     if(v===undefined)continue
-    if(key==='stroke'||key==='fill'||key==='color')out[name]=paint(v)
-    else if(Array.isArray(v))out[name]=key==='transform'?'matrix('+v.join(' ')+')':v.join(' ')
+    const ref=localReference(v)
+    if(ref)out[name]='url(#'+scope+'-'+ref+')'
+    else if(key==='stroke'||key==='fill'||key==='color')out[name]=paint(v)
+    else if(Array.isArray(v))out[name]=key==='transform'?transform(v):v.join(' ')
     else out[name]=v
   }
   return out
@@ -33,6 +36,20 @@ export function Image({asset,alt}) {
 }
 const bound=(v,start,size)=>Math.max(-1e6,Math.min(1e6,Math.max(start,Math.min(start+size,v))))
 const position=([x,y])=>Math.round(x*100)/100+'，'+Math.round(y*100)/100
+
+// A standalone SVG without intrinsic dimensions starts at 300 x 150.
+// Measure in that same space on every content change, so percentages never
+// feed a previous fitted size back into the next measurement.
+const intrinsic=[0,0,300,150]
+function fitArtwork(el){
+  el.setAttribute('viewBox',intrinsic.join(' '))
+  const {x,y,width,height}=el.getBBox({stroke:true,markers:true})
+  if(![x,y,width,height].every(Number.isFinite)||!(width||height))return
+  const pad=Math.max(4,Math.max(width,height)*.025)
+  // Leave room for line caps, including horizontal and vertical lines.
+  const w=Math.max(width+2*pad,height/3),h=height+2*pad
+  el.setAttribute('viewBox',[x-(w-width)/2,y-pad,w,h].join(' '))
+}
 
 // The inverse CTM accounts for CSS scaling and a zoomed Viewport. Direct
 // links follow the pointer even while a formula preview is in flight.
@@ -53,11 +70,14 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
   collect(children)
   const interactive=handles.size>0
   useMeasure(svg,interactive?el=>resize(el.clientWidth):null,[interactive])
+  useLayoutEffect(()=>{
+    if(!box)fitArtwork(svg.current)
+  })
   // A small, passive diagram can reuse the existing camera without
   // taking over an authored viewport, drag, press or inspection gesture.
   const magnify=useDrawingLabels(svg,adjustLabels,interactive,previewing||!!preview,
     adaptive&&!inside&&!interactive&&!hasRegions)
-  const [left,top,w,hgt]=box
+  const [left,top,w,hgt]=box??intrinsic
   const padding=width?22*w/(width*zoom):0
   // The default control has a screen size. Authored art keeps its own units.
   const radius=n=>n.drag?.marker && padding ? padding*n.fields.r/22 : n.fields.r
@@ -78,9 +98,46 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
       const id=n.links?.[name]
       if(id&&handles.has(id))fields[name]=current(id)
     }
-    const attr=attributes(fields)
-    if(n.links)attr['data-direct']=''
     const {tag,id}=n
+    // References never leave this drawing, even when adjacent SVGs use
+    // the same author-supplied ids. Keep all element/attribute names fixed.
+    if(tag==='Defs')return <defs key={id}>{n.children.map(c=>draw(c,{definition:true}))}</defs>
+    const local=fields.id===undefined?undefined:hint+'-'+fields.id
+    const {x,y,width:elementWidth,height}=fields
+    if(tag==='Pattern'||tag==='Mask'||tag==='SvgSymbol'){
+      const children=n.children.map(c=>draw(c,ink))
+      const {patternUnits,patternContentUnits,patternTransform,maskUnits,maskContentUnits,maskType}=fields
+      const viewBox=fields.viewBox?.join(' ')
+      if(tag==='SvgSymbol')return <symbol key={id} id={local} viewBox={viewBox}>{children}</symbol>
+      if(tag==='Mask')return <mask key={id} id={local} width={elementWidth} mask-type={maskType}
+        {...{x,y,height,maskUnits,maskContentUnits}}>{children}</mask>
+      return <pattern key={id} id={local} width={elementWidth} patternTransform={transform(patternTransform)}
+        {...{x,y,height,viewBox,patternUnits,patternContentUnits}}>{children}</pattern>
+    }
+    if(tag==='ClipPath')return <clipPath key={id} id={hint+'-'+fields.id}
+      clipPathUnits={fields.clipPathUnits} {...attributes(fields,hint)}>
+      {n.children.map(c=>draw(c,ink))}
+    </clipPath>
+    if(tag==='Stop')return <stop key={id} offset={fields.offset} stop-opacity={fields.stopOpacity}
+      stop-color={fields.stopColor===undefined?undefined:paint(fields.stopColor)}/>
+    if(tag==='Marker'||tag==='LinearGradient'||tag==='RadialGradient'){
+      const children=n.children.map(c=>draw(c,tag==='Marker'?{}:ink))
+      const {gradientUnits,x1,x2,y1,y2,cx,cy,r,fx,fy,markerWidth,markerHeight,markerUnits,refX,refY,orient,viewBox}=fields
+      if(tag==='Marker')return <marker key={id} id={local} viewBox={viewBox?.join(' ')}
+        {...{markerWidth,markerHeight,markerUnits,refX,refY,orient}}>{children}</marker>
+      const gradient={gradientUnits,gradientTransform:transform(fields.gradientTransform),spreadMethod:fields.spreadMethod}
+      if(tag==='LinearGradient')return <linearGradient key={id} id={local} {...gradient} {...{x1,x2,y1,y2}}>{children}</linearGradient>
+      return <radialGradient key={id} id={local} {...gradient} {...{cx,cy,r,fx,fy}}>{children}</radialGradient>
+    }
+    const attr=attributes(fields,hint)
+    if(local)attr.id=local
+    if(tag==='TextPath'||tag==='SvgUse')attr.href='#'+hint+'-'+fields.href.slice(1)
+    if(tag==='TextPath')return <textPath key={id} startOffset={fields.startOffset} {...attr}>
+      {n.children.map(c=>draw(c,ink))}
+    </textPath>
+    if(tag==='TSpan')return <tspan key={id} x={x} y={y} {...attr}>{n.children.map(c=>draw(c,ink))}</tspan>
+    if(n.links)attr['data-direct']=''
+    if(n.drag?.marker)attr.class='handle-mark'
     const link=fields.inspect
     // SVG inherits pointer-events. A decorative layer can pass hits through,
     // but a nested control and its painted children must keep their hit area.
@@ -111,16 +168,27 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
           })
         }
       }
-      const childInk={fill:attr.fill??ink.fill,stroke:attr.stroke??ink.stroke,adaptive:fields.adaptive??ink.adaptive,control}
+      const childInk={fill:attr.fill??ink.fill,stroke:attr.stroke??ink.stroke,adaptive:fields.adaptive??ink.adaptive,control,definition:ink.definition}
       return <g key={id} {...attr}>
         {movable&&<circle class="grip-pad" aria-hidden="true" r={padding}/>}
         {n.children.map(c=>draw(c,childInk))}
       </g>
     }
     const {a,b,at,rx,ry,size,points,d}=fields
+    if(tag==='SvgUse')return <use key={id} x={x} y={y} width={elementWidth} height={height} fill={ink.fill??'currentColor'} {...attr}/>
     const solid=tag==='Dot'||tag==='Label'||tag==='Polygon'
-    attr.fill??=ink.fill??(solid?'currentColor':'none')
-    attr.stroke??=ink.stroke??(solid||tag==='Rect'||tag!=='Line'&&attr.fill!=='none'?'none':'currentColor')
+    // Reusable artwork inherits paint from its native <use> instance.
+    if(!ink.definition){
+      attr.fill??=ink.fill??(solid?'currentColor':'none')
+      attr.stroke??=ink.stroke??(solid||tag==='Rect'||tag!=='Line'&&attr.fill!=='none'?'none':'currentColor')
+    }
+    // A border on the host spans a CSS pixel. On a narrow figure an
+    // authored rule can be a fraction of one. Give guide strokes enough
+    // contrast without touching fill, width, dashes or literal colours.
+    if(tag!=='Label'&&(fields.adaptive??ink.adaptive)){
+      if(attr.stroke==='var(--rule)')attr.stroke='color-mix(in srgb,var(--rule),var(--body) 17%)'
+      if(attr.stroke==='var(--soft)')attr.stroke='color-mix(in srgb,var(--soft),var(--body) 10%)'
+    }
     switch(tag){
       case 'Line':return <line key={id} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} {...attr}/>
       case 'Polyline':case 'Polygon': {
@@ -131,7 +199,10 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
       case 'Rect':return <rect key={id} x={at[0]} y={at[1]} width={size[0]} height={size[1]} rx={rx} ry={ry} {...attr}/>
       case 'Ellipse':return <ellipse key={id} cx={at[0]} cy={at[1]} rx={rx} ry={ry} {...attr}/>
       case 'Circle':case 'Dot':return <circle key={id} cx={at[0]} cy={at[1]} r={radius(n)} {...attr}/>
-      case 'Label':return <text key={id} x={at[0]} y={at[1]} data-fixed={(fields.adaptive??ink.adaptive)?undefined:''} {...attr}>{n.children}</text>
+      case 'Label':return <text key={id} x={at[0]} y={at[1]}
+        data-fixed={(fields.adaptive??ink.adaptive)&&!n.children.some(c=>typeof c==='object')?undefined:''} {...attr}>
+        {n.children.map(c=>draw(c,ink))}
+      </text>
     }
   }
   function cancel(){
@@ -282,9 +353,10 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
   function pointerCancel(e){
     if(e.pointerId===gesture.current?.pointer)cancel()
   }
-  function grip({drag:{id,label,track}}){
+  function grip({drag:{id,label,track,marker}}){
     return {
       'data-drag':id,tabindex:0,'aria-describedby':hint,'data-selected':selected===id||undefined,
+      'data-marker':marker||undefined,
       ...(track&&!Array.isArray(track.value)?{role:'slider','aria-label':label,'aria-valuenow':reading(id),
         'aria-valuemin':track.min,'aria-valuemax':track.max}:
         {role:'button','aria-pressed':selected===id,'aria-label':label+'　'+position(track?reading(id):current(id))}),
@@ -305,8 +377,13 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
       const other=e.relatedTarget?.closest('[data-drag]')?.dataset.drag
       if(!gesture.current&&(!e.currentTarget.contains(e.relatedTarget)||other&&other!==selected))cancel()
     }}>
-    <div class="scene-plane">
-    <svg ref={svg} viewBox={box.join(' ')} role={interactive||hasRegions?'group':'img'} aria-label={alt}
+    {/* Leave large or deliberately zoomable drawings alone. In a wide
+        column a small square diagram needn't occupy the whole screen.
+        Size the plane, not just the SVG, so its hit coordinates agree. */}
+    <div class="scene-plane" style={box&&adaptive&&!inside?{
+      maxWidth:'max('+w+'px,'+26*Math.max(1,w/hgt)+'em)',marginInline:'auto'
+    }:undefined}>
+    <svg ref={svg} viewBox={box?.join(' ')} role={interactive||hasRegions?'group':'img'} aria-label={alt}
       {...interactive && {onPointerDown:start,onPointerMove:e=>drag(e),onPointerUp:e=>drag(e,true),
         onPointerCancel:pointerCancel,onLostPointerCapture:pointerCancel}}>
       {children.map(n=>draw(n))}

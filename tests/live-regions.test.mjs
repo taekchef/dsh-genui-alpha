@@ -8,6 +8,24 @@ import { validateTree } from '../src/live/validate.js'
 const wasm=await readFile(new URL(import.meta.resolve('@jitl/quickjs-wasmfile-release-sync/wasm')))
 const scene=body=>'<Scene viewBox="0 0 100 60" alt="区域">'+body+'</Scene>'
 const dot='<circle cx="20" cy="20" r="8"/>'
+
+test('a single expanded SVG text child can name a pressable group',async t=>{
+  const app=await run(t,`@js
+const [n,change]=useState(0)
+function Title({value}){return <text>已点 {value} 次</text>}
+@end
+<Scene viewBox="0 0 80 80" alt="计数">
+  <g onPress={()=>change(n+1)}><rect width="40" height="12"/><Title value={n}/></g>
+  <g onPress={()=>change(0)} label="归零"><text>重置</text></g>
+</Scene>`)
+  const [first,second]=app.nodes('Group')
+  assert.equal(first.p.label,'已点 0 次')
+  assert.equal(second.p.label,'归零')
+  assert.ok(app.act(first,'onPress',null))
+  assert.equal(app.nodes('Group')[0].p.label,'已点 1 次')
+  for(const inside of [dot,'<text> </text>','<text>甲</text><text>乙</text>'])
+    assert.equal((await run(t,scene('<g onPress={()=>{}}>'+inside+'</g>'))).fault,'PROP')
+})
 const press=body=>'<g label="操作" onPress={()=>{}}>'+body+'</g>'
 const drag=`@js
 const [p,set]=useState([20,20])
@@ -228,12 +246,18 @@ const [done,set]=useState(false)
   const patch=(n,p)=>[{...n,p:{...n.p,...p}}]
   for (const inspect of [verifyTree,validateTree]) {
     inspect(patch(grid,{columns:4096}))
-    for (const columns of [0,-1,1.5,4097,'2']) assert.throws(()=>inspect(patch(grid,{columns})))
-    for (const presentation of ['list','segments']) {
-      assert.throws(()=>inspect(patch(list,{presentation,searchable:true})))
+    for (const columns of [0,-1,1.5,4097,'2px','2.5','4097']) assert.throws(()=>inspect(patch(grid,{columns})))
+    for (const presentation of ['list','segments','menu']) for (const searchable of [true,false]) {
+      const base={presentation,searchable}
+      inspect(patch(list,base))
+      const multi=patch(list,{...base,multiple:true,value:[1]})
+      inspect(multi)
+      assert(accepts(multi[0],'onChange',[]))
+      for(const value of [1,['1'],[1,1],[2],null]){
+        assert(!accepts(multi[0],'onChange',value))
+        assert.throws(()=>inspect(patch(list,{...base,multiple:true,value})))
+      }
     }
-    assert.throws(()=>inspect(patch(list,{presentation:'segments',multiple:true,value:[]})))
-    inspect(patch(list,{presentation:'list',multiple:true,value:[]}))
     assert.throws(()=>inspect(patch(list,{presentation:'task'})))
     assert.throws(()=>inspect(patch(task,{presentation:'list'})))
   }

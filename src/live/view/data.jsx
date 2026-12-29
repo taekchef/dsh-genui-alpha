@@ -188,9 +188,10 @@ export function Plot(props){
   const {data,x,y}=normalize(props)
   const inspect=useInspection(data,props.inspect,x)
   if(!data.length)return <figure class="empty"><b>{title}</b>没有符合条件的记录。</figure>
-  const interval=marks.find(m=>m.tag==='IntervalMark')
-  if(interval)return <IntervalMark plot={{...props,data,inspect}} {...interval.fields}/>
-  if(!data.some(d=>y.some(k=>Number.isFinite(d[k]))))
+  if(marks.some(m=>m.tag==='IntervalMark'))return <IntervalMark plot={{...props,data,inspect}} marks={marks}/>
+  const bands=marks.filter(m=>m.tag==='AreaMark'&&m.fields.lower!=null)
+  if(!data.some(d=>y.some(k=>Number.isFinite(d[k]))||
+    bands.some(({fields})=>Number.isFinite(d[fields.lower])&&Number.isFinite(d[fields.upper]))))
     return <figure class="empty"><b>{title}</b>所有记录均缺测。</figure>
   return <Chart {...props} x={x} y={y} data={data} inspect={inspect} marks={marks}/>
 }

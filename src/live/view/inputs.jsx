@@ -1,7 +1,7 @@
 import {useId,useRef} from 'preact/hooks'
 
 // An ordered pair is one controlled value. Neither endpoint swaps identity.
-export function RangeSlider({label,value,min,max,step=1,unit='',onChange,disabled=false}){
+export function RangeSlider({label,value,min=0,max=100,step=1,unit='',onChange,disabled=false}){
  const id=useId(),rail=useRef(null),gesture=useRef(null)
  const [lower,upper]=value
  const scale=max-min

@@ -76,15 +76,33 @@ const cells=n=>n.tag==='Theme'?n.k.flatMap(cells):[n]
 // Match the browser's flex/grid items. Formatting between two elements
 // takes no cell, but the same space must survive in a running sentence.
 const itemsOf=children=>children.flatMap(cells).filter(n=>typeof n!=='string'||!/^[ \t\r\n]*$/.test(n))
-const reading=items=>(items.length===2 || items.length===3 && items[2].tag==='Text') &&
-  items[0].tag==='Text' && items[1].tag==='Value' && !items[1].p.label
+const startsReading=items=>items[0]?.tag==='Text' && items[1]?.tag==='Value' && !items[1].p.label
+const reading=items=>(items.length===2 || items.length===3 && items[2].tag==='Text') && startsReading(items)
 const panel=n=>n.tag==='Box'||n.tag==='Surface'
 // A punctuation-only suffix belongs to the surrounding sentence. Never
 // reparent a live button when an appended value looks like a reading.
 const implicitReading=items=>reading(items) && !items.some(hasPress) &&
   !items[2]?.k.flatMap(cells).every(x=>typeof x==='string' && /^[\s\p{P}]*$/u.test(x))
-function gridContent(children,min){
+// A direction or a status may replace a number among parallel readings.
+// Avoid guessing from the words, or treating rich inline content as a label.
+const plainText=n=>n.tag==='Text' && n.k.flatMap(cells).every(c=>typeof c!=='object')
+function mixedReadings(items,labels){
+  const kind=items[0]?.tag
+  if(items.length<2 || !['Stack','Row'].includes(kind) || items.some(n=>n.tag!==kind || n.p.layout))return false
+  const groups=items.map(n=>itemsOf(n.k))
+  if(!groups.some(reading) || !groups.every(g=>reading(g)||
+    (g.length===2 || g.length===3) && g.every(plainText)))return false
+  for(const [label,value,detail] of groups){
+    if(value.tag!=='Text')continue
+    labels.set(label,'metric')
+    labels.set(value,'peer')
+    if(detail)labels.set(detail,'detail')
+  }
+  return kind==='Stack'
+}
+function gridContent(children,min,labels){
   const items=itemsOf(children)
+  if(mixedReadings(items,labels))return 'readings'
   const inner=items.map(n=>{
     if(!panel(n))return n
     const content=itemsOf(n.k)
@@ -96,15 +114,17 @@ function gridContent(children,min){
     return items.some(panel)?'panels':'readings'
   if(inner.every(inline))return 'labels'
 }
-function rowDefaults(children,fields){
+function rowDefaults(children,fields,labels){
   const items=itemsOf(children)
+  if(items.length===2 && reading(items) && plainText(items[0]))labels.set(items[0],'metric')
+  const peers=mixedReadings(items,labels)
   // A later, taller item must not pull an already usable action downward.
   if(items[0]?.tag==='Press' && !items[0].p.layout && fields.wrap!==false &&
      fields.distribute!=='equal' && (!fields.justify || fields.justify==='start'))fields.align??='start'
   if(fields.distribute || fields.justify || fields.wrap!=null)return
-  if(fields.align==null && items.length>1 && items.every(n=>
+  if(fields.align==null && items.length>1 && (peers || items.every(n=>
     n.tag==='Stack' && !n.p.layout && reading(itemsOf(n.k)) ||
-    n.tag==='Value' && !n.p.layout && n.p.label))fields.metrics=true
+    n.tag==='Value' && !n.p.layout && n.p.label)))fields.metrics=true
   if(items.length!==2 || !items.some(n=>n.tag==='Text'))return
   if(items.some(n=>n.tag==='Icon') && !items.some(n=>n.p?.layout)){
     // Let the text wrap inside its box, keeping the icon on the first line.
@@ -116,11 +136,14 @@ function rowDefaults(children,fields){
 }
 function markLabels(children,labels){
   const items=itemsOf(children)
+  if(labels.get(items[1])==='peer')return true
   if(reading(items)){
     labels.set(items[0],'metric')
     if(items[2])labels.set(items[2],'detail')
     return true
   }
+  // A paragraph or control after a reading does not make its label a title.
+  if(startsReading(items) && plainText(items[0]))labels.set(items[0],'metric')
   // A following row may still be arriving. Reserve the same column from
   // the first row so already usable buttons never move to make room.
   for(const item of items){
@@ -131,11 +154,26 @@ function markLabels(children,labels){
   }
 }
 
+// Only a preceding heading introduces a section. Nesting layout containers
+// (or applying a Theme) by itself must not make any title smaller.
+function outline(children,levels,parent=1,parallel=false){
+  let section=parent
+  for(const n of itemsOf(children)){
+    if(n.tag==='Heading'){
+      const level=n.p.level??Math.min(parent+1,6)
+      if(!n.p.level && level>2)levels.set(n,level)
+      if(!parallel)section=level
+    }else if(panel(n)||n.tag==='Stack')outline(n.k,levels,section)
+    else if(n.tag==='Row'||n.tag==='Grid'||n.tag==='Split')outline(n.k,levels,section,true)
+  }
+}
+
 export function mount(root, send, preview, pick) {
   const checkTransfer=installTransfer(root,send,pick)
   const paint=motion(root)
   function display(frame){
-    const labels=new Map()
+    const labels=new Map(),levels=new Map()
+    outline(frame.tree,levels)
     function flow(nodes,context='flow') {
       const standalone=context!=='flow'
       const out=[]
@@ -169,6 +207,7 @@ export function mount(root, send, preview, pick) {
       // Layer descriptors are read by Plot, never mounted directly.
       const fields={}
       if(tag==='Stack')fields.metric=markLabels(k,labels)
+      if(tag==='Heading')fields.sublevel=levels.get(n)
       if(tag==='Text')fields.labelRole=labels.get(n)
       for(const name of Object.keys(props[tag])){
         if(!Object.hasOwn(p,name)||name.startsWith('on')||name==='inspect'||name==='binding'||name==='share')continue
@@ -189,8 +228,8 @@ export function mount(root, send, preview, pick) {
         return {id,tag,fields,links:n.links,drag:n.drag,children:k.map(c=>node(c,'geometry'))}
       }
       if(tag==='Scene')Object.assign(fields,{through:frame.throughSeq,project:preview,invalidated:frame.invalidated,previewing:frame.preview})
-      if(tag==='Grid')fields.content=gridContent(k,p.min)
-      if(tag==='Row')rowDefaults(k,fields)
+      if(tag==='Grid')fields.content=gridContent(k,p.min,labels)
+      if(tag==='Row')rowDefaults(k,fields,labels)
       if(tag==='Slider'||tag==='Switch')fields.liveId=id
       // Box/Surface group inline text like a document. When they supply a
       // gap themselves, transparent scopes must not add paragraph margins.
