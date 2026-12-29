@@ -1,0 +1,21 @@
+.la-plot .legend{font-variant-numeric:tabular-nums;flex-wrap:wrap;gap:6px 16px}
+.la-plot .legend .la-key{width:15px;height:10px;display:inline-block;background:color-mix(in srgb,var(--s0) 17%,transparent);border-block:1px dashed var(--s0)}
+.la-area{fill:var(--s0);fill-opacity:.15}
+.la-bound,.la-line,.la-whisker{fill:none;stroke:var(--s0);stroke-linejoin:round}
+.la-bound{stroke-dasharray:4 4;stroke-width:1.1}
+.la-line{stroke-width:2.7;stroke-linecap:round}
+.la-whisker{stroke-width:1.5}
+.la-center,.la-end,.la-dot{fill:var(--paper);stroke:var(--s0);stroke-width:1.7}
+.la-dot{fill:var(--selected);stroke-width:2}
+.la-current{fill:var(--s0);stroke:var(--paper);stroke-width:1.8}
+.la-halo{fill:var(--s0);fill-opacity:.15;stroke:var(--s0);stroke-width:1.35}
+.la-count,.la-inbar{fill:var(--on);font-size:12px;font-weight:650}
+.la-minor{stroke:var(--rule);stroke-dasharray:3 4}
+.la-segment{stroke:var(--paper);stroke-width:1.5}
+.la-s0 .la-segment{fill:var(--s0)}
+.la-s1 .la-segment{fill:var(--s1)}
+.la-plot .chart-tip{width:146px;line-height:1.67}
+.la-hint{min-height:36px;display:flex;align-items:center;justify-content:space-between;gap:2px 8px;flex-wrap:wrap;margin-top:4px;font-size:13px;color:var(--muted)}
+.sample .la-hint button{font-size:13px;min-height:34px;color:var(--accent);padding-inline:5px}
+@media(pointer:coarse){.sample .la-hint button{min-height:44px}.la-hint{min-height:46px}}
+@media(forced-colors:active){.la-bound,.la-line,.la-whisker,.la-halo,.la-dot,.la-center{stroke:CanvasText}.la-area{fill:CanvasText}.la-s0 .la-segment{fill:Highlight}.la-s1 .la-segment{fill:CanvasText}.la-current{fill:Highlight}.la-count,.la-s0 .la-inbar{fill:HighlightText}.la-s1 .la-inbar{fill:Canvas}}

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>GenUI 0.4 · 回答与模型原文</title>
+<style>*{box-sizing:border-box}
+:root{--bg:#f4f5f9;--fg:#182134;--dim:#5b647a;--border:#e0e3eb;--surface:#fff;--accent:#4949bb;--hover:#e9eafa;--panel:#171d2c;--bar:#202738;color-scheme:light}
+:root.dark{--bg:#101522;--fg:#f0f4fc;--dim:#b0b9cc;--border:#2d3951;--surface:#192238;--accent:#bfc1ff;--hover:#303b59;--panel:#151c2b;--bar:#202a41;color-scheme:dark}
+body{min-width:280px;margin:0 auto;padding:0 clamp(14px,3.5vw,55px);max-width:1550px;background:var(--bg);color:var(--fg);font:15px/1.5 "Inter","PingFang SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.icons{position:absolute;width:0;height:0;overflow:hidden}
+.icon{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,h3,p,pre{margin:0}
+button{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-weight:500;gap:6px;cursor:pointer;line-height:1.5;border:0;background:none;white-space:nowrap;color:inherit}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid #8989ff;outline-offset:-2px}
+[hidden]{display:none!important}
+header,.bar,.brand,.controls,.choices,nav,#question,h3{display:flex;align-items:center}
+header{padding:23px 0 20px;justify-content:space-between}
+.brand{gap:12px}h1{font:730 23px/1.45 system-ui,sans-serif;letter-spacing:-.7px}
+h1 span{font:550 17px/1.5 "PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;margin-left:6px;letter-spacing:0}
+.version{border-radius:6px;font:600 13px/1.45 ui-monospace,monospace;color:var(--accent);background:var(--hover);padding:2px 7px}
+.controls{gap:6px;color:var(--dim);font-size:13px}
+.controls button,#copySrc{min-width:36px;height:36px;border-radius:9px;padding:0 9px}
+.controls button:hover,.controls button[aria-pressed=true]{color:var(--accent);background:var(--hover)}
+.offline{padding-right:12px;border-right:1px solid var(--border);line-height:16px}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+nav button{border:1px solid var(--border);border-radius:12px;background:var(--surface);text-align:start;padding:13px 15px;gap:10px;justify-content:flex-start;transition:background .12s}
+nav button small{color:var(--dim);font-size:12px;font-weight:400;margin-left:auto}
+nav button b{font:500 13px/1.5 ui-monospace,monospace;color:var(--accent)}
+nav button:hover{border-color:#9496e6}
+nav button[aria-pressed=true]{background:#5252bd;color:white;border-color:#5252bd}
+nav button[aria-pressed=true] small,nav button[aria-pressed=true] b{color:#e8e9ff}
+#question{align-items:flex-start;gap:12px;padding:22px 3px}
+#question .icon{width:21px;height:21px;margin-top:5px;color:var(--accent)}
+#question h2{font-size:clamp(17px,1.35vw,20px);line-height:1.6;font-weight:600;letter-spacing:.002em}
+.pair{display:grid;grid-template-columns:1fr 1.06fr;gap:18px;align-items:stretch}
+section{min-width:0;overflow:hidden;border-radius:16px;border:1px solid var(--border);box-shadow:0 3px 9px rgba(20,24,60,.025)}
+.reader{background:var(--surface)}
+.bar{height:56px;border-bottom:1px solid var(--border);justify-content:space-between;padding:0 14px 0 22px}
+h3{font-size:14px;font-weight:600;gap:10px}
+.dot{background:#249679;border:3px solid #d6f0e9;width:13px;height:13px;border-radius:50%}
+#stage{padding:0;min-height:calc(100% - 56px)}
+.paper{padding:18px clamp(16px,1.8vw,30px) 20px;margin:0 auto;max-width:100%;background:var(--surface)}
+.narrow #stage{background:var(--bg)}
+.narrow .paper{width:360px;padding:16px 14px 20px;box-shadow:1px 0 0 var(--border),-1px 0 0 var(--border);min-height:inherit}
+iframe{display:block;border:none;width:100%;height:180px;background:transparent}
+.editor{display:flex;flex-direction:column;background:var(--panel);color:#e8edff;border-color:var(--border)}
+.editor .bar{background:var(--bar);border-bottom-color:#36415a;padding-left:20px}
+.choices{height:100%;gap:24px}
+.choices button{font-weight:500;padding:0 1px;height:100%;color:#b2bdd1;border-bottom:2px solid transparent;line-height:1.5;font-size:14px}
+.choices button[aria-pressed=true]{color:white;border-color:#a5a6ff}
+#copySrc{gap:7px;color:#c1cbdf;font-size:13px}#copySrc:hover,.choices button:hover{color:white}
+#copySrc:hover{background:#ffffff16}
+#source,#notes{position:relative;flex:1 1 0;min-height:clamp(420px,calc(100vh - 386px),680px);overflow:auto;scrollbar-width:thin;scrollbar-color:#47526b transparent}
+pre{padding:17px 18px 25px 0;counter-reset:line;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}
+code{font:13px/1.72 "SFMono-Regular",Consolas,"Liberation Mono","Noto Sans Mono CJK SC",monospace;font-weight:400;color:#e0e6f6}
+.line{display:block;position:relative;padding-left:53px;min-height:1.72em}
+.line::before{counter-increment:line;content:counter(line);position:absolute;left:0;top:0;user-select:none;text-align:right;width:35px;color:#828fa9;font-size:12px}
+.line:hover{background:#ffffff06}
+.t-str{color:#a6e3be}.t-num{color:#ffc18d}.t-key{color:#d3aaff}.t-cmp{color:#87dbed}.t-special{color:#b2b5ff}.t-prop{color:#aec9ff}.t-em{color:#ffd79b}
+#notes{padding:5px 24px}
+.note{padding:19px 0;border-bottom:1px solid #ffffff1c}
+.note:last-child{border-bottom:none}
+.note span{font-size:13px;font-weight:600;color:#adb6ff}
+.note h4{margin:5px 0 6px;font:600 16px/1.55 "SFMono-Regular",Consolas,monospace;color:#edf3ff;overflow-wrap:anywhere}
+.note p{font-size:15px;line-height:1.8;color:#c5d1e7}
+.note:last-child span{color:#88dfca}
+footer{padding:16px 2px 25px;color:var(--dim);font-size:13px;line-height:1.8}
+@media(max-width:1100px){nav button small{display:none}.pair{gap:12px;grid-template-columns:1fr 1fr}.bar{padding-left:16px}.paper{padding-left:14px;padding-right:14px}code{font-size:12.5px}.line{padding-left:42px}.line::before{width:28px}}
+@media(max-width:870px){body{max-width:750px}.pair{display:flex;flex-direction:column;gap:16px}#source,#notes{height:auto;min-height:0;max-height:70vh;flex:auto}#notes{max-height:none}.paper{padding:16px}nav button{justify-content:center;padding:12px 6px;font-size:14px;gap:6px}header{padding:18px 0}#question{padding:17px 0}.bar{height:51px}#stage{min-height:0}}
+@media(max-width:560px){.brand{gap:8px}h1{font-size:20px}h1 span{font-size:15px;margin-left:3px}.offline{display:none}nav{grid-template-columns:repeat(2,1fr);gap:6px}nav button{padding:9px;gap:10px;border-radius:10px}#question h2{font-size:16px}#question{gap:9px}#question .icon{margin-top:3px;width:18px;height:18px}#size{display:none}.bar,.editor .bar{padding:0 9px 0 14px}.choices{gap:16px}.choices button{font-size:14px}#notes{padding:0 16px}.note p{font-size:14px}.paper,.narrow .paper{padding:12px;width:100%}pre{padding:13px 9px 20px 0}footer span{display:block}#source{max-height:75vh}}
+
+.trace{display:flex;gap:14px;align-items:baseline;padding:11px 20px;background:#1a2b39;border-bottom:1px solid #314154;font-size:13px;color:#9adfcd}.trace>span{flex:none;font-size:12px}.trace output{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 Consolas,"Liberation Mono","Noto Sans Mono CJK SC",monospace;color:#b7eddf}@media(max-width:560px){.trace{padding:9px 13px;gap:9px}.trace output{font-size:12px;white-space:normal;word-spacing:1px}}
+</style>
+</head>
+<body>
+<svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M3 5v6h6M4 11a8 8 0 1 1 1 6"/></symbol>
+  <symbol id="phone" viewBox="0 0 24 24"><rect x="5.5" y="2" width="13" height="20" rx="3"/><path d="M11 18h2"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M20.5 14.3A9 9 0 0 1 9.7 3.5a8.8 8.8 0 1 0 10.8 10.8Z"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><path d="M21 13V7a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v10a2 2 0 0 0 2 2h1v3l6-4h6a3 3 0 0 0 3-3Z"/></symbol>
+</svg>
+<header>
+  <div class="brand">
+    <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#5353c8"/><g transform="translate(4 4)" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="m3 10 11-6 11 6-11 6z" stroke="#fff"/><path d="m3 15 11 6 11-6" stroke="#e2e1ff"/><path d="m3 20 11 6 11-6" stroke="#bcbdff"/></g></svg>
+    <h1>GenUI <span>回答设计</span></h1><b class="version">0.4</b>
+  </div>
+  <div class="controls"><span class="offline">离线交互样稿</span><button id="mode" aria-pressed="false" aria-label="深色模式" title="切换明暗"><svg class="icon"><use href="#moon"/></svg></button></div>
+</header>
+<main>
+  <nav aria-label="选择样稿" id="tabs"></nav>
+  <div id="question"><svg class="icon"><use href="#user"/></svg><h2 id="ask"></h2></div>
+  <div class="pair">
+    <section class="reader" aria-label="读者视图">
+      <div class="bar">
+        <h3><span class="dot"></span>读者看到的回答</h3>
+        <div class="controls">
+          <button id="size" aria-pressed="false" aria-label="切换 360 像素宽度" title="切换 360 像素宽度"><svg class="icon"><use href="#phone"/></svg>360 px</button>
+          <button id="restart" aria-label="重置当前样稿" title="重置当前样稿"><svg class="icon"><use href="#reset"/></svg></button>
+        </div>
+      </div>
+      <div id="stage"><div class="paper"><iframe id="preview" sandbox="allow-scripts" title="可操作的回答"></iframe></div></div>
+    </section>
+    <section class="editor" aria-label="查看写法">
+      <div class="bar">
+        <div class="choices">
+          <button aria-pressed="true" id="chooseSource">模型原文</button>
+          <button aria-pressed="false" id="chooseNotes">怎样配合</button>
+        </div>
+        <button id="copySrc" aria-label="复制原文"><svg class="icon"><use href="#copy"/></svg><span aria-live="polite">复制</span></button>
+      </div>
+      <div class="trace"><span>当前</span><output id="trace"></output></div>
+      <div id="source" tabindex="0" aria-label="完整的回答原文"><pre><code id="lines"></code></pre></div>
+      <div id="notes" tabindex="0" aria-label="对照讲解" hidden></div>
+    </section>
+  </div>
+</main>
+<footer>四份原文已预编译，可离线操作。<span>候选语法尚未接入 DSH，α.2 不能直接运行。</span></footer>
+<script>const {examples,srcdoc}={"examples":[{"key":"orbit","tab":"圆周连线","tag":"图形与算法","q":"圆上有 12 个点，每次前进 5 格，能走遍所有点吗？换成 4 格呢？","src":"**5 格能走遍，4 格只会连成三角形。** 把步长调到 4 试试。\n\n```dsh-live v1\n@js\nconst [step, setStep] = useState(5)\nconst pins = Array.from({length: 12}, (_, i) => i)\nfunction point(i, r) {\n  const a = i * Math.PI / 6\n  return [120 + r * Math.sin(a), 100 - r * Math.cos(a)]\n}\nconst path = [0]\ndo {\n  path.push((path.at(-1) + step) % 12)\n} while (path.at(-1) !== 0)\nconst count = path.length - 1\n@end\n\n\u003cTheme accent=\"indigo\">\n  \u003cScene box={[0,0,240,200]} alt={path.join(\" → \")}>\n    \u003cCircle at={[120,100]} r={76} stroke=\"line\" />\n    \u003cPolyline points={path.map(i => point(i,76))}\n              stroke=\"accent\" width={1.6} />\n    {pins.map(i =>\n      \u003cGroup key={i}>\n        \u003cDot at={point(i,76)} r={3.4}\n             fill={path.includes(i) ? \"accent\" : \"line\"} />\n        \u003cLabel at={point(i,91)}>{i}\u003c/Label>\n      \u003c/Group>\n    )}\n  \u003c/Scene>\n  \u003cSlider label=\"每次前进\" unit=\"格\" min={1} max={6}\n          value={step} onChange={setStep} />\n\u003c/Theme>\n\n走 **{count} 步** 回到起点，经过 **{count} 个不同的点**。\n\n{path.join(\" → \")}\n```\n\n每步走 4 格，3 步刚好绕一圈。5 和 12 互质，要走满 12 步才会第一次回到起点。","notes":[["语言","do … while","用普通 JavaScript 记录第一次回到 0 的路径。这一列数字还决定折线、点的颜色和下方的解释。"],["组件","Scene · Group · Slider","Scene 处理坐标和等比缩放。Group 把同一个点的标记与编号放在一起。Slider 直接交出数值。"],["设计系统","Theme accent=\"indigo\"","强调色同时落在折线、经过的点和滑块上。编号由模型放置，字号和文字颜色有默认值。"],["试一试","把 5 改成 4，再改成 6","先得到三角形，再得到一条直径。折线和路径文字读取同一份结果。"]]},{"key":"swim","tab":"选泳卡","tag":"最短写法","q":"单次 38 元，五次卡 180 元，当月有效，用完按单次补票，月卡 260 元。下月能去 4 到 8 次，怎么买？","src":"**去满 8 次，月卡才最省。** 去 7 次的话，五次卡加两次补票比月卡便宜 4 元。\n\n```dsh-live v1\n@js\nconst [n, setN] = useState(7)\nconst pack = 180 + 38 * Math.max(0, n - 5)\nconst cost = Math.min(38 * n, pack, 260)\nconst plan = cost === 260 ? \"月卡\"\n  : cost === pack ? \"五次卡\" : \"单次付\"\n@end\n\n\u003cSlider label=\"下月能去\" unit=\"次\" min={4} max={8}\n        value={n} onChange={setN} />\n\n去 {n} 次，**{plan}**最省，合计 **{cost} 元**。\n\n按次付 {38 * n} 元，五次卡含补票 {pack} 元，月卡 260 元。\n```\n\n如果只去 4 次，按次付比买五次卡省 28 元。","notes":[["语言","{plan} · {cost}","同一句话可以随输入更新。花括号里的字符串只作为文字显示，不能把它变成另一段可执行内容。"],["组件","Slider","只需要一个输入。模型给范围、名称、单位和变量，读者可点、拖或用方向键调整。"],["设计系统","零样式参数","标题、数字、正文和输入之间的间距由角色和容器处理。没有额外的卡片、主题或固定布局。"],["试一试","切换 4、7 和 8 次","分别应是单次付 152 元、五次卡 256 元和月卡 260 元。"]]},{"key":"station","tab":"观测站","tag":"自定义组件","q":"东园、屋顶、西坡各有四次等时距气温记录。最后哪里最热？哪两处开始回落？","src":"最后一次观测时，**屋顶最热，达到 29 °C**。东园和西坡都在第三次观测后回落。\n\n```dsh-live v1\n@js\nconst sites = [\n  {name:\"东园\", xs:[20,24,26,23]},\n  {name:\"屋顶\", xs:[21,23,25,29]},\n  {name:\"西坡\", xs:[19,22,25,21]}\n]\nconst [rank, setRank] = useState(false)\nconst order = rank ? [...sites].sort(\n  (a,b) => b.xs.at(-1) - a.xs.at(-1)\n) : sites\n\nfunction Station({name, xs}) {\n  const [open, setOpen] = useState(false)\n  const points = xs.map((t,i) => [10+60*i, 45-3*(t-18)])\n  return (\n    \u003cStack gap=\"sm\">\n      \u003cRow align=\"baseline\" justify=\"between\">\n        \u003cText weight=\"bold\">{name}\u003c/Text>\n        \u003cText tone=\"accent\">{xs.at(-1)} °C\u003c/Text>\n      \u003c/Row>\n      \u003cScene box={[0,0,200,50]} alt={name + \"气温 \" + xs.join(\"、\")}>\n        \u003cPolyline points={points} stroke=\"accent\" />\n        {points.map((p,i) => \u003cDot key={i} at={p} />)}\n      \u003c/Scene>\n      \u003cPress selected={open} onPress={() => setOpen(!open)}>\n        {open ? \"收起读数\" : \"查看读数\"}\n      \u003c/Press>\n      {open && \u003cText size=\"caption\">{xs.join(\" · \")} °C\u003c/Text>}\n    \u003c/Stack>\n  )\n}\n@end\n\n\u003cPress selected={rank} onPress={() => setRank(!rank)}>\n  {rank ? \"恢复原顺序\" : \"按最新气温排序\"}\n\u003c/Press>\n\n\u003cGrid min={172} gap=\"lg\">\n  {order.map(s => \u003cStation key={s.name} name={s.name} xs={s.xs} />)}\n\u003c/Grid>\n\n三张图的温度刻度相同。最后一段，东园降了 3 °C，西坡降了 4 °C。\n```","notes":[["语言","function Station({name, xs})","模型在回答里就地定义一个组件。每次调用都能记住自己的展开状态。这里站名固定且唯一，实际数据应优先用稳定 ID。"],["组件","Row · Stack · Grid","网格只收到三个整体。每个整体内部用一列排名字、折线、按钮与可选读数。组件不用自己定义外层测量算法。"],["设计系统","Grid min={172} gap=\"lg\"","站内用小间距，站与站之间用大间距。网格自己决定每行能放几个站。三条线可直接比较，靠的是模型给出的同一纵轴算式。"],["试一试","展开屋顶，再排序、切窄屏","屋顶会移动到第一位，读数保持展开。再恢复顺序，检查状态是否仍跟着屋顶。"]]},{"key":"poster","tab":"夜读邀请","tag":"静态编排","q":"帮我做一张“月下读诗”的活动邀请。周五 19:40，旧港图书馆，从东门入场。","src":"```dsh-live v1\n\u003cTheme scheme=\"dark\" accent=\"amber\">\n  \u003cBox fill=\"surface\" pad=\"lg\">\n    \u003cGrid min={190}>\n      \u003cStack gap=\"sm\">\n        \u003cText tone=\"accent\">旧港图书馆 · 夜读\u003c/Text>\n        \u003cText family=\"serif\" size=\"display\">月下读诗\u003c/Text>\n        \u003cText>周五 19:40 · 东门入场\u003c/Text>\n      \u003c/Stack>\n      \u003cScene box={[0,0,150,100]} alt=\"月亮和水面的倒影\">\n        \u003cDot at={[75,32]} r={24} fill=\"accent\" />\n        {[0,1,2,3,4,5].map(i =>\n          \u003cLine key={i} stroke=\"accent\"\n                a={[33+6*i,61+6*i]} b={[117-6*i,61+6*i]} />\n        )}\n      \u003c/Scene>\n    \u003c/Grid>\n  \u003c/Box>\n\u003c/Theme>\n\n带一首你想读给别人听的诗，我们月下见。\n```","notes":[["语言","没有 @js 声明区","画面无需状态。循环只负责画出六道倒影。若连图形都不需要，可以只写普通 Markdown。"],["组件","Box · Grid · Scene","Box 提供背景和内边距，Grid 排列两块内容。月亮由圆和六条线组成，没有内置的“邀请函”组件。"],["设计系统","Theme scheme=\"dark\"","海报使用深色环境和琥珀色强调。离开 Theme，结尾的一句话恢复对话本身的配色。"],["试一试","切换明暗，再切换宽度","深色海报独立于页面明暗。可用空间变窄后，月亮会排到文字下方。"]]}],"srcdoc":"\u003c!doctype html>\u003chtml lang=\"zh-CN\">\u003cmeta charset=\"utf-8\">\u003cmeta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src data:;\">\u003cstyle>*{box-sizing:border-box}\n:root {\n  --surface:#fff; --ink:#1c2636; --muted:#526078; --line:#cbd3e1; --accent:#007963;\n  --space-sm:8px; --space-md:12px; --space-lg:24px; --radius:14px;\n  color-scheme:light;\n}\n[data-scheme=dark]{\n  --surface:#192238;--ink:#f0f4fc;--muted:#b2bdd5;--line:#475573;--accent:#6adcc0;\n  color-scheme:dark;\n}\n[data-accent=indigo]{--accent:#5554ce}\n:root[data-scheme=dark] [data-accent=indigo]{--accent:#aaa9ff}\n[data-accent=amber]{--accent:#f7c77d}\nhtml,body,p{margin:0;padding:0}\nbody{font:16px/1.75 \"Inter\",\"PingFang SC\",\"Microsoft YaHei\",\"Noto Sans CJK SC\",system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}\n#answer{padding:5px 4px 8px;display:flow-root}\n#answer > *{--before:12px;}\n#answer > *+*{margin-block-start:max(var(--before),var(--prev,12px))}\n#answer > :is(.scene,.grid,.box,.slider){--before:20px;--after:20px}\n#answer > :is(.scene,.grid,.box,.slider) + *{--prev:20px}\nstrong,.bold{font-weight:700}\nbutton,input{font:inherit;cursor:pointer;color:inherit;touch-action:manipulation}\nbutton{border:1px solid color-mix(in srgb,var(--line) 80%,transparent);background:transparent}\nbutton:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 7%,transparent);border-color:var(--accent)}\nbutton:disabled{opacity:.35;cursor:default}\nbutton:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:2px}\n.stack,.grid,.row{display:grid;gap:var(--space-md);align-content:start;min-width:0}\n.stack{grid-template-columns:minmax(0,1fr)}\n.row{display:flex;flex-flow:row wrap;align-items:center;gap:4px var(--space-sm)}\n.row.baseline{align-items:baseline}.row.between{justify-content:space-between}\n.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--min)),1fr));align-items:start}\n.box{border-radius:var(--radius);color:var(--ink);padding:var(--space-md)}\n.box.lg{padding:clamp(16px,5vw,32px)}\n.box .grid{align-items:center}\n.sm{gap:var(--space-sm)}.grid.lg{gap:var(--space-lg)}\n.text.accent{color:var(--accent);font-weight:600}\n.text.caption{font-size:14px;line-height:1.65;color:var(--muted)}\n.text.serif{font-family:\"Songti SC\",\"Noto Serif CJK SC\",serif}\n.text.display{font-size:clamp(30px,7vw,46px);font-weight:700;line-height:1.4;letter-spacing:.025em}\n.press{min-height:40px;padding:6px 14px;border-radius:10px;font-size:14px;font-weight:500;line-height:1.5;color:var(--accent)}\n.press[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 11%,var(--surface));border-color:color-mix(in srgb,var(--accent) 50%,var(--surface))}\n.scene{display:block;width:100%;height:auto;max-height:250px;margin-inline:auto;overflow:visible}\n.stack .scene{max-height:90px}\n.slider{display:grid;gap:4px}\n.slideTitle,.slideBody{display:flex;align-items:center;justify-content:space-between;gap:14px}\n.slideTitle{font-size:15px;font-weight:600}\n.slideTitle output{color:var(--accent);font-variant-numeric:tabular-nums;font-size:18px;font-weight:700}\n.slideBody{min-height:42px}\n.stepBtn{display:grid;place-items:center;border-radius:11px;width:40px;height:40px;font:400 22px/1 system-ui;flex:none;color:var(--accent)}\ninput[type=range]{appearance:none;width:100%;height:40px;padding:0;min-width:0;margin:0;background:transparent;accent-color:var(--accent)}\ninput[type=range]::-webkit-slider-runnable-track{height:6px;background:linear-gradient(to right,var(--accent) var(--pct),color-mix(in srgb,var(--line) 70%,transparent) var(--pct));border-radius:8px}\ninput[type=range]::-moz-range-track{height:6px;background:linear-gradient(to right,var(--accent) var(--pct),var(--line) var(--pct));border-radius:8px}\ninput[type=range]::-webkit-slider-thumb{appearance:none;height:22px;width:22px;border-radius:50%;background:var(--accent);border:3px solid var(--surface);margin-top:-8px;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent),0 2px 5px #0c164d33}\n@media(max-width:420px){body{font-size:15px}.scene{max-height:226px}.stack .scene{max-height:70px}}\n@media(forced-colors:active){input[type=range]{appearance:auto}}\n\u003c/style>\u003cbody>\u003cmain id=\"answer\" class=\"flow\">\u003c/main>\u003cscript>\"use strict\"\nconst [Fragment,Theme,Para,Strong,Stack,Row,Grid,Box,Text,Press,Slider,Scene,Polyline,Line,Dot,Circle,Group,Label]='Fragment Theme Para Strong Stack Row Grid Box Text Press Slider Scene Polyline Line Dot Circle Group Label'.split(' ')\nconst h=(type,props,...kids)=>({type,props:props||{},kids})\nconst root=document.getElementById('answer')\nlet trace={},scope,choice=0,session=0,width=0,hook=0,boot=false\nconst states=new Map()\nfunction useState(initial){\n  const id=scope+'@'+hook++\n  if(!states.has(id))states.set(id,typeof initial==='function'?initial():initial)\n  return [states.get(id),val=>{\n    const old=states.get(id)\n    const now=typeof val==='function'?val(old):val\n    if(!Object.is(now,old)){states.set(id,now);render()}\n  }]\n}\nfunction Example0() {\n  const [step, setStep] = useState(5);\n  const pins = Array.from({ length: 12 }, (_, i) => i);\n  function point(i, r) {\n    const a = i * Math.PI / 6;\n    return [120 + r * Math.sin(a), 100 - r * Math.cos(a)];\n  }\n  const path = [0];\n  do {\n    path.push((path.at(-1) + step) % 12);\n  } while (path.at(-1) !== 0);\n  const count = path.length - 1;\n  trace = { step, count, length: path.length };\n  return /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h(Para, null, /* @__PURE__ */ h(Strong, null, \"5 格能走遍，4 格只会连成三角形。\"), \" 把步长调到 4 试试。\"), /* @__PURE__ */ h(Theme, { accent: \"indigo\" }, /* @__PURE__ */ h(Scene, { box: [0, 0, 240, 200], alt: path.join(\" → \") }, /* @__PURE__ */ h(Circle, { at: [120, 100], r: 76, stroke: \"line\" }), /* @__PURE__ */ h(\n    Polyline,\n    {\n      points: path.map((i) => point(i, 76)),\n      stroke: \"accent\",\n      width: 1.6\n    }\n  ), pins.map(\n    (i) => /* @__PURE__ */ h(Group, { key: i }, /* @__PURE__ */ h(\n      Dot,\n      {\n        at: point(i, 76),\n        r: 3.4,\n        fill: path.includes(i) ? \"accent\" : \"line\"\n      }\n    ), /* @__PURE__ */ h(Label, { at: point(i, 91) }, i))\n  )), /* @__PURE__ */ h(\n    Slider,\n    {\n      label: \"每次前进\",\n      unit: \"格\",\n      min: 1,\n      max: 6,\n      value: step,\n      onChange: setStep\n    }\n  )), /* @__PURE__ */ h(Para, null, \"走 \", /* @__PURE__ */ h(Strong, null, count, \" 步\"), \" 回到起点，经过 \", /* @__PURE__ */ h(Strong, null, count, \" 个不同的点\"), \"。\"), /* @__PURE__ */ h(Para, null, path.join(\" → \")), /* @__PURE__ */ h(Para, null, \"每步走 4 格，3 步刚好绕一圈。5 和 12 互质，要走满 12 步才会第一次回到起点。\"));\n}\n\nfunction Example1() {\n  const [n, setN] = useState(7);\n  const pack = 180 + 38 * Math.max(0, n - 5);\n  const cost = Math.min(38 * n, pack, 260);\n  const plan = cost === 260 ? \"月卡\" : cost === pack ? \"五次卡\" : \"单次付\";\n  trace = { n, plan, cost };\n  return /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h(Para, null, /* @__PURE__ */ h(Strong, null, \"去满 8 次，月卡才最省。\"), \" 去 7 次的话，五次卡加两次补票比月卡便宜 4 元。\"), /* @__PURE__ */ h(\n    Slider,\n    {\n      label: \"下月能去\",\n      unit: \"次\",\n      min: 4,\n      max: 8,\n      value: n,\n      onChange: setN\n    }\n  ), /* @__PURE__ */ h(Para, null, \"去 \", n, \" 次，\", /* @__PURE__ */ h(Strong, null, plan), \"最省，合计 \", /* @__PURE__ */ h(Strong, null, cost, \" 元\"), \"。\"), /* @__PURE__ */ h(Para, null, \"按次付 \", 38 * n, \" 元，五次卡含补票 \", pack, \" 元，月卡 260 元。\"), /* @__PURE__ */ h(Para, null, \"如果只去 4 次，按次付比买五次卡省 28 元。\"));\n}\n\nfunction Example2() {\n  const sites = [\n    { name: \"东园\", xs: [20, 24, 26, 23] },\n    { name: \"屋顶\", xs: [21, 23, 25, 29] },\n    { name: \"西坡\", xs: [19, 22, 25, 21] }\n  ];\n  const [rank, setRank] = useState(false);\n  const order = rank ? [...sites].sort(\n    (a, b) => b.xs.at(-1) - a.xs.at(-1)\n  ) : sites;\n  function Station({ name, xs }) {\n    const [open, setOpen] = useState(false);\n    const points = xs.map((t, i) => [10 + 60 * i, 45 - 3 * (t - 18)]);\n    return /* @__PURE__ */ h(Stack, { gap: \"sm\" }, /* @__PURE__ */ h(Row, { align: \"baseline\", justify: \"between\" }, /* @__PURE__ */ h(Text, { weight: \"bold\" }, name), /* @__PURE__ */ h(Text, { tone: \"accent\" }, xs.at(-1), \" °C\")), /* @__PURE__ */ h(Scene, { box: [0, 0, 200, 50], alt: name + \"气温 \" + xs.join(\"、\") }, /* @__PURE__ */ h(Polyline, { points, stroke: \"accent\" }), points.map((p, i) => /* @__PURE__ */ h(Dot, { key: i, at: p }))), /* @__PURE__ */ h(Press, { selected: open, onPress: () => setOpen(!open) }, open ? \"收起读数\" : \"查看读数\"), open && /* @__PURE__ */ h(Text, { size: \"caption\" }, xs.join(\" · \"), \" °C\"));\n  }\n  trace = { rank, order: order.map((s) => s.name) };\n  return /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h(Para, null, \"最后一次观测时，\", /* @__PURE__ */ h(Strong, null, \"屋顶最热，达到 29 °C\"), \"。东园和西坡都在第三次观测后回落。\"), /* @__PURE__ */ h(Press, { selected: rank, onPress: () => setRank(!rank) }, rank ? \"恢复原顺序\" : \"按最新气温排序\"), /* @__PURE__ */ h(Grid, { min: 172, gap: \"lg\" }, order.map((s) => /* @__PURE__ */ h(Station, { key: s.name, name: s.name, xs: s.xs }))), /* @__PURE__ */ h(Para, null, \"三张图的温度刻度相同。最后一段，东园降了 3 °C，西坡降了 4 °C。\"));\n}\n\nfunction Example3() {\n  trace = {};\n  return /* @__PURE__ */ h(Fragment, null, /* @__PURE__ */ h(Theme, { scheme: \"dark\", accent: \"amber\" }, /* @__PURE__ */ h(Box, { fill: \"surface\", pad: \"lg\" }, /* @__PURE__ */ h(Grid, { min: 190 }, /* @__PURE__ */ h(Stack, { gap: \"sm\" }, /* @__PURE__ */ h(Text, { tone: \"accent\" }, \"旧港图书馆 · 夜读\"), /* @__PURE__ */ h(Text, { family: \"serif\", size: \"display\" }, \"月下读诗\"), /* @__PURE__ */ h(Text, null, \"周五 19:40 · 东门入场\")), /* @__PURE__ */ h(Scene, { box: [0, 0, 150, 100], alt: \"月亮和水面的倒影\" }, /* @__PURE__ */ h(Dot, { at: [75, 32], r: 24, fill: \"accent\" }), [0, 1, 2, 3, 4, 5].map(\n    (i) => /* @__PURE__ */ h(\n      Line,\n      {\n        key: i,\n        stroke: \"accent\",\n        a: [33 + 6 * i, 61 + 6 * i],\n        b: [117 - 6 * i, 61 + 6 * i]\n      }\n    )\n  ))))), /* @__PURE__ */ h(Para, null, \"带一首你想读给别人听的诗，我们月下见。\"));\n}\nconst examples = [Example0,Example1,Example2,Example3];\n\nconst svgTags=new Set(['svg','g','circle','polyline','text','line'])\nconst node=(tag,attrs,kids)=>({tag,attrs,kids})\nconst color=t=>'var(--'+t+')'\nfunction control(p,id){\n  const slides=(v)=>p.onChange(Math.min(p.max,Math.max(p.min,v)))\n  const btn=(delta,title)=>node('button',{type:'button','aria-label':title+p.label,class:'stepBtn',disabled:delta\u003c0?p.value===p.min:p.value===p.max,onclick:()=>slides(p.value+delta)},[delta\u003c0?'−':'+'])\n  const val=p.value+' '+p.unit\n  return node('div',{class:'slider'},[\n    node('div',{class:'slideTitle'},[node('label',{for:id},[p.label]),node('output',{for:id},[val])]),\n    node('div',{class:'slideBody'},[\n      btn(-1,'减少'),\n      node('input',{type:'range',min:p.min,max:p.max,step:1,style:'--pct:'+100*(p.value-p.min)/(p.max-p.min)+'%',value:p.value,id,'aria-valuetext':val,oninput:e=>slides(Number(e.currentTarget.value))},[]),\n      btn(1,'增加')\n    ])\n  ])\n}\nfunction make(t,p,k,id){\n  switch(t){\n    case Para:return node('p',{class:'para'},k)\n    case Strong:return node('strong',{},k)\n    case Stack:return node('div',{class:'stack '+(p.gap||'md')},k)\n    case Row:return node('div',{class:'row '+p.align+' '+p.justify},k)\n    case Grid:return node('div',{class:'grid '+(p.gap||'md'),style:'--min:'+p.min+'px'},k)\n    case Box:return node('div',{class:'box '+p.pad,style:'background:'+color(p.fill)},k)\n    case Text:return node('span',{class:['text',p.family,p.size,p.weight,p.tone].filter(Boolean).join(' ')},k)\n    case Press:return node('button',{type:'button',class:'press','aria-pressed':String(p.selected),onclick:p.onPress},k)\n    case Slider:return control(p,id)\n    case Scene:return node('svg',{class:'scene',role:'img','aria-label':p.alt,viewBox:p.box.join(' '),preserveAspectRatio:'xMidYMid meet'},k)\n    case Polyline:return node('polyline',{points:p.points.map(v=>v.join(',')).join(' '),fill:'none',stroke:color(p.stroke),'stroke-width':p.width??2,'stroke-linejoin':'round','stroke-linecap':'round'},[])\n    case Group:return node('g',{},k)\n    case Label:return node('text',{x:p.at[0],y:p.at[1],fill:color('muted'),'text-anchor':'middle','dominant-baseline':'central','font-size':9},k)\n    case Line:return node('line',{x1:p.a[0],y1:p.a[1],x2:p.b[0],y2:p.b[1],stroke:color(p.stroke),'stroke-width':2,'stroke-linecap':'round'},[])\n    case Dot:case Circle:return node('circle',{cx:p.at[0],cy:p.at[1],r:p.r||3,fill:t===Circle?'none':color(p.fill||'accent'),stroke:p.stroke?color(p.stroke):color('surface'),'stroke-width':1},[])\n    default:throw Error('Unknown fixture type '+t)\n  }\n}\nfunction normalize(list,loc,env={}){\n  return list.flat(Infinity).flatMap((v,idx)=>{\n    if(v==null||typeof v==='boolean')return []\n    if(typeof v!=='object')return [{id:loc+'.'+idx,tag:'#',data:String(v)}]\n    const {type:t,props:p={},kids:k=[]}=v\n    const id=loc+'/'+(typeof t==='function'?t.name:t||v.tag)+'-'+(p.key??idx)\n    if(typeof t==='function'){\n      scope=id;hook=0\n      const result=t({...p,children:k})\n      return normalize([result],id,env)\n    }\n    if(t===Fragment)return normalize(k,id,env)\n    if(t===Theme)return normalize(k,loc+'/$'+idx,{...env,...p})\n    const d=v.tag?v:make(t,p,k,id)\n    const attrs={...d.attrs}\n    if(env.scheme)attrs['data-scheme']=env.scheme\n    if(env.accent)attrs['data-accent']=env.accent\n    return [{id,tag:d.tag,attrs,children:normalize(d.kids,id)}]\n  })\n}\nfunction update(el,d){\n  if(d.tag==='#'){if(el.data!==d.data)el.data=d.data;return}\n  const prev=el.prevAttrs||{}\n  for(const key in prev)if(!(key in d.attrs))el.removeAttribute(key)\n  for(const [k,v] of Object.entries(d.attrs)){\n    if(prev[k]===v)continue\n    if(k.startsWith('on')||k==='disabled')el[k]=v\n    else if(k==='value'){if(el.value!==String(v))el.value=String(v)}\n    else el.setAttribute(k,String(v))\n  }\n  el.prevAttrs=d.attrs\n  reconcile(el,d.children)\n}\nfunction reconcile(parent,items){\n  const old=new Map([...parent.childNodes].map(c=>[c.__id,c]))\n  items.forEach((d,i)=>{\n    let el=old.get(d.id)\n    if(!el||el.__tag!==d.tag){\n      el=d.tag==='#'?document.createTextNode(''):svgTags.has(d.tag)?document.createElementNS('http://www.w3.org/2000/svg',d.tag):document.createElement(d.tag)\n      el.__id=d.id;el.__tag=d.tag\n    }else old.delete(d.id)\n    if(el!==parent.childNodes[i])parent.insertBefore(el,parent.childNodes[i]||null)\n    update(el,d)\n  })\n  for(const oldEl of old.values())oldEl.remove()\n}\nfunction render(){\n  reconcile(root,normalize([h(examples[choice],{})],String(choice)))\n  report()\n}\nfunction report(){\n  if(!boot)return\n  const grid=root.querySelector('.grid')\n  const cols=grid?getComputedStyle(grid).gridTemplateColumns.split(' ').length:0\n  let value=''\n  if(choice===0)value='step = '+trace.step+'     count = '+trace.count+'     path.length = '+trace.length\n  if(choice===1)value='n = '+trace.n+'     plan = \"'+trace.plan+'\"     cost = '+trace.cost\n  if(choice===2){\n    const names=trace.order.filter((v,i)=>grid.children[i].querySelector('button').getAttribute('aria-pressed')==='true')\n    value=cols+' 列    '+trace.order.join(' · ')+'    展开项 '+(names.join('、')||'无')\n  }\n  if(choice===3)value=cols+' 列    页面 '+(document.documentElement.dataset.scheme==='dark'?'深色':'浅色')+'    海报 '+(root.querySelector('.box').dataset.scheme==='dark'?'深色':'浅色')\n  parent.postMessage({kind:'sample-height',session,value,h:Math.ceil(root.getBoundingClientRect().height+4)},'*')\n}\nwindow.addEventListener('message',e=>{\n  const m=e.data\n  if(e.source!==parent||m?.kind!=='sample-setup'||!Number.isInteger(m.example)||!examples[m.example])return\n  choice=m.example;session=m.session\n  if(m.reset){for(const id of states.keys())if(id.startsWith(choice+'/'))states.delete(id)}\n  document.documentElement.dataset.scheme=m.dark?'dark':'light'\n  boot=true;render()\n})\nnew ResizeObserver(report).observe(root)\nparent.postMessage({kind:'sample-ready'},'*')\n\u003c/script>\u003c/body>\u003c/html>"};
+'use strict'
+const el=id=>document.getElementById(id)
+const frame=el('preview')
+let theme=false,notes=false,narrow=false,chosen=0,ready=false,session=0,timer
+function send(reset=false){
+  if(ready)frame.contentWindow.postMessage({kind:'sample-setup',example:chosen,session:++session,reset,dark:theme},'*')
+}
+function select(e,selected){e.setAttribute('aria-pressed',String(selected))}
+function append(parent,tag,label,cls){
+  const nd=document.createElement(tag)
+  if(label)nd.textContent=label
+  if(cls)nd.className=cls
+  parent.append(nd)
+  return nd
+}
+function paint(src){
+  const lines=el('lines')
+  lines.replaceChildren()
+  const parts=src.split('\n')
+  const re=/(\x60{3}.*|^@(?:js|end)\b)|("(?:[^"\\]|\\.)*"|'[^']*')|(\b(?:let|const|function|return|if|else|do|while|true|false|null|new|for)\b|=>)|(<\/?[A-Z]\w*|\/>)|(\b\w+(?==[^=>]))|(\b(?:\d+\.)?\d+\b)|(\*\*)/g
+  parts.forEach((line,i)=>{
+    const span=append(lines,'span',null,'line')
+    let cur=0
+    for(const m of line.matchAll(re)){
+      if(m.index>cur)span.append(line.slice(cur,m.index))
+      const c=['special','str','key','cmp','prop','num','em'][m.slice(1).findIndex(x=>x!==undefined)]
+      append(span,'span',m[0],'t-'+c)
+      cur=m.index+m[0].length
+    }
+    span.append(line.slice(cur)+(i===parts.length-1?'':'\n'))
+  })
+}
+function detail(){
+  select(el('chooseSource'),!notes);select(el('chooseNotes'),notes)
+  el('source').hidden=notes;el('copySrc').hidden=notes;el('notes').hidden=!notes
+}
+function setCopy(s){el('copySrc').querySelector('span').textContent=s}
+function switchTo(index){
+  chosen=index
+  const e=examples[chosen]
+  for(const [j,button] of [...el('tabs').children].entries())select(button,j===chosen)
+  el('ask').textContent=e.q
+  paint(e.src)
+  clearTimeout(timer);setCopy('复制')
+  el('notes').replaceChildren()
+  for(const [layer,point,body] of e.notes){
+    const row=append(el('notes'),'div',null,'note')
+    append(row,'span',layer);append(row,'h4',point);append(row,'p',body)
+  }
+  el('source').scrollTop=0;el('notes').scrollTop=0
+  detail();send()
+}
+examples.forEach((e,i)=>{
+  const btn=append(el('tabs'),'button')
+  append(btn,'b','0'+(i+1));append(btn,'span',e.tab);append(btn,'small',e.tag)
+  btn.onclick=()=>switchTo(i)
+})
+el('chooseSource').onclick=()=>{notes=false;detail()}
+el('chooseNotes').onclick=()=>{notes=true;detail()}
+el('mode').onclick=()=>{
+  theme=!theme
+  document.documentElement.classList.toggle('dark',theme)
+  el('mode').querySelector('use').setAttribute('href',theme?'#sun':'#moon')
+  select(el('mode'),theme);send()
+}
+el('size').onclick=()=>{
+  narrow=!narrow
+  select(el('size'),narrow);document.querySelector('.reader').classList.toggle('narrow',narrow)
+}
+el('restart').onclick=()=>send(true)
+el('copySrc').onclick=async()=>{
+  clearTimeout(timer)
+  const src=examples[chosen].src
+  let ok=false
+  try{await navigator.clipboard.writeText(src);ok=true}
+  catch{
+    const tmp=append(document.body,'textarea',src)
+    tmp.style.cssText='position:fixed;top:0;left:-200vw;'
+    tmp.select()
+    try{ok=document.execCommand('copy')}catch{}
+    tmp.remove()
+    el('copySrc').focus({preventScroll:true})
+  }
+  if(!ok)window.getSelection().selectAllChildren(el('lines'))
+  setCopy(ok?'已复制':'已选中')
+  timer=setTimeout(()=>setCopy('复制'),1600)
+}
+window.addEventListener('message',e=>{
+  if(e.source!==frame.contentWindow||e.origin!=='null')return
+  const m=e.data
+  if(m?.kind==='sample-ready'){ready=true;send()}
+  if(m?.kind==='sample-height'&&m.session===session&&Number.isFinite(m.h)){
+    el('trace').textContent=m.value
+    frame.style.height=Math.max(60,Math.min(4000,m.h))+'px'
+  }
+})
+switchTo(0)
+frame.srcdoc=srcdoc
+</script>
+</body>
+</html>

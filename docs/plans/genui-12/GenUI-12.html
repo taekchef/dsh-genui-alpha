@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>GenUI 0.12 · 运行时取舍与实验回放</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#fff;--ink:#17283a;--dim:#506379;--pale:#f3f6f9;--rule:#dce4ec;--blue:#15539b;--on:#fff;--light:#e6f0ff;--teal:#066654;--faint:#dff5ed;--warn:#984309}
+:root[data-dark]{color-scheme:dark;--bg:#171e26;--ink:#f3f5fa;--dim:#b3c4d9;--pale:#202b38;--rule:#38485a;--blue:#94c3ff;--on:#101a27;--light:#243d5e;--teal:#6cdbbf;--faint:#233e3c;--warn:#ffc28a}
+html{scroll-padding-top:18px}body{background:var(--bg);color:var(--ink);font:16px/1.78 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans CJK SC",sans-serif;margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:0}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.mast,main{width:min(100% - 56px,1050px);margin:auto}.mast,.jump,.mast>div,.flex,.track,.labtop{display:flex;gap:10px;align-items:center}.mast,.flex,.labtop{justify-content:space-between}.mast{font-size:14px;padding:14px 0;border-bottom:1px solid var(--rule);color:var(--dim)}.mast b{color:var(--ink);font-weight:720;font-size:18px}.mast svg{color:var(--blue)}.mast button,.jump a{padding:5px 9px;border-radius:7px;font-size:14px;white-space:nowrap}.mast button:hover,.jump a:hover{background:var(--pale);text-decoration:none}
+h1{margin:36px 0 16px;line-height:1.3;font-size:clamp(27px,3vw,38px);letter-spacing:-.9px}h2{line-height:1.45;font-size:25px;letter-spacing:-.4px;margin:40px 0 14px}h3{font-size:19px;margin:26px 0 12px}p,ul,ol{margin:10px 0}li+li{margin-top:7px}li::marker{color:var(--blue)}ul,ol{padding-left:1.4em}
+.intro>p{max-width:930px}.intro>p:last-child,.meta,small{font-size:13px;color:var(--dim)}.intro>p:last-child{margin-top:16px}
+.lab{margin:26px 0 36px;padding:23px 26px 18px;border-radius:16px;border:1px solid var(--rule);background:var(--pale)}
+.labtop,.track{flex-wrap:wrap}.lab h2{font-size:21px;line-height:1.35;margin:0}.switch{display:flex;justify-content:flex-start;flex-wrap:wrap;gap:4px}.switch button{padding:8px 12px;font-size:14px;min-height:40px;border-radius:9px;color:var(--dim)}.switch button:hover{background:var(--light)}.switch [aria-pressed=true]{font-weight:600;background:var(--blue);color:var(--on)}
+.track{gap:5px;margin:18px 0}.track button{min-height:44px;flex:1;text-align:left;min-width:146px;font-size:14px;padding:8px 10px;color:var(--dim);border-bottom:2px solid var(--rule)}.track button[aria-pressed=true]{color:var(--blue);font-weight:600;border-color:var(--blue)}.track button:hover{color:var(--blue)}.track button span{font:13px ui-monospace,monospace;margin-right:8px}
+.result{display:grid;grid-template-columns:1fr 1fr .95fr;background:var(--bg);padding:19px 0;border-radius:11px}
+.cell{min-width:0;padding:0 22px}.cell+.cell{border-left:1px solid var(--rule)}.cell span{display:block;font-size:14px;color:var(--dim)}.cell b{font-size:32px;line-height:1.55;font-weight:650;display:block}.cell:nth-child(2) b{color:var(--teal)}.cell:last-child b{color:var(--blue)}.cell small{display:block;min-height:24px}
+.explain{line-height:1.65;color:var(--ink);margin:13px 0 5px;font-size:15px}.meta{line-height:1.65}.layout{display:grid;grid-template-columns:194px minmax(0,1fr);gap:48px;align-items:start;padding-bottom:72px}.toc{position:sticky;top:22px;display:flex;flex-direction:column;border-left:1px solid var(--rule);gap:6px;padding-left:14px;font-size:14px}.toc b{font-size:13px;color:var(--dim);margin-bottom:6px}.toc a{color:var(--dim);padding:5px 0}.toc a:hover{color:var(--blue)}article{min-width:0}article>h2:first-child{margin-top:0}.table{max-width:100%;overflow:auto;margin:18px 0}table{border-collapse:collapse;font-size:14px;line-height:1.68;width:100%;min-width:550px}th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}th{background:var(--pale)}td:first-child{color:var(--blue);font-weight:550;min-width:96px}code{font: .9em ui-monospace,monospace;color:var(--blue);background:var(--pale);padding:.13em .29em;border-radius:4px}pre{overflow:auto;max-width:100%;background:var(--pale);padding:18px;border-radius:10px}pre code{background:none;line-height:1.7;color:var(--ink)}.previous{display:block;margin-top:26px}
+@media(max-width:910px){.layout{grid-template-columns:100%;gap:28px}.toc{position:static;display:flex;flex-direction:row;flex-wrap:wrap;gap:4px 18px}.toc b{display:none}.lab{padding:18px}.cell{padding:0 15px}.mast,main{width:calc(100% - 40px)}}
+@media(max-width:610px){.mast,main{width:calc(100% - 32px)}.mast .subtitle,.jump a:first-child{display:none}.mast{padding:9px 0}.jump{gap:1px}.mast button,.jump a{padding:6px;font-size:13px}h1{margin-top:23px}body{font-size:15px}.lab{padding:14px;margin:20px -4px 23px}.labtop{display:block}.lab h2{font-size:19px}.switch{margin-top:12px}.switch button{padding:7px 8px;font-size:13px}.track{margin:9px 0 12px}.track button{min-width:45%;font-size:13px;padding:5px 2px}.result{grid-template-columns:1fr 1fr;padding:12px 0}.cell{padding:0 11px}.cell span,.cell small{font-size:12px}.cell b{font-size:27px}.cell:last-child{grid-column:1/-1;border-left:0;display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;padding:10px 0 0;margin:8px 11px 0;border-top:1px solid var(--rule)}.cell:last-child b{font-size:20px}.meta{font-size:12px}.explain{font-size:14px}.layout h2{font-size:22px}.layout h3{font-size:17px}th,td{padding:8px}.toc{font-size:13px}.table{background:linear-gradient(90deg, transparent 96%,var(--pale))}}
+@media print{.mast,.toc,.switch,.track,.previous{display:none}.layout{display:block}main{width:auto}body{font-size:11pt}.table,pre{overflow:visible}table{min-width:0;font-size:10pt}tr,h2,h3,.lab{break-inside:avoid}h2,h3{break-after:avoid}a{color:inherit}}
+</style>
+</head>
+<body id="top">
+<header class="mast"><div><svg width="26" height="26" aria-hidden="true" viewBox="0 0 26 26" stroke="currentColor" stroke-linecap="round" stroke-width="2" fill="none"><path d="M2 8l11-6 11 6-11 6zM2 13l11 6 11-6M2 18l11 6 11-6"/></svg><b>GenUI</b><span class="subtitle">0.12　运行时研究</span></div>
+<nav class="jump"><a href="#trace">回放</a><a href="#part3">方案对照</a><button id="mode">深色</button></nav></header>
+<main><section class="intro"><h1>GenUI 0.12　运行时该保留哪几层</h1>
+<p><strong>建议保留一个 Worker，里面跑 QuickJS。每个活跃的 Live 片段再配一个只运行固定渲染代码的 iframe。</strong> 插件负责判断来源、校验结果、回收资源和确认追问。普通文字沿用 DSH。旧 HTML 继续独立隔离。</p>
+<p>这三种技术承担不同责任。QuickJS 是一段在 Worker 内执行的引擎代码，两者之间无需另开消息通道。真正能减掉的，是重复保存的状态、第二套界面更新算法，以及每次鼠标移动都跨环境确认的做法。</p>
+<p>2026-12-26 · 技术研究建议 · 基于 0.7 开发基线、0.8 交互提案和 0.11 手册。仓库产品仍是 α2 路线。本次做了独立实验，未改 DSH、产品入口、语言、正式指导或追问协议。</p>
+</section>
+<section id="trace" class="lab">
+<div class="labtop"><h2>滑杆调到 0%，旧画面这时才到</h2><div class="switch" aria-label="实验容器" role="group"><button>iframe</button><button>开放 Shadow</button><button>封闭 Shadow</button></div></div>
+<div class="track" role="group" aria-label="回放步骤"><button><span>01</span>先显示滑杆</button><button><span>02</span>旧结果迟到</button><button><span>03</span>表格到达</button><button><span>04</span>改选包装</button></div>
+<div aria-live="polite">
+<div class="result"><div class="cell"><span>收到的计算值</span><b id="model"></b><small id="prog"></small></div>
+<div class="cell"><span>用户看到的值</span><b id="value"></b><small id="focus"></small></div>
+<div class="cell"><span>外层按键记录</span><b id="keys"></b><small id="path"></small></div></div>
+<div id="explain" class="explain"></div>
+</div><div class="meta" id="meta"></div></section>
+<div class="layout"><nav class="toc"><b>技术判断</b><a href="#part1">1　先把成本算清楚</a><a href="#part2">2　OpenAI 公开了什么</a><a href="#part3">3　逐层拿掉会发生什么</a><a href="#part4">4　实际跑过的对照</a><a href="#part5">5　建议真正精简的地方</a><a href="#part6">6　工作往哪里推进</a><a href="#trace">回到实验 ↑</a></nav>
+<article><h2 id="part1">1　先把成本算清楚</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>每个活跃片段里的东西</th>
+<th>新增工作和收益</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>α2 的 <code>dsh-ui</code></td>
+<td>外层隔离页，里面再嵌一层运行回答 HTML 的页面</td>
+<td>模型能直接控制片段内的 HTML、CSS 和脚本。插件很薄，绘图定位、状态连接与窄屏适配常由模型重复编写</td>
+</tr>
+<tr>
+<td>建议的 <code>dsh-live v1</code></td>
+<td>一个可终止的 Worker，内含 QuickJS，再配一个受控渲染页</td>
+<td>解析、状态、身份、输入协调和组件由产品提供。作者写逻辑和组件组合，不能直接操作浏览器环境</td>
+</tr>
+<tr>
+<td>普通 Markdown</td>
+<td>不启用 Live 资源</td>
+<td>继续由宿主排版，不为普通问答付编译和引擎启动成本</td>
+</tr>
+</tbody></table></div>
+<p>α2 的两层页面可以从 <code>src/client/frame.js</code> 的 <code>mountFrame</code> 和 <code>src/client/document.js</code> 的 <code>shell</code> 直接确认。Live 的模型代码不进渲染页，因此新的受控渲染页无需再套一层旧 HTML 外壳。这一判断不适用于直接执行 HTML 的旧入口。</p>
+<p><strong>按新方案，插件要维护更多能力。</strong> 一次普通业务操作通常经过「控件 → 插件 → Worker → 插件 → 渲染页」，还有显示确认。换来的是可控的执行、可保留的交互状态，以及同一套组件可以服务许多不同回答。旧路的兼容仍有成本。短回答代码和实际启动速度要分开测。</p>
+<h3>最小的职责划分</h3>
+<pre><code class="language-text">                        DSH 会话
+                           │
+          插件主线程   来源、版本、验证、回收、授权
+                    ↙                    ↘
+     Worker 内的编译器和 QuickJS        受控 iframe 内的 Preact
+     保留状态、执行回调、算新结果          排版、焦点、输入法、跟手反馈
+</code></pre>
+<ul>
+<li>每个活跃片段保留一份逻辑状态。局部函数展开时直接产出只读显示快照。长期只记稳定身份、状态槽、仍有效的动作和任务。逻辑上的父子关系仍存在，首版无需常驻完整的第二棵可更新组件树。</li>
+<li>插件保存会话归属、执行代次、校验索引和必要的待确认信息。它不再计算业务值，也不把回调函数复制到渲染页。</li>
+<li>渲染页收到合法名称、纯数据、稳定键和动作编号。它只把这些内容映射到内置的 Preact 组件。实际 DOM 的复用和差异更新交给 Preact。输入中的草稿、光标和指针捕获归渲染端。</li>
+<li>资源按构建版本缓存，活动实例分开。普通回答不预启 Worker。0.7 的并发上限 4 是初始预算，后续需要按设备测量。不要静默清除正在编辑的片段。</li>
+</ul>
+<h2 id="part2">2　OpenAI 公开了什么</h2>
+<p>根据 OpenAI 的 <a href="https://openai.com/index/how-we-built-intelligent-ui/">Intelligent UI 工程文章</a>，原生 ChatGPT 的做法可以确定到下面这个程度。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>环节</th>
+<th>官方公开的做法</th>
+<th>我们的取舍</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>作者格式</td>
+<td>类 MDX，组合 Markdown、JSX、JavaScript 和自有组件。默认样式、布局和交互由组件承担</td>
+<td>继续用 <code>dsh-live v1</code>。JS 可定义函数、自有组件和计算。特殊需求可选择独立 HTML</td>
+</tr>
+<tr>
+<td>增量编译</td>
+<td>服务端持续把回答编译成程序，完整的 JSX 开始标签可以临时补闭，分隔的 JS 先提供局部交互</td>
+<td>DSH 没有这套编译服务。让插件 Worker 在完整顶层单元边界处理稳定前缀。大容器内部逐项提前出现尚有差距</td>
+</tr>
+<tr>
+<td>客户端执行</td>
+<td>在隔离的 JS 沙箱中执行。自定义协调器识别程序与状态变化，保留用户已经操作过的组件身份和状态</td>
+<td>用身份表、状态槽和可验证的显示快照做跨版本协调。Preact 只接管最后的 DOM 更新</td>
+</tr>
+<tr>
+<td>呈现与能力</td>
+<td>渲染器应用安全更新，程序经有限 API 请求操作。移动客户端使用原生视图</td>
+<td>目标是 DSH Web。受控 HTML、CSS、SVG 和按需图表就够，无需复制移动原生架构</td>
+</tr>
+</tbody></table></div>
+<p><strong>官方没有点名这条原生路径使用 QuickJS、Web Worker、iframe、WASM 或某个特定的差分协议。</strong> <a href="https://developers.openai.com/plugins/build/chatgpt-ui">MCP Apps 的 UI 文档</a>明确提到 iframe 和消息桥，适用对象是插件应用。不能用它推断 ChatGPT 原生回答的内部结构。我们的选型依据是自己的权限、部署与输入约束。</p>
+<h2 id="part3">3　逐层拿掉会发生什么</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>变化</th>
+<th>能省什么</th>
+<th>仍然要解决什么</th>
+<th>建议</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>在原生 Worker 直接执行回答 JS</td>
+<td>省 WASM 和 JS 引擎桥接</td>
+<td>Worker 有独立全局环境，默认暴露消息、存储和网络等 API。策略可以限制部分请求，仍需约束环境、堆栈和作业队列</td>
+<td>保留受限 JS 引擎。QuickJS 可替换，替代品需满足同样的能力与预算</td>
+</tr>
+<tr>
+<td>QuickJS 直接放主线程或渲染页</td>
+<td>省 Worker 调度和一次跨线程交接</td>
+<td>解析、编译、引擎和桥接仍可能阻塞操作。引擎中断只管引擎内的工作，无法兜底外围失去响应</td>
+<td>保留专用 Worker 和外部看门狗</td>
+</tr>
+<tr>
+<td>多个回答共用一个正在执行的 Worker</td>
+<td>减少并发资源</td>
+<td>一个片段卡住后强停会连带销毁其他活跃片段。独立 JS 上下文无法消除这一故障范围</td>
+<td>先按需激活和回收，缓存无状态资源。活跃实例之间不共享可强停单元</td>
+</tr>
+<tr>
+<td>可信 Preact 直接挂到宿主的 Shadow DOM</td>
+<td>省独立文档、端口、高度协调</td>
+<td>可以复用状态和排版。失去独立文档的来源与 CSP，部分原生事件仍能传到宿主</td>
+<td>技术上能画。当前不改 DSH 又要守住事件和文档边界，保留 iframe</td>
+</tr>
+<tr>
+<td>将 Worker 直接连渲染页，绕过插件</td>
+<td>减少主线程转发</td>
+<td>完整的结构验证、消息顺序、生命周期和可附带证明需要新的可信落点。两条端口之间没有共同顺序</td>
+<td>保持插件中转。先测是否真有瓶颈</td>
+</tr>
+<tr>
+<td>所有内容都编译成自包含 HTML</td>
+<td>可以复用旧入口</td>
+<td>作者又能直接掌控 DOM，系统难以可靠识别可复用控件、状态和授权边界</td>
+<td>旧入口继续服务需要直接控制浏览器的特例，不作 Live 出错后的自动回退</td>
+</tr>
+</tbody></table></div>
+<p>QuickJS 的 <a href="https://bellard.org/quickjs/quickjs.html">内存、栈和中断接口</a>及其 <a href="https://github.com/justjake/quickjs-emscripten">WASM 封装</a> 控制引擎内资源。WASM 线性内存、解析器、图形库和 DOM 另计。Worker 的 <a href="https://developer.mozilla.org/en-US/docs/Web/API/WorkerGlobalScope">全局能力</a>和<a href="https://developer.mozilla.org/en-US/docs/Web/API/Worker/terminate">强制终止</a>处理不同问题。终止后不能依赖 Worker 自己收尾，实例端口、待发授权和挂载点要由外部回收。</p>
+<p>iframe 提供<a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe">文档和沙箱边界</a>，不承诺独占线程或独占进程。采用固定 <code>srcdoc</code>、仅 <code>allow-scripts</code>、不授予同源权限、固定渲染脚本和独立 CSP，外部资源只来自受信映射。Shadow DOM 适合样式封装，<a href="https://developer.mozilla.org/en-US/docs/Web/API/Event/composed">可组合事件会跨过它</a>。即使未来取消 Live 的 iframe，也不能直接在宿主执行回答 JS。</p>
+<h2 id="part4">4　实际跑过的对照</h2>
+<p>实验沿用 0.7 的采购原文。浏览器内真实启动 Worker，解析固定原文的两个检查点，在 QuickJS 中执行局部函数和计算，用同一份 Preact 呈现代码切换三种容器。旧帧由测试工具主动延迟，最后用键盘改选包装。运行结果见 <a download="browser-result.json" href="data:text/plain;charset=utf-8;base64,ewogICJicm93c2VyIjogIjE1Ni4wLjgwNzguNzkiLAogICJub2RlIjogInYyNC4yMi4zIiwKICAiZ2xvYmFsT3JkZXIiOiBbCiAgICAiZG9jdW1lbnQiLAogICAgImZldGNoIiwKICAgICJpbmRleGVkREIiLAogICAgInBvc3RNZXNzYWdlIiwKICAgICJXZWJTb2NrZXQiCiAgXSwKICAiZ3ppcEJ5dGVzIjogewogICAgImZpeGVkV29ya2VyIjogMTMzNDE0LAogICAgIndhc20iOiAyNDI2ODUsCiAgICAiZml4dHVyZVZpZXciOiA1MTgyCiAgfSwKICAidHJpYWxzIjogWwogICAgewogICAgICAibW9kZSI6ICJmcmFtZSIsCiAgICAgICJwYWludGVkIjogWwogICAgICAgIHsKICAgICAgICAgICJ0eXBlIjogInBhaW50ZWQiLAogICAgICAgICAgInJldiI6IDEsCiAgICAgICAgICAidGhyb3VnaCI6IDAsCiAgICAgICAgICAic291cmNlIjogMSwKICAgICAgICAgICJtb2RlbCI6IDgsCiAgICAgICAgICAidmFsdWUiOiA4LAogICAgICAgICAgInNhbWUiOiB0cnVlLAogICAgICAgICAgImZvY3VzIjogdHJ1ZSwKICAgICAgICAgICJjZWxscyI6IFtdCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidHlwZSI6ICJwYWludGVkIiwKICAgICAgICAgICJyZXYiOiAyLAogICAgICAgICAgInRocm91Z2giOiAwLAogICAgICAgICAgInNvdXJjZSI6IDEsCiAgICAgICAgICAibW9kZWwiOiA4LAogICAgICAgICAgInZhbHVlIjogMCwKICAgICAgICAgICJzYW1lIjogdHJ1ZSwKICAgICAgICAgICJmb2N1cyI6IHRydWUsCiAgICAgICAgICAiY2VsbHMiOiBbXQogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgInR5cGUiOiAicGFpbnRlZCIsCiAgICAgICAgICAicmV2IjogMywKICAgICAgICAgICJ0aHJvdWdoIjogMSwKICAgICAgICAgICJzb3VyY2UiOiAyLAogICAgICAgICAgIm1vZGVsIjogMCwKICAgICAgICAgICJ2YWx1ZSI6IDAsCiAgICAgICAgICAic2FtZSI6IHRydWUsCiAgICAgICAgICAiZm9jdXMiOiB0cnVlLAogICAgICAgICAgIm5lZWQiOiAiMjQwIOS7vSIsCiAgICAgICAgICAib3JkZXIiOiAiMTDljIXmr4/ljIUgMjUg5Lu977yM5aSa5Ye6IDEwIOS7vSIsCiAgICAgICAgICAiY2VsbHMiOiBbCiAgICAgICAgICAgICIyNSIsCiAgICAgICAgICAgICIxMCIsCiAgICAgICAgICAgICIyNTAiLAogICAgICAgICAgICAiMTAiCiAgICAgICAgICBdCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidHlwZSI6ICJwYWludGVkIiwKICAgICAgICAgICJyZXYiOiA0LAogICAgICAgICAgInRocm91Z2giOiAyLAogICAgICAgICAgInNvdXJjZSI6IDIsCiAgICAgICAgICAibW9kZWwiOiAwLAogICAgICAgICAgInZhbHVlIjogMCwKICAgICAgICAgICJzYW1lIjogdHJ1ZSwKICAgICAgICAgICJmb2N1cyI6IGZhbHNlLAogICAgICAgICAgIm5lZWQiOiAiMjQwIOS7vSIsCiAgICAgICAgICAib3JkZXIiOiAiMTLljIXmr4/ljIUgMjAg5Lu977yM5aSa5Ye6IDAg5Lu9IiwKICAgICAgICAgICJjZWxscyI6IFsKICAgICAgICAgICAgIjI1IiwKICAgICAgICAgICAgIjEwIiwKICAgICAgICAgICAgIjI1MCIsCiAgICAgICAgICAgICIxMCIKICAgICAgICAgIF0KICAgICAgICB9CiAgICAgIF0sCiAgICAgICJrZXlzIjogW10sCiAgICAgICJhY3Rpb25zIjogWwogICAgICAgIHsKICAgICAgICAgICJ0eXBlIjogImFjdGlvbiIsCiAgICAgICAgICAidGFyZ2V0IjogInNsaWRlciIsCiAgICAgICAgICAidmFsdWUiOiAwLAogICAgICAgICAgInNlcSI6IDEKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJ0eXBlIjogImFjdGlvbiIsCiAgICAgICAgICAidGFyZ2V0IjogInJvdyIsCiAgICAgICAgICAidmFsdWUiOiAyMCwKICAgICAgICAgICJzZXEiOiAyCiAgICAgICAgfQogICAgICBdLAogICAgICAiZXJyb3JzIjogW10sCiAgICAgICJzaXplcyI6IFsKICAgICAgICAxNDcsCiAgICAgICAgMTQ3LAogICAgICAgIDc1NiwKICAgICAgICA3NTUKICAgICAgXSwKICAgICAgIm5hdGl2ZSI6IFsKICAgICAgICAidW5kZWZpbmVkIiwKICAgICAgICAiZnVuY3Rpb24iLAogICAgICAgICJvYmplY3QiLAogICAgICAgICJmdW5jdGlvbiIsCiAgICAgICAgImZ1bmN0aW9uIgogICAgICBdLAogICAgICAiaW5zaWRlIjogWwogICAgICAgICJ1bmRlZmluZWQiLAogICAgICAgICJ1bmRlZmluZWQiLAogICAgICAgICJ1bmRlZmluZWQiLAogICAgICAgICJ1bmRlZmluZWQiLAogICAgICAgICJ1bmRlZmluZWQiCiAgICAgIF0sCiAgICAgICJoZWxkIjogMiwKICAgICAgImludGVycnVwdCI6IHRydWUKICAgIH0sCiAgICB7CiAgICAgICJtb2RlIjogIm9wZW4iLAogICAgICAicGFpbnRlZCI6IFsKICAgICAgICB7CiAgICAgICAgICAidHlwZSI6ICJwYWludGVkIiwKICAgICAgICAgICJyZXYiOiAxLAogICAgICAgICAgInRocm91Z2giOiAwLAogICAgICAgICAgInNvdXJjZSI6IDEsCiAgICAgICAgICAibW9kZWwiOiA4LAogICAgICAgICAgInZhbHVlIjogOCwKICAgICAgICAgICJzYW1lIjogdHJ1ZSwKICAgICAgICAgICJmb2N1cyI6IHRydWUsCiAgICAgICAgICAiY2VsbHMiOiBbXQogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgInR5cGUiOiAicGFpbnRlZCIsCiAgICAgICAgICAicmV2IjogMiwKICAgICAgICAgICJ0aHJvdWdoIjogMCwKICAgICAgICAgICJzb3VyY2UiOiAxLAogICAgICAgICAgIm1vZGVsIjogOCwKICAgICAgICAgICJ2YWx1ZSI6IDAsCiAgICAgICAgICAic2FtZSI6IHRydWUsCiAgICAgICAgICAiZm9jdXMiOiB0cnVlLAogICAgICAgICAgImNlbGxzIjogW10KICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJ0eXBlIjogInBhaW50ZWQiLAogICAgICAgICAgInJldiI6IDMsCiAgICAgICAgICAidGhyb3VnaCI6IDEsCiAgICAgICAgICAic291cmNlIjogMiwKICAgICAgICAgICJtb2RlbCI6IDAsCiAgICAgICAgICAidmFsdWUiOiAwLAogICAgICAgICAgInNhbWUiOiB0cnVlLAogICAgICAgICAgImZvY3VzIjogdHJ1ZSwKICAgICAgICAgICJuZWVkIjogIjI0MCDku70iLAogICAgICAgICAgIm9yZGVyIjogIjEw5YyF5q+P5YyFIDI1IOS7ve+8jOWkmuWHuiAxMCDku70iLAogICAgICAgICAgImNlbGxzIjogWwogICAgICAgICAgICAiMjUiLAogICAgICAgICAgICAiMTAiLAogICAgICAgICAgICAiMjUwIiwKICAgICAgICAgICAgIjEwIgogICAgICAgICAgXQogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgInR5cGUiOiAicGFpbnRlZCIsCiAgICAgICAgICAicmV2IjogNCwKICAgICAgICAgICJ0aHJvdWdoIjogMiwKICAgICAgICAgICJzb3VyY2UiOiAyLAogICAgICAgICAgIm1vZGVsIjogMCwKICAgICAgICAgICJ2YWx1ZSI6IDAsCiAgICAgICAgICAic2FtZSI6IHRydWUsCiAgICAgICAgICAiZm9jdXMiOiBmYWxzZSwKICAgICAgICAgICJuZWVkIjogIjI0MCDku70iLAogICAgICAgICAgIm9yZGVyIjogIjEy5YyF5q+P5YyFIDIwIOS7ve+8jOWkmuWHuiAwIOS7vSIsCiAgICAgICAgICAiY2VsbHMiOiBbCiAgICAgICAgICAgICIyNSIsCiAgICAgICAgICAgICIxMCIsCiAgICAgICAgICAgICIyNTAiLAogICAgICAgICAgICAiMTAiCiAgICAgICAgICBdCiAgICAgICAgfQogICAgICBdLAogICAgICAia2V5cyI6IFsKICAgICAgICB7CiAgICAgICAgICAiZWxlbWVudCI6ICJJTlBVVCIsCiAgICAgICAgICAiaW5wdXQiOiB0cnVlCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAiZWxlbWVudCI6ICJJTlBVVCIsCiAgICAgICAgICAiaW5wdXQiOiB0cnVlCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAiZWxlbWVudCI6ICJCVVRUT04iLAogICAgICAgICAgImlucHV0IjogZmFsc2UKICAgICAgICB9CiAgICAgIF0sCiAgICAgICJhY3Rpb25zIjogWwogICAgICAgIHsKICAgICAgICAgICJ0eXBlIjogImFjdGlvbiIsCiAgICAgICAgICAidGFyZ2V0IjogInNsaWRlciIsCiAgICAgICAgICAidmFsdWUiOiAwLAogICAgICAgICAgInNlcSI6IDEKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJ0eXBlIjogImFjdGlvbiIsCiAgICAgICAgICAidGFyZ2V0IjogInJvdyIsCiAgICAgICAgICAidmFsdWUiOiAyMCwKICAgICAgICAgICJzZXEiOiAyCiAgICAgICAgfQogICAgICBdLAogICAgICAiZXJyb3JzIjogW10sCiAgICAgICJzaXplcyI6IFsKICAgICAgICAxNDcsCiAgICAgICAgMTQ3LAogICAgICAgIDc1NiwKICAgICAgICA3NTUKICAgICAgXSwKICAgICAgIm5hdGl2ZSI6IFsKICAgICAgICAidW5kZWZpbmVkIiwKICAgICAgICAiZnVuY3Rpb24iLAogICAgICAgICJvYmplY3QiLAogICAgICAgICJmdW5jdGlvbiIsCiAgICAgICAgImZ1bmN0aW9uIgogICAgICBdLAogICAgICAiaW5zaWRlIjogWwogICAgICAgICJ1bmRlZmluZWQiLAogICAgICAgICJ1bmRlZmluZWQiLAogICAgICAgICJ1bmRlZmluZWQiLAogICAgICAgICJ1bmRlZmluZWQiLAogICAgICAgICJ1bmRlZmluZWQiCiAgICAgIF0sCiAgICAgICJoZWxkIjogMiwKICAgICAgImludGVycnVwdCI6IHRydWUKICAgIH0sCiAgICB7CiAgICAgICJtb2RlIjogImNsb3NlZCIsCiAgICAgICJwYWludGVkIjogWwogICAgICAgIHsKICAgICAgICAgICJ0eXBlIjogInBhaW50ZWQiLAogICAgICAgICAgInJldiI6IDEsCiAgICAgICAgICAidGhyb3VnaCI6IDAsCiAgICAgICAgICAic291cmNlIjogMSwKICAgICAgICAgICJtb2RlbCI6IDgsCiAgICAgICAgICAidmFsdWUiOiA4LAogICAgICAgICAgInNhbWUiOiB0cnVlLAogICAgICAgICAgImZvY3VzIjogdHJ1ZSwKICAgICAgICAgICJjZWxscyI6IFtdCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidHlwZSI6ICJwYWludGVkIiwKICAgICAgICAgICJyZXYiOiAyLAogICAgICAgICAgInRocm91Z2giOiAwLAogICAgICAgICAgInNvdXJjZSI6IDEsCiAgICAgICAgICAibW9kZWwiOiA4LAogICAgICAgICAgInZhbHVlIjogMCwKICAgICAgICAgICJzYW1lIjogdHJ1ZSwKICAgICAgICAgICJmb2N1cyI6IHRydWUsCiAgICAgICAgICAiY2VsbHMiOiBbXQogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgInR5cGUiOiAicGFpbnRlZCIsCiAgICAgICAgICAicmV2IjogMywKICAgICAgICAgICJ0aHJvdWdoIjogMSwKICAgICAgICAgICJzb3VyY2UiOiAyLAogICAgICAgICAgIm1vZGVsIjogMCwKICAgICAgICAgICJ2YWx1ZSI6IDAsCiAgICAgICAgICAic2FtZSI6IHRydWUsCiAgICAgICAgICAiZm9jdXMiOiB0cnVlLAogICAgICAgICAgIm5lZWQiOiAiMjQwIOS7vSIsCiAgICAgICAgICAib3JkZXIiOiAiMTDljIXmr4/ljIUgMjUg5Lu977yM5aSa5Ye6IDEwIOS7vSIsCiAgICAgICAgICAiY2VsbHMiOiBbCiAgICAgICAgICAgICIyNSIsCiAgICAgICAgICAgICIxMCIsCiAgICAgICAgICAgICIyNTAiLAogICAgICAgICAgICAiMTAiCiAgICAgICAgICBdCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidHlwZSI6ICJwYWludGVkIiwKICAgICAgICAgICJyZXYiOiA0LAogICAgICAgICAgInRocm91Z2giOiAyLAogICAgICAgICAgInNvdXJjZSI6IDIsCiAgICAgICAgICAibW9kZWwiOiAwLAogICAgICAgICAgInZhbHVlIjogMCwKICAgICAgICAgICJzYW1lIjogdHJ1ZSwKICAgICAgICAgICJmb2N1cyI6IGZhbHNlLAogICAgICAgICAgIm5lZWQiOiAiMjQwIOS7vSIsCiAgICAgICAgICAib3JkZXIiOiAiMTLljIXmr4/ljIUgMjAg5Lu977yM5aSa5Ye6IDAg5Lu9IiwKICAgICAgICAgICJjZWxscyI6IFsKICAgICAgICAgICAgIjI1IiwKICAgICAgICAgICAgIjEwIiwKICAgICAgICAgICAgIjI1MCIsCiAgICAgICAgICAgICIxMCIKICAgICAgICAgIF0KICAgICAgICB9CiAgICAgIF0sCiAgICAgICJrZXlzIjogWwogICAgICAgIHsKICAgICAgICAgICJlbGVtZW50IjogIkRJViIsCiAgICAgICAgICAiaW5wdXQiOiBmYWxzZQogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgImVsZW1lbnQiOiAiRElWIiwKICAgICAgICAgICJpbnB1dCI6IGZhbHNlCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAiZWxlbWVudCI6ICJESVYiLAogICAgICAgICAgImlucHV0IjogZmFsc2UKICAgICAgICB9CiAgICAgIF0sCiAgICAgICJhY3Rpb25zIjogWwogICAgICAgIHsKICAgICAgICAgICJ0eXBlIjogImFjdGlvbiIsCiAgICAgICAgICAidGFyZ2V0IjogInNsaWRlciIsCiAgICAgICAgICAidmFsdWUiOiAwLAogICAgICAgICAgInNlcSI6IDEKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJ0eXBlIjogImFjdGlvbiIsCiAgICAgICAgICAidGFyZ2V0IjogInJvdyIsCiAgICAgICAgICAidmFsdWUiOiAyMCwKICAgICAgICAgICJzZXEiOiAyCiAgICAgICAgfQogICAgICBdLAogICAgICAiZXJyb3JzIjogW10sCiAgICAgICJzaXplcyI6IFsKICAgICAgICAxNDcsCiAgICAgICAgMTQ3LAogICAgICAgIDc1NiwKICAgICAgICA3NTUKICAgICAgXSwKICAgICAgIm5hdGl2ZSI6IFsKICAgICAgICAidW5kZWZpbmVkIiwKICAgICAgICAiZnVuY3Rpb24iLAogICAgICAgICJvYmplY3QiLAogICAgICAgICJmdW5jdGlvbiIsCiAgICAgICAgImZ1bmN0aW9uIgogICAgICBdLAogICAgICAiaW5zaWRlIjogWwogICAgICAgICJ1bmRlZmluZWQiLAogICAgICAgICJ1bmRlZmluZWQiLAogICAgICAgICJ1bmRlZmluZWQiLAogICAgICAgICJ1bmRlZmluZWQiLAogICAgICAgICJ1bmRlZmluZWQiCiAgICAgIF0sCiAgICAgICJoZWxkIjogMiwKICAgICAgImludGVycnVwdCI6IHRydWUKICAgIH0KICBdCn0K">浏览器记录</a>。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>检查</th>
+<th>受控 iframe</th>
+<th>开放 Shadow DOM</th>
+<th>封闭 Shadow DOM</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>首帧、旧帧迟到、追加、选包装后的滑杆读数</td>
+<td>8 → 0 → 0 → 0</td>
+<td>8 → 0 → 0 → 0</td>
+<td>8 → 0 → 0 → 0</td>
+</tr>
+<tr>
+<td>追加后仍是同一个输入节点，焦点未丢</td>
+<td>是</td>
+<td>是</td>
+<td>是</td>
+</tr>
+<tr>
+<td>追加后至少需要 240 份，每包 25 份需 10 包，多 10 份</td>
+<td>一致</td>
+<td>一致</td>
+<td>一致</td>
+</tr>
+<tr>
+<td>键盘选每包 20 份，改为 12 包，余 0 份</td>
+<td>一致</td>
+<td>一致</td>
+<td>一致</td>
+</tr>
+<tr>
+<td>外层捕获到的 Home、Tab、Enter</td>
+<td>0 次</td>
+<td>3 次</td>
+<td>3 次</td>
+</tr>
+<tr>
+<td>外层从事件路径读到的首个元素</td>
+<td>无</td>
+<td>INPUT、INPUT、BUTTON</td>
+<td>DIV、DIV、DIV</td>
+</tr>
+</tbody></table></div>
+<p><strong>能保住用户输入的是状态协调。能把这里的按键留在片段内的是独立文档。</strong> 两项需求可以分别验证。实验只统计外层 DOM 监听器看到的这三个键，不能外推到所有浏览器快捷键或系统级手势。</p>
+<p>在本地安装的 DSH 0.2.2-rc.1 中，<code>@deepseek-ai/dsh-client-shortcuts/lib/client.js</code> 第 1396–1447 行在 window 上监听按键，用 <code>composedPath()</code> 中第一个元素判断编辑区。封闭 Shadow DOM 中的输入框可能被判为普通页面。实验复用了这部分判断，没有加载完整 DSH、真实快捷键分派或会话。</p>
+<h3>引擎与工作线程</h3>
+<ul>
+<li>同一个 Worker 的原生全局里，<code>fetch</code>、<code>postMessage</code>、<code>WebSocket</code> 是函数，<code>indexedDB</code> 是对象。在未提供任何桥接的 QuickJS 环境内，它们和 <code>document</code> 都是 <code>undefined</code>。仅检查类型，未发起外部请求或访问存储。有 API 不表示 CSP 允许请求成功。</li>
+<li>三次运行的受控长循环都被 QuickJS 中断。实验给这一步设 12 ms 截止条件，未统计实际耗时。正常路径结束后由外部终止 Worker。本次没有模拟整个解析器失去响应或验证多片段强停。</li>
+<li>本次单独压缩后，固定样例 Worker 为 133,414 字节，WASM 为 242,685 字节，最小渲染脚本为 5,182 字节。三个实验构件合计约 372 KiB，不含插件协调器、全部组件和图表库。不能据此宣称达到正式包体、速度或内存预算。</li>
+</ul>
+<h3>这次还没证明的事</h3>
+<p>这是一条窄范围的运行时实验。编译器只接收随包固定原文，使用单个稳定状态位置、一个记录关系和有限标签。仅展示两个编译检查点，未实现通用流式语法、任意组件树、完整验证器或真实授权。因此它提供了 B05 关键行为的证据，不能把 0.7 整套验收标为完成。</p>
+<h2 id="part5">5　建议真正精简的地方</h2>
+<h3>5.1　只保留一种业务事实</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>内容</th>
+<th>唯一负责人</th>
+<th>其他参与者保存什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>来源、所属会话、片段代次、权限</td>
+<td>可信插件</td>
+<td>Worker 和渲染页仅持有当前实例的作用域与版本</td>
+</tr>
+<tr>
+<td>选择、筛选、业务计算、函数和闭包</td>
+<td>QuickJS</td>
+<td>跨界只给当前可见的数据、必要关系和动作编号。可见值是快照</td>
+</tr>
+<tr>
+<td>组词、光标、按下、捕获、滚动、局部排序</td>
+<td>渲染器</td>
+<td>只在业务需要时传递输入意图。重排仍用原节点</td>
+</tr>
+<tr>
+<td>可随下一句附带的值</td>
+<td>可信插件与用户确认</td>
+<td>Worker 不能自行申报一个对象为授权，渲染器只能提供操作与可见性证据</td>
+</tr>
+</tbody></table></div>
+<p>稳定身份按片段、代次、父身份、定义位置、调用位置和带类型的键区分。使用可回收的实例表存状态槽、动作和任务。每次计算从根展开，顺便产出显示节点。提交后回收消失的实例，保留旧帧必要的动作绑定直到确认。禁止把旧回调按列表下标转给新记录。数字 <code>1</code> 和字符串 <code>&quot;1&quot;</code> 属于不同键。</p>
+<p>组件组合继续按实际输出参与布局。一个自定义组件返回一个 Stack，父级看到一个项目。返回两个同级节点，父级看到两个。Theme 传递作用域。浏览器负责断行和基础布局，系统只计算角色、间距偏好、分组、断点与例外。无需另造一套排版引擎。</p>
+<h3>5.2　把流式更新压缩成两个动作</h3>
+<ol>
+<li><strong>接收更长的源文。</strong> 在 Worker 内限频解析。逻辑区完整、独立顶层块满足 0.7 提交规则时，编译稳定前缀，复用已存在的状态槽。尾部不完整时，上一版继续可用。首版不维护跨版本增量语法树，不猜未完成 JS。已提交前缀被改写、重试或来源不连续时换新代次。</li>
+<li><strong>用当前状态算出新画面。</strong> 首版发送完整、有限的结构快照。渲染器按稳定键复用 DOM。每个片段最多一帧待确认，加一份最新待算或待发结果。共享数据只存一份，以引用传给图表和表格。首版不写通用补丁语言、分布式状态库或自制 DOM 差分器。</li>
+</ol>
+<p>不能按正文字符串独自去重。内容相同但 <code>open → closed</code> 要完整验证，<code>open → stopped</code> 要冻结成只读并撤销未发授权。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>记号</th>
+<th>要回答的问题</th>
+<th>删除后容易出什么错</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>instance + epoch</code></td>
+<td>还是这次回答中的这次运行吗</td>
+<td>重试后收到上次的结果</td>
+</tr>
+<tr>
+<td><code>sourceRev</code></td>
+<td>这次处理的是哪版源文和阶段</td>
+<td>未完成尾部覆盖可用结果，或漏掉停止</td>
+</tr>
+<tr>
+<td><code>frameRev</code></td>
+<td>用户点的是哪一帧</td>
+<td>排序后点到另一条记录</td>
+</tr>
+<tr>
+<td><code>seq</code></td>
+<td>输入发生的先后次序是什么</td>
+<td>较早的输入覆盖最新操作</td>
+</tr>
+<tr>
+<td><code>throughSeq</code></td>
+<td>这帧已处理到第几个输入</td>
+<td>较慢的旧画面把滑杆拉回 8%。它表示进度，不能证明接受了某个动作</td>
+</tr>
+</tbody></table></div>
+<p>一次滑动改到 0，渲染器立刻显示 0。在它收到对应确认前，即使旧帧仍写着 8，也保留本地草稿。被拒绝的动作单独处理，数字 0 不能被当成缺失。动作处理进度与用户授权分开。</p>
+<h3>5.3　按意义决定哪些事件跨界</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>事件</th>
+<th>本地立即处理</th>
+<th>何时发往计算侧</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>悬停、焦点、表格排序</td>
+<td>提示框、焦点环、本地顺序</td>
+<td>需要共享查值时发送记录键和来源令牌。固定选择另发明确动作</td>
+</tr>
+<tr>
+<td>滑块、可拖位置、视野</td>
+<td>指针捕获、坐标变换、即时预览</td>
+<td>仅需要当前位置时可合并为最新位置。程序依赖中间值时按帧发送。结束和取消保序</td>
+</tr>
+<tr>
+<td>双指缩放与自由绘画</td>
+<td>跟随中心、缩放与原生滚动协调</td>
+<td>路径依赖的输入按有序批次保留。超预算明确降采样或取消并通知，不能悄悄只留最后一个点</td>
+</tr>
+<tr>
+<td>文本编辑、中文组词</td>
+<td>原生编辑区、选区、未完成文本</td>
+<td>组词确认后去重传值。异步校验按编辑序号接收，不能只比文本是否相同</td>
+</tr>
+<tr>
+<td>局部组件、图表与表格联动</td>
+<td>画法、测量和命中</td>
+<td>对外传稳定键、受控测量和必要状态。作者 JS 负责题意，例如课程缓冲和工期依赖</td>
+</tr>
+<tr>
+<td>时间和动画</td>
+<td>普通过渡、受控属性绑定</td>
+<td>有计算意义的时间由受管时钟提供，暂停与销毁要清理任务，无需把每一帧变成业务状态</td>
+</tr>
+</tbody></table></div>
+<p>仍然要提供通用 JS 计算、局部函数、图层、低层图元、自定义组件、直接拖动、多指操作、受管时间、主题、布局与联动。精简的是它们背后的重复维护。任意 DOM、CSS 或直接 Canvas 需求仍有独立的 <code>dsh-ui</code>，两条路径不共享状态，也不静默互相切换。</p>
+<h3>5.4　必须补的两个契约缺口</h3>
+<p><strong>新控件不能只在手册里跑通。</strong> 0.7 的 <code>wire.d.ts</code> 把 <code>input/commit</code> 限定成 string 或 number，把 <code>cancel</code> 限定成 number。它无法表示 0.11 双端数对、多选键列表或 0.8 有序触点。建议从同一份组件目录生成下列校验规则，按运行时协议版本协商，源语言仍用 <code>dsh-live v1</code>。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>本地动作</th>
+<th>跨界数据</th>
+<th>可信层校验</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>双端范围</td>
+<td>整体的有限数对、动作阶段与编辑序号</td>
+<td>下限不越上限，范围、步长、绑定一致。取消恢复按下时的数对</td>
+</tr>
+<tr>
+<td>单选、多选</td>
+<td>单个带类型的键或一组不同的键</td>
+<td>只能属于现有可用选项，限制数量。搜索文本留在渲染器</td>
+</tr>
+<tr>
+<td>拖动或轨迹</td>
+<td>手势内短期编号、局部坐标、阶段、测量版本、有界样本批次</td>
+<td>目标仍是原身份，位置与路径语义明确。取消只发生一次</td>
+</tr>
+<tr>
+<td>测量与时钟</td>
+<td>仅订阅目标的局部矩形、坐标版本或时间步</td>
+<td>片段隔离，限制频率、数量、精度与生命周期。不传浏览器事件对象</td>
+</tr>
+</tbody></table></div>
+<p>这些类型都只扩展本地交互。保持 0.7 的追问范围，只有明确声明且用户确认过的 Slider 最终数值、Switch 最终布尔值才是候选。自由输入 Field 一旦出现，整代次禁用 Live 附带。0.11 手册仍使用直接的 Preact 回调和本地查值，不能将其当作生产传输契约。</p>
+<p><strong>允许跳过画面，不允许跳过撤销。</strong> 一个已确认的滑杆在逻辑上先被隐藏又恢复，可能两次显示值都是 0。只看最后一帧会错误恢复授权。每次逻辑计算保留失效记录，合并快照时累积撤销，待可信层确认后再清。重新出现需要新的真实操作与明确确认。</p>
+<p><a download="receipts.mjs" href="data:text/plain;charset=utf-8;base64,Ly8gU21hbGwgc3luY2hyb25vdXMgcmVmZXJlbmNlIG1vZGVsLiBJdCBuZXZlciByZWFkcyBhIHJlYWwgdmlldywgcmVjb3JkcyBpbnB1dCBvciBzZW5kcyBtZXNzYWdlcy4KLy8gRWFjaCBzeW1ib2wgaXMgYSAqbG9naWNhbCBvdXRjb21lKiwgaW5jbHVkaW5nIGxpZmVjeWNsZSBzaWduYWxzIHRoYXQgY291bGQgcHJlY2VkZSBhIHBhaW50LgppbXBvcnQgYXNzZXJ0IGZyb20gJ25vZGU6YXNzZXJ0L3N0cmljdCcKaW1wb3J0IHt3cml0ZUZpbGVTeW5jfSBmcm9tICdub2RlOmZzJwoKY29uc3QgaW5pdGlhbD17ZXBvY2g6MyxiaW5kaW5nOjkxLHZhbHVlOjgsdmlzaWJsZTp0cnVlLGVuYWJsZWQ6dHJ1ZSxoYXNGaWVsZDpmYWxzZX0KY29uc3QgYmFzZT1PYmplY3QuZnJlZXplKHsuLi5pbml0aWFsLHZhbHVlOjB9KQpjb25zdCBjaG9pY2U9T2JqZWN0LmZyZWV6ZSh7ZXBvY2g6MyxiaW5kaW5nOjkxLHNlcToxMSx2YWx1ZTowfSkgLy8gYWxyZWFkeSBhcHByb3ZlZCBvdXRzaWRlIHRoZSB2aWV3CmNvbnN0IHN0YXRlcz17CiAga2VlcDpiYXNlLAogIGNoYW5nZTp7Li4uYmFzZSx2YWx1ZTo4fSwKICBoaWRkZW46ey4uLmJhc2UsdmlzaWJsZTpmYWxzZX0sCiAgZGlzYWJsZWQ6ey4uLmJhc2UsZW5hYmxlZDpmYWxzZX0sCiAgcmVwbGFjZWQ6ey4uLmJhc2UsYmluZGluZzo5Mn0sCiAgZWRpdG9yOnsuLi5iYXNlLGhhc0ZpZWxkOnRydWV9Cn0KZnVuY3Rpb24gbWF0Y2hlcyh0aWNrZXQscyl7CiByZXR1cm4gISF0aWNrZXQmJnRpY2tldC5lcG9jaD09PXMuZXBvY2gmJnRpY2tldC5iaW5kaW5nPT09cy5iaW5kaW5nJiYKICAgT2JqZWN0LmlzKHRpY2tldC52YWx1ZSxzLnZhbHVlKSYmcy52aXNpYmxlJiZzLmVuYWJsZWQmJiFzLmhhc0ZpZWxkCn0KY29uc3Qgb3V0Y29tZT17YWxwaGFiZXQ6T2JqZWN0LmtleXMoc3RhdGVzKSxsZW5ndGg6NCx0b3RhbDowLGxhdGVzdE9ubHlXcm9uZzowLHN0aWNreVdyb25nOjB9CmZ1bmN0aW9uIGNoZWNrKHRyYWNlKXsKIC8vIFJlZmVyZW5jZTogcmV2b2NhdGlvbnMgYXJlIGFwcGxpZWQgZm9yIGV2ZXJ5IG9ic2VydmF0aW9uLCBhbmQgbmV2ZXIgcmVpc3N1ZWQgcGFzc2l2ZWx5LgogbGV0IGNvbmZpcm1lZD1jaG9pY2UKIGZvcihjb25zdCBzeW1ib2wgb2YgdHJhY2UpewogIGNvbnN0IHN0YXRlPXN0YXRlc1tzeW1ib2xdCiAgaWYoIW1hdGNoZXMoY29uZmlybWVkLHN0YXRlKSljb25maXJtZWQ9bnVsbAogfQogLy8gQ29hbGVzY2VkOiBrZWVwIHRoZSBsYXN0IGltYWdlLCBhIHN0aWNreSBiYXJyaWVyIGFuZCBvbmUgaW52YWxpZGF0aW9uIGJpdCBmb3IgdGhpcyBiaW5kaW5nLgogbGV0IGZpZWxkPWZhbHNlLGludmFsaWQ9ZmFsc2UsbGF0ZXN0CiBmb3IoY29uc3Qgc3ltYm9sIG9mIHRyYWNlKXsKICBsYXRlc3Q9c3RhdGVzW3N5bWJvbF0KICBmaWVsZCB8fD0gbGF0ZXN0Lmhhc0ZpZWxkCiAgaW52YWxpZCB8fD0gIWxhdGVzdC5lbmFibGVkfHwhbGF0ZXN0LnZpc2libGV8fGxhdGVzdC5iaW5kaW5nIT09Y2hvaWNlLmJpbmRpbmd8fAogICAgbGF0ZXN0LmVwb2NoIT09Y2hvaWNlLmVwb2NofHxsYXRlc3QudmFsdWUhPT1jaG9pY2UudmFsdWUKIH0KIGNvbnN0IG5haXZlPW1hdGNoZXMoY2hvaWNlLGxhdGVzdCkKIGNvbnN0IGd1YXJkZWQ9IWZpZWxkJiYhaW52YWxpZCYmbmFpdmUKIG91dGNvbWUudG90YWwrKwogaWYobmFpdmUhPT0hIWNvbmZpcm1lZClvdXRjb21lLmxhdGVzdE9ubHlXcm9uZysrCiBpZihndWFyZGVkIT09ISFjb25maXJtZWQpb3V0Y29tZS5zdGlja3lXcm9uZysrCn0KZnVuY3Rpb24gdmlzaXQodCl7CiBpZih0Lmxlbmd0aD09PW91dGNvbWUubGVuZ3RoKXJldHVybiBjaGVjayh0KQogZm9yKGNvbnN0IGsgb2Ygb3V0Y29tZS5hbHBoYWJldCl2aXNpdCh0LmNvbmNhdChrKSkKfQp2aXNpdChbXSkKYXNzZXJ0LmVxdWFsKG91dGNvbWUudG90YWwsNioqNCkKYXNzZXJ0LmVxdWFsKG91dGNvbWUubGF0ZXN0T25seVdyb25nLDYqKjMtMSkKYXNzZXJ0LmVxdWFsKG91dGNvbWUuc3RpY2t5V3JvbmcsMCkKCi8vIEEgd2F0ZXJtYXJrIG1lYW5zIHByb2Nlc3NlZC4gUHJvb2Ygb2YgYWNjZXB0YW5jZSBhbmQgYSBtYXRjaGluZyB2aXNpYmxlIGZyYW1lIGFyZSBzZXBhcmF0ZS4KZnVuY3Rpb24gZWxpZ2libGUoe3RpY2tldD1jaG9pY2Usc3RhdGU9YmFzZSx0aHJvdWdoPTExLHJlamVjdGVkPWZhbHNlLHBhaW50ZWQ9dHJ1ZSxjb25maXJtZWQ9dHJ1ZSwKICBzb3VyY2U9J2Nsb3NlZCcsY29tcGxldGVkPXRydWUsZmllbGRTZWVuPWZhbHNlLHBlbmRpbmc9ZmFsc2UsZWRpdFNlZW49ZmFsc2V9PXt9KXsKIHJldHVybiBjb25maXJtZWQmJnNvdXJjZT09PSdjbG9zZWQnJiZjb21wbGV0ZWQmJiFwZW5kaW5nJiYhZmllbGRTZWVuJiYhZWRpdFNlZW4mJgogICAhcmVqZWN0ZWQmJnBhaW50ZWQmJnRocm91Z2g+PXRpY2tldC5zZXEmJm1hdGNoZXModGlja2V0LHN0YXRlKT90aWNrZXQ6bnVsbAp9CmFzc2VydC5lcXVhbChlbGlnaWJsZSgpLnZhbHVlLDApCmNvbnN0IGZhaWx1cmVzPVt7dGhyb3VnaDoxMH0se3Rocm91Z2g6MTIscmVqZWN0ZWQ6dHJ1ZX0se3BhaW50ZWQ6ZmFsc2V9LHtzb3VyY2U6J29wZW4nfSwKIHtzb3VyY2U6J3N0b3BwZWQnfSx7Y29tcGxldGVkOmZhbHNlfSx7cGVuZGluZzp0cnVlfSx7ZmllbGRTZWVuOnRydWV9LHtlZGl0U2Vlbjp0cnVlfSwKIHtjb25maXJtZWQ6ZmFsc2V9LHtzdGF0ZTppbml0aWFsfSx7c3RhdGU6ey4uLmJhc2UsZXBvY2g6NH19LHtzdGF0ZTpzdGF0ZXMuZGlzYWJsZWR9XQpmb3IoY29uc3QgY2hhbmdlIG9mIGZhaWx1cmVzKWFzc2VydC5lcXVhbChlbGlnaWJsZShjaGFuZ2UpLG51bGwpCgovLyBUaGUgcmVxdWVzdCBjYW4gbG9zZSBhIGZyb3plbiBpdGVtIGR1cmluZyB0aGUgZmluYWwgY2hlY2suIEl0IGNhbm5vdCBhY3F1aXJlIGEgZGlmZmVyZW50IGl0ZW0uCmNvbnN0IGNvbmZpcm1Gcm96ZW49KGZyb3plbixyZXBseSk9PmZyb3plbiYmcmVwbHkmJlsnc2VxJywnZXBvY2gnLCdiaW5kaW5nJywndmFsdWUnXQogLmV2ZXJ5KGs9PmZyb3plbltrXT09PXJlcGx5W2tdKT9mcm96ZW46bnVsbApjb25zdCBmcm96ZW49ZWxpZ2libGUoKQphc3NlcnQuZXF1YWwoY29uZmlybUZyb3plbihmcm96ZW4sY2hvaWNlKSxjaG9pY2UpCmZvcihjb25zdCBtaXNtYXRjaCBvZiBbbnVsbCx7Li4uY2hvaWNlLHNlcToxMn0sey4uLmNob2ljZSxlcG9jaDo0fSx7Li4uY2hvaWNlLGJpbmRpbmc6OTJ9LHsuLi5jaG9pY2UsdmFsdWU6OH1dKQogYXNzZXJ0LmVxdWFsKGNvbmZpcm1Gcm96ZW4oZnJvemVuLG1pc21hdGNoKSxudWxsKQphc3NlcnQuZXF1YWwoY29uZmlybUZyb3plbihudWxsLGNob2ljZSksbnVsbCkKY29uc3QgcmVzdWx0PXsuLi5vdXRjb21lLG5lZ2F0aXZlRWxpZ2liaWxpdHlDYXNlczpmYWlsdXJlcy5sZW5ndGgsCiAgbm90ZTonU2luZ2xlIGFscmVhZHktYXBwcm92ZWQgU2xpZGVyLiBFeGhhdXN0aXZlIGZvdXItb2JzZXJ2YXRpb24gdG95IG1vZGVsLCBub3QgbWVhc3VyZWQgZXJyb3IgcmF0ZXMgb3IgcHJvZHVjdCB0ZXN0cy4nfQp3cml0ZUZpbGVTeW5jKCdyZWNlaXB0cy1yZXN1bHQuanNvbicsSlNPTi5zdHJpbmdpZnkocmVzdWx0LG51bGwsMikrJ1xuJykKY29uc29sZS5sb2cocmVzdWx0KQo=">单目标状态模型</a>枚举了六种观察结果连续出现四次的 1,296 种排列，起点均为已确认的 0。仅看末帧有 215 个反例，累积撤销与逐次复核一致。这里是人工构造的有限集合，不能换算成产品错误率。另检查 13 种不得附带的条件与发送复核只能减少候选的规则。</p>
+<p><code>src/client/connection.js</code> 当前在聊天输入进入 <code>sending</code> 时冻结选择。若最后一次失效信号仍在 iframe 端口排队，外层的可见性检查不足以证明内部控件仍可用。建议在该时刻冻结准确版本，把有疑问的候选通过同一端口做一次有时限的复核，包含实例、代次、绑定、操作序号、值和授权版本。只能移除，不能增加或替换。超时、断开或缺确认就省略附带并提示，不延迟正常发言。保持原请求 ID、8,192 字节整包限制和 1.1 秒信箱等待上限，复核不得另加一轮同等等待。</p>
+<h2 id="part6">6　工作往哪里推进</h2>
+<h3>开发次序</h3>
+<ol>
+<li><strong>接通真实路径。</strong> 先落 0.7 M0 的来源、版本、旧围栏兼容和可关闭路由。沿用 <code>src/plugin/index.js</code> 的固定 GET 资源模式，验证 Worker 模块、WASM、渲染页、CSP 和真实宿主键盘事件。保留可读回退，不因缺少追问握手而禁用本地交互。</li>
+<li><strong>把本次贯通实验换成通用实现。</strong> 覆盖 M1–M3。移除固定源码、单槽和手写标签限制，由语法、目录和稳定绑定处理任意合规组合。并行补齐新的输入类型、异步任务和预算。引擎出错只影响所属片段。</li>
+<li><strong>连上全部能力与授权。</strong> 按 M4–M5 统一图表尺度与命中、视野手势、跨表查值和本地编辑。接入真的撤销、冻结与发前复核。最后用 M6 的模型首答、真实设备、延迟和包体决定开放范围。</li>
+</ol>
+<p>本地发布物 <code>@deepseek-ai/dsh-client-connection</code> 0.2.2-rc.1 的 <code>lib/index.js</code> 第 88–94、826–854、926–930 行可见响应头转发、所有者路由和路径分段检查。它给版本化静态资源提供了实现依据。尚未证明具体宿主 CSP、真实请求路径和 WASM 加载都能通过。</p>
+<h3>什么时候值得再动架构</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>实际发现</th>
+<th>优先处理</th>
+<th>暂时不做</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>初次出现太慢</td>
+<td>分段记录资源、解析、WASM 实例化和首个可操作画面的时间，缓存只读资源</td>
+<td>预启动所有历史消息</td>
+</tr>
+<tr>
+<td>连续交互掉帧</td>
+<td>先定位测量、图表重绘、跨界拷贝和消息等待，将跟手表现留在渲染端</td>
+<td>未测量就自研完整补丁协议</td>
+</tr>
+<tr>
+<td>多片段内存过高</td>
+<td>看每实例真实占用与闲置回收。优先复用编译资源，保留编辑中的状态</td>
+<td>直接共享执行堆和故障范围</td>
+</tr>
+<tr>
+<td>iframe 被证明是瓶颈</td>
+<td>如果将来宿主愿意提供快捷键、选区、样式和嵌入隔离契约，再评估可信直挂</td>
+<td>只用 Shadow DOM 代替安全边界</td>
+</tr>
+<tr>
+<td>QuickJS 成为主要成本</td>
+<td>对比具有等价权限、任务驱动、内存和强停能力的引擎，并测实际回答兼容性</td>
+<td>用未受控的浏览器 JS 直接执行回答</td>
+</tr>
+</tbody></table></div>
+<h3>验收与结论边界</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>必须继续验证</th>
+<th>已有证据</th>
+<th>还缺什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>稳定前缀与状态保留</td>
+<td>固定采购题两个检查点，输入 0 与迟到帧</td>
+<td>通用语法、连续追加、重写、终止、局部函数重排和异步 A → B → A</td>
+</tr>
+<tr>
+<td>引擎与宿主</td>
+<td>固定程序在 Worker 中执行，QuickJS 可中断，三种容器按键对照</td>
+<td>多实例并发、编译器卡住、外部强停、实际 DSH、资源峰值</td>
+</tr>
+<tr>
+<td>交互与视觉</td>
+<td>0.11 独立组件手册，当前实验有键盘和节点复用</td>
+<td>真机组词、拖动中追加、多指取消、WebKit、读屏、高对比与 200% 字体</td>
+</tr>
+<tr>
+<td>追问与撤销</td>
+<td>单目标有限状态模型</td>
+<td>真实冻结、跨通道时序、多会话和多控件、丢包与撤销。状态模型没有发送消息</td>
+</tr>
+</tbody></table></div>
+<p><strong>这轮推进到技术选型与一个可复跑的跨层样例。</strong> 原来的 0.7 开发基线和 36 个验收条目继续有效，0.8 与 0.11 的候选仍待并入通用运行时。不能从本次数据断言整机延迟、内存占用、真实模型成功率或产品安全性。</p>
+<p>附录可下载 <a download="README.md" href="data:text/plain;charset=utf-8;base64,IyBHZW5VSSAwLjEy44CA54us56uL6L+Q6KGM5pe25a6e6aqMCgrov5nph4zlm7rlrprkvb/nlKggMC43IOeahOmHh+i0remimOOAguWPquS+m+WkjeeOsOWunumqjO+8jOS4jeaPkOS+m+i+k+WFpeS7u+aEj+aooeWei+WbnuetlOeahOWFpeWPo+OAguayoeacieWuv+S4u+OAgeWklumDqOWPkemAgeOAgeezu+e7n+aPkOekuuaIlueUn+S6p+aOiOadg+WKn+iDveOAggoKIyMg6L+Q6KGMCgrlnKjop6PljovlkI7nmoQgYHZlcmlmeWAg5LiL77yM5L2/55SoIE5vZGUgMjTjgILnvJbor5HlmajlkowgUXVpY2tKUyDniYjmnKzlnKjplIHmlofku7blhoXjgILmtYvor5XkuI7pmIXor7vniYjnlJ/miJDlj6bnlKggZXNidWlsZCAwLjI4LjLjgIFQbGF5d3JpZ2h0IDEuNjIuMeOAgW1hcmtlZCAxNy4wLjXjgIIKCmBgYHNoCm5wbSBjaQpucG0gaW5zdGFsbCAtLW5vLXNhdmUgLS1wYWNrYWdlLWxvY2s9ZmFsc2UgZXNidWlsZEAwLjI4LjIgcGxheXdyaWdodEAxLjYyLjEgbWFya2VkQDE3LjAuNQpucHggcGxheXdyaWdodCBpbnN0YWxsIGNocm9taXVtCm5vZGUgYnJvd3Nlci5janMKbm9kZSByZWNlaXB0cy5tanMKbm9kZSByZWFkZXIuY2pzCmBgYAoK5bey5pyJ57O757ufIENocm9taXVtIOaXtuWPr+S7pei3s+i/h+a1j+iniOWZqOS4i+i9ve+8jOmAmui/h+eOr+Wig+WPmOmHjyBgQ0hST01JVU1gIOaMh+WumuWPr+aJp+ihjOaWh+S7tuOAguacrOasoeS9v+eUqCBDaHJvbWl1bSAxNTYuMC44MDc4Ljc544CC5L6d6LWW5YeG5aSH5aW95LmL5ZCO77yM5a6e6aqM5ZKM6ZiF6K+754mI55Sf5oiQ5Z2H5Zyo5pys5Zyw6L+b6KGM44CC5rWL6K+V6aG155qEIGBodHRwczovL3J1bnRpbWUudGVzdGAg55SxIFBsYXl3cmlnaHQg5Zyo5YaF5a2Y5Lit5o+Q5L6b77yM5LiN6K+35rGC5aSW572R44CCYGJyb3dzZXIuY2pzYCDnmoTlj6/pgInnrKzkuIDkuKrlj4LmlbDmmK/lt7LmnIkgZXNidWlsZCDlkowgUGxheXdyaWdodCDkvp3otZbnmoTpobnnm67moLnnm67lvZXjgIIKCiMjIOWunumqjOS4gOOAgOi/veWKoOOAgeaXp+W4p+S4juaMiemUrgoKLSBgZXhhbXBsZS5tZGAg6YCQ5a2X6IqC5aSN5Yi26IeqIDAuNyDnmoQgYGV4YW1wbGUubWRg77yM5rWL6K+V5YyF5Y+q5YaF5bWM6L+Z5LiA5Lu95bey5qOA5p+l55qE5Zu05qCP5YaF5a6544CC5rWL6K+V5rKh5pyJ55u05o6l5L2/55SoIDAuMTEg55qE6aKE57yW6K+R5Zue562U44CCCi0gYGxvZ2ljLmpzYCDlnKjnnJ/lrp7kuJPnlKggV29ya2VyIOmHjOino+aekOS4pOS4qumihOWFiOaMh+WumueahOajgOafpeeCueOAgkFjb3JuIEpTWOOAgU1EWCBNYXJrZG93biDop6PmnpDlkowgYXN0cmluZyDlj6ropobnm5bov5nku73lm7rlrprljp/mlofnlKjliLDnmoTor63ms5XjgIJRdWlja0pTIOe7tOaKpOS4gOS4queKtuaAgeS9jee9ruOAgeS4gOmhuemAieS4reiusOW9leWSjOW9k+WJjeWbnuiwg+OAguWunumqjOiHquihjOiuvue9rui/kOihjOaXtuWghiAxNiBNaULjgIHmoIggMzg0IEtpQuOAgeaZrumAmuaTjeS9nCA1MCBtc+OAgemVv+W+queOr+a8lOekuiAxMiBtcyDmiKrmraLjgILov5nkupvmmK/phY3nva7vvIzkuI3mmK/lhoXlrZjmiJblu7bov5/lrp7mtYvjgIIKLSBgaG9zdC5qc2Ag5ZCv5Yqo5a6e5L6L77yM5qCh6aqM5qC35L6L5b2i54q277yM5qih5ouf5pen5bin5bey5Yiw5L2G5bCa5pyq5pi+56S655qE5oOF5Ya177yM6K6w5b2V6ZSu55uY5LqL5Lu26Lev5b6E5LiK55qE6aaW5Liq5YWD57Sg44CC5a+554Wn57uE5Zyo5ZCM5LiA5Liq5paH5qGj5Lit55u05o6l6LCD55So5Y+X5L+h5riy5p+T5Ye95pWw44CCaWZyYW1lIOWIhuaUr+S9v+eUqOWPl+mZkOaWh+aho+OAgeWbuuWumuiEmuacrOWTiOW4jOWSjCBNZXNzYWdlQ2hhbm5lbOOAguavj+asoeWPqui/kOihjOS4gOS4quWunumqjOOAggotIGB2aWV3LmpzYCDmmK/nsr7nroDnmoQgUHJlYWN0IOmAgumFjeWZqOOAguWug+eUqOWQjOS4gOS7vea4suafk+S7o+eggeWSjOeos+WumiBET00g6ZSu5a+55q+U5LiJ5Liq5a655Zmo44CC5LuF5Li65qC35L6L5o+Q5L6b5paH5qGj44CB5pWw5a2X44CB5ruR5Z2X44CB6KGo5qC85ZKM6YCJ6KGM5pON5L2c44CC5qC35byP44CB5a6M5pW05Zu+6KGo5LiO5p+l5YC86K+t5LmJ5Z2H5LiN5Zyo5a6e6aqM5YaF44CCCi0gYGJyb3dzZXIuY2pzYCDpgJrov4fmtY/op4jlmajplK7nm5jkvp3mrKHovpPlhaUgSG9tZeOAgVRhYuOAgUVudGVy44CC562J5b6F6aaW5bin77yM5Zyo6YCU5pen5bin6KKr5omj5L2P5ZCO5oqK5YC85pS55YiwIDDvvIzlho3kvp3mrKHpgIHmnIDnu4jmupDnoIHlkozov5/liLDnmoTml6fnlLvpnaLjgILnoa7orqTlm57osIPkuI3kuKLjgIHooajmoLzorqHnrpfmraPnoa7jgIHml6fluKfmsqHmnInph43nva7ovpPlhaXjgIHnhKbngrnlkozoioLngrnkuI3lj5jjgIHooajmoLzmjInkuJrliqHplK7pgInkuK3jgILmnIDlkI7orqnlvJXmk47kuK3mlq3lm7rlrprlvqrnjq/vvIzlho3nu4jmraIgV29ya2Vy44CCCi0gYGJyb3dzZXItcmVzdWx0Lmpzb25gIOS4rSBgdGhyb3VnaGAg6KGo56S65b2T5YmN57uT5p6c5aSE55CG5Yiw55qE6L6T5YWl5bqP5Y+344CCYG1vZGVsYCDooajnpLrmnKzmrKHmlLbliLDnmoTorqHnrpflgLzvvIxgdmFsdWVgIOaYr+a4suafk+WujOaIkOWQjuivu+WHuueahOWunumZheaOp+S7tuWAvOOAgmBmb2N1c2Ag5LuF5oyH5ruR5p2G54Sm54K577yM5pyA5ZCO56e75Yiw6KGo5qC85pe25Li6IGZhbHNlIOespuWQiOmihOacn+OAgmBzaXplc2Ag5piv55+t5qC35L6L5q+P5qyh6YC76L6R5bin55qEIEpTT04gVVRGLTgg6ZW/5bqm77yM5LiO57uT5p6E5YyW5YWL6ZqG5Zyo5rWP6KeI5Zmo5YaF6YOo55qE5a6e6ZmF5Lyg6L6T5oiQ5pys5LiN5ZCM44CCCi0g6L+Q6KGM57uT5p2f5oyJ5pat6KiA6aqM6K+B44CC5rKh5pyJ5rWL6YCf57uT6K6644CC5LiJ5Liq5p6E5Lu255qEIGd6aXAg5a2X6IqC5pWw55Sx5a6e6ZmF5p6E5bu65b6X5Ye677yM5Y+v6IO95Y+X5omT5YyF5Zmo44CBTm9kZSDniYjmnKznrYnlvbHlk43jgILlrp7pqoznmoQgdmlldyDkuI4gaG9zdCDpg6jliIbph43lpI3miZPljIXkuobpgILphY3lmajvvIzku4XkuLrliIfmjaLkuInkuKrlrrnlmajjgILkuLvnur/nqIvnmoTmtYvor5Xku6PnoIHkuI3orqHlhaXmiqXlkYrliJflh7rnmoTkuInkuKrmnoTku7bkuYvlkozjgIIKCiMjIOWunumqjOS6jOOAgOaSpOmUgOS4jeiDveiiq+eUu+mdouWQiOW5tuWQnuaOiQoKYHJlY2VpcHRzLm1qc2Ag5LuO5LiA5Liq5bey57uP56Gu6K6k55qE5YC8IDAg5Ye65Y+R77yM5oyJ5q+P5q2l5YWt56eN6KeC5a+f57uT5p6c44CB6L+e57ut5Zub5q2l6YGN5Y6G44CC55So6YCQ5q2l5pKk6ZSA5L2c5Li65Y+C54Wn77yM5a+55q+U5LuF55yL5pyA5ZCO55S76Z2i5ZKM57Sv56ev5aSx5pWI6K6w5b2V44CC6L+e57ut5LiJ5q2l6Iez5bCR5LiA5qyh5pKk6ZSA44CB5pyA5ZCO5LiA5q2l5oGi5aSN5Y6f5YC85pe25Lya5Ye6546w5YGP5beu77yM5YWxIGA2wrMg4oiSIDEgPSAyMTVgIOenjeOAgui/meaYr+S4k+mXqOaehOmAoOeahOWNleebruagh+aciemZkOaooeWei++8jOW5tumdnui/kOihjOaXtuaVhemanOeOh+OAgui/mOimhuebliAxMyDnsbvkuI3lvpfpmYTluKbnmoTmnaHku7bku6Xlj4rlhrvnu5PlkI7kuI3og73lop7ooaXmiJbmm7/mjaLjgILnu5PmnpzlnKggYHJlY2VpcHRzLXJlc3VsdC5qc29uYOOAggoKIyMg6L6555WMCgrmsqHmnInmjqXlhaUgRFNI44CC5rKh5pyJ5ZyoIFdlYktpdOOAgeWunuS9k+inpuWxj+aIluivu+Wxj+WZqOS4iui/kOihjOOAguayoeaciea1i+WujOaVtOeahOa6kOeggea1geOAgemAmueUqOe8luivkeWZqOOAgeWPr+aJqeWxleebruW9leOAgeecn+Wunui1hOa6kOmZkOWItuOAgei3qOS8muivneOAgeWunumZheadg+mZkOOAgeS7u+aEj+i+k+WFpeWuieWFqOaAp+aIluW5tuWPkeS4iumZkOOAguWunumqjOS4reeahOa2iOaBr+W9oueKtue7j+i/h+e8qeWHj++8jOato+W8j+WNj+iuruS7jeWPguiAgyAwLjcg55qEIGB3aXJlLmQudHNgIOS4juacrOasoeWlkee6puW7uuiuruOAggo=">实验与复现说明</a>、<a download="example.md" href="data:text/plain;charset=utf-8;base64,5oyJIDI0MCDkurrjgIHlpIfnlKggOCUg6K6h566X77yM6Iez5bCR6ZyA6KaBIDI2MCDku73jgILoi6Xmr4/ljIUgMjUg5Lu977yM5bCx6KaB5LmwIDExIOWMheOAguS4i+aWueWPr+S7peaUueWkh+eUqOavlOS+i++8jOWGjeavlOi+g+WMheijheOAggoKYGBgZHNoLWxpdmUgdjEKQGpzCmNvbnN0IFtleHRyYSwgc2V0RXh0cmFdID0gdXNlU3RhdGUoOCkKY29uc3QgbmVlZCA9IE1hdGguY2VpbCgyNDAgKiAoMTAwICsgZXh0cmEpIC8gMTAwKQpjb25zdCByb3dzID0gWzIwLCAyNSwgNTBdLm1hcChzaXplID0+IHsKICBjb25zdCBjb3VudCA9IE1hdGguY2VpbChuZWVkIC8gc2l6ZSkKICByZXR1cm4ge+avj+WMhTpzaXplLCDljIXmlbA6Y291bnQsIOWQiOiuoTpzaXplKmNvdW50LCDlr4zkvZk6c2l6ZSpjb3VudC1uZWVkfQp9KQpjb25zdCBhdCA9IHVzZUluc3BlY3Qocm93cywgIuavj+WMhSIsIHtmYWxsYmFjazoyNX0pCmZ1bmN0aW9uIE9yZGVyKHtpdGVtfSkgewogIGlmICghaXRlbSkgcmV0dXJuIG51bGwKICByZXR1cm4gKAogICAgPFJvdyBhbGlnbj0iYmFzZWxpbmUiPgogICAgICA8VmFsdWUgc2l6ZT0idGl0bGUiIHVuaXQ9IuWMhSI+e2l0ZW0u5YyF5pWwfTwvVmFsdWU+CiAgICAgIDxUZXh0Puavj+WMhSB7aXRlbS7mr4/ljIV9IOS7ve+8jOWkmuWHuiB7aXRlbS7lr4zkvZl9IOS7vTwvVGV4dD4KICAgIDwvUm93PgogICkKfQpAZW5kCgo8U2xpZGVyIGxhYmVsPSLlpIfnlKjmr5TkvosiIHVuaXQ9IiUiIG1pbj17MH0gbWF4PXsyMH0KICAgICAgICB2YWx1ZT17ZXh0cmF9IG9uQ2hhbmdlPXtzZXRFeHRyYX0gc2hhcmU9IuWkh+eUqOeZvuWIhuavlCIgLz4KCuaMieW9k+WJjeavlOS+i++8jOiHs+WwkemcgOimgSAqKntuZWVkfSDku70qKuOAggoKPFRoZW1lIGFjY2VudD0idGVhbCI+CiAgPE9yZGVyIGl0ZW09e2F0LmRpc3BsYXl9IC8+CiAgPFRhYmxlIGRhdGE9e3Jvd3N9IGNvbHVtbnM9e1si5q+P5YyFIiwgIuWMheaVsCIsICLlkIjorqEiLCAi5a+M5L2ZIl19CiAgICAgICAgIHRpdGxlPSLmjInljIXoo4Xmr5TovoMiIGluc3BlY3Q9e2F0fSBzb3J0YWJsZSAvPgo8L1RoZW1lPgpgYGAK">核对原文</a>、<a download="browser-result.json" href="data:text/plain;charset=utf-8;base64,ewogICJicm93c2VyIjogIjE1Ni4wLjgwNzguNzkiLAogICJub2RlIjogInYyNC4yMi4zIiwKICAiZ2xvYmFsT3JkZXIiOiBbCiAgICAiZG9jdW1lbnQiLAogICAgImZldGNoIiwKICAgICJpbmRleGVkREIiLAogICAgInBvc3RNZXNzYWdlIiwKICAgICJXZWJTb2NrZXQiCiAgXSwKICAiZ3ppcEJ5dGVzIjogewogICAgImZpeGVkV29ya2VyIjogMTMzNDE0LAogICAgIndhc20iOiAyNDI2ODUsCiAgICAiZml4dHVyZVZpZXciOiA1MTgyCiAgfSwKICAidHJpYWxzIjogWwogICAgewogICAgICAibW9kZSI6ICJmcmFtZSIsCiAgICAgICJwYWludGVkIjogWwogICAgICAgIHsKICAgICAgICAgICJ0eXBlIjogInBhaW50ZWQiLAogICAgICAgICAgInJldiI6IDEsCiAgICAgICAgICAidGhyb3VnaCI6IDAsCiAgICAgICAgICAic291cmNlIjogMSwKICAgICAgICAgICJtb2RlbCI6IDgsCiAgICAgICAgICAidmFsdWUiOiA4LAogICAgICAgICAgInNhbWUiOiB0cnVlLAogICAgICAgICAgImZvY3VzIjogdHJ1ZSwKICAgICAgICAgICJjZWxscyI6IFtdCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidHlwZSI6ICJwYWludGVkIiwKICAgICAgICAgICJyZXYiOiAyLAogICAgICAgICAgInRocm91Z2giOiAwLAogICAgICAgICAgInNvdXJjZSI6IDEsCiAgICAgICAgICAibW9kZWwiOiA4LAogICAgICAgICAgInZhbHVlIjogMCwKICAgICAgICAgICJzYW1lIjogdHJ1ZSwKICAgICAgICAgICJmb2N1cyI6IHRydWUsCiAgICAgICAgICAiY2VsbHMiOiBbXQogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgInR5cGUiOiAicGFpbnRlZCIsCiAgICAgICAgICAicmV2IjogMywKICAgICAgICAgICJ0aHJvdWdoIjogMSwKICAgICAgICAgICJzb3VyY2UiOiAyLAogICAgICAgICAgIm1vZGVsIjogMCwKICAgICAgICAgICJ2YWx1ZSI6IDAsCiAgICAgICAgICAic2FtZSI6IHRydWUsCiAgICAgICAgICAiZm9jdXMiOiB0cnVlLAogICAgICAgICAgIm5lZWQiOiAiMjQwIOS7vSIsCiAgICAgICAgICAib3JkZXIiOiAiMTDljIXmr4/ljIUgMjUg5Lu977yM5aSa5Ye6IDEwIOS7vSIsCiAgICAgICAgICAiY2VsbHMiOiBbCiAgICAgICAgICAgICIyNSIsCiAgICAgICAgICAgICIxMCIsCiAgICAgICAgICAgICIyNTAiLAogICAgICAgICAgICAiMTAiCiAgICAgICAgICBdCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidHlwZSI6ICJwYWludGVkIiwKICAgICAgICAgICJyZXYiOiA0LAogICAgICAgICAgInRocm91Z2giOiAyLAogICAgICAgICAgInNvdXJjZSI6IDIsCiAgICAgICAgICAibW9kZWwiOiAwLAogICAgICAgICAgInZhbHVlIjogMCwKICAgICAgICAgICJzYW1lIjogdHJ1ZSwKICAgICAgICAgICJmb2N1cyI6IGZhbHNlLAogICAgICAgICAgIm5lZWQiOiAiMjQwIOS7vSIsCiAgICAgICAgICAib3JkZXIiOiAiMTLljIXmr4/ljIUgMjAg5Lu977yM5aSa5Ye6IDAg5Lu9IiwKICAgICAgICAgICJjZWxscyI6IFsKICAgICAgICAgICAgIjI1IiwKICAgICAgICAgICAgIjEwIiwKICAgICAgICAgICAgIjI1MCIsCiAgICAgICAgICAgICIxMCIKICAgICAgICAgIF0KICAgICAgICB9CiAgICAgIF0sCiAgICAgICJrZXlzIjogW10sCiAgICAgICJhY3Rpb25zIjogWwogICAgICAgIHsKICAgICAgICAgICJ0eXBlIjogImFjdGlvbiIsCiAgICAgICAgICAidGFyZ2V0IjogInNsaWRlciIsCiAgICAgICAgICAidmFsdWUiOiAwLAogICAgICAgICAgInNlcSI6IDEKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJ0eXBlIjogImFjdGlvbiIsCiAgICAgICAgICAidGFyZ2V0IjogInJvdyIsCiAgICAgICAgICAidmFsdWUiOiAyMCwKICAgICAgICAgICJzZXEiOiAyCiAgICAgICAgfQogICAgICBdLAogICAgICAiZXJyb3JzIjogW10sCiAgICAgICJzaXplcyI6IFsKICAgICAgICAxNDcsCiAgICAgICAgMTQ3LAogICAgICAgIDc1NiwKICAgICAgICA3NTUKICAgICAgXSwKICAgICAgIm5hdGl2ZSI6IFsKICAgICAgICAidW5kZWZpbmVkIiwKICAgICAgICAiZnVuY3Rpb24iLAogICAgICAgICJvYmplY3QiLAogICAgICAgICJmdW5jdGlvbiIsCiAgICAgICAgImZ1bmN0aW9uIgogICAgICBdLAogICAgICAiaW5zaWRlIjogWwogICAgICAgICJ1bmRlZmluZWQiLAogICAgICAgICJ1bmRlZmluZWQiLAogICAgICAgICJ1bmRlZmluZWQiLAogICAgICAgICJ1bmRlZmluZWQiLAogICAgICAgICJ1bmRlZmluZWQiCiAgICAgIF0sCiAgICAgICJoZWxkIjogMiwKICAgICAgImludGVycnVwdCI6IHRydWUKICAgIH0sCiAgICB7CiAgICAgICJtb2RlIjogIm9wZW4iLAogICAgICAicGFpbnRlZCI6IFsKICAgICAgICB7CiAgICAgICAgICAidHlwZSI6ICJwYWludGVkIiwKICAgICAgICAgICJyZXYiOiAxLAogICAgICAgICAgInRocm91Z2giOiAwLAogICAgICAgICAgInNvdXJjZSI6IDEsCiAgICAgICAgICAibW9kZWwiOiA4LAogICAgICAgICAgInZhbHVlIjogOCwKICAgICAgICAgICJzYW1lIjogdHJ1ZSwKICAgICAgICAgICJmb2N1cyI6IHRydWUsCiAgICAgICAgICAiY2VsbHMiOiBbXQogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgInR5cGUiOiAicGFpbnRlZCIsCiAgICAgICAgICAicmV2IjogMiwKICAgICAgICAgICJ0aHJvdWdoIjogMCwKICAgICAgICAgICJzb3VyY2UiOiAxLAogICAgICAgICAgIm1vZGVsIjogOCwKICAgICAgICAgICJ2YWx1ZSI6IDAsCiAgICAgICAgICAic2FtZSI6IHRydWUsCiAgICAgICAgICAiZm9jdXMiOiB0cnVlLAogICAgICAgICAgImNlbGxzIjogW10KICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJ0eXBlIjogInBhaW50ZWQiLAogICAgICAgICAgInJldiI6IDMsCiAgICAgICAgICAidGhyb3VnaCI6IDEsCiAgICAgICAgICAic291cmNlIjogMiwKICAgICAgICAgICJtb2RlbCI6IDAsCiAgICAgICAgICAidmFsdWUiOiAwLAogICAgICAgICAgInNhbWUiOiB0cnVlLAogICAgICAgICAgImZvY3VzIjogdHJ1ZSwKICAgICAgICAgICJuZWVkIjogIjI0MCDku70iLAogICAgICAgICAgIm9yZGVyIjogIjEw5YyF5q+P5YyFIDI1IOS7ve+8jOWkmuWHuiAxMCDku70iLAogICAgICAgICAgImNlbGxzIjogWwogICAgICAgICAgICAiMjUiLAogICAgICAgICAgICAiMTAiLAogICAgICAgICAgICAiMjUwIiwKICAgICAgICAgICAgIjEwIgogICAgICAgICAgXQogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgInR5cGUiOiAicGFpbnRlZCIsCiAgICAgICAgICAicmV2IjogNCwKICAgICAgICAgICJ0aHJvdWdoIjogMiwKICAgICAgICAgICJzb3VyY2UiOiAyLAogICAgICAgICAgIm1vZGVsIjogMCwKICAgICAgICAgICJ2YWx1ZSI6IDAsCiAgICAgICAgICAic2FtZSI6IHRydWUsCiAgICAgICAgICAiZm9jdXMiOiBmYWxzZSwKICAgICAgICAgICJuZWVkIjogIjI0MCDku70iLAogICAgICAgICAgIm9yZGVyIjogIjEy5YyF5q+P5YyFIDIwIOS7ve+8jOWkmuWHuiAwIOS7vSIsCiAgICAgICAgICAiY2VsbHMiOiBbCiAgICAgICAgICAgICIyNSIsCiAgICAgICAgICAgICIxMCIsCiAgICAgICAgICAgICIyNTAiLAogICAgICAgICAgICAiMTAiCiAgICAgICAgICBdCiAgICAgICAgfQogICAgICBdLAogICAgICAia2V5cyI6IFsKICAgICAgICB7CiAgICAgICAgICAiZWxlbWVudCI6ICJJTlBVVCIsCiAgICAgICAgICAiaW5wdXQiOiB0cnVlCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAiZWxlbWVudCI6ICJJTlBVVCIsCiAgICAgICAgICAiaW5wdXQiOiB0cnVlCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAiZWxlbWVudCI6ICJCVVRUT04iLAogICAgICAgICAgImlucHV0IjogZmFsc2UKICAgICAgICB9CiAgICAgIF0sCiAgICAgICJhY3Rpb25zIjogWwogICAgICAgIHsKICAgICAgICAgICJ0eXBlIjogImFjdGlvbiIsCiAgICAgICAgICAidGFyZ2V0IjogInNsaWRlciIsCiAgICAgICAgICAidmFsdWUiOiAwLAogICAgICAgICAgInNlcSI6IDEKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJ0eXBlIjogImFjdGlvbiIsCiAgICAgICAgICAidGFyZ2V0IjogInJvdyIsCiAgICAgICAgICAidmFsdWUiOiAyMCwKICAgICAgICAgICJzZXEiOiAyCiAgICAgICAgfQogICAgICBdLAogICAgICAiZXJyb3JzIjogW10sCiAgICAgICJzaXplcyI6IFsKICAgICAgICAxNDcsCiAgICAgICAgMTQ3LAogICAgICAgIDc1NiwKICAgICAgICA3NTUKICAgICAgXSwKICAgICAgIm5hdGl2ZSI6IFsKICAgICAgICAidW5kZWZpbmVkIiwKICAgICAgICAiZnVuY3Rpb24iLAogICAgICAgICJvYmplY3QiLAogICAgICAgICJmdW5jdGlvbiIsCiAgICAgICAgImZ1bmN0aW9uIgogICAgICBdLAogICAgICAiaW5zaWRlIjogWwogICAgICAgICJ1bmRlZmluZWQiLAogICAgICAgICJ1bmRlZmluZWQiLAogICAgICAgICJ1bmRlZmluZWQiLAogICAgICAgICJ1bmRlZmluZWQiLAogICAgICAgICJ1bmRlZmluZWQiCiAgICAgIF0sCiAgICAgICJoZWxkIjogMiwKICAgICAgImludGVycnVwdCI6IHRydWUKICAgIH0sCiAgICB7CiAgICAgICJtb2RlIjogImNsb3NlZCIsCiAgICAgICJwYWludGVkIjogWwogICAgICAgIHsKICAgICAgICAgICJ0eXBlIjogInBhaW50ZWQiLAogICAgICAgICAgInJldiI6IDEsCiAgICAgICAgICAidGhyb3VnaCI6IDAsCiAgICAgICAgICAic291cmNlIjogMSwKICAgICAgICAgICJtb2RlbCI6IDgsCiAgICAgICAgICAidmFsdWUiOiA4LAogICAgICAgICAgInNhbWUiOiB0cnVlLAogICAgICAgICAgImZvY3VzIjogdHJ1ZSwKICAgICAgICAgICJjZWxscyI6IFtdCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidHlwZSI6ICJwYWludGVkIiwKICAgICAgICAgICJyZXYiOiAyLAogICAgICAgICAgInRocm91Z2giOiAwLAogICAgICAgICAgInNvdXJjZSI6IDEsCiAgICAgICAgICAibW9kZWwiOiA4LAogICAgICAgICAgInZhbHVlIjogMCwKICAgICAgICAgICJzYW1lIjogdHJ1ZSwKICAgICAgICAgICJmb2N1cyI6IHRydWUsCiAgICAgICAgICAiY2VsbHMiOiBbXQogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgInR5cGUiOiAicGFpbnRlZCIsCiAgICAgICAgICAicmV2IjogMywKICAgICAgICAgICJ0aHJvdWdoIjogMSwKICAgICAgICAgICJzb3VyY2UiOiAyLAogICAgICAgICAgIm1vZGVsIjogMCwKICAgICAgICAgICJ2YWx1ZSI6IDAsCiAgICAgICAgICAic2FtZSI6IHRydWUsCiAgICAgICAgICAiZm9jdXMiOiB0cnVlLAogICAgICAgICAgIm5lZWQiOiAiMjQwIOS7vSIsCiAgICAgICAgICAib3JkZXIiOiAiMTDljIXmr4/ljIUgMjUg5Lu977yM5aSa5Ye6IDEwIOS7vSIsCiAgICAgICAgICAiY2VsbHMiOiBbCiAgICAgICAgICAgICIyNSIsCiAgICAgICAgICAgICIxMCIsCiAgICAgICAgICAgICIyNTAiLAogICAgICAgICAgICAiMTAiCiAgICAgICAgICBdCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidHlwZSI6ICJwYWludGVkIiwKICAgICAgICAgICJyZXYiOiA0LAogICAgICAgICAgInRocm91Z2giOiAyLAogICAgICAgICAgInNvdXJjZSI6IDIsCiAgICAgICAgICAibW9kZWwiOiAwLAogICAgICAgICAgInZhbHVlIjogMCwKICAgICAgICAgICJzYW1lIjogdHJ1ZSwKICAgICAgICAgICJmb2N1cyI6IGZhbHNlLAogICAgICAgICAgIm5lZWQiOiAiMjQwIOS7vSIsCiAgICAgICAgICAib3JkZXIiOiAiMTLljIXmr4/ljIUgMjAg5Lu977yM5aSa5Ye6IDAg5Lu9IiwKICAgICAgICAgICJjZWxscyI6IFsKICAgICAgICAgICAgIjI1IiwKICAgICAgICAgICAgIjEwIiwKICAgICAgICAgICAgIjI1MCIsCiAgICAgICAgICAgICIxMCIKICAgICAgICAgIF0KICAgICAgICB9CiAgICAgIF0sCiAgICAgICJrZXlzIjogWwogICAgICAgIHsKICAgICAgICAgICJlbGVtZW50IjogIkRJViIsCiAgICAgICAgICAiaW5wdXQiOiBmYWxzZQogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgImVsZW1lbnQiOiAiRElWIiwKICAgICAgICAgICJpbnB1dCI6IGZhbHNlCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAiZWxlbWVudCI6ICJESVYiLAogICAgICAgICAgImlucHV0IjogZmFsc2UKICAgICAgICB9CiAgICAgIF0sCiAgICAgICJhY3Rpb25zIjogWwogICAgICAgIHsKICAgICAgICAgICJ0eXBlIjogImFjdGlvbiIsCiAgICAgICAgICAidGFyZ2V0IjogInNsaWRlciIsCiAgICAgICAgICAidmFsdWUiOiAwLAogICAgICAgICAgInNlcSI6IDEKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJ0eXBlIjogImFjdGlvbiIsCiAgICAgICAgICAidGFyZ2V0IjogInJvdyIsCiAgICAgICAgICAidmFsdWUiOiAyMCwKICAgICAgICAgICJzZXEiOiAyCiAgICAgICAgfQogICAgICBdLAogICAgICAiZXJyb3JzIjogW10sCiAgICAgICJzaXplcyI6IFsKICAgICAgICAxNDcsCiAgICAgICAgMTQ3LAogICAgICAgIDc1NiwKICAgICAgICA3NTUKICAgICAgXSwKICAgICAgIm5hdGl2ZSI6IFsKICAgICAgICAidW5kZWZpbmVkIiwKICAgICAgICAiZnVuY3Rpb24iLAogICAgICAgICJvYmplY3QiLAogICAgICAgICJmdW5jdGlvbiIsCiAgICAgICAgImZ1bmN0aW9uIgogICAgICBdLAogICAgICAiaW5zaWRlIjogWwogICAgICAgICJ1bmRlZmluZWQiLAogICAgICAgICJ1bmRlZmluZWQiLAogICAgICAgICJ1bmRlZmluZWQiLAogICAgICAgICJ1bmRlZmluZWQiLAogICAgICAgICJ1bmRlZmluZWQiCiAgICAgIF0sCiAgICAgICJoZWxkIjogMiwKICAgICAgImludGVycnVwdCI6IHRydWUKICAgIH0KICBdCn0K">运行记录</a> 和 <a download="receipts-result.json" href="data:text/plain;charset=utf-8;base64,ewogICJhbHBoYWJldCI6IFsKICAgICJrZWVwIiwKICAgICJjaGFuZ2UiLAogICAgImhpZGRlbiIsCiAgICAiZGlzYWJsZWQiLAogICAgInJlcGxhY2VkIiwKICAgICJlZGl0b3IiCiAgXSwKICAibGVuZ3RoIjogNCwKICAidG90YWwiOiAxMjk2LAogICJsYXRlc3RPbmx5V3JvbmciOiAyMTUsCiAgInN0aWNreVdyb25nIjogMCwKICAibmVnYXRpdmVFbGlnaWJpbGl0eUNhc2VzIjogMTMsCiAgIm5vdGUiOiAiU2luZ2xlIGFscmVhZHktYXBwcm92ZWQgU2xpZGVyLiBFeGhhdXN0aXZlIGZvdXItb2JzZXJ2YXRpb24gdG95IG1vZGVsLCBub3QgbWVhc3VyZWQgZXJyb3IgcmF0ZXMgb3IgcHJvZHVjdCB0ZXN0cy4iCn0K">撤销模型记录</a>。</p>
+<a class="previous" href="#top">回到顶部 ↑</a></article></div></main>
+<script>
+const evidence={"data":{"browser":"156.0.8078.79","node":"v24.22.3","globalOrder":["document","fetch","indexedDB","postMessage","WebSocket"],"gzipBytes":{"fixedWorker":133414,"wasm":242685,"fixtureView":5182},"trials":[{"mode":"frame","painted":[{"type":"painted","rev":1,"through":0,"source":1,"model":8,"value":8,"same":true,"focus":true,"cells":[]},{"type":"painted","rev":2,"through":0,"source":1,"model":8,"value":0,"same":true,"focus":true,"cells":[]},{"type":"painted","rev":3,"through":1,"source":2,"model":0,"value":0,"same":true,"focus":true,"need":"240 份","order":"10包每包 25 份，多出 10 份","cells":["25","10","250","10"]},{"type":"painted","rev":4,"through":2,"source":2,"model":0,"value":0,"same":true,"focus":false,"need":"240 份","order":"12包每包 20 份，多出 0 份","cells":["25","10","250","10"]}],"keys":[],"actions":[{"type":"action","target":"slider","value":0,"seq":1},{"type":"action","target":"row","value":20,"seq":2}],"errors":[],"sizes":[147,147,756,755],"native":["undefined","function","object","function","function"],"inside":["undefined","undefined","undefined","undefined","undefined"],"held":2,"interrupt":true},{"mode":"open","painted":[{"type":"painted","rev":1,"through":0,"source":1,"model":8,"value":8,"same":true,"focus":true,"cells":[]},{"type":"painted","rev":2,"through":0,"source":1,"model":8,"value":0,"same":true,"focus":true,"cells":[]},{"type":"painted","rev":3,"through":1,"source":2,"model":0,"value":0,"same":true,"focus":true,"need":"240 份","order":"10包每包 25 份，多出 10 份","cells":["25","10","250","10"]},{"type":"painted","rev":4,"through":2,"source":2,"model":0,"value":0,"same":true,"focus":false,"need":"240 份","order":"12包每包 20 份，多出 0 份","cells":["25","10","250","10"]}],"keys":[{"element":"INPUT","input":true},{"element":"INPUT","input":true},{"element":"BUTTON","input":false}],"actions":[{"type":"action","target":"slider","value":0,"seq":1},{"type":"action","target":"row","value":20,"seq":2}],"errors":[],"sizes":[147,147,756,755],"native":["undefined","function","object","function","function"],"inside":["undefined","undefined","undefined","undefined","undefined"],"held":2,"interrupt":true},{"mode":"closed","painted":[{"type":"painted","rev":1,"through":0,"source":1,"model":8,"value":8,"same":true,"focus":true,"cells":[]},{"type":"painted","rev":2,"through":0,"source":1,"model":8,"value":0,"same":true,"focus":true,"cells":[]},{"type":"painted","rev":3,"through":1,"source":2,"model":0,"value":0,"same":true,"focus":true,"need":"240 份","order":"10包每包 25 份，多出 10 份","cells":["25","10","250","10"]},{"type":"painted","rev":4,"through":2,"source":2,"model":0,"value":0,"same":true,"focus":false,"need":"240 份","order":"12包每包 20 份，多出 0 份","cells":["25","10","250","10"]}],"keys":[{"element":"DIV","input":false},{"element":"DIV","input":false},{"element":"DIV","input":false}],"actions":[{"type":"action","target":"slider","value":0,"seq":1},{"type":"action","target":"row","value":20,"seq":2}],"errors":[],"sizes":[147,147,756,755],"native":["undefined","function","object","function","function"],"inside":["undefined","undefined","undefined","undefined","undefined"],"held":2,"interrupt":true}]},"receipt":{"alphabet":["keep","change","hidden","disabled","replaced","editor"],"length":4,"total":1296,"latestOnlyWrong":215,"stickyWrong":0,"negativeEligibilityCases":13,"note":"Single already-approved Slider. Exhaustive four-observation toy model, not measured error rates or product tests."}}
+let scope=0,step=1
+const $=id=>document.getElementById(id),set=(id,s)=>$(id).textContent=s
+function show(){
+ const trial=evidence.data.trials[scope],f=trial.painted[step]
+ document.querySelectorAll('.switch button').forEach((b,i)=>b.setAttribute('aria-pressed',String(scope===i)))
+ document.querySelectorAll('.track button').forEach((b,i)=>b.setAttribute('aria-pressed',String(step===i)))
+ set('model', f.model+'%');set('value',f.value+'%');set('prog','第 '+f.rev+' 帧 · 已处理 '+f.through+' 次操作')
+ set('focus',f.focus?'原滑杆保持焦点':'已切换到表格')
+ const events=trial.keys.slice(0,[0,1,1,3][step])
+ set('keys',events.length+' 次')
+ set('path',step===0?'尚未按键':events.length?events.map(e=>e.element).join(' · '):'外层未收到按键')
+ const a=['第一段程序先显示默认值。计算用的表格还没展示，用户已经能调滑杆。','用户按 Home 调到 0%。旧结果没有处理这次输入，渲染器继续显示用户刚调的值。','新结果已包含这次调节。共需 240 份，每包 25 份，买 10 包，多 10 份。','用户按 Tab、Enter 选中每包 20 份。现在买 12 包正好用完，滑杆仍然为 0%。'][step]
+ const b=['按键留在独立文档。','外层通过事件路径能看到原控件。','外层能看到按键，事件路径里的控件却变成了 DIV。'][scope]
+ set('explain',a+(step?b:''))
+ set('meta','Chromium '+evidence.data.browser+' · 本地运行记录回放。切换容器或步骤查看结果，不会重新执行模型代码。')
+}
+document.querySelectorAll('.switch button').forEach((b,i)=>b.onclick=()=>{scope=i;show()})
+document.querySelectorAll('.track button').forEach((b,i)=>b.onclick=()=>{step=i;show()})
+$('mode').onclick=()=>{$('mode').textContent=document.documentElement.toggleAttribute('data-dark')?'浅色':'深色'}
+show()
+</script>
+</body></html>

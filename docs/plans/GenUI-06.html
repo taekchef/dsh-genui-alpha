@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>GenUI 0.6 · 联动设计</title></head><body>
+<style>html,body{padding:0;margin:0;font-size:16px;color-scheme:light}
+body{background:#f6f7f3}
+#gen,#gen *{box-sizing:border-box}
+#gen{
+ --bg:#f6f7f3;--paper:#fff;--ink:#172822;--soft:#52655e;--low:#5c6d67;--line:#e3e8e4;--quiet:#f2f5f2;--tint:#e6f4ed;
+ --a:#0d6c56;--strong:#0c5c4d;--inv:#113f37;--mint:#c4f7b6;--semi:#cce4dc;--sea:#a7d8c9;
+ --s0:#07806e;--s1:#6056c6;--s2:#c87228;--grain:#dae3dd;--hover:#edf6f2;--solid:#0d6b58;
+ --body:"Inter","Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+ --number:Inter,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+ --unit:clamp(16px,2.5vw,30px);--gutter:clamp(16px,4.5vw,64px);--radius:22px;
+ background:var(--bg);color:var(--ink);font:15px/1.55 var(--body);font-variant-numeric:tabular-nums;
+ min-height:100vh;-webkit-font-smoothing:antialiased;isolation:isolate;
+}
+#gen[data-theme=dark]{
+ color-scheme:dark;--bg:#101a18;--paper:#192522;--ink:#f3f7f4;--soft:#c0cfca;--low:#afbfba;--line:#324540;--quiet:#223631;--tint:#20463e;
+ --a:#87e0c2;--strong:#b1edd5;--inv:#11493e;--mint:#cbf7af;--s0:#5ed6b8;--s1:#b6acff;--s2:#ffb271;--grain:#354941;--hover:#223d36;--solid:#166951;
+}
+#gen :is(h1,h2,h3,p,pre){margin:0}
+#gen button{appearance:none;color:inherit;font:inherit;padding:0;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#gen button:focus-visible,#gen pre:focus-visible{outline:3px solid var(--a);outline-offset:3px;z-index:5}
+#gen button:disabled{cursor:default}
+#gen button:active:not(:disabled){filter:brightness(.92)}
+.sprites,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.8;vertical-align:middle;flex:none}
+.wrap{width:min(1056px,100% - var(--gutter)*2);margin:0 auto}
+#gen .top{border-bottom:1px solid var(--line);background:var(--paper)}
+.head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:72px}
+.brand,.tools,.tools button,.head nav,.head nav button,.legend,.legend>span,.chartTitle,.row,.tableTitle,.tail,.readstate button,.hint,.surface,.stack,.entry,.srcbar,.modalTop,#gen .iconbutton,#copyCode{display:flex;align-items:center}
+.brand{gap:9px;color:var(--ink);font:720 22px/1 var(--number);letter-spacing:-.7px}
+.brand span{font:580 12px/1 var(--number);letter-spacing:.01em;padding:4px 6px;color:var(--soft);background:var(--quiet);border-radius:5px}
+.head nav{height:100%;gap:36px}
+#gen .head nav button{position:relative;text-align:center;height:100%;font-size:15px;font-weight:500;letter-spacing:.03em;color:var(--soft);justify-content:center;padding:0 3px}
+#gen .head nav button[aria-pressed=true]{color:var(--a);font-weight:650}
+.head nav button[aria-pressed=true]:after{content:"";position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--a);border-radius:3px 3px 0 0}
+.tools{justify-content:flex-end;gap:4px;color:var(--soft)}
+#gen .iconbutton{width:39px;height:39px;justify-content:center;border-radius:99px;color:var(--soft)}
+#gen .iconbutton:hover,#gen #source:hover{background:var(--quiet);color:var(--a)}
+#gen #source{margin-left:9px;height:37px;border-radius:11px;border:1px solid var(--grain);gap:8px;padding:0 14px;color:var(--ink);font-size:14px;font-weight:550}
+#gen .lead{padding:36px 2px 26px}
+#gen h1{font-size:clamp(27px,2.45vw,36px);line-height:1.38;letter-spacing:-.032em;font-weight:700;text-wrap:balance}
+#gen h2{font-size:18px;line-height:1.45;font-weight:650;letter-spacing:-.01em}
+#gen .lead p{color:var(--soft);font-size:16px;line-height:1.7;margin-top:9px;text-wrap:pretty}
+#answer{background:var(--paper);border-radius:var(--radius);border:1px solid var(--line);padding:var(--unit);box-shadow:0 5px 26px #203c2d04,0 2px 5px #203c2d04}
+.stack{align-items:stretch;flex-direction:column;gap:var(--unit)}
+.stack.sm{gap:9px}
+.split{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(278px,1fr);gap:clamp(26px,3.4vw,48px)}
+.split>*{min-width:0}
+.row,.chartTitle,.tableTitle,.modalTop,.srcbar,.tail{justify-content:space-between;gap:12px}
+.row.end{align-items:flex-end}
+.row.equal>*{flex:1 1 0;min-width:0}
+.surface{position:relative;overflow:hidden;isolation:isolate;flex-direction:column;align-items:stretch;border-radius:16px;gap:8px;padding:clamp(20px,2vw,26px)}
+.surface.inverse{color:#fff;background:linear-gradient(120deg,var(--inv),#155344);--a:var(--mint)}
+.surface>.contours{position:absolute;width:75%;height:auto;aspect-ratio:255/186;right:-4%;top:-5%;z-index:-1;pointer-events:none;fill:none;stroke:#a8ddae;stroke-width:.85;opacity:.25;mask-image:linear-gradient(235deg,black,transparent 75%)}
+.surface .value{display:inline-flex;gap:6px;align-items:baseline;font:500 clamp(46px,4.4vw,66px)/1.04 var(--number);letter-spacing:-.05em}
+.surface .value small{letter-spacing:-.025em;font-size:.46em;font-weight:420}
+.surface.inverse>.row:first-of-type .txt{color:var(--semi);font-size:14px;white-space:nowrap}
+.surface.inverse>.value{margin:10px 0 0}
+.surface.inverse>.txt{color:var(--semi);font-size:14px;line-height:1.55}
+.surface.inverse .row.end{margin-top:auto;gap:9px}
+#gen .press.plain{color:var(--semi);display:flex;flex-direction:column;align-items:stretch;gap:8px;line-height:1.4;border-radius:6px;padding:6px 2px 0;font-size:13px}
+#gen .press.plain[data-state]{color:var(--mint);font-weight:600}
+.meter{display:flex;align-items:flex-end;justify-content:center;position:relative;height:68px;border-bottom:1px solid #ffffff42}
+.meter i{display:block;background:#80b6a8;border-radius:5px 5px 0 0;width:76%;max-width:54px;min-height:2px}
+[data-state]>.meter i{background:var(--mint)}
+.chart{display:flex;flex-direction:column;min-width:0;padding:1px 0 2px}
+.readstate{display:flex;align-items:center;min-height:30px}
+#gen .readstate button,.readstate span{gap:4px;border-radius:8px;font-size:13px;color:var(--soft)}
+#gen .readstate button{line-height:1.4;color:var(--a);font-weight:550;padding:5px 7px 5px 10px;background:var(--tint)}
+.readstate.preview span{color:var(--a)}
+.readstate .ic{width:15px;height:15px}
+.legend{gap:clamp(15px,2.6vw,38px);flex-wrap:wrap;margin:15px 0 21px;font-size:14px;color:var(--soft)}
+.legend>span{gap:8px}
+.legend b{color:var(--ink);font:620 21px/1.3 var(--number);letter-spacing:-.03em}
+.legend small{margin-left:2px;font-size:14px;font-weight:450}
+.symbol{display:inline-block;width:9px;height:9px;background:var(--tone);flex:none}
+.sym0{border-radius:100%}
+.sym1{border-radius:1px;transform:rotate(45deg)}
+.sym2{border-radius:1px}
+.graph{padding:7px 30px 31px 41px;flex:auto;display:flex;flex-direction:column;min-height:221px}
+.area{--edge:-29px;position:relative;flex:auto;isolation:isolate}
+.tick{position:absolute;left:0;right:0;border-top:1px dashed var(--grain)}
+.tick span,.xlab{color:var(--low);position:absolute;font-size:13px;white-space:nowrap;line-height:1.3}
+.tick span{right:calc(100% + 13px);font-family:var(--number);transform:translateY(-50%)}
+.xlab{top:calc(100% + 14px);transform:translateX(-50%)}
+.xlab.active{font-weight:600;color:var(--a)}
+.lines{overflow:visible;position:absolute;inset:0;width:100%;height:100%;fill:none}
+.lines path{stroke:var(--tone);stroke-width:2.8px;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.guide{position:absolute;top:-4px;bottom:0;width:1px;border-left:1.2px dashed var(--low);opacity:.75}
+.guide.fixed{border-left-style:solid;border-color:var(--a)}
+.guide:before{content:"";position:absolute;top:0;bottom:0;left:-17px;width:33px;z-index:-1;border-radius:9px;background:var(--tint);opacity:.65}
+.point{position:absolute;transform:translate(-50%,-50%);width:10px;height:10px;background:var(--paper);border:2.3px solid var(--tone)}
+.point.sym1{transform:translate(-50%,-50%) rotate(45deg)}
+.point.chosen{width:13px;height:13px;border:2px solid var(--paper);background:var(--tone);box-shadow:0 0 0 4px color-mix(in srgb,var(--tone) 16%,transparent)}
+.point.outer{width:15px;height:15px}
+.point.inner{width:8px;height:8px;background:var(--tone);border:1px solid var(--paper)}
+#gen .zone{display:block;position:absolute;top:-10px;bottom:-31px;cursor:crosshair;border-radius:7px}
+.tableWrap{border-top:1px solid var(--line);padding-top:21px}
+.tableTitle{margin-bottom:12px}
+.hint{font-size:13px;color:var(--low);gap:10px}
+.hint i{display:block;width:3px;height:3px;border-radius:50%;background:currentColor}
+#gen table{border-collapse:separate;border-spacing:0;text-align:right;width:100%;table-layout:fixed;font-size:15px;font-variant-numeric:tabular-nums;color:var(--ink)}
+#gen table :is(th,td){border:0;background:transparent;padding:0 16px;height:46px;white-space:nowrap;font-weight:500;line-height:1.4}
+#gen table th:first-child{text-align:left}
+#gen table thead th{height:41px;background:var(--quiet);font-weight:500;font-size:14px;color:var(--soft)}
+#gen table :is(th,td):first-child{border-radius:9px 0 0 9px}
+#gen table :is(th,td):last-child{border-radius:0 9px 9px 0}
+#gen table button{min-height:40px;display:inline-flex;align-items:center;gap:8px;font-weight:inherit}
+#gen thead button:hover{color:var(--a)}
+#gen table thead [aria-sort]{color:var(--a);font-weight:650}
+#gen tbody tr{cursor:pointer}
+#gen tbody tr:not([data-state])+tr:not([data-state])>*{border-top:1px solid var(--line)}
+#gen tbody tr[data-state]>*{background:var(--tint);color:var(--strong);font-weight:600}
+#gen table td{font-family:var(--number);font-size:16px;padding-right:32px}
+#gen table td small{margin-left:3px;color:var(--low);font-size:12px;font-weight:450}
+.order{display:flex;flex-direction:column;justify-content:center;gap:3px;align-items:center;width:8px}
+.order:before,.order:after{content:"";border-style:solid;border-color:transparent transparent currentColor;border-width:0 3.5px 4px;opacity:.55}
+.order:after{transform:rotate(180deg)}
+.order.up:before,.order.down:after{opacity:1}
+.order.up:after,.order.down:before{opacity:.15}
+.rowDot{height:8px;width:8px;border-radius:50%;background:transparent;flex:none}
+#gen [data-state] .rowDot{background:var(--a)}
+#gen [data-state=fixed] .rowDot{box-shadow:0 0 0 3px var(--tint),0 0 0 4px var(--a)}
+.tail{padding:16px 3px 24px;color:var(--low);justify-content:flex-start;font-size:13px;gap:0}
+.tail span+span:before{content:"·";margin:0 9px}
+
+#gen .switch{display:flex;align-items:center;align-self:start;gap:11px;min-height:36px;font-size:15px;font-weight:500}
+.switch>i{width:41px;height:24px;border-radius:20px;position:relative;background:var(--low)}
+.switch>i:after{content:"";position:absolute;width:18px;height:18px;top:3px;left:3px;border-radius:50%;background:white;box-shadow:0 1px 2px #0002}
+.switch[aria-checked=true]>i{background:var(--solid)}
+.switch[aria-checked=true]>i:after{left:20px}
+.surface.subtle{background:var(--quiet);padding-block:24px;gap:11px;justify-content:space-between}
+.surface.subtle .txt.center{text-align:center}
+.surface.subtle .txt.center.muted{font-size:13px;color:var(--low);margin-top:10px}
+.txt.arc{isolation:isolate;position:relative;padding:14px 0 8px;margin-bottom:1px;font-size:14px;letter-spacing:.45em;font-weight:550;color:var(--a)}
+.txt.arc:before{content:"";position:absolute;inset:0 10% -2px 10%;border-radius:55% 55% 0 0/36% 36% 0 0;border-top:2px solid var(--a);background:linear-gradient(180deg,color-mix(in srgb,var(--a) 12%,transparent),transparent);z-index:-1}
+.surface .row.tracks{--gap:clamp(4px,.75vw,11px);display:grid;grid-template-columns:15px repeat(var(--tracks),minmax(0,1fr));gap:var(--gap)}
+.row.tracks>.txt:first-child{color:var(--low);font:600 13px var(--number)}
+#gen .press.tile{display:grid;grid-template-columns:repeat(var(--span),1fr);grid-column:span var(--span);gap:var(--gap);border-radius:8px;position:relative;min-height:39px}
+.row.tracks>.txt:not(:first-child),.press.tile .txt{background:var(--grain);border-radius:8px 8px 5px 5px;display:flex;align-items:center;justify-content:center;color:var(--soft);align-self:center;aspect-ratio:1.06;max-height:42px;font:500 13px var(--number);width:100%;border:1px solid transparent;border-bottom:4px solid #17282214}
+.press.tile .txt{background:var(--tint);color:var(--strong);font-weight:650;border-color:var(--a)}
+#gen .press.tile[data-state] .txt{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--a)}
+#gen .press.tile[aria-pressed=true] .txt{color:#fff;background:var(--solid);border-color:#0e5549}
+#gen .press.option{display:grid;grid-template-columns:1fr auto 20px;gap:1px 14px;align-items:center;text-align:left;padding:12px 15px;border:1px solid var(--grain);border-radius:13px}
+#gen .press.option[data-state]{border-color:var(--a);background:var(--hover)}
+#gen .press.option[aria-pressed=true]{border-color:var(--a);background:var(--tint);box-shadow:inset 0 0 0 1px var(--a)}
+.option>.txt:first-child{font-weight:600}
+.option>.txt:nth-child(2){font-size:13px;color:var(--low)}
+.option .value,.choiceDot{grid-row:1/3;grid-column:2}
+.option .value{font:600 18px/1.4 var(--number)}
+.option .value small{font:500 13px var(--body);margin-left:4px}
+.choiceDot{display:grid;place-items:center;grid-column:3;width:18px;height:18px;border-radius:50%;border:1px solid var(--low)}
+[aria-pressed=true]>.choiceDot{background:var(--solid);border-color:var(--solid);color:#fff}
+.choiceDot .ic{width:13px;height:13px;stroke-width:2.4}
+.surface>.row:only-of-type .value{font-size:34px;color:var(--mint);white-space:nowrap}
+.surface>.row:only-of-type .value small{font-size:15px}
+.surface.inverse:has(.row:only-of-type){padding-block:18px}
+.surface.inverse>.row:only-of-type .txt{font-size:16px;font-weight:550;color:white;white-space:normal}
+#info{width:min(710px,94vw);max-height:90dvh;overflow:hidden;padding:0;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:0 20px 80px #122c2233;overscroll-behavior:contain}
+#info::backdrop{background:#071a1659;backdrop-filter:blur(4px)}
+body:has(dialog[open]){overflow:hidden}
+.modalTop{height:65px;padding:0 20px 0 28px;border-bottom:1px solid var(--line)}
+#info .scroll{max-height:calc(90dvh - 67px);overflow:auto;padding:23px 28px 27px;overscroll-behavior:contain}
+#gen #caseTitle{font-size:22px;line-height:1.5;margin-bottom:16px}
+#gen #explain p{font-size:14px;line-height:1.85;color:var(--soft);margin:9px 0}
+#explain strong{color:var(--ink);margin-right:12px}
+.srcbar{background:#253c35;color:#d2ece2;font:500 13px var(--body);padding:5px 16px;border-radius:14px 14px 0 0;margin-top:20px}
+#gen #copyCode{gap:6px;padding:6px;color:white}
+#copyCode .ic{width:16px;height:16px}
+#gen pre{padding:16px;color:#e1ebe8;background:#122721;font:13px/1.85 Consolas,"Liberation Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:0 0 14px 14px}
+#codeText{font:inherit}
+.s0,.s2{color:#ddbcff}.s1{color:#b6e4ae}.s3{color:#79e4cc}.s4{color:#9dd5ff}.s5{color:#ffcf95}
+#gen .footnote{font-size:13px;line-height:1.7;margin-top:16px;color:var(--low)}
+@media(max-width:950px){
+  #gen{--gutter:24px}
+  .split{gap:24px;grid-template-columns:minmax(0,1.6fr) minmax(257px,1fr)}
+  .legend{gap:18px}.legend>span{gap:6px}.legend b{font-size:18px}
+  .head nav{gap:23px}
+  .surface.subtle{padding-inline:15px}
+  .surface .row.tracks{--gap:6px}
+}
+@media(max-width:795px){
+  #gen{--gutter:20px;--unit:21px}
+  .wrap{max-width:660px}
+  .head{grid-template-columns:auto 1fr auto;height:64px}
+  .head nav{justify-content:center;gap:15px}
+  #gen #source{margin-left:0;padding:0 9px}
+  #gen .lead{padding-block:27px 20px}
+  .split{grid-template-columns:1fr;gap:24px}
+  .graph{min-height:222px}
+  .surface.inverse:has(.row.equal){display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;padding:18px 21px}
+  .surface.inverse>.row:first-of-type{justify-content:flex-start}
+  .surface.inverse>.value{margin:4px 0}
+  .surface.inverse>.txt{font-size:13px}
+  .surface.inverse>.row.equal{grid-column:2;grid-row:1/4;align-self:stretch;gap:5px}
+  .surface.inverse>.row.equal .meter{height:62px}
+  .surface.subtle{padding:20px;gap:10px}
+  .surface .row.tracks{--gap:10px}
+  #gen .press.option{grid-template-columns:1.1fr 1fr auto 18px;gap:6px;padding-block:14px}
+  .option .value,.choiceDot{grid-row:1;grid-column:3}
+  .choiceDot{grid-column:4}
+  #gen table :is(th,td){padding-inline:9px}
+  #gen table td{padding-right:19px}
+  #gen table button{gap:6px}
+}
+@media(max-width:655px){
+  .head{grid-template-columns:1fr auto;grid-template-rows:56px 40px;height:96px}
+  .head nav{grid-row:2;grid-column:1/-1;gap:24px;justify-content:flex-start}
+  .tools{gap:1px}.brand{font-size:20px;gap:7px}.brand svg{width:28px;height:28px}.brand span{font-size:11px}
+  #gen .head nav button{font-size:14px}
+  #gen .iconbutton{width:35px;height:36px}
+  #gen #source{gap:5px;font-size:13px;margin-left:5px;height:34px}
+  #gen table button{gap:5px}
+  .surface.inverse>.row:first-of-type .txt{font-size:12px}
+  #gen .lead p{font-size:15px;line-height:1.65}
+  .hint{font-size:12px;gap:6px}
+}
+@media(max-width:515px){
+  #gen{--gutter:14px;--unit:15px;--radius:16px}
+  #gen .lead{padding:22px 3px 18px}
+  #gen h1{font-size:clamp(21px,6.65vw,28px)}
+  #gen .lead p{font-size:14px;line-height:1.65;margin-top:7px}
+  #gen h2{font-size:16px}
+  .chart{padding:0}
+  .legend{justify-content:space-between;gap:6px;font-size:13px;margin:12px 0 16px}
+  .legend b{font-size:16px}.legend small{font-size:12px;margin-left:1px}
+  .legend>span{gap:5px}
+  .symbol{width:7px;height:7px}
+  .graph{padding:6px 22px 29px 32px;min-height:190px}
+  .area{--edge:-22px}
+  .tick span{right:calc(100% + 9px)}
+  .tick span,.xlab{font-size:12px}
+  .lines path{stroke-width:2.3px}
+  .split{gap:18px}
+  .surface{border-radius:13px}
+  .surface.inverse:has(.row.equal){grid-template-columns:1.03fr 1fr;gap:3px 8px;padding:15px}
+  .surface.inverse .row{gap:7px}
+  .surface.inverse>.value{font-size:38px;gap:4px}
+  .surface.inverse>.txt{font-size:12px;text-wrap:balance;min-height:37px}
+  #gen .surface.inverse h2{font-weight:600;font-size:14px}
+  #gen .press.plain{padding-inline:0;font-size:11px;word-spacing:-2px;white-space:nowrap}
+  .surface.inverse>.row.equal{gap:3px;align-self:center}
+  .surface.inverse>.row.equal .meter{height:52px}
+  .tableWrap{padding-top:14px}.tableTitle{margin-bottom:10px;gap:6px}
+  #gen table :is(th,td){padding:0 5px;height:44px}
+  #gen table thead th{font-size:12px;height:38px}
+  #gen table th:first-child{width:23%;padding-left:7px}
+  #gen table tbody th{font-size:13px}
+  #gen table td{font-size:14px;padding-right:6px}
+  #gen table td small{font-size:11px;margin-left:1px}
+  #gen table button{gap:4px}
+  .order{width:6px;gap:2px}.rowDot{width:6px;height:6px}
+  .order:before,.order:after{border-width:0 3px 4px}
+  #gen [data-state=fixed] .rowDot{box-shadow:none;border-radius:0;transform:rotate(45deg)}
+  .tail{font-size:12px;padding:12px 2px 22px}
+  .surface.subtle{padding:14px 10px;gap:4px}
+  .surface .row.tracks{--gap:5px;grid-template-columns:13px repeat(var(--tracks),minmax(0,1fr))}
+  .row.tracks>.txt:not(:first-child),.press.tile .txt{font-size:11px;border-radius:5px;aspect-ratio:.8;border-bottom-width:3px}
+  .row.tracks>.txt:first-child{font-size:11px}
+  #gen .press.option{font-size:14px;padding:11px 10px;grid-template-columns:1.25fr 1fr auto 17px}
+  .option .value{font-size:16px}.option>.txt:nth-child(2){font-size:12px}
+  .surface.inverse>.row:only-of-type .txt{font-size:14px}
+  .surface>.row:only-of-type .value{font-size:28px}
+  .modalTop{padding:0 10px 0 16px}#info .scroll{padding:18px 15px 21px}#gen pre{font-size:12px}
+}
+@media(max-width:370px){
+  #gen{--gutter:10px;--unit:12px}.brand span{display:none}
+  #gen #source{font-size:12px;padding:0 7px;gap:4px}
+  .legend small{font-size:10px}.legend b{font-size:14px}.legend{font-size:12px}
+  .surface.inverse:has(.row.equal){padding:13px 11px;gap:3px 8px}
+  .surface.inverse>.row:first-of-type .txt{font-size:11px}
+  #gen .press.plain{font-size:10px}
+  .surface.inverse>.row.equal{gap:2px}
+  .hint{font-size:11px}
+  #gen table thead .symbol{display:none}
+  #gen .press.option{font-size:13px}
+  .choiceDot{width:16px;height:16px}
+}
+@media(hover:hover){
+  #gen button:is(.option,.tile):hover{outline-offset:1px}
+  #gen .press.plain:not([data-state]):hover .meter i{background:var(--sea)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .switch>i:after{transition:left .16s}
+  .meter i{transition:background .12s}
+}
+@media(forced-colors:active){.point,.meter i,.rowDot,.symbol{forced-color-adjust:none}#gen [data-state] {outline:2px solid Highlight}#gen button[aria-pressed=true]{outline:2px solid Highlight}}
+.surface.inverse>.txt>.txt{display:inline-block;white-space:nowrap}
+#gen .surface.inverse>.row:only-of-type{justify-content:space-between}
+#gen tbody tr:not([data-state])>:is(th,td){border-radius:0}
+#gen .tableWrap tbody tr>th:first-child{padding-left:17px}
+#gen .press.plain[data-state] .txt{font-weight:700;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1.5px}
+#gen tbody tr[data-state] td small{color:var(--soft)}
+#gen .chartTitle .readstate button{min-height:30px}
+#gen .head nav button:hover{color:var(--a)}
+#gen .zone:focus-visible{outline-offset:-3px}
+#gen .surface .row.tracks>.press:focus-visible{outline-offset:3px}
+#gen .surface.inverse>.value small{font-weight:400;margin-inline-start:1px}
+#gen .row.end .press{min-height:44px}
+@media(max-width:795px){.surface.inverse>.txt{min-height:43px;text-wrap:wrap}}
+@media(max-width:515px){
+  .surface.inverse>.txt{min-height:38px}
+  #gen .tableWrap tbody tr>th:first-child{padding-left:7px}
+  .surface.inverse>.row:only-of-type{gap:12px}
+  #gen .press.plain[data-state] .txt{text-underline-offset:3px}
+}
+@media(max-width:370px){
+  .surface.inverse:has(.row.equal){grid-template-columns:1.05fr 1fr}
+  .surface.inverse>.row.equal{gap:1px}
+  .surface.inverse>.txt{font-size:11px}
+}
+@media(hover:none) and (pointer:coarse){
+  #gen .hint{font-size:0;gap:0}
+  #gen .hint>i{display:none}
+  #gen .hint::before{content:"点按固定 · 点列名排序";font-size:12px}
+}
+
+#gen table :is(th,td):not(:first-child){text-align:right;vertical-align:middle}
+#gen .row{flex-wrap:nowrap}
+#gen .value small{color:inherit}
+@media(max-width:455px){#gen .press.plain>.txt>.txt{display:none}#gen .press.plain{font-size:13px;word-spacing:normal}}
+</style>
+<div id="gen">
+  <svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M2 12h2M5 19l1.5-1.5M17.5 6.5 19 5"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20.5 14.3A9 9 0 0 1 9.7 3.5a8.8 8.8 0 1 0 10.8 10.8Z"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="rewind" viewBox="0 0 24 24"><path d="M3 5v6h6M4 11a8 8 0 1 1 1 6"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 13 5 5 11-12"/></symbol>
+  </svg>
+  <header class="top"><div class="wrap head">
+    <div class="brand"><svg viewBox="0 0 36 36" width="33" height="33" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#116558"/><g transform="translate(4 3)" fill="none" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round"><path d="m3 10 11-6 11 6-11 6z" stroke="#fff"/><path d="m3 15 11 6 11-6" stroke="#c6f5df"/><path d="m3 20 11 6 11-6" stroke="#8eddb9"/></g></svg>GenUI <span>0.6</span></div>
+    <nav aria-label="选择样稿"><button id="weather" aria-pressed="true">气温观测</button><button id="theater" aria-pressed="false">剧场选座</button></nav>
+    <div class="tools">
+      <button id="reset" class="iconbutton" aria-label="重置当前样稿" title="重置当前样稿"><svg class="ic"><use href="#rewind"/></svg></button>
+      <button id="theme" class="iconbutton" aria-label="深色模式" aria-pressed="false" title="切换明暗"><svg class="ic"><use href="#moon"/></svg></button>
+      <button id="source" aria-haspopup="dialog"><svg class="ic"><use href="#code"/></svg>模型写法</button>
+    </div>
+  </div></header>
+  <main class="wrap">
+    <div class="lead">
+      <h1 id="title"></h1>
+      <p id="intro"></p>
+    </div>
+    <div id="answer"></div>
+    <div class="tail"><span>示例数据</span><span id="local"></span></div>
+    <div class="sr" id="live" role="status" aria-atomic="true"></div>
+  </main>
+  <dialog id="info" aria-labelledby="infoTitle">
+    <div class="modalTop"><h2 id="infoTitle">模型写法</h2><button id="dismiss" class="iconbutton" aria-label="关闭"><svg class="ic"><use href="#cross"/></svg></button></div>
+    <div class="scroll">
+      <h3 id="caseTitle"></h3>
+      <div id="explain"></div>
+      <div class="srcbar"><span>候选语法 · dsh-live</span><button id="copyCode"><svg class="ic"><use href="#copy"/></svg><span>复制</span></button></div>
+      <pre tabindex="0"><code id="codeText"></code></pre>
+      <p class="footnote">这两份样稿按固定原文预编译。α.2 目前只支持已有的 dsh-ui 格式。</p>
+    </div>
+  </dialog>
+</div>
+<script>
+(()=>{
+'use strict'
+const cases=[{"key":"weather","label":"观测站","headline":"屋顶最热，西坡降温最多","intro":"第四次观测时，屋顶升至 29 °C。和前一次相比，东园降了 3 °C，西坡降了 4 °C。","title":"沿着观测轮次读数据","notes":[["模型声明一次","按“轮次”对照，给折线图、表格和温差组件传同一个 at。按哪列排序是表格自己的事。"],["系统接手","按轮次找到同一条记录。指针、点按和键盘都可以读数。固定之后移动指针不会改掉读数，点另一轮可换，Esc 取消。"],["自定义组件","Spread 自己计算温差。它用 at.display 读当前轮次，再把四根柱子分别绑定到四个轮次。图表和表格无需认识 Spread。"]],"src":"@js\nconst rows = [\n  {轮次: 1, 东园: 20, 屋顶: 21, 西坡: 19},\n  {轮次: 2, 东园: 24, 屋顶: 23, 西坡: 22},\n  {轮次: 3, 东园: 26, 屋顶: 25, 西坡: 25},\n  {轮次: 4, 东园: 23, 屋顶: 29, 西坡: 21}\n]\nconst names = [\"东园\", \"屋顶\", \"西坡\"]\nconst at = useInspect(rows, \"轮次\", {fallback:4})\nconst temps = r => names.map(n => r[n])\nconst gap = r => Math.max(...temps(r)) - Math.min(...temps(r))\n\nfunction Spread({at}) {\n  const r = at.display\n  const low = Math.min(...temps(r))\n  const high = Math.max(...temps(r))\n  const places = t => {\n    const ns = names.filter(n => r[n] === t)\n    return ns.join(\"、\") + (ns.length > 1 ? \"并列\" : \"\")\n  }\n  return (\n    \u003cSurface tone=\"inverse\" texture=\"contour\">\n      \u003cRow>\n        \u003cHeading>站间温差\u003c/Heading>\n        \u003cText>第 {r.轮次} 次\u003c/Text>\n      \u003c/Row>\n      \u003cValue unit=\"°C\">{gap(r)}\u003c/Value>\n      \u003cText>\u003cText>{places(high)}最高，\u003c/Text>\u003cText>{places(low)}最低\u003c/Text>\u003c/Text>\n      \u003cRow align=\"end\" distribute=\"equal\">\n        {rows.map(d =>\n          \u003cPress variant=\"plain\" key={d.轮次} {...at.bind(d.轮次)}\n                 label={\"第\" + d.轮次 + \"次，温差\" + gap(d) + \"度\"}>\n            \u003cMeter value={gap(d)} max={Math.max(...rows.map(gap))} />\n            \u003cText>\u003cText>第 \u003c/Text>{d.轮次}\u003cText> 次\u003c/Text>\u003c/Text>\n          \u003c/Press>\n        )}\n      \u003c/Row>\n    \u003c/Surface>\n  )\n}\n@end\n\u003cStack>\n  \u003cSplit>\n    \u003cLineChart title=\"气温走势\" data={rows} x=\"轮次\"\n               y={names} unit=\"°C\" inspect={at} />\n    \u003cSpread at={at} />\n  \u003c/Split>\n  \u003cTable title=\"观测记录\" data={rows} inspect={at}\n         columns={[\"轮次\", ...names, {name:\"温差\", value:gap}]}\n         unit=\"°C\" sortable />\n\u003c/Stack>"},{"key":"theater","label":"小剧场","headline":"两个人，坐在哪一排？","intro":"五组双人连座可供选择。先试选一组，再打开预算限制，看看哪些位置还合适。","title":"一组套票对应两张座位","notes":[["模型声明映射","每组套票有一个 id 和两个座号。座位与套票的对应关系由作者给出，系统不会根据相邻位置猜测。"],["预览和选择分开","悬停或聚焦只预览。只有点选座位或套票才改变已选项和总价。这里关闭了查值固定，以免一次点击有两个意思。"],["筛选的后果","开启预算限制时，如果原先的套票已不可选，就清除原选择。取消限制也不会自动选回。所有操作都只在本地试算。"]],"src":"@js\nconst pairs = [\n  {id:1, row:\"A\", seats:[5,6], price:380, note:\"前排正中\"},\n  {id:2, row:\"B\", seats:[2,3], price:320, note:\"靠左近台\"},\n  {id:3, row:\"C\", seats:[5,6], price:280, note:\"中区正中\"},\n  {id:4, row:\"D\", seats:[8,9], price:240, note:\"右侧近过道\"},\n  {id:5, row:\"E\", seats:[4,5], price:200, note:\"后排偏中\"}\n]\nconst [budget, setBudget] = useState(false)\nconst [id, setId] = useState(null)\nconst [removed, setRemoved] = useState(false)\nconst visible = pairs.filter(p => !budget || p.price \u003c= 300)\nconst look = useInspect(visible, \"id\", {pin:false})\nconst chosen = visible.find(p => p.id === id)\nfunction limit(next) {\n  const invalid = next && chosen?.price > 300\n  setRemoved(invalid)\n  if (invalid) setId(null)\n  setBudget(next)\n}\nfunction bind(p) {\n  return {...look.bind(p.id), selected:p.id === id,\n          onPress:() => { setRemoved(false); setId(p.id === id ? null : p.id) }}\n}\nfunction Seats() {\n  return (\n    \u003cSurface tone=\"subtle\">\n      \u003cText align=\"center\" rule=\"arc\">舞台\u003c/Text>\n      {pairs.map(p =>\n        \u003cRow key={p.id} gap=\"xs\" tracks={10}>\n          \u003cText>{p.row}\u003c/Text>\n          {Array.from({length:10}, (_,i) => {\n            const n = i+1\n            if (visible.includes(p) && p.seats.includes(n)) {\n              if (n !== p.seats[0]) return null\n              const label = p.row+\"排\"+p.seats.join(\"、\")+\"座，共\"+p.price+\"元\"\n              return \u003cPress variant=\"tile\" span={p.seats.length} key={n} label={label} {...bind(p)}>\n                {p.seats.map(s => \u003cText key={s}>{s}\u003c/Text>)}\n              \u003c/Press>\n            }\n            return \u003cText key={n} tone=\"muted\">{n}\u003c/Text>\n          })}\n        \u003c/Row>\n      )}\n      \u003cText align=\"center\" tone=\"muted\">点选任一可用座位，选中整组连座\u003c/Text>\n    \u003c/Surface>\n  )\n}\n@end\n\u003cStack>\n  \u003cSwitch label=\"两人合计不超过 300 元\" value={budget} onChange={limit} />\n  \u003cSplit>\n    \u003cSeats />\n    \u003cStack gap=\"sm\">\n      {visible.map(p =>\n        \u003cPress variant=\"option\" key={p.id} {...bind(p)}>\n          \u003cText>{p.row} 排 · {p.seats.join(\"、\")} 座\u003c/Text>\n          \u003cText>{p.note}\u003c/Text>\n          \u003cValue unit=\"元\">{p.price}\u003c/Value>\n        \u003c/Press>\n      )}\n    \u003c/Stack>\n  \u003c/Split>\n  \u003cSurface tone=\"inverse\" texture=\"contour\">\n   \u003cRow>\n    \u003cText>{chosen ? \"已选 \"+chosen.row+\" 排 \"+chosen.seats.join(\"、\")+\" 座\" : removed ? \"已取消超出预算的座位\" : \"尚未选择\"}\u003c/Text>\n    \u003cValue unit=\"元\">{chosen?.price ?? 0}\u003c/Value>\n   \u003c/Row>\n  \u003c/Surface>\n\u003c/Stack>"}]
+const $=id=>document.getElementById(id), root=$('answer')
+let current=0,hook=0,fired=false
+const records=[new Map(),new Map()]
+function slot(factory){
+  const store=records[current],index=hook++
+  if(!store.has(index))store.set(index,factory())
+  return store.get(index)
+}
+function requestPaint(){
+  if(fired)return
+  fired=true
+  queueMicrotask(()=>{fired=false;render()})
+}
+function useState(initial){
+  const cell=slot(()=>({data:initial}))
+  return [cell.data,next=>{
+    const val=typeof next==='function'?next(cell.data):next
+    if(!Object.is(val,cell.data)){cell.data=val;requestPaint()}
+  }]
+}
+function useInspect(rows,key,options={}){
+  const g=slot(()=>({peek:null,lock:null,source:null,inspect:true}))
+  const index=new Map()
+  for(const item of rows){
+    const k=item[key]
+    if(!((typeof k==='string'&&k.length)||Number.isFinite(k))||index.has(k)) throw new Error('用于联动的标识须存在且唯一')
+    index.set(k,item)
+  }
+  g.map=index
+  if(!index.has(g.peek)){g.peek=null;g.source=null}
+  if(!index.has(g.lock)||options.pin===false)g.lock=null
+  const active=g.lock??g.peek
+  const display=active??options.fallback
+  return {
+    current:index.get(active)??null,display:index.get(display)??null,
+    status:g.lock!==null?'fixed':g.peek!==null?'preview':'idle',
+    key,pinned:g.lock,
+    bind(id){
+      if(!index.has(id))return {}
+      return {binding:{group:g,id,pin:options.pin!==false,
+        mode:id===active?(g.lock!==null?'fixed':'preview'):id===display?'fallback':null}}
+    }
+  }
+}
+function preview(el){
+  const b=el?.binding
+  if(!b||el.disabled||!el.isConnected||!b.group.map.has(b.id))return
+  const g=b.group
+  if(g.lock!==null||(g.source===el&&g.peek===b.id))return
+  g.source=el;g.peek=b.id;requestPaint()
+}
+function leave(el){
+  const g=el?.binding?.group
+  if(!g||g.source!==el)return
+  g.peek=g.source=null;requestPaint()
+}
+function lock(b){
+  if(!b?.pin||!b.group.map.has(b.id))return
+  const g=b.group
+  g.lock=g.lock===b.id?null:b.id;g.peek=g.source=null
+  requestPaint()
+}
+function clearPeek(store,all){
+  for(const g of store.values())if(g.inspect){
+    g.source=g.peek=null
+    if(all)g.lock=null
+  }
+}
+function item(target){return target?.closest?.('[data-item]')}
+root.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')preview(item(e.target))})
+root.addEventListener('pointerout',e=>{
+  const old=item(e.target)
+  if(old&&item(e.relatedTarget)!==old)leave(old)
+})
+root.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))preview(item(e.target))})
+root.addEventListener('focusout',e=>leave(item(e.target)))
+root.addEventListener('keydown',e=>{
+  const el=item(e.target)
+  if(!el)return
+  const holder=el.closest('[data-roam]')
+  if(!holder)return
+  const items=[...holder.querySelectorAll('[data-item]')].map(x=>x.matches('button')?x:x.querySelector('button')).filter(x=>x&&!x.disabled&&!x.closest("[hidden],[inert]"))
+  const i=items.indexOf(e.target)
+  const j={Home:0,End:items.length-1,ArrowLeft:i-1,ArrowRight:i+1,ArrowDown:i+1,ArrowUp:i-1}[e.key]
+  if(i<0||j===undefined)return
+  e.preventDefault()
+  const focus=items[Math.min(items.length-1,Math.max(0,j))]
+  focus.focus();preview(item(focus))
+})
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!$('info').open){clearPeek(records[current],true);requestPaint()}
+})
+function make(type,props,...kids){
+  const p=props||{}
+  if(typeof type==='function'){
+    const result=type({...p,children:kids})
+    if(p.key!=null&&result)result.key=p.key
+    return result
+  }
+  return {type,props:p,key:p.key,kids:kids.flat(Infinity).filter(v=>v!=null&&typeof v!=='boolean')}
+}
+const svgTags=new Set(['svg','path','g','circle','rect','line','use','polyline'])
+function put(el,name,v){
+  if(name==='key')return
+  if(name.startsWith('on')||name==='binding'){el[name]=v??null;return}
+  if(v==null||v===false&&!name.startsWith('aria-'))el.removeAttribute(name)
+  else el.setAttribute(name,String(v))
+}
+function reconcile(parent,list){
+  const previous=new Map([...parent.childNodes].map(el=>[el._id,el]))
+  for(let i=0;i<list.length;i++){
+    const d=list[i],isText=typeof d!=='object'
+    const type=isText?'#':d.type
+    const id=type+':'+(d.key!=null?'k'+d.key:'i'+i)
+    let el=previous.get(id)
+    if(!el){
+      el=isText?document.createTextNode(''):svgTags.has(type)?document.createElementNS('http://www.w3.org/2000/svg',type):document.createElement(type)
+      el._id=id
+    }
+    previous.delete(id)
+    if(parent.childNodes[i]!==el)parent.insertBefore(el,parent.childNodes[i]||null)
+    if(isText){if(el.data!==String(d))el.data=String(d);continue}
+    const last=el._attrs||{}
+    for(const name in last)if(!(name in d.props))put(el,name,null)
+    for(const [name,v] of Object.entries(d.props))if(last[name]!==v)put(el,name,v)
+    el._attrs=d.props
+    reconcile(el,d.kids)
+  }
+  for(const el of previous.values())el.remove()
+}
+function render(){
+  hook=0
+  const tree=current===0?Example0():Example1()
+  reconcile(root,[tree])
+  const status=root.querySelector('[data-notice]')?.getAttribute('data-notice')||root.querySelector('.surface.inverse > .row:only-of-type')?.innerText||''
+  if($('live').textContent!==status)$('live').textContent=status
+}
+
+function Example0() {
+  const rows = [
+    { 轮次: 1, 东园: 20, 屋顶: 21, 西坡: 19 },
+    { 轮次: 2, 东园: 24, 屋顶: 23, 西坡: 22 },
+    { 轮次: 3, 东园: 26, 屋顶: 25, 西坡: 25 },
+    { 轮次: 4, 东园: 23, 屋顶: 29, 西坡: 21 }
+  ];
+  const names = ["东园", "屋顶", "西坡"];
+  const at = useInspect(rows, "轮次", { fallback: 4 });
+  const temps = (r) => names.map((n) => r[n]);
+  const gap = (r) => Math.max(...temps(r)) - Math.min(...temps(r));
+  function Spread({ at: at2 }) {
+    const r = at2.display;
+    const low = Math.min(...temps(r));
+    const high = Math.max(...temps(r));
+    const places = (t) => {
+      const ns = names.filter((n) => r[n] === t);
+      return ns.join("、") + (ns.length > 1 ? "并列" : "");
+    };
+    return /* @__PURE__ */ make(Surface, { tone: "inverse", texture: "contour" }, /* @__PURE__ */ make(Row, null, /* @__PURE__ */ make(Heading, null, "站间温差"), /* @__PURE__ */ make(Text, null, "第 ", r.轮次, " 次")), /* @__PURE__ */ make(Value, { unit: "°C" }, gap(r)), /* @__PURE__ */ make(Text, null, /* @__PURE__ */ make(Text, null, places(high), "最高，"), /* @__PURE__ */ make(Text, null, places(low), "最低")), /* @__PURE__ */ make(Row, { align: "end", distribute: "equal" }, rows.map(
+      (d) => /* @__PURE__ */ make(
+        Press,
+        {
+          variant: "plain",
+          key: d.轮次,
+          ...at2.bind(d.轮次),
+          label: "第" + d.轮次 + "次，温差" + gap(d) + "度"
+        },
+        /* @__PURE__ */ make(Meter, { value: gap(d), max: Math.max(...rows.map(gap)) }),
+        /* @__PURE__ */ make(Text, null, /* @__PURE__ */ make(Text, null, "第 "), d.轮次, /* @__PURE__ */ make(Text, null, " 次"))
+      )
+    )));
+  }
+  return /* @__PURE__ */ make(Stack, null, /* @__PURE__ */ make(Split, null, /* @__PURE__ */ make(
+    LineChart,
+    {
+      title: "气温走势",
+      data: rows,
+      x: "轮次",
+      y: names,
+      unit: "°C",
+      inspect: at
+    }
+  ), /* @__PURE__ */ make(Spread, { at })), /* @__PURE__ */ make(
+    Table,
+    {
+      title: "观测记录",
+      data: rows,
+      inspect: at,
+      columns: ["轮次", ...names, { name: "温差", value: gap }],
+      unit: "°C",
+      sortable: true
+    }
+  ));
+}
+
+function Example1() {
+  const pairs = [
+    { id: 1, row: "A", seats: [5, 6], price: 380, note: "前排正中" },
+    { id: 2, row: "B", seats: [2, 3], price: 320, note: "靠左近台" },
+    { id: 3, row: "C", seats: [5, 6], price: 280, note: "中区正中" },
+    { id: 4, row: "D", seats: [8, 9], price: 240, note: "右侧近过道" },
+    { id: 5, row: "E", seats: [4, 5], price: 200, note: "后排偏中" }
+  ];
+  const [budget, setBudget] = useState(false);
+  const [id, setId] = useState(null);
+  const [removed, setRemoved] = useState(false);
+  const visible = pairs.filter((p) => !budget || p.price <= 300);
+  const look = useInspect(visible, "id", { pin: false });
+  const chosen = visible.find((p) => p.id === id);
+  function limit(next) {
+    const invalid = next && chosen?.price > 300;
+    setRemoved(invalid);
+    if (invalid) setId(null);
+    setBudget(next);
+  }
+  function bind(p) {
+    return {
+      ...look.bind(p.id),
+      selected: p.id === id,
+      onPress: () => {
+        setRemoved(false);
+        setId(p.id === id ? null : p.id);
+      }
+    };
+  }
+  function Seats() {
+    return /* @__PURE__ */ make(Surface, { tone: "subtle" }, /* @__PURE__ */ make(Text, { align: "center", rule: "arc" }, "舞台"), pairs.map(
+      (p) => /* @__PURE__ */ make(Row, { key: p.id, gap: "xs", tracks: 10 }, /* @__PURE__ */ make(Text, null, p.row), Array.from({ length: 10 }, (_, i) => {
+        const n = i + 1;
+        if (visible.includes(p) && p.seats.includes(n)) {
+          if (n !== p.seats[0]) return null;
+          const label = p.row + "排" + p.seats.join("、") + "座，共" + p.price + "元";
+          return /* @__PURE__ */ make(Press, { variant: "tile", span: p.seats.length, key: n, label, ...bind(p) }, p.seats.map((s) => /* @__PURE__ */ make(Text, { key: s }, s)));
+        }
+        return /* @__PURE__ */ make(Text, { key: n, tone: "muted" }, n);
+      }))
+    ), /* @__PURE__ */ make(Text, { align: "center", tone: "muted" }, "点选任一可用座位，选中整组连座"));
+  }
+  return /* @__PURE__ */ make(Stack, null, /* @__PURE__ */ make(Switch, { label: "两人合计不超过 300 元", value: budget, onChange: limit }), /* @__PURE__ */ make(Split, null, /* @__PURE__ */ make(Seats, null), /* @__PURE__ */ make(Stack, { gap: "sm" }, visible.map(
+    (p) => /* @__PURE__ */ make(Press, { variant: "option", key: p.id, ...bind(p) }, /* @__PURE__ */ make(Text, null, p.row, " 排 · ", p.seats.join("、"), " 座"), /* @__PURE__ */ make(Text, null, p.note), /* @__PURE__ */ make(Value, { unit: "元" }, p.price))
+  ))), /* @__PURE__ */ make(Surface, { tone: "inverse", texture: "contour" }, /* @__PURE__ */ make(Row, null, /* @__PURE__ */ make(Text, null, chosen ? "已选 " + chosen.row + " 排 " + chosen.seats.join("、") + " 座" : removed ? "已取消超出预算的座位" : "尚未选择"), /* @__PURE__ */ make(Value, { unit: "元" }, chosen?.price ?? 0))));
+}
+
+const v=make
+const cn=(...xs)=>xs.filter(Boolean).join(' ')
+const tone=(i)=>'--tone:var(--s'+(i%3)+')'
+const svg=(cls,box,...children)=>v('svg',{class:cls,viewBox:box,preserveAspectRatio:'none','aria-hidden':true},children)
+const icon=(id)=>v('svg',{class:'ic',viewBox:'0 0 24 24','aria-hidden':true},v('use',{href:'#'+id}))
+const sym=(i)=>v('i',{class:'symbol sym'+(i%3),style:tone(i),'aria-hidden':true})
+function Stack(p){return v('div',{class:cn('stack',p.gap)},p.children)}
+function Row(p){return v('div',{class:cn('row',p.align,p.distribute,p.gap,p.tracks&&'tracks'),style:p.tracks?'--tracks:'+p.tracks:null,'data-roam':p.distribute==='equal'||null},p.children)}
+function Split(p){return v('div',{class:'split'},p.children)}
+function Heading(p){return v('h2',{},p.children)}
+function Text(p){return v('span',{class:cn('txt',p.align,p.tone,p.rule)},p.children)}
+function Value(p){return v('span',{class:'value'},p.children,v('small',{},p.unit))}
+function Meter(p){return v('span',{class:'meter','aria-hidden':true},v('i',{style:'height:'+Math.max(0,100*p.value/(p.max||1))+'%'}))}
+function contours(){
+  const paths=[]
+  for(let i=0;i<24;i++){
+    const r=45+i*7.4,pts=[]
+    for(let a=0;a<=165;a++){
+      const t=2*Math.PI*a/165,s=r*(1+.12*Math.sin(3*t+.46)+.062*Math.cos(5*t+i*.026)+.038*Math.sin(7*t))
+      const x=232+Math.cos(t)*s*.92+Math.sin(t)*s*.42,y=6+Math.sin(t)*s*.83
+      pts.push((a===0?'M':'L')+x.toFixed(1)+' '+y.toFixed(1))
+    }
+    paths.push(v('path',{d:pts.join('')+'Z'}))
+  }
+  return svg('contours','0 0 255 186',paths)
+}
+const motif=contours()
+function Surface(p){return v('section',{class:cn('surface',p.tone)},p.texture&&motif,p.children)}
+function linkAttrs(b){
+  if(!b)return {}
+  return {binding:b,'data-item':b.id,'data-state':b.mode}
+}
+function Press(p){
+  const b=p.binding
+  return v('button',{type:'button',class:cn('press',p.variant),style:p.span?'--span:'+p.span:null,'aria-label':p.label,disabled:p.disabled,
+    ...linkAttrs(b),'aria-pressed':p.selected??(b?.pin?b.mode==='fixed':null),
+    onclick:p.onPress??(b?.pin?()=>lock(b):null)},
+    p.children,p.variant==='option'?v('i',{class:'choiceDot','aria-hidden':true},p.selected?icon('check'):null):null)
+}
+function Switch(p){
+  return v('button',{class:'switch',type:'button',role:'switch','aria-checked':p.value,onclick:()=>p.onChange(!p.value)},v('i',{'aria-hidden':true}),p.label)
+}
+function LineChart({data,x,y,unit,title,inspect:at}){
+  const raw=data.flatMap(d=>y.map(n=>d[n])).filter(Number.isFinite)
+  const rough=(Math.max(...raw)-Math.min(...raw)||1)/5
+  const base=10**Math.floor(Math.log10(rough))
+  const step=base*([1,2,2.5,5,10].find(n=>n>=rough/base)||10)
+  const min=Math.floor((Math.min(...raw)-.15*step)/step)*step,max=Math.ceil((Math.max(...raw)+.15*step)/step)*step
+  const top=n=>100*(max-n)/(max-min)
+  const left=i=>100*i/Math.max(1,data.length-1)
+  const row=at.display
+  const selected=data.indexOf(row), isLock=at.status==='fixed'
+  const phase=({idle:'最新',preview:'预览',fixed:'已固定'})[at.status]
+  const desc=d=>'第 '+d[x]+' 次，'+y.map(n=>n+' '+d[n]+' 度').join('，')
+  const header=v('div',{class:'chartTitle'},
+    v('h2',{},title),
+    v('div',{class:cn('readstate',at.status),'data-notice':isLock?phase+' '+desc(row):''},
+       isLock?v('button',{type:'button','aria-label':'取消固定',onclick:()=>lock(at.bind(row[x]).binding)},phase,' · 第 ',row[x],' 次 ',icon('cross')):v('span',{},phase,' · 第 ',row[x],' 次')))
+  const legend=v('div',{class:'legend'},y.map((name,i)=>v('span',{},sym(i),name,v('b',{},row[name],v('small',{},unit)))))
+  const ticks=[]
+  for(let j=0;j<=Math.round((max-min)/step);j++){
+    const value=min+step*j
+    ticks.push(v('div',{class:'tick',style:'top:'+top(value)+'%'},v('span',{},value+'°')))
+  }
+  const guides=v('div',{class:cn('guide',at.status),style:'left:'+left(selected)+'%'})
+  const lines=svg('lines','0 0 1000 200',y.map((n,i)=>v('path',{style:tone(i),d:data.map((d,j)=>(j?'L':'M')+(left(j)*10).toFixed(2)+' '+(top(d[n])*2).toFixed(2)).join(' ')})))
+  const marks=data.map((d,j)=>y.map((name,i)=>{
+    const overlap=y.filter(n=>d[n]===d[name])
+    const order=overlap.indexOf(name)
+    return v('i',{class:cn('point','sym'+i,selected===j&&'chosen',overlap.length>1&&(order?'inner':'outer')),style:tone(i)+';left:'+left(j)+'%;top:'+top(d[name])+'%'})
+  }))
+  const triggers=data.map((d,i)=>{
+    const {binding:b}=at.bind(d[x])
+    return v('button',{type:'button',key:d[x],class:'zone',style:'left:'+(i===0?'var(--edge)':(left(i-1)+left(i))/2+'%')+';right:'+(i===data.length-1?'var(--edge)':100-(left(i)+left(i+1))/2+'%'),
+      ...linkAttrs(b),'aria-label':desc(d),'aria-pressed':b.mode==='fixed',onclick:()=>lock(b)})
+  })
+  return v('section',{class:'chart','aria-label':title},header,legend,
+    v('div',{class:'graph'},v('div',{class:'area',role:'group','data-roam':true,'aria-label':'按观测轮次查值，左右方向键移动，回车固定，Esc 取消'},
+      v('div',{'aria-hidden':true},ticks,guides,lines,marks,data.map((d,j)=>v('span',{class:cn('xlab',selected===j&&'active'),style:'left:'+left(j)+'%'},'第 '+d[x]+' 次'))),triggers)))
+}
+function Table({title,data,columns,unit,inspect:at}){
+  const [sort,setSort]=useState({c:0,dir:1})
+  const cols=columns.map(c=>typeof c==='string'?{name:c,value:r=>r[c]}:c)
+  const order=[...data].sort((a,b)=>sort.dir*(cols[sort.c].value(a)-cols[sort.c].value(b)))
+  const arrange=i=>setSort({c:i,dir:i===sort.c?-sort.dir:i===0?1:-1})
+  const head=cols.map(({name},i)=>v('th',{scope:'col','aria-sort':sort.c===i?(sort.dir===1?'ascending':'descending'):null},
+    v('button',{type:'button',onclick:()=>arrange(i),'aria-label':'按'+name+'排序'},i>0&&i<cols.length-1?sym(i-1):null,name,v('i',{class:cn('order',sort.c===i?(sort.dir===1?'up':'down'):''),'aria-hidden':true}))))
+  const rows=order.map(r=>{
+    const {binding:b}=at.bind(r[at.key])
+    return v('tr',{key:r[at.key],...linkAttrs(b),onclick:()=>lock(b)},cols.map(({value},i)=>
+      i===0?v('th',{scope:'row'},v('button',{type:'button','aria-pressed':b.mode==='fixed','aria-label':'第 '+value(r)+' 次，'+cols.slice(1).map(c=>c.name+c.value(r)+'度').join('，')},
+        v('i',{class:'rowDot','aria-hidden':true}),'第 '+value(r)+' 次')):
+      v('td',{},value(r),v('small',{},unit))))
+  })
+  return v('section',{class:'tableWrap'},v('div',{class:'tableTitle'},v('h2',{},title),
+    v('span',{class:'hint'},'悬停预览，点按固定',v('i',{}),'点击列名排序')),
+    v('table',{'aria-label':title},v('thead',{},v('tr',{},head)),v('tbody',{'data-roam':true},rows)))
+}
+
+const nav=[ $('weather'), $('theater') ]
+const info=$('info')
+function show(i){
+  clearPeek(records[current],false)
+  current=i
+  const ex=cases[i]
+  $('gen').dataset.view=ex.key
+  $('title').textContent=ex.headline
+  $('intro').textContent=ex.intro
+  $('local').textContent=i===0?'四次等间隔观测':'本地试选，不会预订'
+  nav.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+  render()
+}
+nav.forEach((b,i)=>b.onclick=()=>show(i))
+$('reset').onclick=()=>{records[current].clear();render()}
+function setTheme(on){
+  $('gen').dataset.theme=on?'dark':'light'
+  document.documentElement.style.colorScheme=on?'dark':'light'
+  $('theme').setAttribute('aria-pressed',on)
+  $('theme').querySelector('use').setAttribute('href',on?'#sun':'#moon')
+}
+$('theme').onclick=()=>setTheme($('gen').dataset.theme!=='dark')
+setTheme(document.documentElement.hasAttribute('data-dark')||matchMedia('(prefers-color-scheme:dark)').matches)
+function showCode(){
+  const data=cases[current]
+  $('caseTitle').textContent=data.title
+  $('explain').replaceChildren()
+  for(const [heading,body] of data.notes){
+    const para=document.createElement('p'),strong=document.createElement('strong')
+    strong.textContent=heading;para.append(strong,body);$('explain').append(para)
+  }
+  const source='\x60\x60\x60dsh-live v1\n'+data.src+'\n\x60\x60\x60'
+  const out=$('codeText')
+  out.replaceChildren()
+  const re=/(\x60{3}.*|^@(?:js|end)\b)|("[^"\n]*")|(\b(?:let|const|function|return|if|else|do|while|true|false|null|new|for)\b|=>)|(<\/?[A-Z]\w*|\/>)|(\b\w+(?==[^=>]))|(\b(?:\d+\.)?\d+\b)/gm
+  let pos=0
+  for(const m of source.matchAll(re)){
+    out.append(source.slice(pos,m.index))
+    const span=document.createElement('span')
+    span.className='s'+m.slice(1).findIndex(x=>x!==undefined)
+    span.textContent=m[0]
+    out.append(span);pos=m.index+m[0].length
+  }
+  out.append(source.slice(pos))
+  $('copyCode').querySelector('span').textContent='复制'
+  info.showModal();info.querySelector('.scroll').scrollTop=0
+}
+$('source').onclick=showCode
+$('dismiss').onclick=()=>info.close()
+info.addEventListener('click',e=>{
+  const b=info.getBoundingClientRect()
+  if(e.target===info&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))info.close()
+})
+let copyTimer
+$('copyCode').onclick=async()=>{
+  clearTimeout(copyTimer)
+  const output=$('copyCode').querySelector('span'),data=$('codeText').textContent
+  let copied=false
+  try{await navigator.clipboard.writeText(data);copied=true}catch{
+    const sel=window.getSelection();sel.selectAllChildren($('codeText'))
+    try{copied=document.execCommand('copy')}catch{}
+    if(copied)sel.removeAllRanges()
+  }
+  output.textContent=copied?'已复制':'已选中'
+  copyTimer=setTimeout(()=>output.textContent='复制',1600)
+}
+window.addEventListener('blur',()=>{clearPeek(records[current],false);requestPaint()})
+if(self!==top)$('gen').style.minHeight='0'
+show(0)
+
+})()
+</script>
+
+</body></html>
