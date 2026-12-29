@@ -239,6 +239,20 @@ test('invalid syntax and reserved bindings produce source locations without leak
     err.line===3 && err.column===7 && err.code==='PROP' && !err.message.includes('保密数据'))
 })
 
+test('Field only donates its label to a single explicit input, without masking malformed controls',()=>{
+  const slider='<Slider value={2} onChange={()=>{}} share="数量"/>'
+  const wrap=child=>'<Field label="数量">'+child+'</Field>'
+  const {shares,sites}=compile(wrap(slider))
+  assert.deepEqual(sites.map(s=>s.name),['Slider'])
+  assert.equal(shares[0].start,wrap(slider).indexOf('<Slider'))
+  assert.throws(()=>compile(wrap(slider+slider)),/分别写 label/)
+  assert.throws(()=>compile(wrap(slider.replace('value=', 'label="重复" value='))),{code:'PROP'})
+  assert.throws(()=>compile(wrap('<Slider value={2}/>')),/onChange/)
+  assert.throws(()=>compile(wrap('<Text>名字</Text>')),{code:'CHILD'})
+  assert.throws(()=>compile(wrap(slider).replace('<Field ','<Field disabled ')))
+  assert.throws(()=>compile(slider),/label/)
+})
+
 test('all public tags share one catalog; missing required names and forbidden children are checked',()=>{
   assert.equal(Object.keys(specs).length,44)
   assert.equal(tags.length,58)

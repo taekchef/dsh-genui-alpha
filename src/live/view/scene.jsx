@@ -4,7 +4,7 @@ import {svgAttributes,svgPaint} from '../svg.js'
 import {trackPoint,trackValue,trackStep} from '../track.js'
 import {Position} from './precision.jsx'
 import {themeStyle} from './layout.jsx'
-import {ViewportMode} from './viewport.jsx'
+import {Viewport,ViewportMode} from './viewport.jsx'
 import {useMeasure} from './measure.js'
 import {useDrawingLabels} from './drawing-labels.js'
 import {activateSvg,inspectItem} from './inspect.js'
@@ -38,7 +38,7 @@ const position=([x,y])=>Math.round(x*100)/100+'，'+Math.round(y*100)/100
 // links follow the pointer even while a formula preview is in flight.
 export function Scene({box,alt,children,through,animate,adaptive=true,project,invalidated,previewing}){
   const svg=useRef(),gesture=useRef(null),hint=useId()
-  const {locked:viewMode,zoom}=useContext(ViewportMode)
+  const {locked:viewMode,zoom,inside}=useContext(ViewportMode)
   const [selected,select]=useState(null),[preview,show]=useState(null),[width,resize]=useState(0)
   const pending=useRef(new Map()),handles=new Map()
   let hasRegions=false, adjustLabels=adaptive
@@ -53,7 +53,10 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
   collect(children)
   const interactive=handles.size>0
   useMeasure(svg,interactive?el=>resize(el.clientWidth):null,[interactive])
-  useDrawingLabels(svg,adjustLabels,interactive,previewing||!!preview)
+  // A small, passive diagram can reuse the existing camera without
+  // taking over an authored viewport, drag, press or inspection gesture.
+  const magnify=useDrawingLabels(svg,adjustLabels,interactive,previewing||!!preview,
+    adaptive&&!inside&&!interactive&&!hasRegions)
   const [left,top,w,hgt]=box
   const padding=width?22*w/(width*zoom):0
   // The default control has a screen size. Authored art keeps its own units.
@@ -233,7 +236,7 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
     const raw=place?p:[p[0]+g.dx,p[1]+g.dy]
     // Keep the press-time track and the last projected value. In particular
     // a delayed preview must not change the side of a circular seam.
-    const value=g.track?trackValue(g.track,raw,g.value):limit(raw)
+    const value=g.track?trackValue(g.track,raw,g.value,g):limit(raw)
     if(!final){
       if(g.moved&&!g.place){
         g.value=value
@@ -295,7 +298,7 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
   // same plane and SVG so earlier groups keep focus and pointer capture.
   const chosen=handles.get(selected)
   const focusHandle=()=>svg.current.querySelector('[data-selected]')?.focus({preventScroll:true})
-  return <div class={'scene'+(chosen?' placing':'')} data-animate={animate||undefined}
+  const picture=<div class={'scene'+(chosen?' placing':'')} data-animate={animate||undefined}
     onFocusOut={e=>{
       if(document.documentElement.matches(':active'))return
       const other=e.relatedTarget?.closest('[data-drag]')?.dataset.drag
@@ -325,4 +328,5 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
         save={n=>{focusHandle();commit(selected,n)}} cancel={()=>{focusHandle();cancel()}}/>}
     </div>}
   </div>
+  return magnify?<Viewport focusZoom={magnify}>{picture}</Viewport>:picture
 }

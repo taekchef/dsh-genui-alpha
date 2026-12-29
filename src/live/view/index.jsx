@@ -77,7 +77,8 @@ function unscoped(n){
   while(n?.tag==='Theme' && n.k.length===1)n=n.k[0]
   return n
 }
-const reading=items=>items.length===2 && items[0].tag==='Text' && items[1].tag==='Value'
+const reading=items=>(items.length===2 || items.length===3 && items[2].tag==='Text') &&
+  items[0].tag==='Text' && items[1].tag==='Value'
 function gridContent(children){
   const items=children.flatMap(cells)
   const inner=items.map(item=>{
@@ -108,6 +109,7 @@ function markLabels(children,labels){
   const items=children.flatMap(cells)
   if(reading(items)){
     labels.set(items[0],'metric')
+    if(items[2])labels.set(items[2],'detail')
     return true
   }
   // A following row may still be arriving. Reserve the same column from
@@ -181,7 +183,11 @@ export function mount(root, send, preview, pick) {
       if(tag==='Slider'||tag==='Switch')fields.liveId=id
       // Box/Surface group inline text like a document. When they supply a
       // gap themselves, transparent scopes must not add paragraph margins.
-      const context=tag==='Theme'?parent:
+      // A card in a grid can be a reading without an extra Stack. Keep
+      // mixed prose, explicit rows and sentences inside Text inline.
+      const panel=parent==='grid' && (tag==='Surface'||tag==='Box') && reading(k.flatMap(cells))
+      if(panel)markLabels(k,labels)
+      const context=tag==='Theme'?parent:panel?'stack':
         tag==='Row'?(p.distribute==='equal'?'equal':'row'):
         tag==='Box'||tag==='Surface'?(p.gap==null?'standalone':'groupedStack'):
         tag==='Disclosure'||tag==='Quote'?'standalone':
@@ -195,6 +201,7 @@ export function mount(root, send, preview, pick) {
         context==='standalone'||context==='flow'||context==='groupedStack'?flow(k,context):
         k.map(child=>(context==='row'||context==='equal')&&child.p?.layout?
           <layout.RowItem key={child.id} inline={passive} layout={child.p.layout}>{node(child,undefined,passive)}</layout.RowItem>:node(child,context,passive))
+      if(panel)return h(components[tag],{...fields,key:id},<layout.Stack metric gap={p.gap}>{children}</layout.Stack>)
       return Object.hasOwn(controls,tag)&&tag!=='Press'?
         <Editor key={id} component={component} fields={fields} through={frame.throughSeq}
           change={value=>dispatch('onChange',value)}>{children}</Editor>:

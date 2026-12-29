@@ -24,8 +24,8 @@ export function Heading({level=2,children}){
   return h(tag,null,children)
 }
 export function Text({children,size,weight='regular',tone,family='sans',align,labelRole}){
-  const metric=labelRole==='metric'
-  const role=labelRole==='action'?'action-label':metric&&size==null?'metric-label':''
+  const metric=labelRole==='metric'||labelRole==='detail'
+  const role=labelRole==='action'?'action-label':metric&&size==null?(labelRole==='detail'?'size-caption':'metric-label'):''
   return <span class={['txt',role,textSize(size),metric&&tone==null?'metric-ink':ink(tone),'wt-'+weight,'font-'+family].join(' ')}
     style={{...typeStyle(size),textAlign:align}}>{children}</span>
 }

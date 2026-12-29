@@ -1,4 +1,4 @@
-import {useLayoutEffect,useRef} from 'preact/hooks'
+import {useLayoutEffect,useRef,useState} from 'preact/hooks'
 import {readable,rgb} from './contrast.js'
 
 // Only adjust opaque, unambiguous ink. The browser resolves currentColor,
@@ -18,6 +18,7 @@ function paper(svg){
     (dark?'#151517':'#ffffff'))
 }
 const overlaps=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top
+const contains=(a,b,pad=0)=>a.left+pad<=b.left&&a.right-pad>=b.right&&a.top+pad<=b.top&&a.bottom-pad>=b.bottom
 
 // Sample the topmost painted layer under the centre and the ends of the
 // label, in the shape's own coordinate system. Never guess on a split fill.
@@ -52,7 +53,7 @@ function scaled({rect:r,style},ratio){
 
 // Fit peers together. Growing one tick at a time produces uneven type.
 // A Viewport changes the screen CTM, not the user-space to SVG scale here.
-function fit(labels,bounds){
+function fit(labels,bounds,plates){
   const groups=new Map()
   let smallest=Infinity
   for(const item of labels){
@@ -64,6 +65,15 @@ function fit(labels,bounds){
     const size=item.font*m.d,explicit=!!node.closest('[font-size]')
     const body=(parseFloat(style.getPropertyValue('--host-size'))||14)*Number(style.getPropertyValue('--scale'))
     if(!Number.isFinite(size)||!size||!body)continue
+    // Respect an existing cell or bar when the original label fits it.
+    // An axis label crossing a bar by design stays a free label.
+    for(let i=item.end-1;i>=0;i--){
+      const plate=plates[i]
+      if(plate.node?.localName==='rect' && contains(plate.rect,item.rect)){
+        item.cell=plate.rect
+        break
+      }
+    }
     if(explicit)smallest=Math.min(smallest,size)
     // The legend, a centred heading and axis ticks may share the same
     // declared size but have very different amounts of horizontal room.
@@ -83,7 +93,7 @@ function fit(labels,bounds){
       const next=new Map(items.map(item=>[item,scaled(item,ratio)]))
       if(ratio>1&&items.some(item=>{
         const r=next.get(item)
-        return r.left<bounds.left||r.right>bounds.right||r.top<bounds.top||r.bottom>bounds.bottom||
+        return !contains(bounds,r)||item.cell&&!contains(item.cell,r,1)||
           labels.some(other=>item!==other&&overlaps(r,next.get(other)??other.rect))
       }))continue
       for(const item of items){
@@ -106,7 +116,7 @@ function restore(svg,disable=false){
   }
 }
 
-function adjust(svg){
+function adjust(svg,passive){
   restore(svg)
   if(!svg.clientWidth||!svg.querySelector('text')||matchMedia('(forced-colors: active)').matches)return
   const nodes=svg.querySelectorAll('rect,circle,line,path,polyline,polygon,text')
@@ -126,7 +136,18 @@ function adjust(svg){
     if(node.localName==='text')labels.push({node,style,rect,color:node.hasAttribute('data-fixed')?null:color,end:plates.length})
     else plates.push({node,rect,color})
   }
-  fit(labels,bounds)
+  fit(labels,bounds,plates)
+  // Use the fitted size in the unzoomed frame. Even an intentionally
+  // fixed label can be read by magnifying the whole drawing. A lone
+  // small superscript or watermark does not need its own zoom controls.
+  const small=[]
+  if(passive)for(const item of labels){
+    const {node,style,rect}=item
+    if(!rect.width||style.stroke!=='none'||style.opacity!=='1')continue
+    const m=node.getCTM()
+    const px=m && parseFloat(item.size||style.fontSize)*Math.hypot(m.c,m.d)
+    if(px>0 && px<10)small.push(px)
+  }
   for(const item of labels){
     const {node,style,color}=item
     if(!color||style.stroke!=='none')continue
@@ -148,10 +169,15 @@ function adjust(svg){
       node.style.strokeWidth=.24*(size?parseFloat(size):font)+'px'
     }
   }
+  // Fit the second smallest label on the first zoom, within the camera's
+  // existing range. A very wide drawing may still be tiny at 2x.
+  if(small.length>1)return Math.ceil(11/small.sort((a,b)=>a-b)[1])
 }
 
-export function useDrawingLabels(ref,enabled,interactive,preview){
+export function useDrawingLabels(ref,enabled,interactive,preview,passive){
   const paused=useRef(false),update=useRef()
+  const [factor,setFactor]=useState(0)
+  const magnify=passive&&factor>0
   paused.current=preview
   useLayoutEffect(()=>{
     const svg=ref.current
@@ -160,7 +186,10 @@ export function useDrawingLabels(ref,enabled,interactive,preview){
     const schedule=()=>{
       if(!frame&&!paused.current)frame=requestAnimationFrame(()=>{
         frame=0
-        if(!paused.current&&!svg.getAnimations?.({subtree:true}).length)adjust(svg)
+        if(!paused.current&&!svg.getAnimations?.({subtree:true}).length){
+          const next=adjust(svg,passive)
+          if(passive)setFactor(next||0)
+        }
       })
     }
     update.current=schedule
@@ -186,7 +215,8 @@ export function useDrawingLabels(ref,enabled,interactive,preview){
       svg.removeEventListener('transitionend',schedule)
       svg.removeEventListener('transitioncancel',schedule)
     }
-  },[enabled,interactive])
+  },[enabled,interactive,passive,magnify])
   // Drag previews keep the last fit. Measure again once the edit settles.
   useLayoutEffect(()=>{if(!preview)update.current?.()},[preview,enabled,interactive])
+  return magnify?factor:0
 }

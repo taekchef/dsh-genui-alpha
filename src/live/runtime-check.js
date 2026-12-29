@@ -41,12 +41,18 @@ function checkTrack(t,box) {
       Object.keys(t).length===6 && trackInput(t,t.value))
     return trackPoint(t)
   }
-  check(scale(t) && trackInput(t,t.value))
+  check(scale(t) && inRange(t,t.value,true,false))
   if(t.angles!==undefined){
     check(Object.keys(t).length===7 && pair(t.center) && t.center.every(coordinate) &&
       coordinate(t.radius) && t.radius>0 && pair(t.angles) && t.angles.every(coordinate))
     const [start,end]=t.angles
-    check(start!==end && Math.abs(end-start)<=360)
+    check(start!==end)
+    if(Math.abs(end-start)>360){
+      // A swept circle touches four extrema regardless of turn count.
+      const [x,y]=t.center,r=t.radius
+      check(onPage([x-r,y-r]) && onPage([x+r,y+r]))
+      return trackPoint(t)
+    }
     for(let a=Math.ceil(Math.min(start,end)/90)*90;a<=Math.max(start,end);a+=90){
       check(onPage(trackPoint(t,t.min+(t.max-t.min)*(a-start)/(end-start))))
     }

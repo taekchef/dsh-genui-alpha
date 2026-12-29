@@ -326,12 +326,73 @@ const [t,set]=useState(15)
   assert.deepEqual(app.find('Dot')[0].p.at,[50,0])
 })
 
+test('a scalar arc can cross the seam repeatedly in either direction without losing the turn count',async t=>{
+  for(const angles of [[270,2070],[270,-1530],[55,595],[0,380]]){
+    const app=await fragment(t)
+    app.source(`@js
+const [a,set]=useState(0)
+@end
+<Scene alt="转动" viewBox="0 0 100 100">
+  <Handle label="位置" value={a} onChange={set} min={0} max={1800} step={1} center={[50,50]} radius={50} angles={${JSON.stringify(angles)}}/>
+</Scene>`)
+    const [n]=app.find('Dot')
+    let v=0
+    const track=n.drag.track
+    for(const direction of [1,-1]){
+      for(let i=0;i<180;i++){
+        const expected=v+direction*10
+        v=trackValue(track,trackPoint(track,expected),v)
+        assert.equal(v,expected)
+        assert.equal(trackValue(track,[50,50],v),v)
+      }
+    }
+    assert.equal(v,0)
+    app.ack()
+    app.input(n,'onCommit',1800)
+    assert.equal(app.find('Dot')[0].drag.track.value,1800)
+  }
+})
+
+test('coarse multi-turn steps track the unsnapped pointer until release',()=>{
+  for(const angles of [[-90,1710],[90,-1710]]){
+    const t={min:0,max:5,step:1,value:0,angles,center:[50,50],radius:40}
+    const g={}
+    let v=0
+    for(let i=0;i<=200;i++){
+      const raw=Math.min(i,200-i)/20
+      v=trackValue(t,trackPoint(t,raw),v,g)
+      if(i%20!==10)assert.equal(v,Math.round(raw))
+    }
+    // A cancelled gesture's phase cannot spill over to a new drag.
+    for(let i=0;i<=48;i++)v=trackValue(t,trackPoint(t,i/20),v,g)
+    assert.equal(v,2)
+    assert.equal(trackValue(t,trackPoint(t,.1),0,{}),0)
+  }
+})
+
+test('shared positions may lie between ticks, edits still require a valid step',async t=>{
+  const app=await fragment(t)
+  app.source(`@js
+const [a,set]=useState(3.6)
+@end
+<Scene alt="转动" viewBox="0 0 100 100">
+  <Handle label="位置" value={a} onChange={set} min={0} max={1800} step={1} center={[50,50]} radius={40} angles={[270,2070]}/>
+</Scene>`)
+  const [n]=app.find('Dot')
+  assert.equal(n.drag.track.value,3.6)
+  assert(!accepts(n,'onCommit',3.6))
+  assert(!accepts(n,'onCommit',-1))
+  assert(!accepts(n,'onCommit',1801))
+  assert(accepts(n,'onCommit',4))
+})
+
 test('an invalid handle cannot turn into an action or escape its scene',async t=>{
   for(const extra of [
     'from={[0,10]} to={[0,10]}','from={[0,0]} to={[110,10]}','from={[10,0]}',
     'from={[10,0]} to={[50,0]} step={0}', 'from={[10,0]} to={[50,0]} max={-2}',
     'center={[50,51]} radius={50} angles={[0,180]}',
-    'center={[50,50]} radius={30} angles={[0,380]}',
+    'center={[50,51]} radius={50} angles={[0,380]}',
+    'center={[50,50]} radius={30} angles={[0,0]}',
     'center={[50,50]} radius={30} angles={[0,180]} from={[0,0]}'
   ]){
     const app=await fragment(t)
@@ -384,6 +445,40 @@ test('worker compiles stable prefixes, coalesces snapshots without losing zero a
   app.input(table,'pin',20)
   assert.equal(app.find('Value')[0].k[0],12)
   assert.equal(app.find('Table')[0].p.inspect.pinned,20)
+})
+
+test('a Field label on a single control works in Markdown and custom JSX, including streamed edits',async t=>{
+  const app=await fragment(t)
+  const body=`@js
+const [n,set]=useState(2)
+function Units({label}) {
+  return <Field label={label}><NumberField value={n} onChange={set}/></Field>
+}
+@end
+<Stack>
+  <Field label={"共 "+n+" 个"}>
+    <Slider min={1} max={8} value={n} onChange={set}/>
+  </Field>
+`
+  app.source(body,'open')
+  const [s]=app.find('Slider')
+  assert.equal(s.p.label,'共 2 个')
+  assert.equal(app.last.hasField,false)
+  app.ack()
+  app.input(s,'onChange',6)
+  app.ack()
+  app.source(body+'  <Units label="数量"/>\n</Stack>')
+  assert.equal(app.find('Slider')[0].p.label,'共 6 个')
+  const [f]=app.find('NumberField')
+  assert.equal(f.p.label,'数量')
+  assert.equal(f.p.value,6)
+})
+
+test('a label wrapper around an actual text input retains its privacy boundary',async t=>{
+  const app=await fragment(t)
+  app.source('<Field label="备注"><Field value="" onChange={()=>{}}/></Field>')
+  assert.equal(app.find('Field')[0].p.label,'备注')
+  assert.equal(app.last.hasField,true)
 })
 
 test('nested streams retain local hooks, shared edits and site guards as each ancestor closes',async t=>{

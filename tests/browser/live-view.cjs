@@ -34,6 +34,7 @@ const extra={
   button32:require('./live-button32.cjs').source,
   drawingDesign:require('./live-drawing-design.cjs').source,
   compositionDesign:require('./live-composition-design.cjs').source,
+  naturalComposition:require('./live-natural-composition.cjs').source,
   themedContainers:require('./live-themed-containers.cjs').source,
   layoutStream:require('./live-layout-stream.cjs').source,
   sceneStream:require('./live-scene-stream.cjs').source,
@@ -313,6 +314,7 @@ async function exercise(id,page,f){
     case 'button32':return require('./live-button32.cjs').exercise(page,f)
     case 'drawingDesign':return require('./live-drawing-design.cjs').exercise(page,f)
     case 'compositionDesign':return require('./live-composition-design.cjs').exercise(page,f)
+    case 'naturalComposition':return require('./live-natural-composition.cjs').exercise(page,f)
     case 'themedContainers':return require('./live-themed-containers.cjs').exercise(page,f)
     case 'layoutStream':return require('./live-layout-stream.cjs').exercise(page,f)
     case 'sceneStream':return require('./live-scene-stream.cjs').exercise(page,f)

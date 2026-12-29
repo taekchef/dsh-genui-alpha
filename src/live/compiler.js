@@ -183,6 +183,27 @@ function lower(source, script, tree) {
       : {start:base+node.start,end:base+node.end}
   }
 
+  // A labelled Field with one literal control is shorthand for placing the
+  // label on that control. Lower before checking required props in both
+  // syntaxes. Keep the input's real site (and any explicit share) intact.
+  function labeledControl(node,base) {
+    const open=node.openingElement ?? node
+    const key=a=>a.name?.name ?? a.name
+    if(!open.attributes.some(a=>key(a)==='label') ||
+       !open.attributes.every(a=>['key','label'].includes(key(a))))return
+    const visible=n=>n.children.filter(c=>!(['text','JSXText'].includes(c.type) && !c.value.trim()))
+    let kids=visible(node)
+    if(!kids.length)return
+    if(kids.length===1 && kids[0].type==='paragraph')kids=visible(kids[0])
+    const child=kids[0],input=child?.openingElement ?? child
+    const spec=specs[input?.name?.name ?? input?.name]
+    if(kids.length!==1 || spec?.result!=='block' || spec.children!=='none' ||
+       spec.props.label!=='string!' || !spec.props.onChange || !input.attributes)
+      fail('CHILD',location(node,base).start,'Field 的标签只能对应一个输入控件，请给多个控件分别写 label')
+    const attributes=[...open.attributes,...input.attributes]
+    return child.openingElement ? {...child,openingElement:{...input,attributes}} : {...child,attributes}
+  }
+
   // Resolve statically known placements only. Mapped children, conditions and
   // local component returns are checked after expansion at the VM boundary.
   function checkChildren(parent,children) {
@@ -364,6 +385,10 @@ function lower(source, script, tree) {
       case 'JSXFragment':
       case 'JSXElement': {
         const opening=n.openingElement
+        if(opening?.name.name==='Field' && n.children.length){
+          const input=labeledControl(n,base)
+          if(input)return js(input,locals,base)
+        }
         const attrs=(opening?.attributes || []).map(a=>{
           if (a.type==='JSXSpreadAttribute') return {key:null,value:js(a.argument,locals,base)}
           const v=a.value
@@ -429,6 +454,10 @@ function lower(source, script, tree) {
       case 'code': return block('CodeBlock',{},[literal(n.value)])
       case 'mdxJsxFlowElement':
       case 'mdxJsxTextElement': {
+        if(n.name==='Field' && n.children.length){
+          const input=labeledControl(n,doc)
+          if(input)return md(input,inside,stack)
+        }
         const attrs=n.attributes.map(a=>{
           if (a.type==='mdxJsxExpressionAttribute') return {key:null,value:js(expression(a).properties[0].argument,root,doc)}
           const v=a.value

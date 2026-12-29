@@ -34,21 +34,27 @@ export function trackStep(t,value,ticks){
   return snap(t,(value-t.min)/t.step+ticks)
 }
 
-export function trackValue(t,[x,y],previous=t.value){
+export function trackValue(t,[x,y],previous=t.value,gesture){
   if(Array.isArray(t.value)){
     return [x,y].map((v,i)=>snap(axis(t,i),(v-t.from[i])/(t.to[i]-t.from[i])*(t.max[i]-t.min[i])/t.step))
   }
   let u
   if(t.angles){
     const dx=x-t.center[0],dy=y-t.center[1]
-    if(Math.hypot(dx,dy)<t.radius*1e-6)return previous
+    if(Math.hypot(dx,dy)<t.radius*1e-6)return trackStep(t,previous,0)
     const [start,end]=t.angles
     const a=Math.atan2(dy,dx)/radians
     // Choose the copy nearest the arc. The two ends of a full turn
     // coincide, so preserve the end the reader was approaching.
-    const mid=(start+end)/2
+    // For several turns, lift the pointer angle to the lap nearest the
+    // previous pointer sample. The same position may name many values.
+    const multi=Math.abs(end-start)>360
+    const mid=multi ? gesture?.angle??lerp(start,end,(previous-t.min)/(t.max-t.min)) : (start+end)/2
     const angle=a+360*Math.round((mid-a)/360)
     u=(angle-start)/(end-start)
+    // One whole turn can be a single tick. Retain the unsnapped phase
+    // between pointer events, independently of preview and commit values.
+    if(multi&&gesture)gesture.angle=lerp(start,end,Math.min(1,Math.max(0,u)))
     if(Math.abs(end-start)===360 && Math.min(Math.abs(u),Math.abs(1-u))<1e-10)
       u=previous-t.min>(t.max-t.min)/2?1:0
   }else{

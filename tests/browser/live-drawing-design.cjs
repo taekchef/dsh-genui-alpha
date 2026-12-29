@@ -52,6 +52,12 @@ const [reverse,swap]=useState(false)
   <Theme scheme="dark"><rect x="345" y="27" width="65" height="20" fill="light-dark(blue,red)"/></Theme>
 </Scene>
 
+<Scene viewBox="0 0 800 90" alt="色块内外">
+  <rect x="110" y="12" width="52" height="65" fill="soft"/>
+  <text x="136" y="48" font-size="10" text-anchor="middle">月度合计</text>
+  <text x="380" y="48" font-size="11">其他月份</text>
+</Scene>
+
 <Scene viewBox="0 0 900 120" alt="宽幅原图">
   <line x1="0" x2="600" y1="59" y2="65" stroke="accent" strokeWidth={3}/>
   <text x="100" y="70" font-size="12">起点</text>
@@ -96,7 +102,11 @@ exports.exercise=async(page,f)=>{
     assert.equal(x.A.ink,'rgb(255, 255, 255)')
     assert.equal(x[100].size,x[200].size)
     assert.equal(x[100].size,x[300].size)
-    assert.equal(await f.locator('.scene rect').last().evaluate(n=>getComputedStyle(n).fill),'rgb(255, 0, 0)')
+    assert.equal(await f.locator('svg[aria-label="动态底板"] rect').last().evaluate(n=>getComputedStyle(n).fill),'rgb(255, 0, 0)')
+    const panel=f.locator('svg[aria-label="色块内外"]')
+    const box=await panel.locator('rect').boundingBox(),label=await panel.locator('text').first().boundingBox()
+    assert(label.x>=box.x && label.x+label.width<=box.x+box.width)
+    assert(x.其他月份.size>=11.99)
     const ticks=await f.locator('svg[aria-label="动态底板"] g[font-size] text').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().toJSON()))
     assert(ticks[0].right<=ticks[1].left+.5)
     assert(x.放大.size>x.本地.size)

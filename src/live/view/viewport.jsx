@@ -11,7 +11,7 @@ const local=(x,y,box)=>({x:x-(box.left+box.right)/2,y:y-(box.top+box.bottom)/2})
 
 // At fit, a single finger scrolls the chat. After a deliberate zoom, the
 // background pans directly. The drawing's own actions still take priority.
-export function Viewport({pan=true,zoom=true,children}){
+export function Viewport({pan=true,zoom=true,children,focusZoom=2}){
   const surface=useRef(),points=useRef(new Map()),movement=useRef(null),state=useRef(start)
   const lastTap=useRef(null)
   const [pose,setPose]=useState(start),[active,toggle]=useState(false)
@@ -19,7 +19,7 @@ export function Viewport({pan=true,zoom=true,children}){
   const {x,y,z}=pose,engaged=zoom&&pan&&active&&z>1
   // Translation changes the SVG transform, not the nodes in the drawing.
   const locked=engaged||pinching
-  const mode=useMemo(()=>({locked,zoom:z}),[locked,z])
+  const mode=useMemo(()=>({locked,zoom:z,inside:true}),[locked,z])
   const bounds=()=>(surface.current.querySelector('.scene-plane')||surface.current).getBoundingClientRect()
   function apply(x,y,z,box=bounds(),smooth=false){
     const next={x:pan?clamp(x,(z-1)*box.width/2):0,y:pan?clamp(y,(z-1)*box.height/2):0,z,smooth}
@@ -146,7 +146,7 @@ export function Viewport({pan=true,zoom=true,children}){
       lastTap.current=null
       if(!tap||e.timeStamp-tap.t>350)return
       if(last&&last.type===e.pointerType&&tap.t-last.t<350&&Math.hypot(tap.x-last.x,tap.y-last.y)<22)
-        zoomAt(state.current.z>1?1:2,e)
+        zoomAt(state.current.z>1?1:focusZoom,e)
       else lastTap.current={...tap,type:e.pointerType}
     }
   }
@@ -201,7 +201,7 @@ export function Viewport({pan=true,zoom=true,children}){
         </svg>
       </button>}
       <button class="vpFit" aria-label={z>1?'复位':'放大'} title={z>1?'查看全图':'放大，或双击想看的位置'}
-        onClick={z>1?reset:()=>change(1)}>
+        onClick={z>1?reset:()=>change(focusZoom-1)}>
         <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">
           {z>1?<path d="M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6"/>:
             <><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5M7.5 10.5h6M10.5 7.5v6"/></>}
