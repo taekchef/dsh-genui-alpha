@@ -37,7 +37,7 @@ if(archive) {
 }
 write(join(profile,'cordis.patch.yml'),[
   {id:'ui-settings-general',name:'@deepseek-ai/dsh-client-ui-settings-general',config:{welcomeNoticeVersion:'2026-09-28.1'}},
-  {id:'genui', name,config:disabled?{}:{liveRead:true,liveWrite:true,liveShare:true}}
+  {id:'genui', name,config:disabled?{}:{liveRead:true,liveWrite:true,liveShare:true,liveReference:process.argv.includes('--stream')}}
 ])
 const id=randomUUID(),now=new Date().toISOString()
 write(join(root,'storages/workspace.json'),{unit:{name:'workspace',version:2},
@@ -74,6 +74,7 @@ const replies={
   '山径':read('examples/live/山径.md'),
   '布光':read('examples/live/布光.md'),
   '烤箱':read('examples/live/烤箱.md'),
+  '便当':read('examples/live/便当.md'),
   '草坪':read('examples/live/草坪.md'),
   '课程':read('examples/live/课程.md')
 }
@@ -111,7 +112,7 @@ async function respond(req,res){
   const text=prompt===follow ? followUp(snapshots) : Object.hasOwn(replies,prompt) ? replies[prompt] :
     manual ? (parts[0]?.startsWith('Generate the session title') ? '本地回放' : usage) : '本地测试'
   const guide=/(?:genui|dsh-live) v1/.test(JSON.stringify(data.system))
-  if(!manual && Object.hasOwn(replies,prompt))requests.push({prompt,snapshots,guide})
+  if(!manual && Object.hasOwn(replies,prompt))requests.push({prompt,snapshots,guide,reference:parts.some(t=>t.includes('genui-reference'))})
   const message={type:'message',role:'assistant',id:'msg_'+randomUUID(),model:data.model,content:[],stop_reason:null,
     stop_sequence:null,usage:{input_tokens:20,output_tokens:0}}
   if(!data.stream){res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({...message,content:[{type:'text',text}],stop_reason:'end_turn'}));return}

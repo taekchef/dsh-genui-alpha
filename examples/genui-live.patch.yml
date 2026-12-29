@@ -1,7 +1,7 @@
-# 合并到独立配置的 profiles/web/cordis.patch.yml。已有 genui 时只合并 config。
+# 仅在独立试用配置中启动 dsh web --patch ./genui-live.patch.yml
 - id: genui
   name: '@changfenhuang/dsh-genui'
   config:
     liveRead: true
     liveWrite: true
-    liveShare: true
+    liveShare: false

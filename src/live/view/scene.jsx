@@ -55,6 +55,13 @@ function fitArtwork(el){
 // links follow the pointer even while a formula preview is in flight.
 export function Scene({box,alt,children,through,animate,adaptive=true,project,invalidated,previewing}){
   const svg=useRef(),gesture=useRef(null),hint=useId()
+  const [reduce,setReduce]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
+  useLayoutEffect(()=>{
+    const media=matchMedia('(prefers-reduced-motion: reduce)')
+    const update=()=>setReduce(media.matches)
+    media.addEventListener('change',update)
+    return ()=>media.removeEventListener('change',update)
+  },[])
   const {locked:viewMode,zoom,inside}=useContext(ViewportMode)
   const [selected,select]=useState(null),[preview,show]=useState(null),[width,resize]=useState(0)
   const pending=useRef(new Map()),handles=new Map()
@@ -106,6 +113,9 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
       if(id&&handles.has(id))fields[name]=current(id)
     }
     const {tag,id}=n
+    if(tag==='SvgTitle')return <title key={id}>{n.children.join('')}</title>
+    if(tag==='SvgAnimate')return reduce?null:<animate key={id} attributeName={fields.attributeName}
+      values={fields.values} dur={fields.dur} repeatCount={fields.repeatCount}/>
     // References never leave this drawing, even when adjacent SVGs use
     // the same author-supplied ids. Keep all element/attribute names fixed.
     if(tag==='Defs')return <defs key={id}>{n.children.map(c=>draw(c,{definition:true}))}</defs>
@@ -160,6 +170,7 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
       // computed preview catches up only the remaining delta moves locally.
       const [ox,oy]=n.drag?.origin??[0,0]
       if(fields.at)attr.transform='translate('+(fields.at[0]-ox)+' '+(fields.at[1]-oy)+')'+(attr.transform?' '+attr.transform:'')
+      if(fields.style?.cursor==='pointer')attr.cursor='pointer'
       const movable=n.drag && n.fields.onCommit && !viewMode
       if(movable)Object.assign(attr,grip(n))
       else if(fields.transfer && !viewMode && !selected)Object.assign(attr,fields.transfer)
@@ -185,6 +196,7 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
       </g>
     }
     const {a,b,at,rx,ry,size,points,d}=fields
+    if(n.children.length && tag!=='Label')attr.children=n.children.map(c=>draw(c,ink))
     if(tag==='SvgUse')return <use key={id} x={x} y={y} width={elementWidth} height={height} fill={ink.fill??'currentColor'} {...attr}/>
     const solid=tag==='Dot'||tag==='Label'||tag==='Polygon'
     // Reusable artwork inherits paint from its native <use> instance.
@@ -297,7 +309,8 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
     const padTap=selected===id&&e.target.matches('.grip,.grip-pad')&&
       Math.hypot(base[0]-ptr[0],base[1]-ptr[1])>Math.max(radius(n)??0,3*padding/22)
     gesture.current={id,target:n.id,track:n.drag.track,value:reading(id),box:box.join(' '),pointer:e.pointerId,
-      x:e.clientX,y:e.clientY,place:!hit,padTap,dx:base[0]-ptr[0],dy:base[1]-ptr[1]}
+      x:e.clientX,y:e.clientY,place:!hit,padTap,dx:base[0]-ptr[0],dy:base[1]-ptr[1],
+      screenX:e.screenX,screenY:e.screenY,point:ptr}
     svg.current.setPointerCapture(e.pointerId)
     if(hit){
       // Programmatic focus can inherit the previous keyboard ring. Keep
@@ -311,9 +324,18 @@ export function Scene({box,alt,children,through,animate,adaptive=true,project,in
     if(!g||g.pointer!==e.pointerId)return
     e.stopPropagation()
     if(viewMode||!valid(g)||!final && e.buttons===0)return cancel()
-    const p=local(e)
+    // A reply can reflow between a drag preview and release. Client
+    // coordinates then change under a stationary pointer. Keep the last
+    // actual sample, never use screen pixels to calculate SVG distances.
+    const still=final && e.screenX===g.screenX && e.screenY===g.screenY
+    const p=still?g.point:local(e)
     if(!p)return cancel()
-    g.moved||=Math.hypot(e.clientX-g.x,e.clientY-g.y)>3
+    if(!still){
+      g.moved||=Math.hypot(e.clientX-g.x,e.clientY-g.y)>3
+      g.screenX=e.screenX
+      g.screenY=e.screenY
+      g.point=p
+    }
     const place=g.place||g.padTap&&!g.moved
     const raw=place?p:[p[0]+g.dx,p[1]+g.dy]
     // Keep the press-time track and the last projected value. In particular

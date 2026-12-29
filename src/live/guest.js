@@ -1,6 +1,6 @@
 // This self-contained function is serialized into QuickJS. Do not import or
 // close over Worker capabilities here. Nothing in this realm is trusted.
-export function guest(blocks) {
+export function guest(blocks, leaves) {
   'use strict'
   const check = (ok, code = 'PROP') => { if (!ok) throw code }
   const isKey = x => Number.isSafeInteger(x) || (typeof x === 'string' && !!x.trim())
@@ -96,7 +96,9 @@ export function guest(blocks) {
     check(owner, 'HOOK')
     const index = owner.index++
     if (index === owner.slots.length) {
-      check(owner.fresh && index < 512, 'HOOK')
+      // Only an appended document can extend the root's hook list. The
+      // staged render owns a copy, so rollback never keeps new slots.
+      check((owner.fresh || staged && owner===next.get('root')) && index < 512, 'HOOK')
       owner.slots.push({kind, site, ...init()})
     }
     const current = owner.slots[index]
@@ -426,7 +428,7 @@ export function guest(blocks) {
     check(item.slots.length === item.index, 'HOOK')
     return value
   }
-  const jsx = new WeakSet()
+  const jsx = new WeakSet(), shapes = new Set(leaves)
   function h(tag, p, ...k) {
     const node = {tag,p,k}
     jsx.add(node)
@@ -466,6 +468,29 @@ export function guest(blocks) {
       // Nested JSX overrides a wrapper's spread props. A single supplied
       // expression stays one value, even when it is an array or undefined.
       let k = own.length || !Object.hasOwn(item.p,'children') ? own : [forwarded]
+      if (key !== undefined) {
+        check(isNodeKey(key) && !keys.has(key), 'KEY')
+        keys.add(key)
+      }
+      const local = typeof tag === 'function'
+      check(def === undefined || local, 'NAME')
+      // Shapes have no hook slots of their own. Match their typed key even
+      // when inspection is toggled, but keep the drag owner's identity below.
+      // Only the last field may contain arbitrary text.
+      const leaf = shapes.has(tag) && !handles.has(p.binding) &&
+        parent+'|'+tag+'|'+(key===undefined ? site+'.'+pos : typeof key+key)
+      if (leaf && depth<48 && p.binding===undefined && p.inspect===undefined &&
+          !('onPress' in p || 'onChange' in p || 'onCommit' in p || 'onDrop' in p)) {
+        // Passive geometry still follows linked points and expands text runs.
+        // The Worker verifies the same full tree before exposing any frame.
+        const entry = prior.get(leaf) ?? {id:'n'+ ++serial}
+        next.set(leaf,entry)
+        const node = {id:entry.id,tag,p,k:[],events:[]}
+        if (p.at || p.a || p.b) link(node,{})
+        if (k.length) node.k=expand(k,entry.id,hidden,depth+1)
+        out.push(node)
+        continue
+      }
       if (tag==='Value' && Object.hasOwn(p,'value')) {
         check(!k.length,'CHILD')
         k = [p.value]
@@ -489,18 +514,12 @@ export function guest(blocks) {
         p.onPress=p.onClick
         delete p.onClick
       }
-      if (key !== undefined) {
-        check(isNodeKey(key) && !keys.has(key), 'KEY')
-        keys.add(key)
-      }
-      const local = typeof tag === 'function'
-      check(def === undefined || local, 'NAME')
       const flag=tag==='Checkbox'?'value':tag==='Disclosure'?'open':null
       const independent=flag && !Object.hasOwn(p,flag)
       if (flag) check(independent ? !Object.hasOwn(p,'onChange') : p.disabled===true || Object.hasOwn(p,'onChange'))
       // Keep the scene, binding kind and value domain stable even in a draft.
       const geometry = tag==='Handle' ? JSON.stringify([p.from,p.to,p.center,p.radius]) : undefined
-      const identity = JSON.stringify([parent, local ? [def,tag.name] : tag, key,
+      const identity = leaf || JSON.stringify([parent, local ? [def,tag.name] : tag, key,
         key === undefined ? [site,pos] : null, tag==='Scene' ? p.box ?? p.viewBox : handles.get(p.binding)?.id,
         tag==='Handle' ? [Array.isArray(p.value),p.from!==undefined,p.min,p.max,p.step,p.angles] :
         !local && (tag==='Box'||tag==='Surface'||tag==='Group') ? [p.drag,p.dropGroup] : independent ? flag : null])
@@ -589,7 +608,7 @@ export function guest(blocks) {
       } else if (tag==='Table' && Array.isArray(p.data) && Array.isArray(Object.getOwnPropertyDescriptor(p.data,0)?.value)) {
         p.data=matrix(p.data,p.columns)
       } else if (p.data !== undefined) records(p.data)
-      if (p.values !== undefined) numbers(p.values)
+      if (tag!=='SvgAnimate' && p.values !== undefined) numbers(p.values)
       if (p.series !== undefined) {
         check(Array.isArray(p.series),'DATA')
         p.series=Array.from(p.series,s=>{
@@ -634,7 +653,8 @@ export function guest(blocks) {
         // A single direct text child can name the button, even when it came
         // from a component. Do not guess amongst several labels or shapes.
         if (p.label===undefined) {
-          const labels=node.k.filter(c=>c.tag==='Label')
+          const titles=node.k.filter(c=>c.tag==='SvgTitle')
+          const labels=titles.length?titles:node.k.filter(c=>c.tag==='Label')
           if (labels.length===1) {
             const text=n=>typeof n==='object'?n.k.map(text).join(''):String(n)
             p.label=text(labels[0]).trim()
@@ -741,7 +761,7 @@ export function guest(blocks) {
         previews.clear()
       }
       return JSON.stringify({tree, unbound:unbound || undefined, timers:[...timers].map(([id,t]) => [id,t.ms])}, (_, v) => {
-        if (typeof v === 'function' || typeof v === 'number' && !Number.isFinite(v)) throw 'PROP'
+        if (typeof v === 'number' ? !finite(v) : typeof v === 'function') throw 'PROP'
         return v
       })
     }

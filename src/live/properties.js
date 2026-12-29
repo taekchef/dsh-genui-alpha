@@ -1,5 +1,5 @@
 import { iconNames, props, inspectsItem, textTones } from './catalog.js'
-import { fontFamily, localHref, localReference, svgId, svgPaint, svgTransform } from './svg.js'
+import { fontFamily, opacitySteps, svgDuration, localHref, localReference, svgId, svgPaint, svgTransform } from './svg.js'
 import { object } from '../shared/protocol.js'
 
 const positiveInteger = n => Number.isSafeInteger(n) && n>0 && n<=4096
@@ -109,6 +109,11 @@ function property(type,v) {
     case 'svgFill': return svgPaint(v) || localReference(v)!==undefined
     case 'svgReference': return v==='none' || localReference(v)!==undefined
     case 'fontFamily': return fontFamily(v)
+    case 'opacitySteps': return opacitySteps(v)
+    case 'svgDuration': return svgDuration(v)
+    case 'svgRepeat': return v==='indefinite' || positiveInteger(v) ||
+      typeof v==='string' && /^\d{1,4}$/.test(v) && positiveInteger(Number(v))
+    case 'cursorHint': return object(v) && Object.keys(v).length===1 && v.cursor==='pointer'
     case 'markerOrient': return coord(v) || oneOf(v,'auto|auto-start-reverse')
     case 'svgCoord': return svgCoord(v)
     case 'svgLength': return svgLength(v)

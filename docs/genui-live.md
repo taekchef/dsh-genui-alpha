@@ -1,6 +1,6 @@
 # 在 DSH Web 试用 GenUI Live v1
 
-开发版 `2.0.0-alpha.3-dev.31`。先试[采购](../examples/live/采购.md)。回答还在生成时，把备用比例从 8% 调到 0%。后面出现的表格应沿用 0%，显示至少 240 份，每包 25 份时买 10 包。点「随下条消息附带」再追问，才会把这次选择送给模型。
+开发版 `2.0.0-alpha.3-dev.32`。先试[采购](../examples/live/采购.md)。回答还在生成时，把备用比例从 8% 调到 0%。后面出现的表格应沿用 0%，显示至少 240 份，每包 25 份时买 10 包。点「随下条消息附带」再追问，才会把这次选择送给模型。
 
 ## 安装
 
@@ -8,7 +8,7 @@
 
 ```sh
 export DSH_HOME="$HOME/.dsh-genui-live-test"
-dsh plugin --profile web add "$PWD/changfenhuang-dsh-genui-2.0.0-alpha.3-dev.31.tgz"
+dsh plugin --profile web add "$PWD/changfenhuang-dsh-genui-2.0.0-alpha.3-dev.32.tgz"
 ```
 
 将[配置示例](../examples/genui-live.patch.yml)合并到 `$DSH_HOME/profiles/web/cordis.patch.yml` 的列表中。已有 `id: genui` 时只合并它的 `config`。保留其他插件条目。如果原文件只有 `[]`，将它替换为以下列表。

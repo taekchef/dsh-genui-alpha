@@ -261,3 +261,51 @@ exports.html=async({page,replies,streams,send})=>{
     streams.delete(prompt)
   }
 }
+
+// A second declaration block should be able to use the value the reader
+// picked before that block's JS, data or dependent output existed.
+exports.sections=async ({live,replies,streams,send})=>{
+  const prompt='便当',full=replies[prompt]
+  const first=full.lastIndexOf('@js'),middle=full.lastIndexOf('@end'),end=full.lastIndexOf('```')
+  const picked=Promise.withResolvers(),resume=Promise.withResolvers(),close=Promise.withResolvers()
+  streams.set(prompt,async (_,emit)=>{
+    emit(full.slice(0,first))
+    await picked.promise
+    emit(full.slice(first,middle))
+    await resume.promise
+    emit(full.slice(middle,end))
+    await close.promise
+    emit(full.slice(end))
+  })
+  const frame=live.nth(await live.count()).frameLocator('iframe')
+  try{
+    await send(prompt)
+    const input=frame.getByRole('spinbutton',{name:'每天做多少'})
+    await input.waitFor({timeout:15000})
+    const original=await input.elementHandle()
+    await input.press('ArrowDown')
+    picked.resolve()
+    await delay(400)
+    const value=async text=>frame.getByText(text,{exact:true}).first().waitFor()
+    assert.equal(await input.inputValue(),'45')
+    assert.equal(await frame.getByText('五天利润').count(),0)
+    resume.resolve()
+    await value('五天利润')
+    const check=async ()=>{
+      assert.equal(await original.evaluate(n=>n.isConnected && n.ownerDocument.activeElement===n),true)
+      assert.equal(await input.inputValue(),'45')
+      assert.match((await frame.locator('.live').innerText()).replace(/[\s,]/g,''),/1440元/)
+    }
+    await check()
+    close.resolve()
+    await delay(650)
+    await check()
+    await input.press('ArrowDown')
+    await frame.getByText(/1,?436/).first().waitFor()
+    await frame.getByText('每天卖得怎么样').click()
+    await value('周五')
+  }finally{
+    picked.resolve();resume.resolve();close.resolve()
+    streams.delete(prompt)
+  }
+}

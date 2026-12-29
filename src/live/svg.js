@@ -1,6 +1,7 @@
 // Only these SVG spellings lower to Live geometry. No user-supplied tag,
 // attribute name or event handler is passed through to the browser.
 export const svgTags={
+  title:'SvgTitle',animate:'SvgAnimate',
   svg:'Scene',g:'Group',line:'Line',polyline:'Polyline',polygon:'Polygon',rect:'Rect',circle:'Circle',ellipse:'Ellipse',path:'Path',text:'Label',
   defs:'Defs',linearGradient:'LinearGradient',radialGradient:'RadialGradient',stop:'Stop',marker:'Marker',clipPath:'ClipPath',
   mask:'Mask',pattern:'Pattern',symbol:'SvgSymbol',use:'SvgUse',tspan:'TSpan',textPath:'TextPath'
@@ -147,6 +148,22 @@ const literal=/#[a-f\d]{3,4}|#[a-f\d]{6}|#[a-f\d]{8}|[a-z]{1,24}|(?:rgb|hsl)a?\(
 const color='(?:'+literal.source+')'
 const paint=new RegExp('^(?:'+color+'|light-dark\\(\\s*'+color+'\\s*,\\s*'+color+'\\s*\\))$','i')
 export const svgPaint=v=>typeof v==='string' && v.length<=96 && paint.test(v)
+
+// SMIL is limited to local alpha interpolation. Never let timing refer to
+// events, targets or other timelines. No URL or general CSS value is valid.
+export function opacitySteps(value) {
+  if (typeof value!=='string' || value.length>1024) return false
+  const steps=value.split(';',33)
+  return steps.length>=2 && steps.length<=32 && steps.every(step=>{
+    const v=number(step)
+    return Number.isFinite(v) && v>=0 && v<=1
+  })
+}
+export function svgDuration(value) {
+  if (typeof value!=='string' || value.length>64) return false
+  const m=/^(\d+(?:\.\d+)?|\.\d+)(ms|s)$/.exec(value)
+  return !!m && Number(m[1])>0
+}
 
 // Family names are local text attributes only. Do not accept CSS functions,
 // resources or declarations. Allow quoted names and ordinary fallback lists.

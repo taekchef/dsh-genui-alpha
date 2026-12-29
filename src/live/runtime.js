@@ -55,7 +55,9 @@ async function engine(wasm) {
     check(false,Object.hasOwn(messages,code)?code:'EXEC')
   }
   const blocks=Object.keys(specs).filter(name=>specs[name].result==='block')
-  const app=unwrap(ctx.evalCode('('+guest+')('+JSON.stringify(blocks)+')'))
+  const leaves=Object.keys(specs).filter(name=>specs[name].family==='scene' &&
+    ['none','svgExtras','svgText'].includes(specs[name].children))
+  const app=unwrap(ctx.evalCode('('+guest+')('+JSON.stringify(blocks)+','+JSON.stringify(leaves)+')'))
   function invoke(method,arg) {
     let value
     try {

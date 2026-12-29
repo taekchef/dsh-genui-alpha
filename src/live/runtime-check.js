@@ -515,7 +515,7 @@ function checkTree(tree,source) {
         check(p.id!==undefined && !scene.defs.has(p.id),'KEY')
         definition={tag,fills:[],cost:0}
       }else check(p.id===undefined)
-      if(definition)check(!n.drag && !n.links && !actions.length && !p.inspect &&
+      if(definition)check(tag!=='SvgAnimate' && !n.drag && !n.links && !actions.length && !p.inspect &&
         p.label===undefined && p.drag===undefined && p.href===undefined)
       const points=tag==='Path'?segments(p.d):(tag==='Polyline'||tag==='Polygon')?p.points?.length:tag==='Line'?2:1
       scene.points+=points
@@ -553,6 +553,7 @@ function checkTree(tree,source) {
       check(n.site===undefined && (n.transferKey===undefined || typeof n.transferKey==='string' &&
         n.transferKey.length<=128 && p.dropGroup!==undefined && n.transferKey===dragKey(n)))
     }
+    if (tag === 'SvgTitle') check(k.every(c=>typeof c==='string' || number(c)),'CHILD')
     if (tag === 'Field') hasField = true
     if (tag === 'Icon') check(iconNames.includes(p.name),'ASSET')
     if (tag === 'Image' && !resources.has(p.asset)) {
@@ -570,7 +571,7 @@ function checkTree(tree,source) {
       for (const row of p.data) for (const field of Object.keys(row)) fields.add(field)
       charge(p.data,p.data.length,Math.max(fields.size,p.columns?.length ?? 0))
     }
-    if ('values' in p || 'series' in p) {
+    if (tag!=='SvgAnimate' && ('values' in p || 'series' in p)) {
       const series = 'values' in p ? [{name:'',values:p.values}] : p.series
       check(series.length && series.every(s=>s.values.length===series[0].values.length),'DATA')
       charge(series,series[0].values.length,series.length)

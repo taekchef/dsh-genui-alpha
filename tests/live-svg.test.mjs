@@ -441,3 +441,62 @@ test('intrinsic SVG dimensions define a coordinate system unless an explicit vie
   assert.equal((await run(t,movable)).fault,'BOUNDS')
   assert.equal((await run(t,movable.replace('<Scene ','<Scene width="60" height="80" '))).fault,undefined)
 })
+
+test('plain drawing leaves preserve typed keys, text and point links when inspection changes',async t=>{
+  const app=await run(t,`@js
+const [n,set]=useState(0)
+const [p,move]=useState([16,32])
+const d=useDrag(p,{label:"位置",onCommit:move})
+const rows=[{id:0},{id:"0"},{id:"0|Line|number0"}]
+const index=useInspect(rows,"id")
+@end
+
+<Slider label="顺序" value={n} onChange={set}/>
+
+<Scene viewBox="0 0 100 60" alt="多层图">
+  {(n?rows.slice().reverse():rows).map(({id},i)=><circle key={id} cx={8+i*12} cy="12" r="2" {...(n?index.bind(id):{})}/>)}
+  <line a={d.point} b={[40,38]}/>
+  <circle r={4} {...d.bind}/>
+  <text x="8" y="52"><tspan>第 {n} 次</tspan></text>
+</Scene>`)
+  const circles=()=>app.nodes('Circle').slice(0,3)
+  const ids=circles().map(c=>c.id)
+  assert.equal(new Set(ids).size,3)
+  const handle=app.nodes('Circle').at(-1)
+  for(const n of [1,0]){
+    app.change(n)
+    assert.deepEqual(circles().map(c=>c.id),n?ids.slice().reverse():ids)
+    assert(circles().every(c=>n?c.events.includes('seek'):!c.events.length))
+    assert.equal(app.nodes('Line')[0].links.a,handle.drag.id)
+    assert.equal(app.nodes('TSpan')[0].k.join(''),'第 '+n+' 次')
+  }
+  for(const [body,code] of [
+    ['<circle key={1} r={3}/><circle key={1} r={4}/>','KEY'],
+    ['<circle {...{onPress:undefined}} r={3}/>','PROP'],
+    ['<line {...{strokeWidth:NaN}}/>','PROP']
+  ])assert.equal((await run(t,scene(body))).fault,code)
+})
+
+test('SVG titles supply accessible names and only parent-local opacity timelines are accepted',async t=>{
+  const attrs='attributeName="opacity" values="0;.5;1" dur="1.5s" repeatCount="indefinite"'
+  const draw=s=>scene('<g onPress={()=>{}} style={{cursor:"pointer"}}><title>夜间</title>'+
+    '<circle r={4}><animate '+s+'/></circle></g>')
+  const app=await run(t,draw(attrs))
+  assert.equal(app.nodes('Group')[0].p.label,'夜间')
+  assert.equal(app.nodes('SvgAnimate')[0].p.values,'0;.5;1')
+  const root=app.nodes('Scene')[0]
+  for (const p of [{attributeName:'href'},{href:'#x'},{values:'0;url(#x)'},{onbegin:'run()'},
+    {attributeName:'onload'}, {dur:'click+2s'}, {dur:'0s'}, {repeatCount:-1}, {values:'1;1.01'},
+    {values:'0;0;'.repeat(40)+'0'}, {values:'0;;1'}]) {
+    const copy=structuredClone(root)
+    Object.assign(copy.k[0].k[1].k[0].p,p)
+    assert.throws(()=>validateTree([copy]),{code:'PROP'})
+  }
+  for(const style of ['{cursor:"url(#x)"}','{cursor:"pointer",fill:"red"}','"cursor:pointer"'])
+    assert.equal((await run(t,draw(attrs).replace('{cursor:"pointer"}',style))).fault,'PROP')
+  for(const s of ['href="#x"', 'begin="click"', 'onend="f()"','style={{opacity:1}}'])
+    assert.throws(()=>compile(draw(attrs+' '+s)),{code:'PROP'})
+  assert.equal((await run(t,draw(attrs.replace('opacity','href')))).fault,'PROP')
+  assert.equal((await run(t,scene('<defs><circle id="x" r="3"><animate '+attrs+'/></circle></defs>'))).fault,'PROP')
+  assert.throws(()=>compile(draw(attrs).replace('夜间','<g/>')),{code:'CHILD'})
+})

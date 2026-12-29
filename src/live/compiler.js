@@ -167,8 +167,15 @@ function leadingState(source) {
 function split(source, open, budget) {
   const start = /^(?:[ \t]*\n)*@js[ \t]*(?:\n|$)/.exec(source)?.[0].length
   if (!start) return leadingState(source) ?? prose()
+  return logicAt(source,start,source.length,open,budget)
+}
+
+function logicAt(source,start,end,open,budget) {
   let count = 0, first
-  for (const m of source.matchAll(/^@end[ \t]*(?:\n|$)/gm)) {
+  const marker=/^@end[ \t]*(?:\n|$)/gm
+  marker.lastIndex=start
+  for (const m of source.matchAll(marker)) {
+    if (m.index>=end) break
     budget(m.index)
     if (++count>32) problem(source,'BUDGET',m.index,'@end 候选不能超过 32 处')
     try {
@@ -180,7 +187,41 @@ function split(source, open, budget) {
     }
   }
   if (open) return null
-  problem(source,'SYNTAX',first ?? source.length, count ? '请检查 @js 内的 JavaScript 和 JSX 语法' : '请用独占一行的 @end 结束逻辑区')
+  problem(source,'SYNTAX',first ?? end, count ? '请检查 @js 内的 JavaScript 和 JSX 语法' : '请用独占一行的 @end 结束逻辑区')
+}
+
+// A later @js is a Markdown flow block. Let the Markdown parser decide
+// where a block may start: code fences, inline examples, JSX attributes
+// and expressions must never become executable by splitting on a string.
+function logicBlocks(source,doc,end,budget) {
+  const marker=/@js[ \t]*(?:\n|$)/y
+  function tokenize(effects,ok,nok) {
+    const now=this.now, start=doc+now().offset
+    marker.lastIndex=start
+    if (this.interrupt || now().column!==1 || !marker.test(source)) return nok
+    const block=logicAt(source,marker.lastIndex,end,false,budget)
+    const stop=block.doc-Number(source[block.doc-1]==='\n')
+    const token=effects.enter('liveLogic')
+    token.block=block
+    return consume
+    function consume(code) {
+      if (doc+now().offset>=stop || code===null) {
+        effects.exit('liveLogic')
+        return ok(code)
+      }
+      // Micromark links flow chunks at physical line endings.
+      if (code<=-3) effects.enter('liveLogicLine')
+      effects.consume(code)
+      if (code<=-3) effects.exit('liveLogicLine')
+      return consume
+    }
+  }
+  return {flow:{64:{name:'liveLogic',concrete:true,tokenize}}}
+}
+
+const logicNodes={
+  enter:{liveLogic(token){this.enter({type:'liveLogic',block:token.block},token)}},
+  exit:{liveLogic(token){this.exit(token)}}
 }
 
 function bindings(pattern, visit) {
@@ -207,7 +248,7 @@ function jsxText(value) {
 // shape or control value. Do not cross a text or custom component boundary.
 function structuralChildren(node,name){
   const slot=specs[sourceTag(name)]?.children
-  if(!['none','geometry','definitions','stops','shapes','marks','oneScene','number|string|null'].includes(slot) &&
+  if(!['none','svgExtras','geometry','definitions','stops','shapes','marks','oneScene','number|string|null'].includes(slot) &&
      !['Grid','Split','Row','Stack'].includes(name))return
   function clean(parent){
     if(name==='Stack' && sentence(parent.children))return
@@ -282,7 +323,7 @@ function lower(source, script, tree) {
     }
     return locals
   }
-  const root = scope(null,logic,offset)
+  let root = scope(null,logic,offset)
   function location(node, base) {
     return node.position
       ? {start:doc+node.position.start.offset,end:node.position.end && doc+node.position.end.offset}
@@ -635,12 +676,35 @@ function lower(source, script, tree) {
       default: fail('SYNTAX',pos,'请使用普通 Markdown、表达式或组件，图片请用 Image')
     }
   }
+  // Append in reading order. A later declaration sees earlier bindings
+  // without hoisting names into already mounted controls. Spread the next
+  // section into the same flat array so all prior identities stay intact.
   statements(logic,root,offset,true)
-  const body = tree.children.flatMap(n=>md(n))
+  const programTree={type:'Program',body:[...logic]}
+  let current=programTree.body, body=[]
+  for (const node of tree.children) {
+    if (node.type!=='liveLogic') {
+      const content=md(node)
+      if (Array.isArray(content)) body.push(...content)
+      else body.push(content)
+      continue
+    }
+    const block=node.block
+    checkChildren(null,body)
+    if (!body.length) fail('SYNTAX',doc+node.position.start.offset,'请在逻辑区之间写入可显示的内容')
+    root=scope(root,block.logic,block.offset)
+    statements(block.logic,root,block.offset,true)
+    const next={type:'BlockStatement',body:[...block.logic]}
+    const fn={type:'ArrowFunctionExpression',params:[],body:next}
+    body.push({type:'SpreadElement',argument:{type:'CallExpression',callee:fn,arguments:[]}})
+    current.push({type:'ReturnStatement',argument:{type:'ArrayExpression',elements:body}})
+    current=next.body
+    body=[]
+  }
   checkChildren(null,body)
   if (!body.length) fail('SYNTAX',doc,'请在逻辑区之后写入可显示的内容')
-  const result = {type:'ArrayExpression',elements:body}
-  const program = generate({type:'Program',body:[...logic,{type:'ReturnStatement',argument:result}]})
+  current.push({type:'ReturnStatement',argument:{type:'ArrayExpression',elements:body}})
+  const program=generate(programTree)
   // Bind generated calls outside the author scope. Names such as h (height)
   // remain usable in root formulas, function arguments and loop variables.
   const read=maps.length?'function __liveRead(f){try{return f()}catch{}}\n':''
@@ -741,18 +805,23 @@ function normalizedEnd(body,source,length) {
   return end
 }
 
-function parse(source,doc,end,open) {
+function parse(source,doc,end,open,budget) {
   const text=source.slice(doc,end)
   // Observe the parser's actual stack. Never synthesize closing tags or
   // try to balance JSX inside JS strings, expressions and Markdown fences.
   let stack
   const observe={enter:{mdxJsxFlowTagMarker(){stack=this.stack}}}
-  const options=open ? {...markdown,mdastExtensions:[...markdown.mdastExtensions,observe]} : markdown
+  const options={...markdown,mdastExtensions:[...markdown.mdastExtensions]}
+  if (open) options.mdastExtensions.push(observe)
+  if (/^@js[ \t]*$/m.test(text)) {
+    options.extensions=[...markdown.extensions,logicBlocks(source,doc,end,budget)]
+    options.mdastExtensions.push(logicNodes)
+  }
   try {
     const tree=fromMarkdown(text,options)
     return open && (!complete(tree,text) || !closedCode(tree,text)) ? null : tree
   } catch (e) {
-    if (e instanceof RangeError) throw e
+    if (e instanceof RangeError || e instanceof SyntaxError && e.at) throw e
     if (open) {
       // Only EOF lacks a place. Mismatched tags and cross-paragraph
       // closures have a real location and must never authorize a frame.
@@ -795,7 +864,7 @@ export function compile(body,phase='closed',committedLength=0,checkedLength=0) {
       script ??= split(source,open,budget)
       if (!script || (open && end<=script.doc)) break
       budget(end)
-      let tree=parse(source,script.doc,end,open)
+      let tree=parse(source,script.doc,end,open,budget)
       budget(end)
       if (!tree) continue
       if (script.pairs && !usesPair(tree,script.pairs)) {
@@ -803,7 +872,7 @@ export function compile(body,phase='closed',committedLength=0,checkedLength=0) {
         // turn into state. At EOF unpaired text keeps its Markdown meaning.
         if (open) continue
         script=prose()
-        tree=parse(source,0,end,false)
+        tree=parse(source,0,end,false,budget)
       }
       const result=lower(source,script,tree)
       budget(end)

@@ -80,6 +80,9 @@ export const specs = {
     props:{...chart,xDomain:'[number,number]'}},
   Scene: {family:'general', result:'block', children:'geometry',
     props:{box:'[number,number,positive,positive]', alt:'string!', animate:'boolean', adaptive:'boolean'}},
+  SvgTitle: {family:'scene', result:'metadata', children:'plainText',props:{}},
+  SvgAnimate: {family:'scene', result:'metadata', children:'none',
+    props:{attributeName:'opacity|fill-opacity|stroke-opacity!',values:'opacitySteps!',dur:'svgDuration!',repeatCount:'svgRepeat'}},
   Defs: {family:'scene', result:'definitions', children:'definitions', props:{}},
   LinearGradient: {family:'scene', result:'definition', children:'stops',
     props:{...gradient,x1:'svgCoord',y1:'svgCoord',x2:'svgCoord',y2:'svgCoord'}},
@@ -98,7 +101,7 @@ export const specs = {
   Mask: {family:'scene', result:'definition', children:'shapes',
     props:{id:'svgId!',...bounds,maskUnits:units,maskContentUnits:units,maskType:'luminance|alpha'}},
   SvgSymbol: {family:'scene', result:'definition', children:'shapes',props:{id:'svgId!',viewBox}},
-  SvgUse: {family:'scene', result:'geometry', children:'none',
+  SvgUse: {family:'scene', result:'geometry', children:'svgExtras',
     props:{href:'svgHref!',...bounds,...presentation}},
   // Authoring only. The guest emits an ordinary Dot or Group with a drag binding.
   Handle: {family:'scene', result:'geometry', children:'geometry',
@@ -113,20 +116,20 @@ export const specs = {
   RuleY: {family:'plot', result:'mark', children:'none',
     props:{value:'number!', label:'string'}},
   Group: {family:'scene', result:'geometry', children:'geometry',
-    props:{...shape, ...lettering, ...transfer, at:'point', selected:'boolean', onPress:'()=>void'}},
-  Line: {family:'scene', result:'geometry', children:'none',
+    props:{...shape, ...lettering, ...transfer, style:'cursorHint', at:'point', selected:'boolean', onPress:'()=>void'}},
+  Line: {family:'scene', result:'geometry', children:'svgExtras',
     props:{a:'svgPoint!', b:'svgPoint!', ...shape, ...markers}},
-  Polyline: {family:'scene', result:'geometry', children:'none',
+  Polyline: {family:'scene', result:'geometry', children:'svgExtras',
     props:{points:'point[]!', ...shape, ...markers}},
-  Polygon: {family:'scene', result:'geometry', children:'none',
+  Polygon: {family:'scene', result:'geometry', children:'svgExtras',
     props:{points:'point[]!', ...shape, ...markers}},
-  Rect: {family:'scene', result:'geometry', children:'none',
+  Rect: {family:'scene', result:'geometry', children:'svgExtras',
     props:{at:'svgPoint!', size:'svgSize!', rx:'svgLength', ry:'svgLength', ...shape}},
-  Circle: {family:'scene', result:'geometry', children:'none',
+  Circle: {family:'scene', result:'geometry', children:'svgExtras',
     props:{at:'svgPoint!', r:'nonnegative!', ...shape}},
-  Ellipse: {family:'scene', result:'geometry', children:'none',
+  Ellipse: {family:'scene', result:'geometry', children:'svgExtras',
     props:{at:'svgPoint!', rx:'nonnegative!', ry:'nonnegative!', ...shape}},
-  Dot: {family:'scene', result:'geometry', children:'none',
+  Dot: {family:'scene', result:'geometry', children:'svgExtras',
     props:{at:'point!', r:'positive!', ...shape}},
   Label: {family:'scene', result:'geometry', children:'svgText',
     props:{at:'svgPoint!', ...presentation, ...lettering, ...textPosition}},
@@ -134,7 +137,7 @@ export const specs = {
     props:{x:'textOffset',y:'textOffset',...svgPresentation,...lettering,...textPosition}},
   TextPath: {family:'scene', result:'textRun', children:'svgText',
     props:{href:'svgHref!',startOffset:'svgCoord',...svgPresentation,...lettering}},
-  Path: {family:'scene', result:'geometry', children:'none',
+  Path: {family:'scene', result:'geometry', children:'svgExtras',
     props:{d:'pathData!', ...shape, ...markers}},
   Checkbox: {family:'general', result:'block', children:'none',
     props:{label:'string!', value:'boolean!', onChange:'(boolean)=>void!', disabled:'boolean', presentation:'task'}},
@@ -184,7 +187,9 @@ export function allowsChild(parent,tag) {
   if (parent==='MarkdownTable' || tag==='MarkdownRow') return parent==='MarkdownTable' && tag==='MarkdownRow'
   if (parent==='MarkdownRow' || tag==='MarkdownCell') return parent==='MarkdownRow' && tag==='MarkdownCell'
   const slot=parent==null ? 'document' : specs[parent]?.children ?? containers[parent]
-  if (slot==='none') return false
+  if (tag==='SvgTitle' || tag==='SvgAnimate')
+    return slot==='svgExtras' || parent==='Group' || parent==='Label' || parent==='Scene'
+  if (slot==='none' || slot==='svgExtras') return false
   if (slot==='definitions') return specs[tag]?.result==='definition'||definitionShapes.has(tag)||tag==='Group'
   if (slot==='stops') return tag==='Stop'
   if (slot==='shapes') return definitionShapes.has(tag) ||

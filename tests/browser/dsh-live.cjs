@@ -46,6 +46,7 @@ const assets=[],errors=[]
     await page.getByText('这是普通文字。',{exact:true}).last().waitFor()
     await delay(650)
     assert.equal(assets.length,0)
+    assert.equal(requests[0].reference,process.argv.includes('--stream'))
     if(process.argv.includes('--stream')){
       const test=require('./live-stream.cjs')
       await test.verify({page,live,replies,streams,send})
@@ -54,6 +55,8 @@ const assets=[],errors=[]
       await test.recovery({page,live,replies,streams,send})
       await test.document({page,live,replies,streams,send})
       await test.html({page,replies,streams,send})
+      await require('./live-gesture-settle.cjs').verify({page,live,replies,streams,send})
+      await test.sections({live,replies,streams,send})
       assert.deepEqual(errors,[])
       console.log('DSH stream pass')
       return

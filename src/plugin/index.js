@@ -5,6 +5,7 @@ import guidance from '../../SKILL.md'
 import liveGuidance from './live.md'
 import { capabilities, livePath } from '../shared/live.js'
 import { endpoint, size, limit, valid } from '../shared/protocol.js'
+import { reference } from './reference.js'
 import { mailbox } from './mailbox.js'
 
 export const name = 'genui'
@@ -13,10 +14,16 @@ export const inject = ['systemPrompt', 'connection']
 const rpcId = message => message.source?.kind === 'user' && message.source.rpcId
 export function apply(ctx, config) {
   const live = capabilities(config)
+  if (live.write && config.liveReference === true) ctx.inject(['skills'], inner => {
+    inner.skills.register(reference())
+  })
   const {id,files} = __LIVE_MANIFEST__
   const share = live.share ? '\n后续确需引用时，可给 Slider 或 Switch 加静态 share="字段名"，等用户明确确认后才可能随下一条消息附带。含 Field 的片段只在本地使用。' : ''
+  // Keep the reply format beside DSH Web's own description of the surface.
+  // Leave the host persona, development instructions and tools untouched.
+  const web = live.write && ctx.systemPrompt.getSectionOrder('WEB_SURFACE')
   ctx.systemPrompt.section({
-    name: 'genui', order: ctx.systemPrompt.getSectionOrder('STRUCTURED_OUTPUT'),
+    name: 'genui', order: Number.isFinite(web) ? web + 1 : ctx.systemPrompt.getSectionOrder('STRUCTURED_OUTPUT'),
     interpolate: false, text: () => live.write ? liveGuidance.trim() + share : guidance.replace(/^---[\s\S]*?\n---\n/, '').trim()
   })
   ctx.connection.fetch.register({
