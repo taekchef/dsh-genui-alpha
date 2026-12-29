@@ -108,6 +108,38 @@ const at=useInspect(rows,"id")
   assert.equal(app.frame.unbound,false)
 })
 
+test('interval scales follow the active rows, without overriding explicit bounds or leaking extra fields',async t=>{
+  const app=await run(t,`@js
+const rows=[{id:0,name:"甲",a:12,b:20,note:"private"},{id:1,name:"乙",a:-0.5,b:2}]
+const [all,setAll]=useState(true)
+const at=useInspect(rows,"id")
+@end
+
+<Switch label="全部" value={all} onChange={setAll}/>
+<Plot data={all?rows:rows.slice(0,1)} inspect={at} unit="分钟">
+  <IntervalMark row="name" start="a" end="b" format="number"/>
+</Plot>
+<Table data={rows} columns={["name"]} inspect={at}/>
+<Plot data={rows} xDomain={[-2,40]}><IntervalMark row="name" start="a" end="b"/></Plot>
+<Plot data={[]}><IntervalMark row="name" start="a" end="b" format="day"/></Plot>`)
+  const [auto,fixed,empty]=app.nodes('Plot')
+  assert.deepEqual(auto.p.xDomain,[-0.5,20])
+  assert.deepEqual(fixed.p.xDomain,[-2,40])
+  assert.deepEqual(empty.p.xDomain,[0,1])
+  assert.doesNotMatch(JSON.stringify(app.frame),/private/)
+  const incomplete=structuredClone(auto)
+  delete incomplete.p.xDomain
+  assert.throws(()=>validateTree([incomplete]),{code:'DATA'})
+  app.act(auto.id,'pin',0)
+  app.act(app.nodes('Switch')[0].id,'onChange',false)
+  assert.deepEqual(app.nodes('Plot')[0].p.xDomain,[12,20])
+  assert.equal(app.nodes('Table')[0].p.inspect.pinned,0)
+  for (const [range,code] of [['a:2,b:2','DATA'],['b:2','FIELD'],['a:-1e308,b:1e308','DATA']]) {
+    const failed=await run(t,`<Plot data={[{d:"甲",${range}}]}><IntervalMark row="d" start="a" end="b"/></Plot>`)
+    assert.equal(failed.fault,code)
+  }
+})
+
 test('joins use actual record keys, never a calculated table label or a positional series',async t=>{
   const setup='@js\nconst at=useInspect([{id:1}],"id")\n@end\n\n'
   for(const body of [

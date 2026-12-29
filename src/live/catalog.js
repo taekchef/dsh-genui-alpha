@@ -14,11 +14,23 @@ const chart={
 export const iconNames = ["check","close","info","warning","plus","minus","arrow-left","arrow-right","reset","play","pause","chevron-down"]
 const layout = {gap:'space',animate:'boolean'}
 const transfer = {drag:'Key',onDrop:'(Key)=>void',label:'string',disabled:'boolean',dropGroup:'staticName'}
+
+// Text and Value may use the same semantic color notation as a drawing.
+// Resolve it at the source boundary. The renderer still accepts only textTone.
+export const textTones=['body','muted','accent','danger']
+export function normalizeTextColor(tag,p,check) {
+  if ((tag==='Text'||tag==='Value') && Object.hasOwn(p,'color')) {
+    check(!Object.hasOwn(p,'tone'))
+    p.tone=p.color
+    delete p.color
+  }
+}
+
 export const specs = {
   Text: {family:'general', result:'inline', children:'inline',
     props:{size:'textSize', tone:'textTone', weight:'regular|medium|bold', family:'sans|serif|mono', align:'start|center|end'}},
   Value: {family:'general', result:'inline', children:'number|null',
-    props:{size:'textSize', tone:'textTone', unit:'string', digits:'int(0..20)'}},
+    props:{size:'textSize', tone:'textTone', label:'string', unit:'string', digits:'int(0..20)'}},
   Heading: {family:'general', result:'block', children:'passiveInline',
     props:{level:'int(1..6)'}},
   Icon: {family:'general', result:'inline', children:'none',
@@ -103,7 +115,7 @@ export const specs = {
   AreaMark: {family:'plot', result:'mark', children:'none',
     props:{lower:'string', upper:'string'}},
   IntervalMark: {family:'plot', result:'mark', children:'none',
-    props:{start:'string!', end:'string!', row:'string!', label:'string', rows:'string[]', format:'day|minuteOfDay'}},
+    props:{start:'string!', end:'string!', row:'string!', label:'string', rows:'string[]', format:'day|minuteOfDay|number'}},
   Viewport: {family:'behavior', result:'block', children:'oneScene',
     props:{pan:'boolean', zoom:'boolean'}},
 }

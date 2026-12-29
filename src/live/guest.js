@@ -448,12 +448,18 @@ export function guest(blocks) {
       }
       const local = typeof tag === 'function'
       check(def === undefined || local, 'NAME')
+      const flag=tag==='Checkbox'?'value':tag==='Disclosure'?'open':null
+      if (flag) check(Object.hasOwn(p,flag)===Object.hasOwn(p,'onChange'))
+      const independent=flag && !Object.hasOwn(p,flag)
       // A coordinate-space change cancels any queued drag in the old space.
       const identity = JSON.stringify([parent, local ? [def,tag.name] : tag, key,
         key === undefined ? [site,pos] : null, tag==='Scene' ? p.box ?? p.viewBox : handles.get(p.binding)?.id,
         tag==='Handle' ? [Array.isArray(p.value),p.from,p.to,p.min,p.max,p.step,p.center,p.radius,p.angles] :
-        !local && (tag==='Box'||tag==='Surface'||tag==='Group') ? [p.drag,p.dropGroup] : null])
+        !local && (tag==='Box'||tag==='Surface'||tag==='Group') ? [p.drag,p.dropGroup] : independent ? flag : null])
       const entry = instance(identity), id = entry.id
+      // The usual keyed component slot survives streaming and reordering.
+      // Switching ownership retires the previous control and its events.
+      if (independent) [p[flag],p.onChange]=invoke(entry,()=>useState(false,tag))
       if (local) {
         const {layout, ...fields} = p
         if (k.length) fields.children = k.length===1 ? k[0] : k

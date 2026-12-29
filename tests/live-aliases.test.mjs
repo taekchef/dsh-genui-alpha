@@ -29,6 +29,22 @@ async function run(t,body,phase='closed') {
   }
 }
 
+test('Text and Value share semantic color spelling with drawings only at the source boundary',async t=>{
+  const app=await run(t,`@js
+function Readout(props){return <Value {...props}/>}
+@end
+<Text color="accent">方向</Text>
+<Readout label="朝向" value={45} color="muted"/>`)
+  assert.deepEqual(app.nodes('Text').map(n=>n.p.tone),['accent'])
+  assert.deepEqual(app.nodes('Value').map(n=>n.p.tone),['muted'])
+  assert.equal(app.nodes('Value')[0].p.label,'朝向')
+  assert.throws(()=>compile('<Text color="body" tone="accent"/>'),{code:'PROP'})
+  for (const s of ['<Value {...{tone:"accent"}} color="body">{1}</Value>','<Text color="url(x)"/>','<Value label={42}>{1}</Value>']) {
+    assert.equal((await run(t,s)).fault,'PROP')
+  }
+  assert.throws(()=>validateTree([{id:'n1',tag:'Text',p:{color:'body'},events:[],k:['正文']}]),{code:'PROP'})
+})
+
 test('Grid min accepts decimal widths with or without px only on the source path',async t=>{
   const app=await run(t,`@js
 const width="150"

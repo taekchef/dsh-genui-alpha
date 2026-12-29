@@ -29,12 +29,13 @@ export function Text({children,size,weight='regular',tone,family='sans',align,la
   return <span class={['txt',role,textSize(size),metric&&tone==null?'metric-ink':ink(tone),'wt-'+weight,'font-'+family].join(' ')}
     style={{...typeStyle(size),textAlign:align}}>{children}</span>
 }
-export function Value({children:value,digits,tone,size,unit}){
-  return <span class={['value',size==null?'auto':textSize(size),ink(tone)].join(' ')} style={typeStyle(size)}>
+export function Value({children:value,digits,tone,size,unit,label}){
+  const number=<span class={['value',size==null?'auto':textSize(size),ink(tone)].join(' ')} style={typeStyle(size)}>
     {value==null?<span role="img" aria-label="缺测">—</span>:
      <><b>{(digits==null?String(value):value.toFixed(digits)).replace(/^-/,'−')}</b>
        {unit&&<small class={/^(?:[%％‰‱°℃℉]|°[CF])$/.test(unit)?'symbol':undefined}>{unit}</small>}</>}
   </span>
+  return label?<Stack inline metric><Text labelRole="metric">{label}</Text>{number}</Stack>:number
 }
 export const Meter=({min=0,max=100,value,label})=>
   <span class="meter" role={label?'meter':undefined} aria-hidden={!label} aria-valuemin={min}
@@ -46,9 +47,9 @@ export function RowItem({layout:{grow,shrink,alignSelf}, children,inline}){
   const Tag=inline?'span':'div'
   return <Tag class="row-item" style={{flexGrow:grow,flexShrink:shrink,alignSelf}}>{children}</Tag>
 }
-export function Row({gap,align='center',justify='start',wrap=true,distribute,children,animate,iconLabel,inline}){
+export function Row({gap,align='center',justify='start',wrap=true,distribute,children,animate,iconLabel,metrics,inline}){
   const Tag=inline?'span':'div'
-  return <Tag class={distribute==='equal'?'row equal':iconLabel?'row icon-label':'row'} data-animate={animate||undefined} style={{
+  return <Tag class={distribute==='equal'?'row equal':iconLabel?'row icon-label':metrics?'row metrics fit':'row'} data-animate={animate||undefined} style={{
     gap:space(gap),alignItems:align,flexWrap:wrap?'wrap':'nowrap',
     justifyContent:justify==='between'?'space-between':justify
   }}>{children}</Tag>

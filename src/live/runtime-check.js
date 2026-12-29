@@ -1,6 +1,6 @@
 import { checkProperties, choice, gridMinimum, key, segments } from './properties.js'
 import { size } from '../shared/protocol.js'
-import { iconNames, props, specs, inspectsItem, allowsChild } from './catalog.js'
+import { iconNames, props, specs, inspectsItem, allowsChild, normalizeTextColor } from './catalog.js'
 import { normalizeSvg } from './svg.js'
 import { axis,trackPoint } from './track.js'
 
@@ -264,7 +264,7 @@ export function checkControl(tag,p) {
   if (props[tag].onChange) check(validInput(tag,p,tag === 'Disclosure' ? p.open : p.value))
 }
 
-function checkData(tag,p,kids) {
+function checkData(tag,p,kids,source) {
   if (tag !== 'Table' && tag !== 'LineChart' && tag !== 'Plot') return
   const named = name => typeof name === 'string' && !!name.trim()
   // Sparse cells are gaps. A field absent from the entire nonempty input
@@ -295,7 +295,7 @@ function checkData(tag,p,kids) {
   const interval = kids.find(n=>n.tag === 'IntervalMark')
   if (interval) {
     const {row,start,end,rows,label} = interval.p
-    check(kids.length === 1 && p.data && p.xDomain && p.y===undefined && p.x===undefined,'DATA')
+    check(kids.length === 1 && p.data && p.y===undefined && p.x===undefined,'DATA')
     field(row,x=>typeof x==='string',true)
     field(start,number,true)
     field(end,number,true)
@@ -303,6 +303,13 @@ function checkData(tag,p,kids) {
     const groups=rows && new Set(rows)
     if (groups) check(groups.size===rows.length && rows.every(key),'DATA')
     check(p.data.every(r=>r[start]<r[end] && (!groups || groups.has(r[row]))),'DATA')
+    if (p.xDomain===undefined) {
+      // Only the Worker infers bounds. The host always receives a complete
+      // scale, including while a filter has left no records to draw.
+      check(source,'DATA')
+      p.xDomain=p.data.length ? [Math.min(...p.data.map(r=>r[start])),Math.max(...p.data.map(r=>r[end]))] : [0,1]
+      check(number(p.xDomain[1]-p.xDomain[0]),'DATA')
+    }
     return
   }
   const measure = v => v === null || number(v)
@@ -412,6 +419,7 @@ function checkTree(tree,source) {
     const region=checkActions(n,disabled,inside)
     const geometry=specs[tag]?.family==='scene'
     if (source && (tag==='Scene' || geometry)) normalizeSvg(tag,p,props[tag],check)
+    if (source) normalizeTextColor(tag,p,check)
     if (source && tag==='Grid' && typeof p.min==='string') p.min=gridMinimum(p.min)
     if (source && tag==='Select') normalizeChoices(p)
     if (tag==='Scene') scene={points:0,p}
@@ -483,7 +491,7 @@ function checkTree(tree,source) {
       scene,region,transparent?parent:tag,transformed || tag==='Group' && p.at!==undefined)
     if (tag==='Split') check(children===2,'CHILD')
     if (tag==='Viewport') check(children===1,'CHILD')
-    checkData(tag,p,k)
+    checkData(tag,p,k,source)
     if (tag==='Plot' || tag==='LineChart') {
       // Bound expanded work, not just the serialized size of the data.
       // A tiny list of layers can otherwise multiply into millions of marks.

@@ -1,4 +1,4 @@
-import { iconNames, props, inspectsItem } from './catalog.js'
+import { iconNames, props, inspectsItem, textTones } from './catalog.js'
 import { svgPaint, svgTransform } from './svg.js'
 import { object } from '../shared/protocol.js'
 
@@ -80,7 +80,7 @@ function property(type,v) {
     case 'staticName': return typeof v==='string' && /^[\p{L}\p{N}_-]{1,32}$/u.test(v) &&
       !['constructor','prototype','__proto__'].includes(v)
     case 'textSize': return oneOf(v,'caption|body|title|display') || length(v) && v>0
-    case 'textTone': return oneOf(v,'body|muted|accent|danger')
+    case 'textTone': return textTones.includes(v)
     case 'rowAlign': return oneOf(v,aligns)
     case 'space': case 'radius': return oneOf(v,'xs|sm|md|lg') || length(v)
     case 'accent': return oneOf(v,'blue|indigo|amber|teal|rose') || hex(v)

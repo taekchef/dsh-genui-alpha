@@ -10,6 +10,7 @@
 .int-axis{border-color:var(--border)}
 .int-axis>span{font-size:var(--caption)}
 .int-track{position:relative;height:32px}
+.int-track .int-info{height:100%;align-items:center;justify-content:center}
 .int-tick{position:absolute;top:50%;font-size:12px;line-height:1;white-space:nowrap;transform:translate(-50%,-50%)}
 .int-tick.start{transform:translateY(-50%)}
 .int-tick.end{transform:translate(-100%,-50%)}
@@ -29,6 +30,9 @@
   color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,var(--paper));font-size:var(--small);line-height:30px;
   transition:background-color var(--feedback),border-color var(--feedback),color var(--feedback)
 }
+.int-fill:has(.int-name){display:grid;align-items:center;height:32px}
+.int-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:15px;
+  white-space:normal;text-wrap:balance;overflow-wrap:anywhere;overflow:hidden;min-width:0}
 .int-btn.chosen .int-fill{background:var(--ink);color:var(--on);border-color:var(--ink);font-weight:600}
 .int-btn[aria-pressed=true] .int-fill{outline:1.5px solid var(--ink);outline-offset:2px}
 .int-btn:hover .int-fill{border-color:var(--ink)}

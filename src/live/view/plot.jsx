@@ -7,14 +7,14 @@ const finite=Number.isFinite
 const fmt=v=>v==null?'缺测':String(v).replace(/^-/,'−')
 // Keep neighbouring ticks distinct even when the scale has a large offset.
 const compactNumber=new Intl.NumberFormat('zh-CN',{notation:'compact',maximumSignificantDigits:16})
-function short(v){
+export function short(v){
   const raw=fmt(v)
   if(raw.length<=7)return raw
   const label=fmt(Math.abs(v)>=1e4?compactNumber.format(v):v.toExponential())
   return label.length<raw.length?label:raw
 }
 const clamp=(v,max)=>Math.max(0,Math.min(max,v))
-function axis(values,domain,count=5){
+export function axis(values,domain,count=5){
   let min=Math.min(...values),max=Math.max(...values)
   if(min===max){
     const pad=Math.max(1,Math.abs(min)*.1)
@@ -113,7 +113,7 @@ function groupsOf(rows,x,center,where){
 }
 
 export function Chart({
-  x,y,data:rows,xType='category',timeZone='UTC',unit='',inspect:a,marks,title,alt,label,yDomain,xDomain,values:plain,height:requested
+  x,y,data:rows,xType,timeZone='UTC',unit='',inspect:a,marks,title,alt,label,yDomain,xDomain,values:plain,height:requested
 }){
   const ref=useRef(),[width,size]=useState(540),[cursor,move]=useState(null)
   const [font,setFont]=useState('600 12px sans-serif')
@@ -124,7 +124,11 @@ export function Chart({
   })
   const layer=name=>marks.find(m=>m.tag===name)?.fields
   const bar=layer('BarMark'),area=layer('AreaMark'),dot=layer('DotMark'),line=layer('LineMark')
-  const quantitative=xType!=='category',scatter=dot&&quantitative&&!line
+  // Keep actual distances between numerical samples, for both plotting and
+  // hit-testing. Anonymous series positions and bar slots are categories.
+  const quantitative=xType!=null ? xType!=='category' :
+    !bar && typeof x==='string' && rows.every(r=>finite(r[x]))
+  const scatter=dot&&quantitative&&!line
   const band=!!(area?.lower&&area?.upper)
   const center=r=>r[y[0]],lower=r=>band?r[area.lower]:0,upper=r=>band?r[area.upper]:center(r)
   const stack=bar?rows.map(r=>stackRow(r,y)):[]

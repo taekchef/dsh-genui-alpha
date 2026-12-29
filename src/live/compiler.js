@@ -9,7 +9,7 @@ import { mdxjs } from 'micromark-extension-mdxjs'
 import { gfmTable } from 'micromark-extension-gfm-table'
 import { gfmTableFromMarkdown } from 'mdast-util-gfm-table'
 import { mathSyntax, mathNodes } from './tex.js'
-import { allowsChild, specs } from './catalog.js'
+import { allowsChild, normalizeTextColor, specs, textTones } from './catalog.js'
 import { acceptsLayout, formatting, sourceTag } from './layout-stream.js'
 import { stateDeclarations, usesPair } from './declarations.js'
 import { projection } from './projection.js'
@@ -278,6 +278,10 @@ function lower(source, script, tree) {
         if (children.length) fail('CHILD',pos,'请在 children 属性和标签内容中选一种写法')
         inputs = [value]
       }
+      if (spec?.props.tone==='textTone' && (key==='color' || key==='tone') &&
+          value.type==='Literal' && !textTones.includes(value.value)) {
+        fail('PROP',pos,'文字颜色可用 '+textTones.join('、'))
+      }
       if(key==='dropGroup' && spec) {
         if(!quoted || forbidden.has(value.value) || !/^[\p{L}\p{N}_-]{1,32}$/u.test(value.value))
           fail('PROP',pos,'dropGroup 需要固定组名')
@@ -302,6 +306,9 @@ function lower(source, script, tree) {
     },svg)
     if (spec) {
       if (spec.children==='none' && inputs.length) fail('CHILD',start,name+' 不接收子项')
+      normalizeTextColor(name,fields,ok=>{
+        if (!ok) fail('PROP',fields.color,'color 和 tone 只能指定一个')
+      })
       if ((name==='Checkbox' || name==='Switch') && 'checked' in fields) {
         if ('value' in fields) fail('PROP',fields.checked,'checked 和 value 只能指定一个')
         fields.value=fields.checked
@@ -319,7 +326,12 @@ function lower(source, script, tree) {
           fail('PROP',pos,'属性不受该组件支持，请核对名称')
         }
       }
+      // Independent checklists and disclosures own their state only when
+      // the author omits both sides of the binding. Spreads resolve in the VM.
+      const flag=name==='Checkbox'?'value':name==='Disclosure'?'open':null
+      const independent=flag && !(flag in fields) && !('onChange' in fields)
       if (!chunks.length) for (const [k,t] of Object.entries(spec.props)) {
+        if (independent && (k===flag || k==='onChange')) continue
         if (t.endsWith('!') && !(k in fields)) fail('PROP',start,name+' 缺少 '+k+' 属性')
       }
     }

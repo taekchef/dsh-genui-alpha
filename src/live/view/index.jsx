@@ -77,7 +77,7 @@ const cells=n=>n.tag==='Theme'?n.k.flatMap(cells):[n]
 // takes no cell, but the same space must survive in a running sentence.
 const itemsOf=children=>children.flatMap(cells).filter(n=>typeof n!=='string'||!/^[ \t\r\n]*$/.test(n))
 const reading=items=>(items.length===2 || items.length===3 && items[2].tag==='Text') &&
-  items[0].tag==='Text' && items[1].tag==='Value'
+  items[0].tag==='Text' && items[1].tag==='Value' && !items[1].p.label
 const panel=n=>n.tag==='Box'||n.tag==='Surface'
 // A punctuation-only suffix belongs to the surrounding sentence. Never
 // reparent a live button when an appended value looks like a reading.
@@ -102,6 +102,9 @@ function rowDefaults(children,fields){
   if(items[0]?.tag==='Press' && !items[0].p.layout && fields.wrap!==false &&
      fields.distribute!=='equal' && (!fields.justify || fields.justify==='start'))fields.align??='start'
   if(fields.distribute || fields.justify || fields.wrap!=null)return
+  if(fields.align==null && items.length>1 && items.every(n=>
+    n.tag==='Stack' && !n.p.layout && reading(itemsOf(n.k)) ||
+    n.tag==='Value' && !n.p.layout && n.p.label))fields.metrics=true
   if(items.length!==2 || !items.some(n=>n.tag==='Text'))return
   if(items.some(n=>n.tag==='Icon') && !items.some(n=>n.p?.layout)){
     // Let the text wrap inside its box, keeping the icon on the first line.

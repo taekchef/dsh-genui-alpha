@@ -26,10 +26,15 @@
 .grid.reserved{align-items:start}
 :is(.grid,.in-grid)>:is(.surface,.flow,.stack){align-self:stretch}
 .stack{flex-direction:column}
+span.stack.metric{display:inline-flex;max-width:100%;vertical-align:middle}
+/* Align on the last line of the label. Notes below a reading must not
+   push its neighbors' numbers down. Preserve rich inline labels. */
 .metrics .metric{justify-content:flex-end}
+.metrics .metric:has(.metric-label){align-self:baseline}
+.metrics .metric-label:not(:has(*)){display:grid;align-items:last baseline}
 .metrics :is(.flow,.stack) .metric{height:100%}
 .metrics.fit{display:flex;flex-wrap:wrap}
-.metrics.fit>*,.metrics.fit .in-grid>*{flex:1 1 var(--track-floor);min-width:auto}
+.metrics.fit>*,.metrics.fit :is(.in-grid,.in-row)>*{flex:1 1 var(--track-floor,calc(6 * var(--text)));min-width:auto}
 .row{flex-wrap:wrap}
 :is(.row-item,.in-row-item)>.txt{display:block}
 .row.icon-label svg{flex-shrink:0}

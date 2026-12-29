@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict')
 
 exports.source=`@js
+const [note,show]=useState(true)
 function Reading({label,n}) {
   return <Stack><Text>{label}</Text><Theme accent="teal"><Value unit="米">{n}</Value></Theme></Stack>
 }
@@ -47,7 +48,28 @@ function Reading({label,n}) {
   <Surface><Reading label="换乘距离" n={21}/></Surface>
 </Box>
 
-<Box>这一段话后面跟一个较长的读数<Value unit="公里">{1234567}</Value>。</Box>`
+<Box>这一段话后面跟一个较长的读数<Value unit="公里">{1234567}</Value>。</Box>
+
+<Row gap="lg">
+  <Reading label="起点" n={24}/>
+  <Theme accent="teal">
+    <Stack>
+      <Text>已经完成维修的路段总长度</Text>
+      <Value unit="米">{30}</Value>
+      {note && <Text>仅计算可以通过的路段</Text>}
+    </Stack>
+  </Theme>
+  <Reading label="终点" n={45}/>
+</Row>
+
+<Grid min={120}>
+  <Stack><Text>平均</Text><Value>{41}</Value>{note && <Text>只算工作日</Text>}</Stack>
+  <Reading label="本月已经完成的总长度" n={73}/>
+</Grid>
+
+<Row justify="start"><Reading label="东" n={1}/><Reading label="西" n={2}/></Row>
+
+<Press onPress={()=>show(!note)}>切换说明</Press>`
 
 exports.exercise=async(page,f)=>{
   const live=f.locator('.live')
@@ -107,5 +129,24 @@ exports.exercise=async(page,f)=>{
     assert.equal(unit,value)
     assert.notEqual(label,inner)
     assert.equal(detail,label)
+  }
+  const positions=()=>live.evaluate(root=>{
+    const [row,explicit]=Array.from(root.querySelectorAll('.row')).slice(-2)
+    const grid=Array.from(root.querySelectorAll('.grid')).at(-1)
+    const box=n=>n.getBoundingClientRect()
+    const tops=n=>Array.from(n.querySelectorAll('.value'),v=>box(v).top)
+    const spread=n=>(box(n.lastElementChild).left-box(n).left)/box(n).width
+    return {numbers:[tops(row),tops(grid)],auto:spread(row),explicit:spread(explicit)}
+  })
+  for(const width of [320,664]){
+    await page.setViewportSize({width,height:850})
+    const before=await positions()
+    assert(before.auto>.6 && before.explicit<.3)
+    for(const values of before.numbers)assert(Math.max(...values)-Math.min(...values)<1)
+    await f.getByRole('button',{name:'切换说明'}).click()
+    await f.getByText('只算工作日').waitFor({state:width===320?'detached':'visible'})
+    const after=await positions()
+    assert.deepEqual(after.numbers[0],before.numbers[0])
+    for(const values of after.numbers)assert(Math.max(...values)-Math.min(...values)<1)
   }
 }

@@ -1,6 +1,6 @@
 # 在 DSH Web 试用 GenUI Live v1
 
-开发版 `2.0.0-alpha.3-dev.24`。先试[采购](../examples/live/采购.md)。回答还在生成时，把备用比例从 8% 调到 0%。后面出现的表格应沿用 0%，显示至少 240 份，每包 25 份时买 10 包。点「随下条消息附带」再追问，才会把这次选择送给模型。
+开发版 `2.0.0-alpha.3-dev.25`。先试[采购](../examples/live/采购.md)。回答还在生成时，把备用比例从 8% 调到 0%。后面出现的表格应沿用 0%，显示至少 240 份，每包 25 份时买 10 包。点「随下条消息附带」再追问，才会把这次选择送给模型。
 
 ## 安装
 
@@ -8,7 +8,7 @@
 
 ```sh
 export DSH_HOME="$HOME/.dsh-genui-live-test"
-dsh plugin --profile web add "$PWD/changfenhuang-dsh-genui-2.0.0-alpha.3-dev.24.tgz"
+dsh plugin --profile web add "$PWD/changfenhuang-dsh-genui-2.0.0-alpha.3-dev.25.tgz"
 ```
 
 将[配置示例](../examples/genui-live.patch.yml)合并到 `$DSH_HOME/profiles/web/cordis.patch.yml` 的列表中。已有 `id: genui` 时只合并它的 `config`。保留其他插件条目。如果原文件只有 `[]`，将它替换为以下列表。
@@ -112,6 +112,11 @@ Markdown 表格沿用内置表格的排版。需要排序、分页或查值联�
 - 默认使用 DSH 正文字体和配色，状态反馈遵循减少动态效果偏好。SVG 文字默认沿用当前文字色，图形可以选用同一套主题色。见[自绘标注](#自绘标注)。
 
 ### 传入内容与数据
+
+- 独立勾选可写 `<Checkbox label="充电"/>`，展开细节可写 `<Disclosure label="计算过程">…</Disclosure>`。它们初始未选或收起，状态保存在本次视图中。若要算进度、跨组件联动或指定初值，同时传 `value` 与 `onChange`，折叠项用 `open` 与 `onChange`。重排时给列表项稳定的 `key`。
+- 带标签的读数可写 `<Value label="历时" value={t} unit="秒"/>`。需要富文本或注释时用 `Stack` 组合 `Text`、`Value` 和可选的一行 `Text`。普通读数并排时，`Row` 和 `Grid` 默认按标签末行对齐数字，保留显式排列。文字和数字的 `color` 与 `tone` 二选一，取 `body`、`muted`、`accent` 或 `danger`。
+- 折线、面积和散点图传 `data` 和字段名时，全是数值的横坐标默认按实际间隔绘制。数字表示类别或编号、需要等距排列时，传 `xType="category"`。字符串、未指定的柱形横轴和只有数值序列的默认行为不变。日期时间仍需 `xType="time"`。
+- 可以用 `<Plot data={rows} unit="分钟"><IntervalMark row="组" start="起" end="止" label="名" format="number"/></Plot>` 画数值区间。每行提供组名、起止数值和可选名称，同组的重叠区间会分行。省略 `xDomain` 时取所有记录的最早起点和最晚终点，需要跨图比较或固定刻度时可显式指定。同一天的分钟时刻可用 `minuteOfDay`，日序可用 `day`。
 
 - 本地组件和内置组件都可以用标签内容或 `children` 属性传入子项。没有子项时不额外提供该属性，单项保留原值，多项是数组。显式重复提供会报错。包装组件用 `{...props}` 转发时，标签里的内容仍可替换转发的子项。
 - `Theme` 改样式时不增加栏数。`Split` 在主题内外合计需要两个实际子项，`Viewport` 需要一幅 `Scene`。给图表整体换色时把主题放在 `Plot` 外，图层直接放在 `Plot` 内。

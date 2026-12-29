@@ -599,6 +599,103 @@ function Count({id,children}) {
   assert.deepEqual(app.find('Press').at(-1).k,['string',0])
 })
 
+test('standalone disclosures and checklist items use keyed state and the normal event boundaries',async t=>{
+  const app=await fragment(t)
+  const source=`@js
+const [step,next]=useState(0)
+const ids=[[1,"1"],["1",1],[1],[1,"1"]][step]
+function Item({id}) {
+  return <Checkbox label={typeof id} disabled={step===1} presentation="task"/>
+}
+@end
+
+<Press onPress={()=>next(step+1)}>下一步</Press>
+
+<Stack>
+<Disclosure label="清单">
+  {ids.map(id=><Item key={id} id={id}/>)}
+</Disclosure>
+
+`
+  app.source(source,'open')
+  const click=(node,value)=>{
+    app.ack()
+    app.input(node,node.tag==='Press'?'onPress':'onChange',value)
+  }
+  const [details]=app.find('Disclosure'), [a,b]=app.find('Checkbox'), [next]=app.find('Press')
+  assert.equal(details.p.open,false)
+  assert.deepEqual(b.events,[])
+  click(b,true)
+  assert.equal(app.messages.at(-1).rejected,true)
+  click(details,true)
+  assert.equal(app.find('Checkbox')[1].p.value,false)
+  click(b,true)
+  app.ack()
+  const continued=source+'<Checkbox label="追加"/>\n\n'
+  app.source(continued,'open')
+  assert.equal(app.find('Disclosure')[0].p.open,true)
+  const added=app.find('Checkbox')[2]
+  click(added,true)
+  app.ack()
+  app.source(continued+'</Stack>')
+  assert.deepEqual(app.find('Checkbox').map(n=>[n.id,n.p.value]),[[a.id,false],[b.id,true],[added.id,true]])
+  click(details,false)
+  click(b,false)
+  assert.equal(app.messages.at(-1).rejected,true)
+  click(details,true)
+  click(next)
+  assert.deepEqual(app.find('Checkbox').map(n=>[n.id,n.p.value,n.events]),[[b.id,true,[]],[a.id,false,[]],[added.id,true,['onChange']]])
+  click(b,false)
+  assert.equal(app.messages.at(-1).rejected,true)
+  click(next)
+  click(next)
+  const fresh=app.find('Checkbox')[1]
+  assert.notEqual(fresh.id,b.id)
+  assert.equal(fresh.p.value,false)
+  click(b,true)
+  assert.equal(app.messages.at(-1).rejected,true)
+})
+
+test('an explicit checkbox or disclosure binding still needs both sides, even through spreads',async t=>{
+  for(const body of [
+    '<Checkbox label="甲" checked/>',
+    '<Checkbox label="甲" {...{onChange:v=>v}}/>',
+    '<Disclosure label="甲" onChange={v=>v}/>',
+    '<Disclosure label="甲" {...{open:false}}/>',
+    '<Switch label="甲"/>'
+  ]){
+    const app=await fragment(t)
+    app.source(body)
+    assert.equal(app.fault?.code,'PROP',body)
+  }
+})
+
+test('a control switching between local state and a binding retires stale inputs',async t=>{
+  const app=await fragment(t)
+  app.source(`@js
+const [linked,link]=useState(false)
+const [value,set]=useState(false)
+@end
+
+<Switch label="联动" value={linked} onChange={link}/>
+<Checkbox label="完成" {...(linked?{value,onChange:set}:{})}/>`)
+  const [item]=app.find('Checkbox'),[mode]=app.find('Switch')
+  app.ack()
+  app.input(item,'onChange',true)
+  app.ack()
+  app.input(mode,'onChange',true)
+  const [linked]=app.find('Checkbox')
+  assert.notEqual(linked.id,item.id)
+  assert.equal(linked.p.value,false)
+  app.ack()
+  app.input(item,'onChange',true)
+  assert.equal(app.messages.at(-1).rejected,true)
+  app.ack()
+  app.input(mode,'onChange',false)
+  assert.notEqual(app.find('Checkbox')[0].id,item.id)
+  assert.equal(app.find('Checkbox')[0].p.value,false)
+})
+
 test('inspect uses typed record keys, retains another preview on leave and forgets withdrawn records',async t=>{
   const app=await fragment(t)
   app.source(`@js
