@@ -1,0 +1,116 @@
+先按 **19 块**给你铺了一块试拼板：中间 1 块、内圈 6 块、外圈 12 块，差不多就是“十几块”的量。默认摆了一个「星芒」花样。
+
+点任意一块砖，它会按 **白 → 黑 → 空位** 切换；空位就是暂时不放砖。
+
+```genui v1
+@js
+const S = 38;
+const R = 2;
+const SQ3 = Math.sqrt(3);
+const cells = [];
+for (let q = -R; q <= R; q++) {
+  for (let r = -R; r <= R; r++) {
+    if (Math.abs(q + r) <= R) cells.push({ id: q + "," + r, q, r });
+  }
+}
+const geo = cells.map(c => ({
+  ...c,
+  cx: SQ3 * S * (c.q + c.r / 2),
+  cy: 1.5 * S * c.r,
+}));
+const tiles = geo.map(c => {
+  const pts = [];
+  for (let k = 0; k < 6; k++) {
+    const a = ((90 + 60 * k) * Math.PI) / 180;
+    pts.push((c.cx + S * Math.cos(a)).toFixed(2) + "," + (c.cy + S * Math.sin(a)).toFixed(2));
+  }
+  return { ...c, points: pts.join(" ") };
+});
+const dist = c => (Math.abs(c.q) + Math.abs(c.r) + Math.abs(c.q + c.r)) / 2;
+const ring2 = geo
+  .filter(c => dist(c) === 2)
+  .sort((a, b) => Math.atan2(a.cy, a.cx) - Math.atan2(b.cy, b.cx));
+const starMap = () => {
+  const m = {};
+  for (const c of geo) {
+    const d = dist(c);
+    if (d === 0) m[c.id] = "b";
+    else if (d === 1) m[c.id] = "w";
+  }
+  ring2.forEach((c, i) => { m[c.id] = i % 2 === 0 ? "b" : "w"; });
+  return m;
+};
+const [colors, setColors] = useState(starMap());
+const val = id => colors[id] || "w";
+const counts = { w: 0, b: 0, e: 0 };
+for (const c of geo) counts[val(c.id)]++;
+const tap = id => setColors(prev => {
+  const cur = prev[id] || "w";
+  return { ...prev, [id]: cur === "w" ? "b" : cur === "b" ? "e" : "w" };
+});
+const setAll = v => setColors(Object.fromEntries(geo.map(c => [c.id, v])));
+const shuffle = () => setColors(Object.fromEntries(geo.map(c => [c.id, Math.random() < 0.34 ? "b" : "w"])));
+const stripe = () => setColors(Object.fromEntries(geo.map(c => [c.id, ((c.r % 2) + 2) % 2 === 0 ? "w" : "b"])));
+const bullseye = () => setColors(Object.fromEntries(geo.map(c => {
+  const d = dist(c);
+  return [c.id, d === 0 ? "b" : d === 1 ? "w" : "b"];
+})));
+const invert = () => setColors(prev => Object.fromEntries(geo.map(c => {
+  const cur = prev[c.id] || "w";
+  return [c.id, cur === "w" ? "b" : cur === "b" ? "w" : "e"];
+})));
+@end
+
+*点任意一块砖：白 → 黑 → 空位*
+
+<Scene alt="19 块黑白六边形瓷砖组成的试拼板" viewBox="-184 -172 368 344">
+  <defs>
+    <radialGradient id="tileW" cx="36%" cy="30%" r="85%">
+      <stop offset="0%" stopColor="#fffef9" />
+      <stop offset="100%" stopColor="#e4ddcb" />
+    </radialGradient>
+    <radialGradient id="tileB" cx="36%" cy="30%" r="85%">
+      <stop offset="0%" stopColor="#414148" />
+      <stop offset="100%" stopColor="#131316" />
+    </radialGradient>
+  </defs>
+  {tiles.map(t => {
+    const v = val(t.id);
+    return (
+      <g key={t.id} onPress={() => tap(t.id)} label={v === "w" ? "白色瓷砖" : v === "b" ? "黑色瓷砖" : "空位"}>
+        <polygon
+          points={t.points}
+          fill={v === "w" ? "url(#tileW)" : v === "b" ? "url(#tileB)" : "transparent"}
+          stroke={v === "e" ? "rule" : "#b3ac9c"}
+          strokeWidth={v === "e" ? 2 : 3}
+          strokeLinejoin="round"
+          strokeDasharray={v === "e" ? "6 6" : undefined}
+        />
+      </g>
+    );
+  })}
+</Scene>
+
+<Row gap={16}>
+  <Value label="白砖" value={counts.w} unit="块" digits={0} />
+  <Value label="黑砖" value={counts.b} unit="块" digits={0} />
+  <Value label="空位" value={counts.e} unit="块" digits={0} />
+</Row>
+
+<Row gap={8}>
+  <Press label="全部白色" onPress={() => setAll("w")} />
+  <Press label="随机铺法" onPress={shuffle} />
+  <Press label="清空" onPress={() => setAll("e")} />
+</Row>
+
+<Row gap={8}>
+  <Press label="星芒" onPress={() => setColors(starMap())} />
+  <Press label="横条纹" onPress={stripe} />
+  <Press label="靶心" onPress={bullseye} />
+  <Press label="黑白互换" onPress={invert} />
+</Row>
+```
+
+小提醒：纯两色六边形做不出真正的棋盘格（六边形棋盘格需要三种颜色），不过条纹、同心圈和星芒这类拼花，用两色效果都挺好。
+
+如果你在别处看到喜欢的花样，可以描述给我（比如“外圈隔一块黑一块白”），我直接帮你铺出来。定下方案后，也可以按阳台的实际尺寸帮你算砖数、出一张带尺寸的排版图。

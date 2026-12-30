@@ -1,0 +1,86 @@
+这就是穆勒–莱耶错觉。两条横线的中段其实一样长，只是两端箭头的朝向相反，眼睛就会被带偏。
+
+先不要打开「显示等长标记」，只凭眼睛判断哪条更长；再拖下方的圆点，把下面这条线调到你认为和上面一样长。最后打开「显示等长标记」核对。
+
+```genui v1
+@js
+const CX = 260
+const TOP_Y = 78
+const BOT_Y = 168
+const TOP_LEN = 200
+const [botLen, setBotLen] = useState(200)
+const [fin, setFin] = useState(30)
+const [reveal, setReveal] = useState(false)
+const [bare, setBare] = useState(false)
+const topL = CX - TOP_LEN / 2
+const topR = CX + TOP_LEN / 2
+const botH = botLen / 2
+const botL = CX - botH
+const botR = CX + botH
+const ang = 34 * Math.PI / 180
+const fx = fin * Math.cos(ang)
+const fy = fin * Math.sin(ang)
+const topFins = [
+  [topL, TOP_Y, topL + fx, TOP_Y - fy],
+  [topL, TOP_Y, topL + fx, TOP_Y + fy],
+  [topR, TOP_Y, topR - fx, TOP_Y - fy],
+  [topR, TOP_Y, topR - fx, TOP_Y + fy],
+]
+const botFins = [
+  [botL, BOT_Y, botL - fx, BOT_Y - fy],
+  [botL, BOT_Y, botL - fx, BOT_Y + fy],
+  [botR, BOT_Y, botR + fx, BOT_Y - fy],
+  [botR, BOT_Y, botR + fx, BOT_Y + fy],
+]
+const diff = botLen - TOP_LEN
+function reset() {
+  setBotLen(TOP_LEN)
+  setReveal(false)
+  setBare(false)
+}
+@end
+
+<Stack gap="md">
+  <Scene viewBox="0 0 520 264" alt={reveal ? ("虚线标出上面线段的两端，下面线段" + (diff === 0 ? "与它等长" : diff > 0 ? "比它长" : "比它短")) : "两条等长横线，上面两端箭头朝外，下面两端箭头朝内"}>
+    {reveal && (
+      <g>
+        <line x1={topL} y1={36} x2={topL} y2={216} stroke="accent" strokeWidth={1.5} strokeDasharray="5 6" />
+        <line x1={topR} y1={36} x2={topR} y2={216} stroke="accent" strokeWidth={1.5} strokeDasharray="5 6" />
+        <circle cx={topL} cy={TOP_Y} r={4} fill="accent" />
+        <circle cx={topR} cy={TOP_Y} r={4} fill="accent" />
+      </g>
+    )}
+    <line x1={topL} y1={TOP_Y} x2={topR} y2={TOP_Y} stroke="body" strokeWidth={3.5} strokeLinecap="round" />
+    <line x1={botL} y1={BOT_Y} x2={botR} y2={BOT_Y} stroke="body" strokeWidth={3.5} strokeLinecap="round" />
+    {!bare && topFins.map((f, i) => (
+      <line key={"t" + i} x1={f[0]} y1={f[1]} x2={f[2]} y2={f[3]} stroke="body" strokeWidth={3.5} strokeLinecap="round" />
+    ))}
+    {!bare && botFins.map((f, i) => (
+      <line key={"b" + i} x1={f[0]} y1={f[1]} x2={f[2]} y2={f[3]} stroke="body" strokeWidth={3.5} strokeLinecap="round" />
+    ))}
+    <line x1={200} y1={230} x2={340} y2={230} stroke="rule" strokeWidth={1.5} strokeLinecap="round" />
+    <Handle label="调整下面那条线的长度" value={botLen} onChange={setBotLen} min={140} max={280} from={[200, 230]} to={[340, 230]}>
+      <circle r={7} fill="accent" />
+      <circle r={2.5} fill="surface" />
+    </Handle>
+    <text x={CX} y={252} textAnchor="middle" fontSize={12} fill="muted">拖动圆点，改下面这条线的长度</text>
+  </Scene>
+  <Row justify="between" gap="md">
+    <Row gap="lg">
+      <Switch label="显示等长标记" value={reveal} onChange={setReveal} />
+      <Switch label="去掉箭头" value={bare} onChange={setBare} />
+    </Row>
+    <Press variant="plain" onPress={reset}>重新等长</Press>
+  </Row>
+  <Slider label="箭头翅膀的长度（拉大看错觉怎么变）" min={8} max={60} value={fin} onChange={setFin} />
+  {reveal && (
+    <Row gap="lg">
+      <Value label="上面线段" value={TOP_LEN} digits={0} />
+      <Value label="下面线段" value={botLen} digits={0} />
+      <Value label="相差" value={Math.abs(diff)} digits={0} tone={diff === 0 ? "accent" : "danger"} />
+    </Row>
+  )}
+</Stack>
+```
+
+顺序很重要：先凭眼睛下判断，再打开「显示等长标记」。你也可以拉动「箭头翅膀的长度」，看看错觉是否跟着变强。

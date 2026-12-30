@@ -1,0 +1,92 @@
+当然可以。下面这个可以直接拖动、点按，你亲手试一下就知道。
+
+```genui v1
+@js
+const [fin, setFin] = useState(38);
+const [guides, setGuides] = useState(false);
+const [flip, setFlip] = useState(false);
+
+const x1 = 190;
+const x2 = 510;
+const ya = 110;
+const yb = 228;
+const span = x2 - x1;
+const angle = 40 * Math.PI / 180;
+const dx = fin * Math.cos(angle);
+const dy = fin * Math.sin(angle);
+
+const topInward = flip;
+const bottomInward = !flip;
+
+const aLeft = topInward ? x1 + dx : x1 - dx;
+const aRight = topInward ? x2 - dx : x2 + dx;
+const bLeft = bottomInward ? x1 + dx : x1 - dx;
+const bRight = bottomInward ? x2 - dx : x2 + dx;
+@end
+
+<Heading>两条一样长的线，为什么看起来不一样？</Heading>
+
+<Text>两条横杠的端点始终对齐，长度也始终相同。拖动下面的箭头翼长滑块，或者点按按钮把箭头上下对调，看看哪一条显得更长。</Text>
+
+<Scene alt="Müller-Lyer 错觉互动演示：上下两条等长线段，两端箭头朝向相反" viewBox="0 0 640 356">
+  <rect x="0" y="0" width="640" height="356" rx="16" fill="surface" />
+
+  {guides && (
+    <g>
+      <line x1={x1} y1="54" x2={x1} y2="272" stroke="rule" strokeWidth="1.5" strokeDasharray="5 6" />
+      <line x1={x2} y1="54" x2={x2} y2="272" stroke="rule" strokeWidth="1.5" strokeDasharray="5 6" />
+
+      <line x1={x1} y1="296" x2={x2} y2="296" stroke="accent" strokeWidth="1.5" />
+      <line x1={x1} y1="289" x2={x1} y2="303" stroke="accent" strokeWidth="1.5" />
+      <line x1={x2} y1="289" x2={x2} y2="303" stroke="accent" strokeWidth="1.5" />
+
+      <text x="350" y="330" textAnchor="middle" fontSize="14" fill="muted">
+        两条轴线等长 · 320 px
+      </text>
+    </g>
+  )}
+
+  <text x="64" y={ya + 6} textAnchor="middle" fontSize="18" fontWeight="700" fill="muted">A</text>
+  <text x="64" y={yb + 6} textAnchor="middle" fontSize="18" fontWeight="700" fill="muted">B</text>
+
+  <line x1={x1} y1={ya} x2={x2} y2={ya} stroke="accent" strokeWidth="4.2" strokeLinecap="round" />
+  <line x1={x1} y1={yb} x2={x2} y2={yb} stroke="accent" strokeWidth="4.2" strokeLinecap="round" />
+
+  <g stroke="accent" strokeWidth="3.4" strokeLinecap="round">
+    <line x1={x1} y1={ya} x2={aLeft} y2={ya - dy} />
+    <line x1={x1} y1={ya} x2={aLeft} y2={ya + dy} />
+    <line x1={x2} y1={ya} x2={aRight} y2={ya - dy} />
+    <line x1={x2} y1={ya} x2={aRight} y2={ya + dy} />
+
+    <line x1={x1} y1={yb} x2={bLeft} y2={yb - dy} />
+    <line x1={x1} y1={yb} x2={bLeft} y2={yb + dy} />
+    <line x1={x2} y1={yb} x2={bRight} y2={yb - dy} />
+    <line x1={x2} y1={yb} x2={bRight} y2={yb + dy} />
+  </g>
+</Scene>
+
+<Stack gap={12}>
+  <Slider
+    label="箭头翼长"
+    value={fin}
+    onChange={setFin}
+    min={0}
+    max={60}
+    step={1}
+    unit="px"
+  />
+
+  <Grid min={220}>
+    <Switch label="显示等长标尺" value={guides} onChange={setGuides} />
+    <Press
+      label="把箭头上下对调"
+      onPress={() => setFlip(!flip)}
+      selected={flip}
+    />
+  </Grid>
+</Stack>
+
+<Text>试试看：点一下「把箭头上下对调」，刚才显长的那条会立刻显短；把翼长拖到 0，两条线就“恢复”成一样长；打开标尺，还能看到它们确实从同一位置开始、在同一位置结束。</Text>
+```
+
+**为什么会这样？** 上面那条的箭头尖朝内、翼向外张开，整体轮廓更宽，视觉系统就容易把它判断得更长，而不是只盯着中间的横杠；下面那条的翼向内收，整体轮廓反而缩在横杠范围内。两条线段的实际长度完全一样，这正是 Müller–Lyer 错觉的巧妙之处。

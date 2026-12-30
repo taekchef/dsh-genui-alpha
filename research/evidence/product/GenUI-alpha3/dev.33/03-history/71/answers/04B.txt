@@ -1,0 +1,130 @@
+按 [lunch.csv](lunch.csv) 里的 5 个营业日来看，如果这 5 个营业日等可能，**每天做 46 份最划算**。这样预计一周利润 **1,444 元**（日均 288.8 元），预计剩 **22 份**、缺 **12 份**。
+
+判断方法很直接：每天多做 1 份，一周就多花 50 元。把日产量从 45 份加到 46 份时，有 3 天能多卖出这一份，多收入 54 元，净增 4 元；从 46 份加到 47 份时，只有 2 天能多卖这一份，多收入 36 元，反而净减 14 元。所以产量停在 **46 份**。
+
+**取舍：** 在 38–46 份之间，每天少做 1 份，一周大约少剩 2 份，但少赚 4 元。如果完全不想剩，就做 32 份，不过一周利润会降到 1,280 元，比 46 份少赚 164 元。
+
+### 自己调一调
+
+```genui v1
+@js
+const demand = [
+  { 星期: "周一", 需求: 38 },
+  { 星期: "周二", 需求: 50 },
+  { 星期: "周三", 需求: 46 },
+  { 星期: "周四", 需求: 32 },
+  { 星期: "周五", 需求: 54 },
+];
+const bestQ = 46;
+const bestProfit = 1444;
+const bestLeft = 22;
+const bestShort = 12;
+
+const calc = (n) => {
+  let profit = 0;
+  let left = 0;
+  let short = 0;
+  for (const r of demand) {
+    const sold = Math.min(n, r.需求);
+    profit += 18 * sold - 10 * n;
+    left += Math.max(n - r.需求, 0);
+    short += Math.max(r.需求 - n, 0);
+  }
+  return { profit, left, short };
+};
+
+const [q, setQ] = useState(46);
+const cur = calc(q);
+
+const dailyRows = demand.map((r) => {
+  const sold = Math.min(q, r.需求);
+  return {
+    星期: r.星期,
+    需求: r.需求,
+    卖出: sold,
+    剩下: Math.max(q - r.需求, 0),
+    缺货: Math.max(r.需求 - q, 0),
+    当日利润: 18 * sold - 10 * q,
+  };
+});
+
+const series = Array.from({ length: 27 }, (_, i) => {
+  const n = 32 + i;
+  return { q: n, profit: calc(n).profit };
+});
+
+const X = (n) => 46 + ((n - 32) / 26) * 456;
+const Y = (p) => 190 - ((p - 1040) / 440) * 160;
+const line = series.map((s) => `${X(s.q).toFixed(1)},${Y(s.profit).toFixed(1)}`).join(" ");
+const area = `46,190 ${line} 502,190`;
+
+const tradeoffText =
+  q === bestQ
+    ? "当前就是预计利润最高点：每天 46 份。"
+    : q < bestQ
+      ? `比最优点少做 ${bestQ - q} 份/天，每周少剩 ${bestLeft - cur.left} 份，但少赚 ${bestProfit - cur.profit} 元。`
+      : `比最优点多做 ${q - bestQ} 份/天，每周多剩 ${cur.left - bestLeft} 份、少赚 ${bestProfit - cur.profit} 元；唯一好处是缺货少 ${bestShort - cur.short} 份。`;
+@end
+
+<Stack gap={16}>
+  <Surface>
+    <Stack gap={12}>
+      <Slider label="每天做几份" value={q} min={32} max={58} step={1} unit="份" onChange={setQ} />
+      <Grid min={140} gap={12}>
+        <Value value={q} label="每天制作" unit="份" digits={0} />
+        <Value value={cur.profit} label="一周预计利润" unit="元" digits={0} size="title" />
+        <Value value={cur.left} label="一周剩下（扔掉）" unit="份" digits={0} />
+        <Value value={cur.short} label="一周缺货" unit="份" digits={0} />
+      </Grid>
+      <Text>{tradeoffText}</Text>
+      <Press label="回到最优点 46 份" onPress={() => setQ(46)} />
+    </Stack>
+  </Surface>
+
+  <Surface>
+    <Stack gap={8}>
+      <Text>一周预计利润随备货量变化</Text>
+      <Scene viewBox="0 0 520 235" alt={`每天做 ${q} 份时，一周预计利润 ${cur.profit} 元`}>
+        <text x="46" y="16" fill="muted" fontSize="11">元/周</text>
+        <text x={X(bestQ)} y="16" textAnchor="middle" fill="accent" fontSize="11" fontWeight="600">最优 46</text>
+
+        <line x1="46" x2="502" y1={Y(1400)} y2={Y(1400)} stroke="rule" />
+        <line x1="46" x2="502" y1={Y(1300)} y2={Y(1300)} stroke="rule" />
+        <line x1="46" x2="502" y1={Y(1200)} y2={Y(1200)} stroke="rule" />
+        <line x1="46" x2="502" y1={Y(1100)} y2={Y(1100)} stroke="rule" />
+
+        <text x="40" y={Y(1400) + 4} textAnchor="end" fill="muted" fontSize="11">1400</text>
+        <text x="40" y={Y(1300) + 4} textAnchor="end" fill="muted" fontSize="11">1300</text>
+        <text x="40" y={Y(1200) + 4} textAnchor="end" fill="muted" fontSize="11">1200</text>
+        <text x="40" y={Y(1100) + 4} textAnchor="end" fill="muted" fontSize="11">1100</text>
+
+        <polyline points={area} fill="accent" fillOpacity="0.09" stroke="none" />
+        <polyline points={line} fill="none" stroke="accent" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+
+        <line x1={X(q)} x2={X(q)} y1="30" y2="190" stroke="rule" strokeDasharray="3 4" />
+        <circle cx={X(bestQ)} cy={Y(bestProfit)} r="8" fill="none" stroke="accent" strokeOpacity="0.35" strokeWidth="1.5" />
+        <circle cx={X(q)} cy={Y(cur.profit)} r="5" fill="accent" stroke="surface" strokeWidth="2" />
+
+        <line x1="46" x2="502" y1="190" y2="190" stroke="rule" />
+        <text x="46" y="208" textAnchor="middle" fill="muted" fontSize="11">32</text>
+        <text x={X(38)} y="208" textAnchor="middle" fill="muted" fontSize="11">38</text>
+        <text x={X(44)} y="208" textAnchor="middle" fill="muted" fontSize="11">44</text>
+        <text x={X(46)} y="208" textAnchor="middle" fill="muted" fontSize="11">46</text>
+        <text x={X(50)} y="208" textAnchor="middle" fill="muted" fontSize="11">50</text>
+        <text x={X(54)} y="208" textAnchor="middle" fill="muted" fontSize="11">54</text>
+        <text x={X(58)} y="208" textAnchor="middle" fill="muted" fontSize="11">58</text>
+        <text x="502" y="225" textAnchor="end" fill="muted" fontSize="11">每天份数</text>
+      </Scene>
+    </Stack>
+  </Surface>
+
+  <Surface>
+    <Stack gap={8}>
+      <Text>按每天 {q} 份，这 5 天分别怎样</Text>
+      <Table data={dailyRows} columns={["星期", "需求", "卖出", "剩下", "缺货", "当日利润"]} />
+    </Stack>
+  </Surface>
+</Stack>
+```
+
+这个结论只使用了上周 5 天的数据，相当于假设“下周会重演上周的需求分布”。样本很小，如果下周有天气、活动或菜单变化，46 份更适合作为一个起点，而不是保证。

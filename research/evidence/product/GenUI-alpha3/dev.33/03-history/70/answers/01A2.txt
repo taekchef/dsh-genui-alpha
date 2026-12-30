@@ -1,0 +1,950 @@
+可以。按住下面的画布随便写，用手指或鼠标都可以。指尖走到哪里，星光就亮到哪里；停笔后，笔迹会带着星屑慢慢散开。底部可以换光色，右上角可以清空。
+
+```dsh-ui
+<div class="sprk-app" role="group" aria-label="指尖星屑画布">
+  <style>
+    .sprk-app {
+      position: relative;
+      isolation: isolate;
+      width: 100%;
+      height: clamp(440px, 66vh, 640px);
+      overflow: hidden;
+      border-radius: 28px;
+      background:
+        radial-gradient(120% 85% at 18% 8%, rgba(56, 99, 232, 0.20) 0%, rgba(56, 99, 232, 0) 56%),
+        radial-gradient(95% 95% at 86% 92%, rgba(236, 65, 157, 0.14) 0%, rgba(236, 65, 157, 0) 58%),
+        linear-gradient(155deg, #050711 0%, #070b1c 48%, #070511 100%);
+      box-shadow:
+        inset 0 0 0 1px rgba(187, 202, 255, .14),
+        inset 0 1px 0 rgba(255, 255, 255, .06),
+        0 30px 70px -38px rgba(0, 0, 0, .95);
+      color: #edf2ff;
+      font-family: "Avenir Next", "SF Pro Display", "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      text-align: left;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+      overscroll-behavior: contain;
+    }
+    .sprk-app *,
+    .sprk-app *::before,
+    .sprk-app *::after { box-sizing: border-box; }
+    .sprk-app p { margin: 0; }
+    .sprk-app button { font: inherit; }
+    .sprk-app::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow:
+        inset 0 0 0 1px rgba(184, 200, 255, .055),
+        inset 0 42px 90px -58px rgba(137, 165, 255, .42);
+    }
+    .sprk-app::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      border-radius: inherit;
+      pointer-events: none;
+      background: radial-gradient(112% 82% at 50% 45%, transparent 44%, rgba(3, 5, 14, .52) 100%);
+    }
+
+    .sprk-canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .sprk-head {
+      position: absolute;
+      z-index: 4;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 20px 22px;
+      pointer-events: none;
+    }
+    .sprk-brand { display: flex; align-items: center; gap: 9px; }
+    .sprk-brand-mark {
+      width: 23px;
+      height: 23px;
+      flex: none;
+      color: #dce6ff;
+      filter: drop-shadow(0 0 10px rgba(133, 166, 255, .85));
+      animation: sprk-breathe 4.6s ease-in-out infinite;
+    }
+    .sprk-brand-mark svg { display: block; width: 100%; height: 100%; }
+    .sprk-brand-text { display: block; }
+    .sprk-eyebrow {
+      display: block;
+      color: rgba(176, 192, 247, .46);
+      font-size: 9px;
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: .32em;
+    }
+    .sprk-title {
+      display: block;
+      margin-top: 3px;
+      color: rgba(240, 244, 255, .94);
+      font-size: 17px;
+      font-weight: 500;
+      line-height: 1.1;
+      letter-spacing: .17em;
+    }
+
+    .sprk-clear {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 13px 0 11px;
+      appearance: none;
+      border: 1px solid rgba(176, 194, 255, .15);
+      border-radius: 999px;
+      background: rgba(10, 14, 32, .48);
+      color: rgba(219, 228, 255, .62);
+      font-size: 11px;
+      line-height: 1;
+      letter-spacing: .12em;
+      cursor: pointer;
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      transition: color .2s ease, background .2s ease, border-color .2s ease, transform .15s ease;
+    }
+    .sprk-clear svg { display: block; flex: none; }
+    .sprk-clear:hover {
+      color: rgba(247, 250, 255, .95);
+      background: rgba(22, 29, 59, .68);
+      border-color: rgba(194, 209, 255, .28);
+    }
+    .sprk-clear:active { transform: scale(.96); }
+    .sprk-clear:focus-visible { outline: 2px solid rgba(182, 203, 255, .95); outline-offset: 3px; }
+
+    .sprk-hint {
+      position: absolute;
+      z-index: 3;
+      top: 50%;
+      left: 50%;
+      width: min(84%, 460px);
+      transform: translate(-50%, -52%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      pointer-events: none;
+      transition: opacity .9s ease, transform 1s cubic-bezier(.2, .7, .2, 1), filter .9s ease;
+    }
+    .sprk-hint.is-hidden {
+      opacity: 0;
+      transform: translate(-50%, -58%) scale(.97);
+      filter: blur(8px);
+    }
+    .sprk-hint-icon {
+      width: 58px;
+      height: 58px;
+      margin-bottom: 15px;
+      filter: drop-shadow(0 0 22px rgba(121, 156, 255, .66));
+      animation: sprk-float 4.8s ease-in-out infinite;
+    }
+    .sprk-hint-icon svg { display: block; width: 100%; height: 100%; }
+    .sprk-hint-title {
+      color: rgba(243, 246, 255, .92);
+      font-size: clamp(18px, 2.4vw, 22px);
+      font-weight: 400;
+      line-height: 1.45;
+      letter-spacing: .16em;
+      text-shadow: 0 0 34px rgba(127, 161, 255, .35);
+    }
+    .sprk-hint-sub {
+      margin-top: 8px;
+      color: rgba(178, 194, 247, .55);
+      font-size: 12px;
+      line-height: 1.6;
+      letter-spacing: .14em;
+    }
+
+    .sprk-tools {
+      position: absolute;
+      z-index: 5;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 46px;
+      padding: 0 8px 0 15px;
+      border: 1px solid rgba(180, 195, 255, .14);
+      border-radius: 999px;
+      background: rgba(9, 12, 27, .66);
+      box-shadow: 0 14px 34px -18px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .06);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+    }
+    .sprk-tools-label {
+      margin-right: 5px;
+      color: rgba(173, 189, 248, .42);
+      font-size: 10px;
+      line-height: 1;
+      letter-spacing: .18em;
+      white-space: nowrap;
+    }
+    .sprk-tools-label::after {
+      content: "";
+      display: inline-block;
+      width: 1px;
+      height: 12px;
+      margin-left: 10px;
+      vertical-align: -1px;
+      background: rgba(170, 190, 255, .14);
+    }
+    .sprk-swatch {
+      position: relative;
+      display: block;
+      width: 34px;
+      height: 34px;
+      flex: none;
+      padding: 0;
+      appearance: none;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .sprk-swatch::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 25px;
+      height: 25px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .95) 0%, rgba(255, 255, 255, .28) 14%, transparent 29%),
+        conic-gradient(from 205deg, var(--c1), var(--c2), var(--c3), var(--c1));
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2), 0 2px 10px rgba(0, 0, 0, .28);
+      transition: transform .18s ease, box-shadow .2s ease;
+    }
+    .sprk-swatch::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 33px;
+      height: 33px;
+      transform: translate(-50%, -50%) scale(.88);
+      border: 1.5px solid transparent;
+      border-radius: 50%;
+      transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+    }
+    .sprk-swatch:hover::before { transform: translate(-50%, -50%) scale(1.13); }
+    .sprk-swatch.is-active::after {
+      transform: translate(-50%, -50%) scale(1);
+      border-color: rgba(235, 241, 255, .9);
+      box-shadow: 0 0 15px rgba(116, 158, 255, .5);
+    }
+    .sprk-swatch:focus-visible { outline: 2px solid rgba(182, 203, 255, .95); outline-offset: 2px; }
+
+    .sprk-foot {
+      position: absolute;
+      z-index: 4;
+      left: 24px;
+      bottom: 31px;
+      pointer-events: none;
+      color: rgba(167, 186, 247, .34);
+      font-size: 10px;
+      line-height: 1;
+      letter-spacing: .16em;
+      white-space: nowrap;
+    }
+
+    @keyframes sprk-breathe {
+      0%, 100% { opacity: .74; transform: translateY(0) scale(.95); }
+      50% { opacity: 1; transform: translateY(-2px) scale(1.04); }
+    }
+    @keyframes sprk-float {
+      0%, 100% { opacity: .9; transform: translateY(0) rotate(-3deg); }
+      50% { opacity: 1; transform: translateY(-7px) rotate(3deg); }
+    }
+
+    @media (max-width: 580px) {
+      .sprk-app { height: clamp(420px, 62vh, 580px); border-radius: 24px; }
+      .sprk-head { padding: 17px 17px; }
+      .sprk-title { font-size: 15px; }
+      .sprk-eyebrow { font-size: 8px; }
+      .sprk-hint-icon { width: 50px; height: 50px; margin-bottom: 12px; }
+      .sprk-hint-title { font-size: 17px; letter-spacing: .12em; }
+      .sprk-hint-sub { font-size: 11px; letter-spacing: .1em; }
+      .sprk-tools { bottom: 15px; height: 44px; padding: 0 6px; }
+      .sprk-tools-label { display: none; }
+      .sprk-foot { display: none; }
+      .sprk-clear { height: 34px; padding: 0 11px; font-size: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sprk-brand-mark, .sprk-hint-icon { animation: none; }
+      .sprk-hint { transition-duration: .01s; }
+    }
+  </style>
+
+  <canvas class="sprk-canvas" aria-label="星屑画布：按住并拖动即可书写，笔迹会像仙女棒一样慢慢消散">你的浏览器不支持画布，请换用新版浏览器。</canvas>
+
+  <header class="sprk-head">
+    <div class="sprk-brand">
+      <span class="sprk-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none">
+          <defs>
+            <radialGradient id="sprk-star-gradient" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(30 28) rotate(90) scale(34)">
+              <stop stop-color="#ffffff"/>
+              <stop offset=".42" stop-color="#d7e4ff"/>
+              <stop offset="1" stop-color="#8faaff"/>
+            </radialGradient>
+          </defs>
+          <path d="M32 2C35.2 21 43 28.8 62 32C43 35.2 35.2 43 32 62C28.8 43 21 35.2 2 32C21 28.8 28.8 21 32 2Z" fill="url(#sprk-star-gradient)"/>
+          <circle cx="49" cy="14" r="2.1" fill="#dbe5ff" opacity=".78"/>
+          <circle cx="14" cy="48" r="1.3" fill="#dbe5ff" opacity=".52"/>
+        </svg>
+      </span>
+      <span class="sprk-brand-text">
+        <span class="sprk-eyebrow">WAND TRAIL</span>
+        <span class="sprk-title">星屑笔迹</span>
+      </span>
+    </div>
+    <button class="sprk-clear" type="button" aria-label="清空星屑画布" title="清空画布">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M2.4 4.4h11.2M6.1 4.4V2.9h3.8v1.5M4.2 4.4l.6 8.3h6.4l.6-8.3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>清空</span>
+    </button>
+  </header>
+
+  <div class="sprk-hint" aria-hidden="true">
+    <div class="sprk-hint-icon">
+      <svg viewBox="0 0 64 64" fill="none">
+        <defs>
+          <radialGradient id="sprk-hint-gradient" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(31 29) rotate(90) scale(33)">
+            <stop stop-color="#ffffff"/>
+            <stop offset=".36" stop-color="#e4ecff"/>
+            <stop offset=".72" stop-color="#9dc2ff"/>
+            <stop offset="1" stop-color="#a58cff"/>
+          </radialGradient>
+        </defs>
+        <path d="M32 1.5C35.3 20.8 43.2 28.7 62.5 32C43.2 35.3 35.3 43.2 32 62.5C28.7 43.2 20.8 35.3 1.5 32C20.8 28.7 28.7 20.8 32 1.5Z" fill="url(#sprk-hint-gradient)"/>
+        <circle cx="50" cy="13" r="2.4" fill="#e3ebff" opacity=".86"/>
+        <circle cx="13" cy="50" r="1.7" fill="#d7e3ff" opacity=".64"/>
+        <circle cx="51" cy="51" r="1.2" fill="#d7e3ff" opacity=".45"/>
+      </svg>
+    </div>
+    <p class="sprk-hint-title">按住，随便写点什么</p>
+    <p class="sprk-hint-sub">指尖走到哪儿，星光就亮到哪儿</p>
+  </div>
+
+  <div class="sprk-tools" role="group" aria-label="选择星屑光色">
+    <span class="sprk-tools-label">光色</span>
+    <button class="sprk-swatch is-active" type="button" data-mode="aurora" aria-label="极光" aria-pressed="true" title="极光" style="--c1:#5cf7ff;--c2:#9b7bff;--c3:#ff72d8"></button>
+    <button class="sprk-swatch" type="button" data-mode="sakura" aria-label="樱粉" aria-pressed="false" title="樱粉" style="--c1:#fff0f7;--c2:#ff9dce;--c3:#ff5cae"></button>
+    <button class="sprk-swatch" type="button" data-mode="gold" aria-label="鎏金" aria-pressed="false" title="鎏金" style="--c1:#fff5d4;--c2:#ffd16a;--c3:#ff9c3d"></button>
+    <button class="sprk-swatch" type="button" data-mode="ice" aria-label="冰蓝" aria-pressed="false" title="冰蓝" style="--c1:#e8fcff;--c2:#85d9ff;--c3:#7b9cff"></button>
+  </div>
+
+  <div class="sprk-foot">停笔后，星屑会慢慢散开</div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const current = document.currentScript && document.currentScript.closest('.sprk-app');
+      const candidates = Array.from(document.querySelectorAll('.sprk-app'));
+      const root = current || candidates.reverse().find((el) => !el.dataset.sprkReady) || candidates[0];
+      if (!root || root.dataset.sprkReady === '1') return;
+
+      const canvas = root.querySelector('.sprk-canvas');
+      const ctx = canvas && canvas.getContext('2d');
+      if (!canvas || !ctx) return;
+      root.dataset.sprkReady = '1';
+
+      const hint = root.querySelector('.sprk-hint');
+      const clearButton = root.querySelector('.sprk-clear');
+      const swatches = Array.from(root.querySelectorAll('.sprk-swatch'));
+
+      const TAU = Math.PI * 2;
+      const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const smoothstep = (a, b, x) => {
+        const t = clamp((x - a) / (b - a), 0, 1);
+        return t * t * (3 - 2 * t);
+      };
+      const now = () => performance.now();
+
+      const PALETTES = {
+        aurora: [188, 198, 222, 252, 284, 312, 336, 320, 280, 232, 188],
+        sakura: [328, 338, 348, 352, 338, 322, 312, 320, 328],
+        gold: [36, 44, 51, 42, 32, 26, 30, 36],
+        ice: [184, 192, 203, 214, 226, 214, 198, 186, 184],
+      };
+      const STAR_TINTS = [194, 204, 218, 240, 262, 282, 312, 330];
+
+      const state = {
+        w: 1,
+        h: 1,
+        dpr: 1,
+        mode: 'aurora',
+        huePos: 0.04,
+        segments: [],
+        sparks: [],
+        stars: [],
+        strokes: new Map(),
+        rect: null,
+        raf: 0,
+        lastFrame: 0,
+        hintHidden: false,
+        inView: true,
+      };
+
+      function paletteHue(mode, pos) {
+        const stops = PALETTES[mode] || PALETTES.aurora;
+        const wrapped = ((pos % 1) + 1) % 1;
+        const f = wrapped * (stops.length - 1);
+        const i = Math.floor(f);
+        const t = f - i;
+        const eased = t * t * (3 - 2 * t);
+        const a = stops[i];
+        const b = stops[Math.min(i + 1, stops.length - 1)];
+        return a + (b - a) * eased;
+      }
+
+      function createStars() {
+        for (let i = 0; i < 120; i++) {
+          const star = Math.random() < 0.16;
+          state.stars.push({
+            x: Math.random(),
+            y: Math.random(),
+            r: star ? 0.78 + Math.random() * 0.68 : 0.32 + Math.random() * 0.88,
+            phase: Math.random() * TAU,
+            speed: 0.32 + Math.random() * 1.05,
+            base: star ? 0.32 + Math.random() * 0.28 : 0.13 + Math.random() * 0.36,
+            tint: STAR_TINTS[Math.floor(Math.random() * STAR_TINTS.length)],
+            kind: star ? 'star' : 'dot',
+          });
+        }
+      }
+
+      function measure() {
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(1, rect.width);
+        const h = Math.max(1, rect.height);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (Math.abs(w - state.w) > 0.2 || Math.abs(h - state.h) > 0.2 || dpr !== state.dpr) {
+          state.w = w;
+          state.h = h;
+          state.dpr = dpr;
+          canvas.width = Math.max(1, Math.round(w * dpr));
+          canvas.height = Math.max(1, Math.round(h * dpr));
+          ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
+        }
+        state.rect = {
+          left: rect.left,
+          top: rect.top,
+          width: rect.width,
+          height: rect.height,
+        };
+      }
+
+      function drawStarShape(x, y, size, fill) {
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        ctx.moveTo(x, y - size);
+        ctx.quadraticCurveTo(x, y, x + size, y);
+        ctx.quadraticCurveTo(x, y, x, y + size);
+        ctx.quadraticCurveTo(x, y, x - size, y);
+        ctx.quadraticCurveTo(x, y, x, y - size);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function drawStars(t) {
+        const w = state.w;
+        const h = state.h;
+        for (let i = 0; i < state.stars.length; i++) {
+          const star = state.stars[i];
+          const twinkle = 0.55 + 0.45 * Math.sin(t * 0.001 * star.speed + star.phase);
+          const alpha = star.base * twinkle;
+          const x = star.x * w;
+          const y = star.y * h;
+          if (star.kind === 'star') {
+            drawStarShape(
+              x,
+              y,
+              star.r * (1.7 + twinkle * 0.9),
+              `hsla(${star.tint}, 78%, 90%, ${alpha})`
+            );
+          } else {
+            ctx.fillStyle = `hsla(${star.tint}, 78%, 90%, ${alpha})`;
+            ctx.beginPath();
+            ctx.arc(x, y, star.r, 0, TAU);
+            ctx.fill();
+          }
+        }
+      }
+
+      function widthTarget(speed, pressure, seed) {
+        const speedN = clamp(speed / 2.1, 0, 1);
+        const p = clamp(pressure, 0.15, 1);
+        const base = (4.8 + p * 2.6) * (0.92 + seed * 0.16);
+        return clamp(base * (1 - 0.3 * speedN), 2, 9.6);
+      }
+
+      function pushSpark(spark) {
+        state.sparks.push(spark);
+        if (state.sparks.length > 900) {
+          state.sparks.splice(0, state.sparks.length - 900);
+        }
+      }
+
+      function addTrailSpark(x, y, hue, width) {
+        if (state.sparks.length > 900) return;
+        const isStar = Math.random() < 0.34;
+        pushSpark({
+          x: x + (Math.random() - 0.5) * width * 1.15,
+          y: y + (Math.random() - 0.5) * width * 1.15,
+          vx: (Math.random() - 0.5) * 32,
+          vy: -8 - Math.random() * 36,
+          born: now(),
+          life: isStar ? 760 + Math.random() * 900 : 920 + Math.random() * 1450,
+          size: isStar ? 1.15 + Math.random() * 1.3 : 0.55 + Math.random() * 1.1,
+          hue: (hue + (Math.random() - 0.5) * 28 + 360) % 360,
+          kind: isStar ? 'star' : 'dot',
+          phase: Math.random() * TAU,
+          twinkleSpeed: 0.008 + Math.random() * 0.011,
+        });
+      }
+
+      function spawnTrailSparks(x1, y1, x2, y2, hue, width) {
+        const dist = Math.hypot(x2 - x1, y2 - y1);
+        let count = 1 + Math.floor(dist / 10);
+        if (Math.random() < 0.35) count++;
+        count = clamp(count, 1, 5);
+        for (let i = 0; i < count; i++) {
+          const t = (i + Math.random()) / count;
+          addTrailSpark(lerp(x1, x2, t), lerp(y1, y2, t), hue, width);
+        }
+      }
+
+      function burst(x, y, hue, count) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * TAU;
+          const speed = 18 + Math.random() * 62;
+          const isStar = Math.random() < 0.58;
+          pushSpark({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 18,
+            born: now(),
+            life: isStar ? 640 + Math.random() * 720 : 560 + Math.random() * 700,
+            size: isStar ? 1.35 + Math.random() * 1.7 : 0.65 + Math.random() * 1.25,
+            hue: (hue + (Math.random() - 0.5) * 38 + 360) % 360,
+            kind: isStar ? 'star' : 'dot',
+            phase: Math.random() * TAU,
+            twinkleSpeed: 0.01 + Math.random() * 0.012,
+          });
+        }
+      }
+
+      function addSegment(stroke, x1, y1, x2, y2, dt, born, isDot) {
+        const dist = Math.hypot(x2 - x1, y2 - y1);
+        const elapsed = Math.max(dt, 1);
+        const speed = dist / elapsed;
+        const target = widthTarget(speed, stroke.pressure, stroke.seed);
+        const width = isDot
+          ? clamp((4.8 + stroke.pressure * 2.6) * (0.92 + stroke.seed * 0.16), 2.4, 9.6)
+          : lerp(stroke.width, target, 0.34);
+        stroke.width = width;
+
+        const hue = paletteHue(state.mode, stroke.huePos);
+        state.segments.push({
+          x1,
+          y1,
+          x2,
+          y2,
+          w: width,
+          hue,
+          coreHue: (hue + 12) % 360,
+          born,
+          life: 3100 + Math.random() * 1100,
+          seed: Math.random(),
+        });
+        if (state.segments.length > 1600) {
+          state.segments.splice(0, state.segments.length - 1600);
+        }
+
+        stroke.hue = hue;
+        stroke.huePos = (stroke.huePos + dist * 0.00155 + elapsed * 0.00009) % 1;
+
+        if (!isDot) spawnTrailSparks(x1, y1, x2, y2, hue, width);
+      }
+
+      function drawSegments(t) {
+        const segments = state.segments;
+        if (!segments.length) return;
+
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        let write = 0;
+
+        for (let i = 0; i < segments.length; i++) {
+          const s = segments[i];
+          const age = t - s.born;
+          if (age >= s.life) continue;
+          segments[write++] = s;
+          const p = age / s.life;
+          const fade = 1 - smoothstep(0.25, 1, p);
+          const drift = p * p;
+          const sway = Math.sin(s.seed * TAU + p * 4.2) * 2.2 * drift;
+          const x1 = s.x1 + sway;
+          const y1 = s.y1 - 7 * drift;
+          const x2 = s.x2 + sway;
+          const y2 = s.y2 - 7 * drift;
+          const shimmer = 0.94 + 0.06 * Math.sin(t * 0.0016 + s.seed * TAU);
+
+          if (!s.shed && p > 0.56) {
+            s.shed = true;
+            if (Math.random() < 0.75) {
+              addTrailSpark((x1 + x2) * 0.5, (y1 + y2) * 0.5, s.hue, s.w * 0.7);
+            }
+          }
+
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+
+          ctx.lineWidth = s.w * (3.2 + 0.8 * fade);
+          ctx.strokeStyle = `hsla(${s.hue}, 100%, 63%, ${0.1 * fade * shimmer})`;
+          ctx.stroke();
+
+          ctx.lineWidth = s.w * (1.45 + 0.25 * fade);
+          ctx.strokeStyle = `hsla(${s.hue}, 100%, 72%, ${0.3 * fade * shimmer})`;
+          ctx.stroke();
+
+          ctx.lineWidth = Math.max(0.9, s.w * (0.42 + 0.16 * fade));
+          ctx.strokeStyle = `hsla(${s.coreHue}, 100%, 95%, ${0.68 * fade * shimmer})`;
+          ctx.stroke();
+        }
+
+        segments.length = write;
+      }
+
+      function drawSparks(t, dt) {
+        const sparks = state.sparks;
+        if (!sparks.length) return;
+
+        const drag = Math.exp(-1.25 * dt);
+        let write = 0;
+
+        for (let i = 0; i < sparks.length; i++) {
+          const s = sparks[i];
+          const age = t - s.born;
+          if (age >= s.life) continue;
+          sparks[write++] = s;
+
+          s.vx *= drag;
+          s.vy = s.vy * drag - 10 * dt;
+          s.x += s.vx * dt;
+          s.y += s.vy * dt;
+
+          const p = clamp(age / s.life, 0, 1);
+          const fade = Math.min(1, age / 90) * Math.pow(1 - p, 1.5);
+          const twinkle = 0.62 + 0.38 * Math.sin(age * s.twinkleSpeed + s.phase);
+          const alpha = fade * twinkle;
+          if (alpha <= 0.004) continue;
+
+          ctx.fillStyle = `hsla(${s.hue}, 100%, 72%, ${alpha * 0.12})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.size * (s.kind === 'star' ? 2.2 : 2.8), 0, TAU);
+          ctx.fill();
+
+          if (s.kind === 'star') {
+            const size = s.size * (1.4 + 0.25 * twinkle);
+            drawStarShape(s.x, s.y, size, `hsla(${s.hue + 5}, 100%, 86%, ${alpha})`);
+            ctx.fillStyle = `hsla(${s.hue}, 100%, 96%, ${alpha * 0.9})`;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, Math.max(0.5, s.size * 0.35), 0, TAU);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = `hsla(${s.hue + 5}, 100%, 82%, ${alpha})`;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.size, 0, TAU);
+            ctx.fill();
+          }
+        }
+
+        sparks.length = write;
+      }
+
+      function drawHeads(t) {
+        if (!state.strokes.size) return;
+
+        for (const stroke of state.strokes.values()) {
+          const hue = stroke.hue;
+          const pulse = 0.9 + 0.1 * Math.sin(t * 0.006 + stroke.seed * TAU);
+          const radius = 58 * pulse;
+          const gradient = ctx.createRadialGradient(stroke.x, stroke.y, 0, stroke.x, stroke.y, radius);
+          gradient.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+          gradient.addColorStop(0.11, `hsla(${hue}, 100%, 90%, 0.92)`);
+          gradient.addColorStop(0.34, `hsla(${hue}, 100%, 67%, 0.34)`);
+          gradient.addColorStop(0.66, `hsla(${hue}, 100%, 58%, 0.1)`);
+          gradient.addColorStop(1, `hsla(${hue}, 100%, 55%, 0)`);
+
+          ctx.fillStyle = gradient;
+          ctx.beginPath();
+          ctx.arc(stroke.x, stroke.y, radius, 0, TAU);
+          ctx.fill();
+
+          const flare = 15 + 3.2 * pulse + 1.2 * Math.sin(t * 0.0042 + stroke.seed * 7);
+          ctx.save();
+          ctx.translate(stroke.x, stroke.y);
+          ctx.rotate(t * 0.00055 + stroke.seed * TAU);
+          drawStarShape(0, 0, flare, `hsla(${hue}, 100%, 91%, ${0.3 + 0.08 * Math.sin(t * 0.005 + stroke.seed * 4)})`);
+          ctx.restore();
+
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+          ctx.beginPath();
+          ctx.arc(stroke.x, stroke.y, 2.9 + 0.5 * pulse, 0, TAU);
+          ctx.fill();
+
+          for (let i = 0; i < 3; i++) {
+            const angle = t * (i % 2 === 0 ? 0.0022 : -0.0017) + stroke.seed * TAU + i * 2.2;
+            const dist = 18 + i * 4 + Math.sin(t * 0.005 + i) * 2;
+            const sx = stroke.x + Math.cos(angle) * dist;
+            const sy = stroke.y + Math.sin(angle) * dist * 0.72 - 3;
+            const alpha = clamp(0.55 + 0.35 * Math.sin(t * 0.008 + i * 1.7 + stroke.seed * 4), 0.18, 0.9);
+            drawStarShape(sx, sy, 1.8 + i * 0.45, `hsla(${(hue + i * 22) % 360}, 100%, 88%, ${alpha})`);
+          }
+        }
+      }
+
+      function render(t, dt) {
+        ctx.clearRect(0, 0, state.w, state.h);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        drawStars(t);
+        drawSegments(t);
+        drawSparks(t, dt);
+        drawHeads(t);
+        ctx.restore();
+      }
+
+      function loop(t) {
+        state.raf = 0;
+        if (!root.isConnected || !state.inView) return;
+        const dt = clamp((t - (state.lastFrame || t)) / 1000, 0, 0.05);
+        state.lastFrame = t;
+        render(t, dt);
+        state.raf = requestAnimationFrame(loop);
+      }
+
+      function startLoop() {
+        if (!state.raf && root.isConnected && state.inView) {
+          state.raf = requestAnimationFrame(loop);
+        }
+      }
+
+      function hideHint() {
+        if (state.hintHidden) return;
+        state.hintHidden = true;
+        if (hint) hint.classList.add('is-hidden');
+      }
+
+      function localPoint(e, rect) {
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      function onPointerDown(e) {
+        if (e.button !== 0) return;
+        if (state.strokes.size >= 4) return;
+        if (e.cancelable) e.preventDefault();
+        hideHint();
+        measure();
+
+        const rect = state.rect;
+        const point = localPoint(e, rect);
+        const time = now();
+        const pressure = e.pressure > 0 ? e.pressure : 0.5;
+        const seed = Math.random();
+
+        try {
+          canvas.setPointerCapture(e.pointerId);
+        } catch (err) {}
+
+        const stroke = {
+          id: e.pointerId,
+          x: point.x,
+          y: point.y,
+          lastEventT: e.timeStamp || time,
+          pressure,
+          seed,
+          huePos: state.huePos,
+          hue: paletteHue(state.mode, state.huePos),
+          width: 6.1,
+        };
+
+        state.strokes.set(e.pointerId, stroke);
+        addSegment(stroke, point.x, point.y, point.x + 0.01, point.y + 0.01, 0, time, true);
+        burst(point.x, point.y, stroke.hue, 4);
+        startLoop();
+      }
+
+      function onPointerMove(e) {
+        const stroke = state.strokes.get(e.pointerId);
+        if (!stroke) return;
+        if (e.cancelable) e.preventDefault();
+
+        const rect = state.rect || canvas.getBoundingClientRect();
+        let list = [e];
+        if (typeof e.getCoalescedEvents === 'function') {
+          const coalesced = e.getCoalescedEvents();
+          if (coalesced && coalesced.length) {
+            list = Array.from(coalesced);
+            const last = list[list.length - 1];
+            if (!last || last.clientX !== e.clientX || last.clientY !== e.clientY) {
+              list.push(e);
+            }
+          }
+        }
+
+        const time = now();
+        for (let i = 0; i < list.length; i++) {
+          const ev = list[i];
+          const point = localPoint(ev, rect);
+          const eventTime = ev.timeStamp || time;
+          let dt = eventTime - stroke.lastEventT;
+          if (!(dt > 0)) dt = 8;
+          dt = clamp(dt, 1, 80);
+          stroke.lastEventT = eventTime;
+
+          if (ev.pressure > 0) stroke.pressure = ev.pressure;
+
+          const dx = point.x - stroke.x;
+          const dy = point.y - stroke.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 0.35) continue;
+
+          const chunks = clamp(Math.ceil(dist / 16), 1, 8);
+          const startX = stroke.x;
+          const startY = stroke.y;
+          let px = startX;
+          let py = startY;
+
+          for (let c = 0; c < chunks; c++) {
+            const t = (c + 1) / chunks;
+            const nx = startX + dx * t;
+            const ny = startY + dy * t;
+            addSegment(stroke, px, py, nx, ny, dt / chunks, time, false);
+            px = nx;
+            py = ny;
+          }
+
+          stroke.x = point.x;
+          stroke.y = point.y;
+        }
+      }
+
+      function onPointerEnd(e) {
+        const stroke = state.strokes.get(e.pointerId);
+        if (!stroke) return;
+
+        state.strokes.delete(e.pointerId);
+        state.huePos = (stroke.huePos + 0.015) % 1;
+
+        if (e.type === 'pointerup') {
+          burst(stroke.x, stroke.y, stroke.hue, 12);
+        } else if (e.type === 'pointercancel') {
+          burst(stroke.x, stroke.y, stroke.hue, 5);
+        }
+
+        try {
+          if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+        } catch (err) {}
+      }
+
+      function clearAll() {
+        state.segments.length = 0;
+        state.sparks.length = 0;
+
+        for (const id of Array.from(state.strokes.keys())) {
+          try {
+            if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+          } catch (err) {}
+        }
+        state.strokes.clear();
+      }
+
+      function applyMode(mode) {
+        if (!PALETTES[mode]) return;
+        state.mode = mode;
+        state.huePos = 0.04;
+        swatches.forEach((button) => {
+          const active = button.dataset.mode === mode;
+          button.classList.toggle('is-active', active);
+          button.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+      }
+
+      canvas.addEventListener('pointerdown', onPointerDown);
+      canvas.addEventListener('pointermove', onPointerMove);
+      canvas.addEventListener('pointerup', onPointerEnd);
+      canvas.addEventListener('pointercancel', onPointerEnd);
+      canvas.addEventListener('lostpointercapture', onPointerEnd);
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      clearButton.addEventListener('click', clearAll);
+      swatches.forEach((button) => {
+        button.addEventListener('click', () => applyMode(button.dataset.mode));
+      });
+
+      window.addEventListener('blur', () => {
+        state.strokes.clear();
+      });
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const resizeObserver = new ResizeObserver(measure);
+        resizeObserver.observe(canvas);
+      } else {
+        window.addEventListener('resize', measure, { passive: true });
+      }
+
+      if (typeof IntersectionObserver !== 'undefined') {
+        const visibilityObserver = new IntersectionObserver((entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          state.inView = entry.isIntersecting;
+          if (state.inView) startLoop();
+        }, { threshold: 0.01 });
+        visibilityObserver.observe(root);
+      }
+
+      createStars();
+      measure();
+      startLoop();
+    })();
+  </script>
+</div>
+```

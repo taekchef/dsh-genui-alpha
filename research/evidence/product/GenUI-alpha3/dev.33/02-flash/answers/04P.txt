@@ -1,0 +1,48 @@
+看 commute.csv 里每天骑车比地铁多花多少分钟：
+
+```genui v1
+@js
+const raw = [
+  {day:1,bike:30,metro:26},{day:2,bike:41,metro:32},{day:3,bike:36,metro:31},
+  {day:4,bike:32,metro:33},{day:5,bike:44,metro:33},{day:6,bike:38,metro:28},
+  {day:7,bike:31,metro:31},{day:8,bike:40,metro:34},{day:9,bike:33,metro:30},
+  {day:10,bike:43,metro:29}
+];
+const rows = raw.map(r=>({day:r.day, bike:r.bike, metro:r.metro, extra:r.bike-r.metro}));
+const [limit, setLimit] = useState(5);
+const chosen = rows.filter(r=>r.extra<=limit);
+const table = rows.map(r=>({
+  "天": "第"+r.day+"天",
+  "骑车(分)": r.bike,
+  "地铁(分)": r.metro,
+  "多花(分)": r.extra,
+  "选择": r.extra<=limit ? "🚲 骑" : "🚇 不骑"
+}));
+@end
+
+<Stack gap="md">
+  <Heading>骑车比地铁多花多少分钟</Heading>
+  <Slider label="可接受的额外时间" value={limit} onChange={setLimit} min={0} max={15} step={1} unit="分钟" />
+  <Row gap="lg">
+    <Value value={chosen.length} label={`多花 ≤ ${limit} 分钟的天数`} unit="天" size="title" />
+    <Text>{chosen.length ? "会骑：" + chosen.map(r=>"第"+r.day+"天").join("、") : "没有一天符合"}</Text>
+  </Row>
+  <Scene alt="每天骑车相对地铁多花的分钟数，竖线为当前可接受上限" viewBox="0 0 440 248">
+    {rows.map((r,i)=>(
+      <g key={r.day}>
+        <text x="4" y={i*23+25} fontSize="12" fill="body">第{r.day}天</text>
+        <rect x="56" y={i*23+12} width={Math.max(r.extra,0)*24+2} height="14" rx="4" fill={r.extra<=limit ? "accent" : "muted"} />
+        <text x={56+Math.max(r.extra,0)*24+9} y={i*23+24} fontSize="12" fill="body">{r.extra>0?"+":""}{r.extra}</text>
+      </g>
+    ))}
+    <line x1={56+limit*24} y1="4" x2={56+limit*24} y2="238" stroke="danger" strokeWidth="1.5" strokeDasharray="5 4" />
+  </Scene>
+  <Table data={table} columns={["天","骑车(分)","地铁(分)","多花(分)","选择"]} />
+</Stack>
+```
+
+**结论：**
+
+- **多花 5 分钟以内**：会骑车的日期是 **第 1、3、4、7、9 天**，共 5 天。其中第 4 天骑车反而比地铁快 1 分钟，第 3 天和第 9 天分别多花 5 分钟和 3 分钟，第 7 天两种方式一样快。
+- **放宽到 10 分钟**：会骑车的日期是 **第 1、2、3、4、6、7、8、9 天**，共 8 天。多出来的 3 天里，第 2 天多花 9 分钟，第 6 天多花 10 分钟，第 8 天多花 6 分钟。
+- 即使把上限放宽到 10 分钟，**第 5 天（多花 11 分钟）和第 10 天（多花 14 分钟）** 仍然会选地铁。

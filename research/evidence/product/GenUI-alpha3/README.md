@@ -1,6 +1,6 @@
-# GenUI Live 开发记录 · dev.20 至 dev.32
+# GenUI Live 开发记录 · dev.20 至 dev.33
 
-[当前试用说明](../../../../docs/genui-live.md) · [开发交接与已知问题](../../../../docs/alpha-handoff.md)
+[当前试用说明](../../../../docs/genui-live.md) · [开发交接与已知问题](../../../../docs/alpha-handoff.md) · [最新评审与 Flash 原答](dev.33/README.md)
 
 本页记录个人开发仓库的阶段快照。版本号对应 2.0.0-alpha.3 系列。源码快照由保留的阶段源码与文档恢复，已和对应安装包内每个文件逐字节核对。个别中间版仅找到了安装包，保留其 Live 提示和使用说明原文，供研究时查阅。提示文本只代表插件提供的内容，宿主还会组合自己的提示和工具。
 
@@ -19,5 +19,8 @@
 | dev.30 | 改进流式启动、表格和拖动锚点 | [源码快照](https://github.com/taekchef/dsh-genui-alpha/tree/1b38c19541972ae54f99bb8d8674277db3dae051) |
 | dev.31 | 修复拖动时后到读数的实时预览 | [源码快照](https://github.com/taekchef/dsh-genui-alpha/tree/8432e8c8b386f09ce7a6e5ede172c19965821fb4) |
 | dev.32 | 分段声明、组件参考与联动示例 | [开发中](https://github.com/taekchef/dsh-genui-alpha/tree/edfef434ae838b2869f9698b0c79f03cd9c39045) |
+| dev.33 | 流式追加、组件兼容与对话内创作 | [源码快照](https://github.com/taekchef/dsh-genui-alpha/tree/c03853d54368dd01a40fca5d26957d8fda863e05/) · [研究记录](dev.33/README.md) · [独立评审](dev.33/Review.md) |
+
+dev.33 的源码快照已与留存试用包内的 35 个文件逐一核对。后续只更新了研究目录和仓库导航。
 
 dev.32 记录了同步当时的工作区。各版的历史安装说明可能依赖不同的 DSH 版本或开关。dev.20 至 dev.31 的原始包摘要保存在相应提交说明中，便于核对历史副本。

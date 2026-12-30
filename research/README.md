@@ -1,8 +1,10 @@
 # GenUI α 研究索引
 
-这里保存走到 α.2 的过程。先看[最新交接](../docs/alpha-handoff.md)，再按问题打开原对话和证据。以下资料已随个人 α 仓库公开。时间以北京时间计，早期结论可能已被后来的实测修正。
+[GenUI Live dev.33 的独立评审和完整回答](evidence/product/GenUI-alpha3/dev.33/README.md) · [dev.20 至 dev.33 版本索引](evidence/product/GenUI-alpha3/README.md)
 
-## 下一轮首先要解决什么
+下文保存走到 α.2 的过程。先看[最新交接](../docs/alpha-handoff.md)，再按问题打开原对话和证据。以下资料已随个人 α 仓库公开。时间以北京时间计，早期结论可能已被后来的实测修正。
+
+## α.2 阶段的主要问题
 
 **真正的问题是用户改变条件后，整条回答是否仍然可信。** 12 月 21 日复核挂画题时，把间距从 12 厘米调到 8 厘米，图和表把两侧打孔位置改成了距中心各 58 厘米，外面的正文仍说 62 厘米。[原答 A08](evidence/guidance/DeepSeek-指导对照/data/answers/A08.md) · [改值截图](evidence/product/GenUI-alpha2/复核1221/画间距8厘米实测.png)
 

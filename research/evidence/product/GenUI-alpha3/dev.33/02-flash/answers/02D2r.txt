@@ -1,0 +1,234 @@
+可以先玩下面这个工具：**点任意一块砖，它就会翻面**；黑砖和白砖的数量会实时统计。刚打开时默认是 12 块砖拼成的长条，也可以切换到 7 块或 19 块。
+
+```genui v1
+@js
+const SQ3 = Math.sqrt(3)
+const VB_W = 620
+const VB_H = 500
+const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]]
+
+function hashStr(s) {
+  let h = 2166136261
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i)
+    h = Math.imul(h, 16777619)
+  }
+  return h >>> 0
+}
+
+function maybeCells(kind) {
+  const out = []
+  if (kind === "seven") {
+    for (let q = -1; q <= 1; q++) for (let r = -1; r <= 1; r++) {
+      if (Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r)) <= 1) out.push([q, r])
+    }
+  } else if (kind === "nineteen") {
+    for (let q = -2; q <= 2; q++) for (let r = -2; r <= 2; r++) {
+      if (Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r)) <= 2) out.push([q, r])
+    }
+  } else {
+    for (let q = 0; q <= 3; q++) for (let r = 0; r <= 2; r++) out.push([q, r])
+  }
+  return out
+}
+
+function makeLayout(kind) {
+  const raw = maybeCells(kind).map(([q, r]) => ({
+    q,
+    r,
+    ux: SQ3 * (q + r / 2),
+    uy: 1.5 * r,
+  }))
+  const minUx = Math.min(...raw.map(c => c.ux - SQ3 / 2))
+  const maxUx = Math.max(...raw.map(c => c.ux + SQ3 / 2))
+  const minUy = Math.min(...raw.map(c => c.uy - 1))
+  const maxUy = Math.max(...raw.map(c => c.uy + 1))
+  const s = Math.min((VB_W - 77) / (maxUx - minUx), (VB_H - 77) / (maxUy - minUy), 70)
+  const ox = VB_W / 2 - ((minUx + maxUx) / 2) * s
+  const oy = VB_H / 2 - ((minUy + maxUy) / 2) * s
+  const cells = raw.map((c, i) => ({
+    ...c,
+    id: kind + "-" + c.q + "-" + c.r,
+    x: c.ux * s + ox,
+    y: c.uy * s + oy,
+    i,
+  }))
+
+  let center = cells[0]
+  let best = Infinity
+  for (const c of cells) {
+    const d = (c.x - VB_W / 2) ** 2 + (c.y - VB_H / 2) ** 2
+    if (d < best) { best = d; center = c }
+  }
+  const byCoord = new Map(cells.map(c => [c.q + "," + c.r, c]))
+  const dist = new Map([[center.q + "," + center.r, 0]])
+  const queue = [center]
+  while (queue.length) {
+    const c = queue.shift()
+    const d = dist.get(c.q + "," + c.r)
+    for (const [dq, dr] of DIRS) {
+      const key = (c.q + dq) + "," + (c.r + dr)
+      if (byCoord.has(key) && !dist.has(key)) {
+        dist.set(key, d + 1)
+        queue.push(byCoord.get(key))
+      }
+    }
+  }
+  for (const c of cells) c.d = dist.get(c.q + "," + c.r) ?? 99
+  const rightHalf = [...cells].sort((a, b) => b.x - a.x).slice(0, Math.floor(cells.length / 2))
+  for (const c of rightHalf) c.half = true
+  return { s, cells }
+}
+
+const LAYOUTS = {
+  seven: { ...makeLayout("seven"), label: "7 块", note: "小六边形：中间一块，外圈六块。" },
+  twelve: { ...makeLayout("twelve"), label: "12 块", note: "十二块长条：四列三排，窄长一点的位置也能铺。" },
+  nineteen: { ...makeLayout("nineteen"), label: "19 块", note: "大六边形：三圈共十九块，图样最完整。" },
+}
+
+const PRESETS = [
+  { key: "honey", label: "蜂巢", note: "从中心往外，一圈黑一圈白。" },
+  { key: "check", label: "斜格", note: "斜向错位走格，边界有节奏。" },
+  { key: "column", label: "竖条", note: "整列换色，适合窄长阳台。" },
+  { key: "pinwheel", label: "风车", note: "六片扇面交替换色，像转起来的花。" },
+  { key: "half", label: "对半", note: "左右大致对半，简单又清爽。" },
+  { key: "random", label: "随机", note: "随机分布；再点一次这个按钮，换一批。" },
+]
+
+function presetColor(key, c, seed) {
+  if (key === "honey") return c.d % 2
+  if (key === "check") return ((c.q + c.r) % 2 + 2) % 2
+  if (key === "column") return ((c.q % 2) + 2) % 2
+  if (key === "pinwheel") {
+    const a = Math.atan2(c.y - VB_H / 2, c.x - VB_W / 2)
+    return ((Math.floor((a + Math.PI) / (Math.PI / 3)) % 2) + 2) % 2
+  }
+  if (key === "half") return c.half ? 1 : 0
+  return hashStr(c.id + ":" + seed) % 2
+}
+
+const [layoutKey, setLayoutKey] = useState("twelve")
+const [patternKey, setPatternKey] = useState("honey")
+const [custom, setCustom] = useState({})
+const [seed, setSeed] = useState(1)
+
+const layout = LAYOUTS[layoutKey]
+const cells = layout.cells
+const colorOf = c => Object.prototype.hasOwnProperty.call(custom, c.id) ? custom[c.id] : presetColor(patternKey, c, seed)
+const black = cells.reduce((n, c) => n + (colorOf(c) ? 1 : 0), 0)
+const white = cells.length - black
+const patternNote = PRESETS.find(p => p.key === patternKey).note
+
+function chooseLayout(key) {
+  setLayoutKey(key)
+  setCustom({})
+}
+
+function choosePreset(key) {
+  setPatternKey(key)
+  setCustom({})
+  if (key === "random") setSeed(s => s + 1)
+}
+
+function toggle(c) {
+  setCustom(prev => ({ ...prev, [c.id]: colorOf(c) ? 0 : 1 }))
+}
+
+function invertAll() {
+  const next = {}
+  for (const c of cells) next[c.id] = colorOf(c) ? 0 : 1
+  setCustom(next)
+}
+
+function allWhite() {
+  const next = {}
+  for (const c of cells) next[c.id] = 0
+  setCustom(next)
+}
+
+function hexPoints(c) {
+  const R = layout.s * 0.945
+  return [
+    [0, -R],
+    [R * SQ3 / 2, -R / 2],
+    [R * SQ3 / 2, R / 2],
+    [0, R],
+    [-R * SQ3 / 2, R / 2],
+    [-R * SQ3 / 2, -R / 2],
+  ].map(([dx, dy]) => (c.x + dx).toFixed(1) + "," + (c.y + dy).toFixed(1)).join(" ")
+}
+@end
+
+<Stack gap="lg">
+  <Stack gap="xs">
+    <Heading level={3}>黑白六边形 · 拼花试验台</Heading>
+    <Text>点一块砖就翻面；换块数或图样会重新开始。</Text>
+  </Stack>
+
+  <Scene viewBox="0 0 620 500" alt="可以点击翻面的黑白六边形砖拼花">
+    <defs>
+      <linearGradient id="hexBlack" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#303236" />
+        <stop offset="100%" stopColor="#151618" />
+      </linearGradient>
+      <linearGradient id="hexWhite" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#fdfcf8" />
+        <stop offset="100%" stopColor="#e9e4d9" />
+      </linearGradient>
+    </defs>
+    <rect x="16" y="16" width="588" height="468" rx="28" fill="soft" stroke="rule" strokeWidth="1" />
+    {cells.map(c => {
+      const blackTile = colorOf(c)
+      return (
+        <g key={c.id} onPress={() => toggle(c)} label={"第 " + (c.i + 1) + " 块，" + (blackTile ? "黑" : "白") + "色，点击翻面"} style={{ cursor: "pointer" }}>
+          <polygon points={hexPoints(c)} fill="#000000" opacity="0.15" transform="translate(0 3.4)" />
+          <polygon
+            points={hexPoints(c)}
+            fill={blackTile ? "url(#hexBlack)" : "url(#hexWhite)"}
+            stroke={blackTile ? "#44464c" : "#d5cfc3"}
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+        </g>
+      )
+    })}
+  </Scene>
+
+  <Grid columns={2} gap="lg">
+    <Stack gap="xs">
+      <Text>块数</Text>
+      <Row gap="xs">
+        {Object.entries(LAYOUTS).map(([key, item]) => (
+          <Press key={key} label={item.label} selected={layoutKey === key} onPress={() => chooseLayout(key)} />
+        ))}
+      </Row>
+    </Stack>
+    <Stack gap="xs">
+      <Text>底色与复位</Text>
+      <Row gap="xs">
+        <Press label="反转" onPress={invertAll} />
+        <Press label="全白" onPress={allWhite} />
+        <Press label="复位" onPress={() => setCustom({})} />
+      </Row>
+    </Stack>
+  </Grid>
+
+  <Stack gap="xs">
+    <Text>图样灵感</Text>
+    <Grid columns={3} gap="xs">
+      {PRESETS.map(p => (
+        <Press key={p.key} label={p.label} selected={patternKey === p.key} onPress={() => choosePreset(p.key)} />
+      ))}
+    </Grid>
+    <Text>{patternNote}</Text>
+    <Text>{layout.note}</Text>
+  </Stack>
+
+  <Row gap="lg">
+    <Value value={black} label="黑砖" unit="块" />
+    <Value value={white} label="白砖" unit="块" />
+  </Row>
+</Stack>
+```
+
+先按自己的直觉点几块，再切到“蜂巢”“风车”这些预设看看。等有了喜欢的方案，量一下阳台的长宽和单块砖的尺寸，我可以继续按真实尺寸帮你排砖，并计算收边。

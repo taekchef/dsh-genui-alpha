@@ -1,0 +1,149 @@
+当然可以 ✨ 这是一片能直接动手点选的夜空：按顺序点亮星星，它们就会依次连起来；名字可以自己改，也可以撤销、闭合首尾，或点「示例」先看效果。
+
+```genui v1
+@js
+const STARS = [
+  { id: 'tianshu', name: '天枢', x: 118, y: 132, mag: 2.4 },
+  { id: 'tianxuan', name: '天璇', x: 205, y: 92, mag: 2.2 },
+  { id: 'tiantji', name: '天玑', x: 282, y: 138, mag: 2.0 },
+  { id: 'tianquan', name: '天权', x: 352, y: 202, mag: 1.9 },
+  { id: 'yuheng', name: '玉衡', x: 438, y: 168, mag: 2.3 },
+  { id: 'kaiyang', name: '开阳', x: 505, y: 236, mag: 2.1 },
+  { id: 'yaoguang', name: '摇光', x: 588, y: 196, mag: 2.0 },
+  { id: 'zhinu', name: '织女', x: 610, y: 108, mag: 2.5 },
+  { id: 'beiji', name: '北极星', x: 668, y: 60, mag: 2.6 },
+  { id: 'niulang', name: '牛郎', x: 96, y: 318, mag: 2.4 },
+  { id: 'tianjin', name: '天津四', x: 188, y: 372, mag: 2.2 },
+  { id: 'xinsu', name: '心宿二', x: 276, y: 300, mag: 2.3 },
+  { id: 'shensu', name: '参宿四', x: 366, y: 348, mag: 2.4 },
+  { id: 'bisu', name: '毕宿五', x: 448, y: 302, mag: 2.2 },
+  { id: 'xuanyuan', name: '轩辕十四', x: 640, y: 352, mag: 2.0 },
+  { id: 'jiaosu', name: '角宿一', x: 540, y: 398, mag: 2.1 },
+];
+const SAMPLE = ['yaoguang', 'kaiyang', 'yuheng', 'tianquan', 'tiantji', 'tianxuan', 'tianshu'];
+const seeded = (seed) => {
+  let s = seed;
+  return () => {
+    s = (s * 9301 + 49297) % 233280;
+    return s / 233280;
+  };
+};
+const BG = Array.from({ length: 84 }, (_, i) => {
+  const r = seeded(i * 37 + 11);
+  return {
+    x: 12 + r() * 696,
+    y: 12 + r() * 436,
+    rr: 0.5 + r() * 1.6,
+    o: 0.16 + r() * 0.5,
+    d: 2.4 + r() * 3.6,
+  };
+});
+const [picked, setPicked] = useState([]);
+const [closed, setClosed] = useState(false);
+const [name, setName] = useState('我的星座');
+const pick = (id) => {
+  if (picked.includes(id)) return;
+  setPicked([...picked, id]);
+  setClosed(false);
+};
+const undo = () => {
+  setPicked(picked.slice(0, -1));
+  setClosed(false);
+};
+const clearAll = () => {
+  setPicked([]);
+  setClosed(false);
+};
+const closeLoop = () => {
+  if (picked.length > 2) setClosed(!closed);
+};
+const drawSample = () => {
+  setPicked(SAMPLE);
+  setClosed(false);
+};
+const chosen = picked.map((id) => STARS.find((s) => s.id === id));
+const linePts = chosen.map((s) => `${s.x},${s.y}`).join(' ');
+const allPts = closed && chosen.length > 2 ? `${linePts} ${chosen[0].x},${chosen[0].y}` : linePts;
+const lastId = picked.length ? picked[picked.length - 1] : '';
+const orderText = chosen.map((s) => s.name).join(' → ') + (closed && chosen.length > 2 ? ` → ${chosen[0].name}` : '');
+const rawName = name && name.trim() ? name.trim() : '我的星座';
+const shownName = rawName.length > 12 ? `${rawName.slice(0, 12)}…` : rawName;
+const skyText = picked.length === 0
+  ? '点击夜空里较亮的星星，开始连线'
+  : `${shownName} · ${picked.length} 颗星${closed && picked.length > 2 ? ' · 已闭合' : ''}`;
+@end
+
+<Theme accent="#ffd97a">
+  <Heading>我的星座工坊</Heading>
+  <Text>点一下夜空里较亮的星星，它们会按点击顺序连成线；连满 3 颗后点「闭合」，就能把首尾接上。名字也可以自己改。</Text>
+  <Scene alt="深蓝色夜空中散布着闪烁的星星，较亮的星星可以点击并依次连线" viewBox="0 0 720 460">
+    <defs>
+      <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#040714" />
+        <stop offset="0.55" stopColor="#0c1734" />
+        <stop offset="1" stopColor="#17284f" />
+      </linearGradient>
+      <radialGradient id="starGlow" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stopColor="#fff8dc" stopOpacity="1" />
+        <stop offset="0.35" stopColor="#ffe9a6" stopOpacity="0.6" />
+        <stop offset="1" stopColor="#ffe9a6" stopOpacity="0" />
+      </radialGradient>
+      <radialGradient id="nebula" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stopColor="#5c7dff" stopOpacity="0.26" />
+        <stop offset="1" stopColor="#5c7dff" stopOpacity="0" />
+      </radialGradient>
+    </defs>
+    <rect x="0" y="0" width="720" height="460" rx="18" fill="url(#skyGrad)" stroke="#24365f" strokeWidth="1" />
+    <ellipse cx="130" cy="90" rx="230" ry="120" fill="url(#nebula)" />
+    <ellipse cx="600" cy="390" rx="250" ry="130" fill="url(#nebula)" opacity="0.75" />
+    {BG.map((b, i) => (
+      <circle key={`bg-${i}`} cx={b.x} cy={b.y} r={b.rr} fill="#eaf2ff" opacity={b.o}>
+        {i % 4 === 0 && (
+          <animate attributeName="opacity" values={`${b.o};${Math.min(1, b.o + 0.45)};${b.o}`} dur={`${b.d}s`} repeatCount="indefinite" />
+        )}
+      </circle>
+    ))}
+    {picked.length > 1 && (
+      <g>
+        <polyline points={allPts} fill="none" stroke="#ffd97a" strokeOpacity="0.14" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+        <polyline points={allPts} fill="none" stroke="#ffd97a" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+    )}
+    {STARS.map((s) => {
+      const selected = picked.includes(s.id);
+      const isLast = s.id === lastId;
+      return (
+        <g key={s.id} onPress={() => pick(s.id)} label={s.name} style={{ cursor: 'pointer' }}>
+          <title>{s.name}</title>
+          <circle cx={s.x} cy={s.y} r="22" fill="transparent" />
+          <circle cx={s.x} cy={s.y} r={s.mag * 3.6} fill="url(#starGlow)" opacity={selected ? 0.95 : 0.6}>
+            <animate attributeName="opacity" values={selected ? '0.75;1;0.75' : '0.35;0.75;0.35'} dur={`${2.2 + (s.mag % 1) * 2}s`} repeatCount="indefinite" />
+          </circle>
+          {selected && (
+            <circle cx={s.x} cy={s.y} r={s.mag * 3.1} fill="none" stroke="#8ff0ff" strokeWidth="1.2" strokeDasharray="3 5" opacity="0.9" />
+          )}
+          <circle cx={s.x} cy={s.y} r={s.mag} fill={selected ? '#bff4ff' : '#fffbe9'} />
+          {isLast && (
+            <circle cx={s.x} cy={s.y} r={s.mag + 5} fill="none" stroke="#8ff0ff" strokeWidth="1.6" opacity="0.95" />
+          )}
+        </g>
+      );
+    })}
+    {closed && chosen.length > 2 && (
+      <circle cx={chosen[0].x} cy={chosen[0].y} r="13" fill="none" stroke="#ffd97a" strokeWidth="1.6" opacity="0.9" />
+    )}
+    <text x="24" y="440" fill="#93a9d8" fontSize="13" fontFamily="system-ui, -apple-system, sans-serif">{skyText}</text>
+  </Scene>
+  <Field label="星座名字" type="text" value={name} onChange={setName} />
+  <Row gap={8}>
+    <Press label="撤销" onPress={undo} />
+    <Press label="闭合" onPress={closeLoop} selected={closed} />
+    <Press label="清空" onPress={clearAll} />
+    <Press label="示例" onPress={drawSample} />
+  </Row>
+  <Value label="已连星星" value={picked.length} unit="颗" />
+  <Text>{picked.length ? `连线顺序：${orderText}` : '还没有连线。点一颗亮星开始吧。'}</Text>
+</Theme>
+```
+
+连好后如果想再调整，可以随时撤销或清空重来；给星座起好名字后，截图就是一张属于你的星座卡。

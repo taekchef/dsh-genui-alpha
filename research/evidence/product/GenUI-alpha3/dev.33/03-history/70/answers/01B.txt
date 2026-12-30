@@ -1,0 +1,804 @@
+来，试试看 ✨ 直接在这片星野上写就好：手指或鼠标走到哪儿，光就跟到哪儿；写完停一会儿，笔画会慢慢化成星屑散开。多指也可以一起写，写坏了点右上角「清空」。
+
+```dsh-ui
+<div class="fw-shell">
+<style>
+  .fw-shell {
+    width: 100%;
+    max-width: 920px;
+    margin: 0 auto;
+    font-family: ui-rounded, "SF Pro Rounded", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .fw-shell, .fw-shell * { box-sizing: border-box; }
+
+  .fw-stage {
+    position: relative;
+    width: 100%;
+    height: clamp(430px, 68vh, 620px);
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 28px;
+    background:
+      radial-gradient(65% 62% at 12% 6%, rgba(128, 100, 255, .36), transparent 64%),
+      radial-gradient(54% 58% at 92% 90%, rgba(44, 202, 255, .17), transparent 68%),
+      radial-gradient(58% 50% at 72% -2%, rgba(255, 120, 218, .13), transparent 64%),
+      #070712;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .09),
+      inset 0 0 110px rgba(67, 44, 161, .24),
+      0 26px 80px rgba(12, 6, 40, .28);
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    overscroll-behavior: contain;
+  }
+  @supports (height: 100dvh) {
+    .fw-stage { height: clamp(430px, 68dvh, 620px); }
+  }
+
+  .fw-stars {
+    position: absolute;
+    inset: -5%;
+    z-index: 0;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .fw-stars-a {
+    opacity: .6;
+    background-image:
+      radial-gradient(circle, rgba(255, 255, 255, .85) 0 1px, transparent 1.55px),
+      radial-gradient(circle, rgba(188, 166, 255, .8) 0 1px, transparent 1.65px),
+      radial-gradient(circle, rgba(130, 244, 255, .55) 0 .8px, transparent 1.3px);
+    background-size: 173px 157px, 263px 223px, 117px 109px;
+    background-position: 21px 17px, 87px 63px, 43px 71px;
+    animation: fwDriftA 34s ease-in-out infinite alternate;
+  }
+  .fw-stars-b {
+    opacity: .44;
+    background-image:
+      radial-gradient(circle, rgba(255, 231, 177, .8) 0 1.2px, transparent 2px),
+      radial-gradient(circle, rgba(255, 255, 255, .55) 0 .8px, transparent 1.4px),
+      radial-gradient(circle, rgba(154, 130, 255, .6) 0 1px, transparent 1.7px);
+    background-size: 311px 277px, 149px 191px, 397px 347px;
+    background-position: 107px 41px, 13px 109px, 191px 167px;
+    animation: fwDriftB 46s ease-in-out infinite alternate;
+  }
+
+  .fw-canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+  }
+  .fw-trail { cursor: crosshair; }
+  .fw-fx { pointer-events: none; }
+
+  .fw-head {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 19px 20px 0 22px;
+    pointer-events: none;
+  }
+  .fw-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: rgba(247, 242, 255, .9);
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: .22em;
+    text-shadow: 0 0 20px rgba(149, 119, 255, .48);
+  }
+  .fw-mark {
+    display: inline-block;
+    color: #ffe5a1;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1;
+    text-shadow: 0 0 10px rgba(255, 214, 128, .95), 0 0 30px rgba(255, 190, 236, .55);
+    animation: fwTwinkle 3.4s ease-in-out infinite;
+    transform-origin: center;
+  }
+  .fw-clear {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 12px 7px 10px;
+    border: 1px solid rgba(255, 255, 255, .13);
+    border-radius: 999px;
+    background: rgba(18, 14, 45, .46);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    color: rgba(255, 255, 255, .8);
+    font: inherit;
+    font-size: 12px;
+    letter-spacing: .08em;
+    line-height: 1;
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease, color .2s ease, transform .15s ease;
+    touch-action: manipulation;
+  }
+  .fw-clear svg { width: 14px; height: 14px; opacity: .8; }
+  .fw-clear:hover {
+    background: rgba(255, 255, 255, .1);
+    border-color: rgba(255, 255, 255, .24);
+    color: #fff;
+  }
+  .fw-clear:active { transform: scale(.96); }
+  .fw-clear:focus-visible { outline: 2px solid rgba(255, 226, 163, .9); outline-offset: 3px; }
+
+  .fw-hint {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    width: calc(100% - 48px);
+    text-align: center;
+    pointer-events: none;
+    opacity: 1;
+    transform: translate(-50%, -46%);
+    transition: opacity .55s ease, transform .7s ease;
+  }
+  .fw-stage.fw-has-ink .fw-hint {
+    opacity: 0;
+    transform: translate(-50%, -55%) scale(.97);
+  }
+  .fw-hint-star {
+    display: inline-block;
+    color: #fff0c4;
+    font-size: 36px;
+    line-height: 1;
+    text-shadow: 0 0 18px rgba(255, 221, 151, .9), 0 0 52px rgba(255, 184, 238, .5);
+    animation: fwBreathe 2.8s ease-in-out infinite;
+  }
+  .fw-hint-title {
+    color: rgba(250, 246, 255, .94);
+    font-size: clamp(18px, 2.3vw, 23px);
+    font-weight: 500;
+    letter-spacing: .12em;
+    text-shadow: 0 0 28px rgba(150, 123, 255, .55);
+  }
+  .fw-hint-sub {
+    color: rgba(225, 216, 255, .56);
+    font-size: 12px;
+    letter-spacing: .14em;
+  }
+
+  .fw-foot {
+    position: absolute;
+    left: 22px;
+    bottom: 17px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: rgba(225, 217, 255, .34);
+    font-size: 11px;
+    letter-spacing: .12em;
+    pointer-events: none;
+  }
+  .fw-foot-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #ffe2a3;
+    box-shadow: 0 0 8px rgba(255, 217, 138, .95);
+    opacity: .85;
+    animation: fwTwinkle 3s ease-in-out infinite;
+  }
+
+  @keyframes fwDriftA {
+    from { transform: translate3d(-1.4%, -1.2%, 0); }
+    to { transform: translate3d(1.4%, 1.2%, 0); }
+  }
+  @keyframes fwDriftB {
+    from { transform: translate3d(1.2%, -.8%, 0); }
+    to { transform: translate3d(-1.2%, .8%, 0); }
+  }
+  @keyframes fwTwinkle {
+    0%, 100% { opacity: .62; transform: scale(.88) rotate(0deg); }
+    50% { opacity: 1; transform: scale(1.12) rotate(12deg); }
+  }
+  @keyframes fwBreathe {
+    0%, 100% { opacity: .68; transform: scale(.94) translateY(1px); }
+    50% { opacity: 1; transform: scale(1.08) translateY(-1px); }
+  }
+
+  @media (max-width: 560px) {
+    .fw-stage { border-radius: 22px; }
+    .fw-head { padding: 15px 14px 0 16px; }
+    .fw-brand { gap: 7px; font-size: 11px; letter-spacing: .18em; }
+    .fw-mark { font-size: 16px; }
+    .fw-clear { padding: 7px 10px 7px 8px; font-size: 11px; }
+    .fw-hint { gap: 5px; }
+    .fw-hint-star { font-size: 31px; }
+    .fw-hint-title { font-size: 18px; letter-spacing: .09em; }
+    .fw-hint-sub { font-size: 11px; letter-spacing: .1em; }
+    .fw-foot { left: 17px; bottom: 13px; font-size: 10px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fw-stars, .fw-mark, .fw-hint-star, .fw-foot-dot, .fw-hint { animation: none; }
+    .fw-hint { transition-duration: .01ms; }
+  }
+</style>
+
+<div class="fw-stage" id="fwStage" role="region" aria-label="星屑画布：可以触摸书写">
+  <div class="fw-stars fw-stars-a" aria-hidden="true"></div>
+  <div class="fw-stars fw-stars-b" aria-hidden="true"></div>
+
+  <canvas class="fw-canvas fw-trail" id="fwTrail" aria-hidden="true"></canvas>
+  <canvas class="fw-canvas fw-fx" id="fwFx" aria-hidden="true"></canvas>
+
+  <div class="fw-head">
+    <div class="fw-brand">
+      <span class="fw-mark" aria-hidden="true">✦</span>
+      <span>星屑笔尖</span>
+    </div>
+    <button class="fw-clear" id="fwClear" type="button" aria-label="清空画布">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 7h16M9 7V5.2c0-.66.54-1.2 1.2-1.2h3.6c.66 0 1.2.54 1.2 1.2V7M7 7l.8 11.1c.05.65.59 1.15 1.24 1.15h5.92c.65 0 1.19-.5 1.24-1.15L17 7M10.2 11v4.6M13.8 11v4.6"/>
+      </svg>
+      <span>清空</span>
+    </button>
+  </div>
+
+  <div class="fw-hint" id="fwHint" aria-hidden="true">
+    <span class="fw-hint-star">✧</span>
+    <span class="fw-hint-title">用手指，随便写点什么</span>
+    <span class="fw-hint-sub">笔尖走到哪儿，星光就亮到哪儿</span>
+  </div>
+
+  <div class="fw-foot" aria-hidden="true">
+    <span class="fw-foot-dot"></span>
+    <span>多指也可以一起写</span>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var stage = document.getElementById("fwStage");
+  var trailCanvas = document.getElementById("fwTrail");
+  var fxCanvas = document.getElementById("fwFx");
+  var clearBtn = document.getElementById("fwClear");
+
+  if (!stage || !trailCanvas || !fxCanvas) return;
+  var tctx = trailCanvas.getContext("2d");
+  var fctx = fxCanvas.getContext("2d");
+  if (!tctx || !fctx) return;
+
+  var palette = [
+    { rgb: [255, 204, 96] },
+    { rgb: [255, 94, 216] },
+    { rgb: [68, 222, 255] },
+    { rgb: [163, 121, 255] },
+    { rgb: [79, 255, 186] },
+    { rgb: [255, 152, 82] }
+  ];
+
+  var pointers = new Map();
+  var particles = [];
+  var glints = [];
+  var colorCursor = 0;
+  var W = 0;
+  var H = 0;
+  var dpr = 1;
+  var lastFrame = performance.now();
+  var TAU = Math.PI * 2;
+  var FADE_MS = 5600;
+  var FADE_LINGER = 18000;
+  var MAX_PARTICLES = 280;
+  var MAX_GLINTS = 160;
+  var running = false;
+  var lastInkAt = 0;
+
+  function rgba(rgb, alpha) {
+    return "rgba(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + "," + alpha + ")";
+  }
+
+  function resize() {
+    var rect = stage.getBoundingClientRect();
+    var nextW = Math.max(1, Math.round(rect.width));
+    var nextH = Math.max(1, Math.round(rect.height));
+    var nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (nextW === W && nextH === H && nextDpr === dpr) return;
+
+    var old = null;
+    if (W > 0 && H > 0) {
+      old = document.createElement("canvas");
+      old.width = trailCanvas.width;
+      old.height = trailCanvas.height;
+      old.getContext("2d").drawImage(trailCanvas, 0, 0);
+    }
+
+    W = nextW;
+    H = nextH;
+    dpr = nextDpr;
+
+    [trailCanvas, fxCanvas].forEach(function (canvas) {
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+    });
+
+    tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fctx.clearRect(0, 0, W, H);
+
+    if (old) {
+      tctx.save();
+      tctx.setTransform(1, 0, 0, 1, 0, 0);
+      tctx.globalCompositeOperation = "source-over";
+      tctx.drawImage(old, 0, 0, old.width, old.height, 0, 0, trailCanvas.width, trailCanvas.height);
+      tctx.restore();
+    } else {
+      tctx.clearRect(0, 0, W, H);
+    }
+
+    pointers.clear();
+  }
+
+  function traceQuad(x0, y0, cx, cy, x1, y1) {
+    tctx.beginPath();
+    tctx.moveTo(x0, y0);
+    tctx.quadraticCurveTo(cx, cy, x1, y1);
+  }
+
+  function strokeQuad(x0, y0, cx, cy, x1, y1, color, width) {
+    tctx.save();
+    tctx.globalCompositeOperation = "source-over";
+    tctx.lineCap = "round";
+    tctx.lineJoin = "round";
+
+    tctx.shadowColor = rgba(color.rgb, 0.98);
+    tctx.shadowBlur = 30 * dpr;
+    tctx.strokeStyle = rgba(color.rgb, 0.78);
+    tctx.lineWidth = Math.max(1, width * 0.5);
+    traceQuad(x0, y0, cx, cy, x1, y1);
+    tctx.stroke();
+
+    tctx.shadowColor = "transparent";
+    tctx.shadowBlur = 0;
+
+    tctx.strokeStyle = rgba(color.rgb, 0.1);
+    tctx.lineWidth = width * 1.75;
+    traceQuad(x0, y0, cx, cy, x1, y1);
+    tctx.stroke();
+
+    tctx.strokeStyle = rgba(color.rgb, 0.9);
+    tctx.lineWidth = width * 0.82;
+    traceQuad(x0, y0, cx, cy, x1, y1);
+    tctx.stroke();
+
+    tctx.strokeStyle = "rgba(255,255,255,0.58)";
+    tctx.lineWidth = Math.max(0.9, width * 0.17);
+    traceQuad(x0, y0, cx, cy, x1, y1);
+    tctx.stroke();
+
+    tctx.restore();
+  }
+
+  function drawDot(x, y, color, width) {
+    tctx.save();
+    tctx.globalCompositeOperation = "lighter";
+    var outer = width * 3.9;
+    var grad = tctx.createRadialGradient(x, y, 0, x, y, outer);
+    grad.addColorStop(0, "rgba(255,255,255,0.96)");
+    grad.addColorStop(0.15, rgba(color.rgb, 0.86));
+    grad.addColorStop(0.4, rgba(color.rgb, 0.26));
+    grad.addColorStop(1, rgba(color.rgb, 0));
+    tctx.fillStyle = grad;
+    tctx.beginPath();
+    tctx.arc(x, y, outer, 0, TAU);
+    tctx.fill();
+
+    tctx.fillStyle = "rgba(255,255,255,0.88)";
+    tctx.beginPath();
+    tctx.arc(x, y, Math.max(0.8, width * 0.26), 0, TAU);
+    tctx.fill();
+    tctx.restore();
+  }
+
+  function spawnParticle(x, y, color, power, inheritedVx, inheritedVy) {
+    if (particles.length >= MAX_PARTICLES) return;
+    var angle = Math.random() * TAU;
+    var speed = (8 + Math.random() * 58) * power;
+    var white = Math.random() < 0.23;
+    particles.push({
+      x: x,
+      y: y,
+      vx: Math.cos(angle) * speed + inheritedVx * 0.06,
+      vy: Math.sin(angle) * speed - (12 + Math.random() * 26) + inheritedVy * 0.03,
+      age: 0,
+      life: 0.62 + Math.random() * 1.15,
+      size: 0.85 + Math.random() * 1.9,
+      color: color,
+      white: white,
+      star: Math.random() < 0.24,
+      rot: Math.random() * TAU,
+      spin: (Math.random() - 0.5) * 5.5,
+      phase: Math.random() * TAU
+    });
+  }
+
+  function spawnGlint(x, y, color) {
+    if (glints.length >= MAX_GLINTS) return;
+    glints.push({
+      x: x,
+      y: y,
+      age: 0,
+      life: 0.5 + Math.random() * 1.15,
+      size: 1.25 + Math.random() * 2.15,
+      color: color,
+      rot: Math.random() * TAU,
+      spin: (Math.random() - 0.5) * 3.2,
+      phase: Math.random() * TAU
+    });
+  }
+
+  function starPath(radius, inner) {
+    fctx.beginPath();
+    for (var j = 0; j < 8; j++) {
+      var ang = j * Math.PI / 4;
+      var rad = j % 2 === 0 ? radius : radius * inner;
+      var sx = Math.cos(ang) * rad;
+      var sy = Math.sin(ang) * rad;
+      if (j === 0) fctx.moveTo(sx, sy);
+      else fctx.lineTo(sx, sy);
+    }
+    fctx.closePath();
+  }
+
+  function drawParticles(dt, now) {
+    fctx.save();
+    fctx.globalCompositeOperation = "lighter";
+
+    for (var i = particles.length - 1; i >= 0; i--) {
+      var p = particles[i];
+      p.age += dt;
+      if (p.age >= p.life) {
+        particles.splice(i, 1);
+        continue;
+      }
+
+      var drag = Math.exp(-dt * 1.1);
+      p.vx *= drag;
+      p.vy += 22 * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.rot += p.spin * dt;
+
+      var remain = 1 - p.age / p.life;
+      var twinkle = 0.66 + 0.34 * Math.sin(p.age * 18 + p.phase);
+      var alpha = remain * remain * twinkle;
+      var rgb = p.white ? [255, 250, 240] : p.color.rgb;
+      var r = p.size * (0.6 + remain * 0.7);
+
+      if (p.star) {
+        fctx.save();
+        fctx.translate(p.x, p.y);
+        fctx.rotate(p.rot);
+        fctx.fillStyle = rgba(rgb, alpha * 0.96);
+        starPath(r * 2.2, 0.23);
+        fctx.fill();
+        fctx.restore();
+      } else {
+        fctx.fillStyle = rgba(rgb, alpha * 0.22);
+        fctx.beginPath();
+        fctx.arc(p.x, p.y, r * 2.9, 0, TAU);
+        fctx.fill();
+
+        fctx.fillStyle = rgba(rgb, alpha * 0.9);
+        fctx.beginPath();
+        fctx.arc(p.x, p.y, r, 0, TAU);
+        fctx.fill();
+
+        if (p.white) {
+          fctx.fillStyle = rgba([255, 255, 255], alpha * 0.82);
+          fctx.beginPath();
+          fctx.arc(p.x, p.y, r * 0.48, 0, TAU);
+          fctx.fill();
+        }
+      }
+    }
+
+    for (var g = glints.length - 1; g >= 0; g--) {
+      var glint = glints[g];
+      glint.age += dt;
+      if (glint.age >= glint.life) {
+        glints.splice(g, 1);
+        continue;
+      }
+      glint.rot += glint.spin * dt;
+      var glintRemain = glint.age / glint.life;
+      var pulse = 0.55 + 0.45 * Math.sin(glint.age * 19 + glint.phase);
+      var gAlpha = Math.sin(Math.PI * glintRemain) * pulse;
+      if (gAlpha <= 0.01) continue;
+      var gr = glint.size * (0.42 + 0.58 * Math.sin(Math.PI * glintRemain));
+      var glowR = gr * 3.1;
+
+      fctx.fillStyle = rgba(glint.color.rgb, gAlpha * 0.22);
+      fctx.beginPath();
+      fctx.arc(glint.x, glint.y, glowR, 0, TAU);
+      fctx.fill();
+
+      fctx.save();
+      fctx.translate(glint.x, glint.y);
+      fctx.rotate(glint.rot);
+      fctx.fillStyle = rgba(glint.color.rgb, gAlpha * 0.9);
+      starPath(gr * 1.35, 0.22);
+      fctx.fill();
+      fctx.fillStyle = rgba([255, 255, 255], gAlpha * 0.95);
+      starPath(gr * 0.7, 0.22);
+      fctx.fill();
+      fctx.restore();
+    }
+
+    pointers.forEach(function (p) {
+      var radius = 54 + 4 * Math.sin(now / 360 + p.color.rgb[0]);
+      var halo = fctx.createRadialGradient(p.lastX, p.lastY, 0, p.lastX, p.lastY, radius);
+      halo.addColorStop(0, "rgba(255,255,255,0.48)");
+      halo.addColorStop(0.13, rgba(p.color.rgb, 0.42));
+      halo.addColorStop(0.4, rgba(p.color.rgb, 0.13));
+      halo.addColorStop(1, rgba(p.color.rgb, 0));
+      fctx.fillStyle = halo;
+      fctx.beginPath();
+      fctx.arc(p.lastX, p.lastY, radius, 0, TAU);
+      fctx.fill();
+
+      fctx.fillStyle = "rgba(255,255,255,0.8)";
+      fctx.beginPath();
+      fctx.arc(p.lastX, p.lastY, Math.max(1.4, p.width * 0.3), 0, TAU);
+      fctx.fill();
+    });
+
+    fctx.restore();
+  }
+
+  function baseWidthFor(ev) {
+    var scale = Math.min(1.12, Math.max(0.8, W / 620));
+    if (ev.pointerType === "pen") {
+      var pressure = typeof ev.pressure === "number" && ev.pressure > 0 ? ev.pressure : 0.45;
+      return (4.2 + pressure * 7.4) * scale;
+    }
+    return 7.4 * scale;
+  }
+
+  function localPoint(ev, rect) {
+    return {
+      x: ev.clientX - rect.left,
+      y: ev.clientY - rect.top
+    };
+  }
+
+  function addPoint(p, x, y, ev) {
+    var t = ev.timeStamp || performance.now();
+    var elapsed = Math.max(1, t - p.lastT);
+    var dx = x - p.lastX;
+    var dy = y - p.lastY;
+    var dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist < 0.18) return;
+
+    var speed = dist / elapsed;
+    var desired = p.baseWidth * (0.7 + 0.3 / (1 + speed * 0.55));
+    if (ev.pointerType === "pen") {
+      var pressure = typeof ev.pressure === "number" && ev.pressure > 0 ? ev.pressure : 0.5;
+      desired = p.baseWidth * (0.74 + pressure * 0.42) * (0.78 + 0.22 / (1 + speed * 0.4));
+    }
+    p.width += (desired - p.width) * 0.28;
+
+    var oldX = p.lastX;
+    var oldY = p.lastY;
+    var mx = (oldX + x) / 2;
+    var my = (oldY + y) / 2;
+
+    strokeQuad(p.midX, p.midY, oldX, oldY, mx, my, p.color, p.width);
+
+    p.midX = mx;
+    p.midY = my;
+    p.lastX = x;
+    p.lastY = y;
+    p.lastT = t;
+
+    p.emit += dist;
+    var count = Math.floor(p.emit / 5.2);
+    p.emit -= count * 5.2;
+    count = Math.min(count, 4);
+    for (var i = 0; i < count; i++) {
+      var mix = Math.random();
+      spawnParticle(
+        oldX + (x - oldX) * mix,
+        oldY + (y - oldY) * mix,
+        p.color,
+        0.75 + Math.random() * 0.55,
+        (dx / elapsed) * 1000,
+        (dy / elapsed) * 1000
+      );
+    }
+
+    p.glintTick += dist;
+    if (p.glintTick > 11.5) {
+      p.glintTick -= 11.5;
+      if (Math.random() < 0.78) {
+        var gmix = Math.random();
+        spawnGlint(
+          oldX + (x - oldX) * gmix + (Math.random() - 0.5) * 5,
+          oldY + (y - oldY) * gmix + (Math.random() - 0.5) * 5,
+          p.color
+        );
+      }
+    }
+  }
+
+  function onDown(ev) {
+    if (ev.pointerType === "mouse" && ev.button !== 0) return;
+    var rect = trailCanvas.getBoundingClientRect();
+    var point = localPoint(ev, rect);
+    if (point.x < -2 || point.y < -2 || point.x > W + 2 || point.y > H + 2) return;
+
+    ev.preventDefault();
+    try {
+      trailCanvas.setPointerCapture(ev.pointerId);
+    } catch (err) {}
+
+    var color = palette[colorCursor % palette.length];
+    colorCursor += 1;
+    var base = baseWidthFor(ev);
+    var p = {
+      pointerId: ev.pointerId,
+      color: color,
+      baseWidth: base,
+      width: base,
+      lastX: point.x,
+      lastY: point.y,
+      midX: point.x,
+      midY: point.y,
+      lastT: ev.timeStamp || performance.now(),
+      emit: 0,
+      glintTick: Math.random() * 15
+    };
+
+    pointers.set(ev.pointerId, p);
+    stage.classList.add("fw-has-ink");
+    lastInkAt = performance.now();
+    startLoop();
+    drawDot(point.x, point.y, color, base);
+
+    for (var i = 0; i < 12; i++) {
+      spawnParticle(point.x, point.y, color, 1.05, 0, 0);
+    }
+  }
+
+  function onMove(ev) {
+    var p = pointers.get(ev.pointerId);
+    if (!p) return;
+    ev.preventDefault();
+
+    var events = [ev];
+    try {
+      if (typeof ev.getCoalescedEvents === "function") {
+        var coalesced = ev.getCoalescedEvents();
+        if (coalesced && coalesced.length) events = coalesced;
+      }
+    } catch (err) {}
+
+    var rect = trailCanvas.getBoundingClientRect();
+    for (var i = 0; i < events.length; i++) {
+      var point = localPoint(events[i], rect);
+      addPoint(p, point.x, point.y, events[i]);
+    }
+    lastInkAt = performance.now();
+  }
+
+  function endPointer(ev) {
+    var p = pointers.get(ev.pointerId);
+    if (!p) return;
+    ev.preventDefault();
+
+    if (ev.type === "pointerup") {
+      var rect = trailCanvas.getBoundingClientRect();
+      var point = localPoint(ev, rect);
+      addPoint(p, point.x, point.y, ev);
+
+      strokeQuad(p.midX, p.midY, p.lastX, p.lastY, p.lastX, p.lastY, p.color, p.width);
+
+      for (var i = 0; i < 4; i++) {
+        spawnParticle(p.lastX, p.lastY, p.color, 0.75, 0, 0);
+      }
+      lastInkAt = performance.now();
+    }
+
+    pointers.delete(ev.pointerId);
+    try {
+      if (trailCanvas.hasPointerCapture(ev.pointerId)) {
+        trailCanvas.releasePointerCapture(ev.pointerId);
+      }
+    } catch (err) {}
+  }
+
+  function clearCanvas() {
+    tctx.clearRect(0, 0, W, H);
+    fctx.clearRect(0, 0, W, H);
+    pointers.clear();
+    particles.length = 0;
+    glints.length = 0;
+    colorCursor = 0;
+    lastInkAt = 0;
+    stage.classList.remove("fw-has-ink");
+  }
+
+  function startLoop() {
+    if (running) return;
+    running = true;
+    lastFrame = performance.now();
+    requestAnimationFrame(frame);
+  }
+
+  function frame(now) {
+    var elapsed = now - lastFrame;
+    lastFrame = now;
+    var dt = Math.min(elapsed > 0 ? elapsed : 16.67, 64);
+
+    tctx.save();
+    tctx.globalCompositeOperation = "destination-out";
+    tctx.fillStyle = "rgba(0,0,0," + (1 - Math.exp(-dt / FADE_MS)) + ")";
+    tctx.fillRect(0, 0, W, H);
+    tctx.restore();
+
+    fctx.clearRect(0, 0, W, H);
+    drawParticles(dt / 1000, now);
+
+    var stillFading = lastInkAt > 0 && now - lastInkAt < FADE_LINGER;
+    if (pointers.size > 0 || particles.length > 0 || glints.length > 0 || stillFading) {
+      requestAnimationFrame(frame);
+    } else {
+      running = false;
+      if (lastInkAt > 0) {
+        tctx.clearRect(0, 0, W, H);
+        fctx.clearRect(0, 0, W, H);
+        lastInkAt = 0;
+      }
+    }
+  }
+
+  trailCanvas.addEventListener("pointerdown", onDown, { passive: false });
+  trailCanvas.addEventListener("pointermove", onMove, { passive: false });
+  trailCanvas.addEventListener("pointerup", endPointer, { passive: false });
+  trailCanvas.addEventListener("pointercancel", endPointer, { passive: false });
+  trailCanvas.addEventListener("contextmenu", function (ev) { ev.preventDefault(); });
+  trailCanvas.addEventListener("dragstart", function (ev) { ev.preventDefault(); });
+
+  clearBtn.addEventListener("click", clearCanvas);
+  window.addEventListener("resize", resize, { passive: true });
+  window.addEventListener("blur", function () { pointers.clear(); });
+
+  if (typeof ResizeObserver === "function") {
+    var ro = new ResizeObserver(resize);
+    ro.observe(stage);
+  }
+
+  resize();
+})();
+</script>
+</div>
+```

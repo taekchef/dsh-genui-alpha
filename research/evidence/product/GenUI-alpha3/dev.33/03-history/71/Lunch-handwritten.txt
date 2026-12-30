@@ -1,0 +1,26 @@
+按上周五天的需求，每天做 **46 份**赚得最多。每天少做一份，五天只少赚 4 元，还能少扔两份。
+
+```genui v1
+@js
+const [n, set] = useState(46)
+@end
+<NumberField label="每天做多少" unit="份" min={0} value={n} onChange={set} />
+
+@js
+const days = [38,50,46,32,54].map((need,i) => {
+  const sold = Math.min(n,need)
+  return {日期:"周"+"一二三四五"[i],需求:need,卖出:sold,剩余:n-sold,利润:18*sold-10*n}
+})
+const sum = key => days.reduce((s,d) => s+d[key], 0)
+@end
+<Grid min={130}>
+  <Value label="五天利润" size="title" unit="元">{sum("利润")}</Value>
+  <Value label="没卖完" size="title" unit="份">{sum("剩余")}</Value>
+</Grid>
+
+<Disclosure label="每天卖得怎么样">
+  <Table data={days} columns={["日期","需求","卖出","剩余","利润"]}/>
+</Disclosure>
+```
+
+这里假设下周需求跟上周一样，售价 18 元，每做一份花 10 元，当天剩下的都丢掉。

@@ -1,0 +1,146 @@
+我先按 12 块（4 列 × 3 排）铺了一个试铺台。点任意一块砖，就能在黑、白之间来回翻转；也可以整套样式一起换，再逐块调整。每一步操作都可以撤销。
+
+```genui v1
+@js
+const R = 33;
+const W = Math.sqrt(3) * R;
+const COLS = 4;
+const ROWS = 3;
+const PATCH_W = (COLS + 0.5) * W;
+const PATCH_H = (ROWS - 1) * 1.5 * R + 2 * R;
+const START_X = (380 - PATCH_W) / 2 + W / 2;
+const START_Y = (240 - PATCH_H) / 2 + R;
+
+function hexPoints(cx, cy, r) {
+  const pts = [];
+  for (let i = 0; i < 6; i++) {
+    const angle = (Math.PI / 180) * (60 * i - 90);
+    pts.push((cx + r * Math.cos(angle)).toFixed(2) + "," + (cy + r * Math.sin(angle)).toFixed(2));
+  }
+  return pts.join(" ");
+}
+
+const TILES = [];
+for (let row = 0; row < ROWS; row++) {
+  for (let col = 0; col < COLS; col++) {
+    const cx = START_X + col * W + (row % 2) * (W / 2);
+    const cy = START_Y + row * 1.5 * R;
+    TILES.push({
+      id: row * COLS + col,
+      row: row,
+      col: col,
+      points: hexPoints(cx, cy, R)
+    });
+  }
+}
+
+function makeChecker() {
+  return TILES.map(t => (t.row + t.col) % 2 === 1 ? 1 : 0);
+}
+function makeStripes() {
+  return TILES.map(t => t.col % 2 === 1 ? 1 : 0);
+}
+function makePetals() {
+  return TILES.map(t => {
+    const on = (t.row === 1 && (t.col === 0 || t.col === 3)) ||
+      ((t.row === 0 || t.row === 2) && (t.col === 1 || t.col === 2));
+    return on ? 1 : 0;
+  });
+}
+function makeRandom() {
+  let next = [];
+  for (let attempt = 0; attempt < 8; attempt++) {
+    next = TILES.map(() => Math.random() < 0.5 ? 1 : 0);
+    const black = next.reduce((sum, value) => sum + value, 0);
+    if (black >= 4 && black <= 8) break;
+  }
+  return next;
+}
+
+const [colors, setColors] = useState(makeChecker());
+const [undoStack, setUndoStack] = useState([]);
+const [active, setActive] = useState("错位格");
+
+function commit(next, name) {
+  setUndoStack([...undoStack.slice(-19), colors]);
+  setColors(next);
+  setActive(name);
+}
+function paintTile(id) {
+  setUndoStack([...undoStack.slice(-19), colors]);
+  setColors(colors.map((value, index) => index === id ? 1 - value : value));
+  setActive("自由拼法");
+}
+function undoStep() {
+  if (undoStack.length === 0) return;
+  const previous = undoStack[undoStack.length - 1];
+  setUndoStack(undoStack.slice(0, -1));
+  setColors(previous);
+  setActive("自由拼法");
+}
+function invertAll() {
+  setUndoStack([...undoStack.slice(-19), colors]);
+  setColors(colors.map(value => 1 - value));
+  setActive("自由拼法");
+}
+
+const blackCount = colors.reduce((sum, value) => sum + value, 0);
+const whiteCount = colors.length - blackCount;
+@end
+
+### 阳台六角砖 · 拼花台
+
+<Surface>
+  <Stack gap={12}>
+    <Text>12 块砖，点一块就能黑 ↔ 白翻转；也可以整套换样式，再慢慢微调。</Text>
+    <Scene viewBox="0 0 380 240" alt="4 列 3 排共 12 块黑白六边形砖的拼花试铺图">
+      <defs>
+        <linearGradient id="whiteTile" x1="0" y1="0" x2="0.8" y2="1">
+          <stop offset="0" stopColor="#fffefa" />
+          <stop offset="0.55" stopColor="#f4f1e9" />
+          <stop offset="1" stopColor="#e6e1d5" />
+        </linearGradient>
+        <linearGradient id="blackTile" x1="0" y1="0" x2="0.8" y2="1">
+          <stop offset="0" stopColor="#303035" />
+          <stop offset="1" stopColor="#0c0c0e" />
+        </linearGradient>
+      </defs>
+      {TILES.map(t => (
+        <g
+          key={t.id}
+          label={"第" + (t.row + 1) + "排第" + (t.col + 1) + "块，" + (colors[t.id] ? "黑砖" : "白砖")}
+          onPress={() => paintTile(t.id)}
+        >
+          <polygon points={t.points} fill="#000" opacity="0.16" transform="translate(1.6 2.8)" />
+          <polygon
+            points={t.points}
+            fill={colors[t.id] ? "url(#blackTile)" : "url(#whiteTile)"}
+            stroke="#9e9789"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+        </g>
+      ))}
+    </Scene>
+    <Row gap={16}>
+      <Value value={blackCount} label="黑砖" unit="块" />
+      <Value value={whiteCount} label="白砖" unit="块" />
+    </Row>
+    <Text>当前：{active}</Text>
+    <Grid columns={2} gap={8}>
+      <Press label="错位格" selected={active === "错位格"} onPress={() => commit(makeChecker(), "错位格")} />
+      <Press label="竖条纹" selected={active === "竖条纹"} onPress={() => commit(makeStripes(), "竖条纹")} />
+      <Press label="花瓣" selected={active === "花瓣"} onPress={() => commit(makePetals(), "花瓣")} />
+      <Press label="随机一套" selected={active === "随机"} onPress={() => commit(makeRandom(), "随机")} />
+    </Grid>
+    <Row gap={8}>
+      <Press label={undoStack.length > 0 ? "撤销一步（" + undoStack.length + "）" : "撤销一步"} onPress={undoStep} />
+      <Press label="全部翻面" onPress={invertAll} />
+    </Row>
+  </Stack>
+</Surface>
+```
+
+小规律：六角砖总有三块砖共用一个角，所以黑白两色做不到像方砖那样严格相间；「错位格」是六角砖里比较接近棋盘感的排法。小阳台可以让黑色略少一点（5–6 块），花纹会更透气。
+
+如果你家的阳台是窄长形，或者想改成 3×4、15 块，可以跟我说说大概长宽，我再帮你按实际尺寸排一版。

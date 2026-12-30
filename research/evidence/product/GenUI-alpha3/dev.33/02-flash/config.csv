@@ -1,0 +1,17 @@
+﻿记录,模型,思考,可用工具数,WEB_SURFACE起点,插件段起点,系统字符数,模型轮数含最终回答,末轮停止原因,顶层工具请求数,最终回答
+01B,deepseek-flash,high,32,4460,5791,8362,1,end_turn,0,GenUI
+01B2,deepseek-flash,high,32,4460,5791,8362,11,tool_use,13,隐私检查中断
+01D,deepseek-flash,high,32,4460,5791,8379,8,tool_use,8,隐私检查中断
+01D2r,deepseek-flash,high,32,4460,5791,8379,15,end_turn,17,GenUI
+01P,deepseek-flash,high,32,4460,5791,8383,13,tool_use,13,隐私检查中断
+02B,deepseek-flash,high,32,4460,5791,8362,12,tool_use,20,隐私检查中断
+02B2,deepseek-flash,high,32,4460,5791,8362,13,tool_use,13,隐私检查中断
+02D,deepseek-flash,high,32,4460,5791,8379,1,end_turn,0,GenUI
+02D2r,deepseek-flash,high,32,4460,5791,8379,41,end_turn,51,GenUI
+02P,deepseek-flash,high,32,4460,5791,8383,12,end_turn,11,GenUI
+03B,deepseek-flash,high,32,4460,5791,8362,2,end_turn,1,GenUI
+03D,deepseek-flash,high,32,4460,5791,8379,2,end_turn,1,GenUI
+03P,deepseek-flash,high,32,4460,5791,8383,2,end_turn,1,GenUI
+04B,deepseek-flash,high,32,4460,5791,8362,2,end_turn,1,GenUI
+04D,deepseek-flash,high,32,4460,5791,8379,2,end_turn,1,Markdown
+04P,deepseek-flash,high,32,4460,5791,8383,4,end_turn,3,GenUI

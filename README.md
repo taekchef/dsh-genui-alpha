@@ -1,5 +1,7 @@
 # dshGenUI 2.0 alpha
 
+**[GenUI Live dev.33 · 独立评审与研究记录](research/evidence/product/GenUI-alpha3/dev.33/README.md)** · [给 Neon 的评审问题](research/evidence/product/GenUI-alpha3/dev.33/Review.md) · [16 次 Flash 实测与完整回答](research/evidence/product/GenUI-alpha3/dev.33/02-flash/README.md)
+
 Inline answers for DSH Web. [中文使用说明](README.zh-CN.md) · [开发进度](docs/alpha-handoff.md) · [项目讨论](research/README.md) · [Live guidance](src/plugin/live.md) · [HTML guidance](SKILL.md)
 
 **Live v1 developer preview**. [Setup and examples](docs/genui-live.md) cover streaming Markdown with JSX components, QuickJS in a Worker and a fixed renderer. Enable it in a separate DSH Web profile. All Live flags default to off. The following instructions describe the existing HTML mode.

@@ -1,0 +1,56 @@
+差别在于**把哪张纸的哪条边围成圆筒的周长**。忽略筒底、接缝和纸厚，纸卷成理想圆筒后，它的体积为：
+
+**V = πr²h = C²h / (4π)**
+
+A4 纸的面积为 A = Ch，而这张纸的面积固定，所以：
+
+**V = A·C / (4π)**
+
+也就是说，**同一张纸卷成圆筒时，体积与圆筒的周长 C 成正比**。A4 是 297 mm × 210 mm：
+
+| 卷法 | 圆周长 C | 高 h | 半径 r | 体积 V |
+|---|---:|---:|---:|---:|
+| 长边作高，短边围圆周 | 210 mm | 297 mm | 33.4 mm | **1.042 L** |
+| 短边作高，长边围圆周 | 297 mm | 210 mm | 47.3 mm | **1.474 L** |
+
+因此，把长边围成圆周的那只圆筒，体积是另一只的：
+
+**1.474 / 1.042 = 297 / 210 ≈ 1.414 倍**
+
+它比另一只多装约 **41.4%**，也就是约 **0.432 L**。
+
+按同一比例尺画出来是下面这样：
+
+```genui v1
+@js
+const s = 0.5;
+const base = 190;
+const cxA = 95, cxB = 260;
+const rA = (210 / (2 * Math.PI)) * s;
+const rB = (297 / (2 * Math.PI)) * s;
+const hA = 297 * s, hB = 210 * s;
+const ryA = rA * 0.22, ryB = rB * 0.22;
+const dA = `M ${cxA-rA} ${base-hA} L ${cxA-rA} ${base} A ${rA} ${ryA} 0 0 0 ${cxA+rA} ${base} L ${cxA+rA} ${base-hA} Z`;
+const dB = `M ${cxB-rB} ${base-hB} L ${cxB-rB} ${base} A ${rB} ${ryB} 0 0 0 ${cxB+rB} ${base} L ${cxB+rB} ${base-hB} Z`;
+@end
+
+<Scene alt="同一张 A4 纸卷成的两个圆筒：左边细高，右边粗矮，粗矮的体积更大" viewBox="0 0 360 230">
+  <line x1="20" y1="199" x2="340" y2="199" stroke="rule" />
+
+  <text x="95" y="16" textAnchor="middle" fill="body" fontSize="12" fontWeight="600">长边作高</text>
+  <text x="95" y="30" textAnchor="middle" fill="muted" fontSize="10">C=210 · h=297 mm</text>
+  <path d={dA} fill="accent" fillOpacity="0.14" stroke="accent" strokeWidth="1.2" />
+  <ellipse cx={cxA} cy={base-hA} rx={rA} ry={ryA} fill="surface" stroke="accent" strokeWidth="1.2" />
+  <text x="95" y="219" textAnchor="middle" fill="accent" fontSize="14" fontWeight="700">1.042 L</text>
+
+  <text x="260" y="16" textAnchor="middle" fill="body" fontSize="12" fontWeight="600">短边作高</text>
+  <text x="260" y="30" textAnchor="middle" fill="muted" fontSize="10">C=297 · h=210 mm</text>
+  <path d={dB} fill="accent" fillOpacity="0.14" stroke="accent" strokeWidth="1.2" />
+  <ellipse cx={cxB} cy={base-hB} rx={rB} ry={ryB} fill="surface" stroke="accent" strokeWidth="1.2" />
+  <text x="260" y="219" textAnchor="middle" fill="accent" fontSize="14" fontWeight="700">1.474 L</text>
+</Scene>
+```
+
+为什么差别会这么大：长边围圆周时，半径从 **33.4 mm** 增加到 **47.3 mm**；随着半径增加，圆筒截面积约增大为原来的 **2 倍**，但高度从 297 mm 降到 210 mm，只有原来的 **0.707 倍**。**2 × 0.707 ≈ 1.414**，所以圆筒更粗更矮，反而比另一只更细更高的更能装。
+
+更一般地，同一张矩形纸卷成的这两种圆筒，体积之比等于纸的长宽比 **L/W**。A4 的长宽比 297/210 ≈ √2，所以体积比也约为 √2。实际纸筒会因回弹变形或卷边存在而稍小，不过“长边围圆周的那只容积更大”这个结论不变。

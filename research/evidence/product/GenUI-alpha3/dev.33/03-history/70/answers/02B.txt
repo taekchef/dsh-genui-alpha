@@ -1,0 +1,80 @@
+**能沿绳子往右挪，但挂钩会升高，不会降低。** 在理想情况下（绳子始终绷紧，挂钩能在绳上滑动），挂钩只能沿一条椭圆弧移动；正中间是最低点，只要离开中点向右，挂钩就会升高。
+
+设两个钉子分别位于 \(A(-30,0)\)、\(B(30,0)\)，取中点为原点；挂钩位于 \(P(x,y)\)，\(x\) 向右、\(y\) 向下。因为绳子总长 100 cm，挂钩到两钉的距离之和始终为 100：
+
+\[
+\sqrt{(x+30)^2+y^2}+\sqrt{(x-30)^2+y^2}=100
+\]
+
+因此，挂钩的轨迹是一个椭圆：焦点为两个钉子，长半轴 \(a=50\) cm，焦点半距 \(c=30\) cm，短半轴为：
+
+\[
+b=\sqrt{50^2-30^2}=40\text{ cm}
+\]
+
+对挂钩所在的下半支：
+
+\[
+y=40\sqrt{1-\left(\frac{x}{50}\right)^2}
+\]
+
+当 \(x>0\) 时，\(y\) 会随 \(x\) 增大而减小，也就是挂钩离钉子的水平线越来越近，因此**升高**：
+
+- 正中 \(x=0\)：\(y=40\) cm，即挂钩在钉子下方 40 cm；
+- 右钉正下方 \(x=30\)：\(y=32\) cm，升高约 **8 cm**。
+
+下面的滑块可以直接拖动查看：
+
+```genui v1
+@js
+const [x, setX] = useState(0);
+const SCALE = 3.6;
+const CX = 200;
+const NY = 45;
+const a = 50;
+const b = 40;
+const c = 30;
+const h = b * Math.sqrt(1 - (x / a) ** 2);
+const rise = b - h;
+const A = [CX - c * SCALE, NY];
+const B = [CX + c * SCALE, NY];
+const P = [CX + x * SCALE, NY + h * SCALE];
+const rRight = Math.hypot(h, x - c);
+const curve = Array.from({ length: 121 }, (_, i) => {
+  const t = Math.PI * i / 120;
+  return [CX + a * SCALE * Math.cos(t), NY + b * SCALE * Math.sin(t)];
+});
+const curvePath = curve.map((p, i) => `${i === 0 ? "M" : "L"}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" ");
+@end
+
+<Stack gap="sm">
+  <Text>拖动滑块，把挂钩从正中间向右移（限两钉之间）。</Text>
+  <Slider label="向右移动" value={x} onChange={setX} min={0} max={30} step={1} unit="cm" />
+  <Scene viewBox="0 0 400 220" alt="两钉相距60厘米、绳长100厘米时，挂钩位置构成椭圆；向右移动时挂钩升高">
+    <line x1="35" y1={NY} x2="365" y2={NY} stroke="rule" strokeDasharray="4 4" />
+    <path d={curvePath} fill="none" stroke="muted" strokeOpacity="0.35" strokeWidth="2" />
+    <line x1={A[0]} y1={A[1]} x2={P[0]} y2={P[1]} stroke="accent" strokeWidth="2.5" strokeLinecap="round" />
+    <line x1={B[0]} y1={B[1]} x2={P[0]} y2={P[1]} stroke="accent" strokeWidth="2.5" strokeLinecap="round" />
+    <line x1={P[0]} y1={NY} x2={P[0]} y2={P[1]} stroke="muted" strokeOpacity="0.5" strokeDasharray="3 3" />
+    <circle cx={A[0]} cy={A[1]} r="4.5" fill="danger" />
+    <circle cx={B[0]} cy={B[1]} r="4.5" fill="danger" />
+    <circle cx={P[0]} cy={P[1]} r="6" fill="surface" stroke="accent" strokeWidth="3" />
+    <text x={A[0]} y={NY - 12} textAnchor="middle" fontSize="12" fill="muted">左钉</text>
+    <text x={B[0]} y={NY - 12} textAnchor="middle" fontSize="12" fill="muted">右钉</text>
+    <text x={P[0] + 12} y={P[1] + 4} fontSize="12" fill="body">挂钩</text>
+    <text x={CX} y="212" textAnchor="middle" fontSize="11" fill="muted">浅线：绳长 100 cm 时挂钩可处的轨迹</text>
+  </Scene>
+  <Row gap={12}>
+    <Value value={h} label="低于钉线" unit="cm" digits={1} />
+    <Value value={rise} label="比中点升高" unit="cm" digits={1} />
+    <Value value={rRight} label="右段绳长" unit="cm" digits={1} />
+  </Row>
+</Stack>
+```
+
+再补充两点：
+
+- 如果要求挂钩**保持原来的高度 40 cm**再向右移，那么绳子需要的总长会超过 100 cm，所以做不到。
+- 正中间附近升高很慢，约 \(\Delta y\approx 0.008x^2\) cm（\(x\) 以 cm 计；例如右移 10 cm 只升高约 0.8 cm），但升高量严格大于零。松手后，挂钩会滑回正中间。
+
+几何上，这条椭圆最右能到 \(x=50\) cm，即在右钉外 20 cm、与钉子同高；但那时绳子的两段已折返重叠，不算正常的挂画姿态。超过 \(x=50\) cm 时，绷紧的绳子长度就不够了。

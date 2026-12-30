@@ -1,0 +1,77 @@
+按“骑车比地铁多花的时间不超过 X 分钟就骑车”的规则，结果如下：
+
+- **标准为 5 分钟：第 1、3、4、7、9 天共 5 天骑车。** 第 3 天骑车正好多花 5 分钟，按“5 分钟以内”的标准算骑车。
+- **放宽到 10 分钟：第 1、2、3、4、6、7、8、9 天共 8 天骑车。** 会比之前新增第 2、6、8 天。第 6 天正好多花 10 分钟，也纳入；第 5 天多花 11 分钟，还差 1 分钟，仍不骑；第 10 天多花 14 分钟。
+
+拖动下面的滑块，可以查看不同标准下哪些天会骑车：
+
+```genui v1
+@js
+const rows = [
+  { day: 1, bike: 30, metro: 26 },
+  { day: 2, bike: 41, metro: 32 },
+  { day: 3, bike: 36, metro: 31 },
+  { day: 4, bike: 32, metro: 33 },
+  { day: 5, bike: 44, metro: 33 },
+  { day: 6, bike: 38, metro: 28 },
+  { day: 7, bike: 31, metro: 31 },
+  { day: 8, bike: 40, metro: 34 },
+  { day: 9, bike: 33, metro: 30 },
+  { day: 10, bike: 43, metro: 29 }
+].map(r => ({ ...r, delta: r.bike - r.metro }));
+
+const [t, setT] = useState(5);
+const ok = rows.filter(r => r.delta <= t);
+
+const Y0 = 165;
+const S = 8;
+const barX = i => 40 + i * 40;
+const barH = d => Math.max(Math.abs(d) * S, 2);
+@end
+
+<Row gap={8}>
+  <Press label="5 分钟" selected={t === 5} onPress={() => setT(5)} />
+  <Press label="10 分钟" selected={t === 10} onPress={() => setT(10)} />
+</Row>
+
+<Slider label="能接受多花的分钟数" value={t} onChange={setT} min={0} max={15} step={1} unit="分钟" />
+
+<Value label={"上限 " + t + " 分钟，可骑车"} value={ok.length} unit="天" size="title" />
+
+<Scene alt="各天骑车比地铁多花的分钟数，虚线为可接受上限" viewBox="0 0 500 220">
+  <line x1={30} y1={Y0} x2={440} y2={Y0} stroke="rule" />
+  {rows.map((r, i) => {
+    const h = barH(r.delta);
+    const y = r.delta >= 0 ? Y0 - h : Y0;
+    const valY = r.delta >= 0 ? y - 5 : y + h + 13;
+    return (
+      <g key={r.day}>
+        <rect x={barX(i)} y={y} width={28} height={h} rx={3} fill={r.delta <= t ? "accent" : "rule"} />
+        <text x={barX(i) + 14} y={valY} textAnchor="middle" fontSize="11" fill="body">{r.delta}</text>
+        <text x={barX(i) + 14} y={200} textAnchor="middle" fontSize="11" fill="muted">{r.day}</text>
+      </g>
+    );
+  })}
+  <line x1={30} y1={Y0 - t * S} x2={440} y2={Y0 - t * S} stroke="accent" strokeDasharray="6 4" strokeWidth={1.5} />
+  <text x={446} y={Y0 - t * S + 4} fontSize="11" fill="accent">{"≤" + t + "分"}</text>
+</Scene>
+
+<Text>{"上限 " + t + " 分钟时可骑车：" + (ok.length ? ok.map(r => "第" + r.day + "天").join("、") : "无") + "，共 " + ok.length + " 天。"}</Text>
+```
+
+逐日明细：
+
+| 天 | 骑车 | 地铁 | 骑车多花 | 5 分钟内 | 10 分钟内 |
+|---|---|---|---|---|---|
+| 第1天 | 30 | 26 | +4 | 骑车 | 骑车 |
+| 第2天 | 41 | 32 | +9 | 地铁 | 骑车 |
+| 第3天 | 36 | 31 | +5 | 骑车 | 骑车 |
+| 第4天 | 32 | 33 | −1 | 骑车 | 骑车 |
+| 第5天 | 44 | 33 | +11 | 地铁 | 地铁 |
+| 第6天 | 38 | 28 | +10 | 地铁 | 骑车 |
+| 第7天 | 31 | 31 | 0 | 骑车 | 骑车 |
+| 第8天 | 40 | 34 | +6 | 地铁 | 骑车 |
+| 第9天 | 33 | 30 | +3 | 骑车 | 骑车 |
+| 第10天 | 43 | 29 | +14 | 地铁 | 地铁 |
+
+单位：分钟。放宽到 10 分钟后，新增的是第 2、6、8 天；第 5 天和第 10 天即使放宽到 10 分钟也仍会坐地铁。

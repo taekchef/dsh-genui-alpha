@@ -1,0 +1,311 @@
+可以，夜空已经铺好了。点亮几颗星，按顺序把它们连起来，再给它起个名字。
+
+```genui v1
+@js
+function rng(seed) {
+  let a = seed >>> 0
+  return function () {
+    a = (a + 0x6D2B79F5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+function makeStars(seed) {
+  const rand = rng(seed * 7919 + 17)
+  const stars = []
+  let guard = 0
+  while (stars.length < 10 && guard < 3000) {
+    guard += 1
+    const x = 52 + rand() * 496
+    const y = 52 + rand() * 276
+    let clear = true
+    for (let j = 0; j < stars.length; j++) {
+      const p = stars[j]
+      const dx = p.x - x
+      const dy = p.y - y
+      if (dx * dx + dy * dy < 96 * 96) {
+        clear = false
+        break
+      }
+    }
+    if (clear) {
+      const big = rand() < 0.22
+      stars.push({
+        id: stars.length,
+        x: Math.round(x * 10) / 10,
+        y: Math.round(y * 10) / 10,
+        r: big ? 5 + rand() * 1 : 3 + rand() * 1.2
+      })
+    }
+  }
+  return stars
+}
+
+function makeDust(seed) {
+  const rand = rng(seed * 104729 + 7)
+  const dots = []
+  for (let i = 0; i < 6; i++) {
+    dots.push({
+      id: i,
+      x: Math.round((8 + rand() * 104) * 10) / 10,
+      y: Math.round((8 + rand() * 104) * 10) / 10,
+      r: 0.5 + rand() * 1.1,
+      o: 0.16 + rand() * 0.42
+    })
+  }
+  return dots
+}
+
+function suggestName(points, isClosed, seedValue) {
+  if (points.length < 2) return "未命名星座"
+  let minX = points[0].x
+  let maxX = points[0].x
+  let minY = points[0].y
+  let maxY = points[0].y
+  let sum = 0
+  for (let i = 0; i < points.length; i++) {
+    const p = points[i]
+    if (p.x < minX) minX = p.x
+    if (p.x > maxX) maxX = p.x
+    if (p.y < minY) minY = p.y
+    if (p.y > maxY) maxY = p.y
+    sum += p.x + p.y
+  }
+  const w = maxX - minX
+  const h = maxY - minY
+  let names
+  if (isClosed && points.length >= 3) {
+    names = ["星环", "花冠", "罗盘", "风车", "回廊", "星冠"]
+  } else if (w > h * 1.6) {
+    names = ["长河", "夜航船", "远桥", "流星尾"]
+  } else if (h > w * 1.6) {
+    names = ["灯塔", "高塔", "飞羽", "问天"]
+  } else {
+    names = ["小鹿", "游鱼", "风铃", "沙漏", "流萤", "星群"]
+  }
+  const pick = Math.abs(Math.round(sum) + seedValue * 31 + points.length * 17) % names.length
+  return names[pick]
+}
+
+const MAX_SAVED = 6
+
+const [sky, setSky] = useState(function () {
+  return { seed: 1, stars: makeStars(1), dust: makeDust(1) }
+})
+const [picked, setPicked] = useState([])
+const [closed, setClosed] = useState(false)
+const [name, setName] = useState("")
+const [saved, setSaved] = useState([])
+const [confirmNew, setConfirmNew] = useState(false)
+const [justSaved, setJustSaved] = useState(false)
+
+const seed = sky.seed
+const stars = sky.stars
+const dust = sky.dust
+const pts = picked.map(function (i) { return stars[i] }).filter(function (p) { return p })
+const pathPoints = pts.map(function (p) { return [p.x, p.y] })
+const canClose = picked.length >= 3
+const showClosed = closed && canClose
+const suggested = suggestName(pts, showClosed, seed)
+const sceneAlt = picked.length === 0
+  ? "夜空里有 " + stars.length + " 颗亮星。点按亮星，按顺序把它们连成你的星座。"
+  : "夜空里的星座草图，已点亮 " + picked.length + " 颗星" + (showClosed ? "，首尾相连。" : "。")
+
+function resetFlags() {
+  if (confirmNew) setConfirmNew(false)
+  if (justSaved) setJustSaved(false)
+}
+
+function tapStar(i) {
+  resetFlags()
+  const at = picked.indexOf(i)
+  if (at >= 0) {
+    const next = picked.slice(0, at)
+    setPicked(next)
+    if (next.length < 3) setClosed(false)
+    return
+  }
+  setPicked(picked.concat(i))
+}
+
+function undo() {
+  resetFlags()
+  if (picked.length === 0) return
+  const next = picked.slice(0, -1)
+  setPicked(next)
+  if (next.length < 3) setClosed(false)
+}
+
+function clearPath() {
+  const fresh = justSaved
+  setConfirmNew(false)
+  setJustSaved(false)
+  setPicked([])
+  setClosed(false)
+  if (fresh) setName("")
+}
+
+function changeSky() {
+  if (picked.length >= 2 && !confirmNew && !justSaved) {
+    setConfirmNew(true)
+    return
+  }
+  const next = seed + 1
+  setSky({ seed: next, stars: makeStars(next), dust: makeDust(next) })
+  setPicked([])
+  setClosed(false)
+  setName("")
+  setConfirmNew(false)
+  setJustSaved(false)
+}
+
+function nameChanged(value) {
+  setName(value)
+  if (justSaved) setJustSaved(false)
+}
+
+function closedChanged(value) {
+  setClosed(value)
+  if (justSaved) setJustSaved(false)
+}
+
+function saveConstellation() {
+  if (picked.length < 2 || justSaved || saved.length >= MAX_SAVED) return
+  const chosen = picked.map(function (i) { return stars[i] })
+  const isClosed = closed && picked.length >= 3
+  const title = name.trim() || suggestName(chosen, isClosed, seed)
+  const key = saved.length ? saved[saved.length - 1].key + 1 : 1
+  const item = {
+    key: key,
+    title: title,
+    seed: seed,
+    picked: picked.slice(),
+    closed: isClosed
+  }
+  setSaved(saved.concat([item]))
+  setJustSaved(true)
+  setConfirmNew(false)
+}
+
+function restore(item) {
+  setSky({ seed: item.seed, stars: makeStars(item.seed), dust: makeDust(item.seed) })
+  setPicked(item.picked.slice())
+  setClosed(item.closed)
+  setName(item.title)
+  setConfirmNew(false)
+  setJustSaved(true)
+}
+
+function deleteSaved(key) {
+  setSaved(saved.filter(function (item) { return item.key !== key }))
+  setConfirmNew(false)
+  setJustSaved(false)
+}
+
+function starText(s, i) {
+  const v = s.y < 125 ? "上" : s.y < 260 ? "中" : "下"
+  const h = s.x < 200 ? "左" : s.x < 400 ? "中" : "右"
+  return h + v + "亮星 " + (i + 1)
+}
+@end
+
+<Theme accent="amber">
+<Stack gap="md">
+  <Stack gap="xs">
+    <Heading level={3}>今晚的星座</Heading>
+    <Text tone="muted">点一颗亮星，再点下一颗，它们就会连起来；点一颗已经点亮的星，可以退回那一步。</Text>
+  </Stack>
+
+  <Scene viewBox="0 0 600 380" alt={sceneAlt} animate={true}>
+    <defs>
+      <radialGradient id="sky" cx="30%" cy="20%" r="95%">
+        <stop offset="0" stop-color="#18244f"/>
+        <stop offset="1" stop-color="#050812"/>
+      </radialGradient>
+      <pattern id="dust" width="120" height="120" patternUnits="userSpaceOnUse" patternTransform="rotate(13)">
+        {dust.map(function (d) {
+          return <circle key={d.id} cx={d.x} cy={d.y} r={d.r} fill="#dfe7ff" opacity={d.o}/>
+        })}
+      </pattern>
+    </defs>
+    <rect x="0" y="0" width="600" height="380" rx="18" fill="url(#sky)" pointer-events="none"/>
+    <rect x="0" y="0" width="600" height="380" rx="18" fill="url(#dust)" pointer-events="none"/>
+    {pts.length > 1 && (
+      <g pointer-events="none">
+        <polyline points={pathPoints} fill="none" stroke="#ffd479" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity=".11"/>
+        <polyline points={pathPoints} fill="none" stroke="#ffd479" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
+        {showClosed && pts.length > 2 && (
+          <line x1={pts[pts.length - 1].x} y1={pts[pts.length - 1].y} x2={pts[0].x} y2={pts[0].y} stroke="#ffd479" stroke-width="2.8" stroke-linecap="round" opacity=".95"/>
+        )}
+      </g>
+    )}
+    <g>
+      {stars.map(function (s, i) {
+        const order = picked.indexOf(i)
+        const on = order >= 0
+        return (
+          <g key={s.id} label={starText(s, i) + (on ? "，第 " + (order + 1) + " 颗" : "")} selected={on} onPress={function () { tapStar(i) }}>
+            <circle cx={s.x} cy={s.y} r={on ? s.r + 1.8 : s.r} fill={on ? "#ffe7a3" : (i % 5 === 0 ? "#fff4df" : "#eef3ff")} stroke="transparent" stroke-width={2 * (46 - (on ? s.r + 1.8 : s.r))} opacity={on ? 1 : ".94"}/>
+            {on && (
+              <text x={s.x + 13} y={s.y - 13} text-anchor="middle" font-size="11" font-weight="bold" fill="#ffd479">{order + 1}</text>
+            )}
+          </g>
+        )
+      })}
+    </g>
+    {picked.length === 0 && (
+      <text x="300" y="357" text-anchor="middle" font-size="13" fill="#c7d2ff" opacity=".72" pointer-events="none">点一颗亮星，开始画你的星座</text>
+    )}
+  </Scene>
+
+  <Row justify="between" align="center" gap="sm" wrap={true}>
+    <Text tone="muted">{picked.length === 0 ? "还没有选星" : picked.length === 1 ? "点亮了 1 颗星" : picked.length + " 颗星 · " + (showClosed ? "首尾相连" : "连成 " + (picked.length - 1) + " 段")}</Text>
+    <Switch label="首尾相连" value={showClosed} onChange={closedChanged} disabled={!canClose}/>
+  </Row>
+
+  <Row gap="sm" wrap={true}>
+    <Press variant="plain" label="撤销一步" onPress={undo} disabled={picked.length === 0}/>
+    <Press variant="plain" label={justSaved ? "再画一个" : "清空连线"} onPress={clearPath} disabled={picked.length === 0}/>
+    <Press variant="plain" label={confirmNew ? "确定换掉当前连线" : "换一片夜空"} onPress={changeSky}/>
+  </Row>
+
+  {confirmNew && <Text tone="muted">再点一次「确定换掉当前连线」，才会换一片夜空。</Text>}
+
+  <Surface tone="subtle" pad="md" gap="sm">
+    <Row gap="sm" align="end" wrap={true}>
+      <Field label="给星座起个名字" value={name} onChange={nameChanged}/>
+      <Press variant="primary" label={justSaved ? "已收进星图" : saved.length >= MAX_SAVED ? "星图满了" : "收进星图"} onPress={saveConstellation} disabled={picked.length < 2 || justSaved || saved.length >= MAX_SAVED}/>
+    </Row>
+    {picked.length >= 2 && (
+      <Text tone="muted">
+        {saved.length >= MAX_SAVED ? "星图最多收 " + MAX_SAVED + " 个；删掉一个，才能再收新的。" : "留空的话，它会叫「" + suggested + "」。"}
+      </Text>
+    )}
+  </Surface>
+
+  {saved.length > 0 && (
+    <Stack gap="sm">
+      <Heading level={4}>我的星图 · {saved.length} / {MAX_SAVED}</Heading>
+      <Surface tone="subtle" pad="sm" gap="xs">
+        {saved.map(function (item) {
+          return (
+            <Row key={item.key} gap="sm" wrap={true} align="center">
+              <Text weight="medium">{"✦ " + item.title}</Text>
+              <Text tone="muted" size="caption">{item.picked.length} 颗星{item.closed ? " · 首尾相连" : ""}</Text>
+              <Press variant="plain" label="摆回夜空" onPress={function () { restore(item) }}/>
+              <Press variant="plain" label="删除" onPress={function () { deleteSaved(item.key) }}/>
+            </Row>
+          )
+        })}
+      </Surface>
+    </Stack>
+  )}
+
+  <Text tone="muted" size="caption">这片星空只留在当前对话里；刷新或换页后，会回到初始的夜空。</Text>
+</Stack>
+</Theme>
+```
+
+画完告诉我它像什么，我还能帮它写一段星图传说。

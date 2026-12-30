@@ -1,0 +1,46 @@
+GenUI v1 内置接口。仅供查参数，各项是可用写法，具体组合由数据决定。
+顶层 @js 到 @end 是 JS 声明，后文可继续声明。普通内容和 JSX 直接放在声明外。useState(初值或初始化函数) 返回 [值,设置函数]，设置函数接受新值或 (旧值)=>新值。onChange 直接接收值。Checkbox 和 Disclosure 可省略状态与回调。
+Table 用记录数组和 columns 字段名数组。LineChart 或 Plot 任选 values 数组、series=[{name,values}] 或 data 记录数组配 x、y 字段名，y 可为字段名数组。Plot 子层从父级取数，RuleX、RuleY 的 value 为数值，LineMark、DotMark 的 where 逐个筛选数值。IntervalMark 的 row、start、end 是字段名，叠加 DotMark 时按 x 字段的数值筛选，默认取 end。
+useInspect(data,"id") 返回联动对象。表或图传 inspect={at}，单个对象传 {...at.bind(id)}。键唯一，at.display 为记录或 null。
+Scene 的 viewBox 是 SVG 坐标范围。Handle 在画布内传 label、value 与 onChange。point 为 [x,y]。同图引用用 #id 或 url(#id)。g 的 onPress 接收点击，label 是可访问名称。
+title 为纯文本，animate 只改变本图元的 opacity、fill-opacity 或 stroke-opacity，values 是以分号分隔的透明度，dur 用 s 或 ms。
+SVG 语法 title animate svg g line polyline polygon rect circle ellipse path text defs linearGradient radialGradient stop marker clipPath mask pattern symbol use tspan textPath
+Icon name check close info warning plus minus arrow-left arrow-right reset play pause chevron-down
+space 和 radius 用非负数或 xs|sm|md|lg|xl。rowAlign 用 start|center|end|baseline|stretch。
+textSize 用正数或 caption|body|title|display。textTone 用 body|muted|accent|danger。
+accent 用 accent|blue|indigo|amber|teal|rose。paint 用 body|muted|accent|danger|surface|none。两者也接受十六进制颜色。
+Text(size=textSize, tone=textTone, weight=regular|medium|bold, family=sans|serif|mono, align=start|center|end, muted=boolean)
+Value(value=number|string|null, size=textSize, tone=textTone, label=string, unit=string, digits=int(0..20), muted=boolean)
+Heading(level=int(1..6))
+Icon(name=iconName, label=string, size=positive)
+Meter(value=number, min=number, max=number, label=string)
+Press(disabled=boolean, variant=default|primary|plain|option|tile, label=string, selected=boolean, onPress=()=>void)
+Switch(disabled=boolean, label=string, value=boolean, onChange=(boolean)=>void)
+Slider(disabled=boolean, label=string, value=number, onChange=(number)=>void, onCommit=(number)=>void, unit=string, min=number, max=number, step=positive)
+Field(disabled=boolean, label=string, value=string, onChange=(string)=>void, onCommit=(string)=>void, readOnly=boolean, error=string, type=text|date|time, rows=positiveInteger)
+Stack(gap=space, animate=boolean)
+Row(gap=space, animate=boolean, align=rowAlign, justify=start|center|end|between, wrap=boolean, distribute=natural|equal)
+Grid(gap=space, animate=boolean, min=positive, columns=positiveInteger)
+Split(gap=space, animate=boolean, min=positive, ratio=[positive,positive])
+Box(gap=space, animate=boolean, drag=Key, onDrop=(Key)=>void, label=string, disabled=boolean, dropGroup=staticName, pad=space, radius=radius, fill=paint)
+Surface(gap=space, animate=boolean, drag=Key, onDrop=(Key)=>void, label=string, disabled=boolean, dropGroup=staticName, pad=space, radius=radius, tone=surface|subtle|inverse)
+Theme(scheme=light|dark, accent=accent, scale=positive, space=positive, radius=nonnegative)
+Fragment()
+Table(data=records, columns=column[], title=string, unit=string, sortable=boolean, inspect=Inspect)
+LineChart(data=records, x=string, y=string|string[], values=(number|null)[], series=series[], title=string, alt=string, label=string, unit=string, height=positive, xType=category|number|time, timeZone=ianaZone, yDomain=[number,number], inspect=Inspect)
+Plot(data=records, x=string, y=string|string[], values=(number|null)[], series=series[], title=string, alt=string, label=string, unit=string, height=positive, xType=category|number|time, timeZone=ianaZone, yDomain=[number,number], inspect=Inspect, xDomain=[number,number])
+Scene(viewBox=string, box=[number,number,positive,positive], alt=string, animate=boolean, adaptive=boolean)
+Handle(label=string, value=number|point, onChange=(number|point)=>void, min=number|point, max=number|point, step=positive, from=point, to=point, center=point, radius=positive, angles=point, origin=point)
+LineMark(where=(number)=>boolean, tone=paint)
+DotMark(where=(number)=>boolean, tone=paint, x=string)
+RuleX(value=number, label=string)
+RuleY(value=number, label=string)
+Checkbox(label=string, value=boolean, onChange=(boolean)=>void, disabled=boolean, presentation=task)
+Select(label=string, options={value:Choice,label:string,detail?:string,disabled?:boolean}[], value=Choice|null or Choice[], onChange=(Choice | Choice[])=>void, disabled=boolean, presentation=menu|segments|list, searchable=boolean, multiple=boolean)
+NumberField(label=string, value=number, min=number, max=number, step=positive, unit=string, onChange=(number)=>void, disabled=boolean, readOnly=boolean)
+Disclosure(label=string, open=boolean, onChange=(boolean)=>void)
+BarMark(tone=paint, stack=boolean)
+RangeSlider(label=string, value=[number,number], min=number, max=number, step=positive, unit=string, disabled=boolean, onChange=([number,number])=>void)
+AreaMark(lower=string, upper=string)
+IntervalMark(start=string, end=string, row=string, label=string, rows=string[], format=day|minuteOfDay|number)
+Viewport(pan=boolean, zoom=boolean)

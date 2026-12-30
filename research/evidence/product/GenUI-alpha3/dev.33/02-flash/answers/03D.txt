@@ -1,0 +1,96 @@
+先约定：“哪条边围成一圈，哪条边就是筒口周长；另一条边就是筒高。”下面忽略纸厚、接缝和两端的底。
+
+设筒口周长为 \(C\)，筒高为 \(h\)，则半径 \(r=\frac{C}{2\pi}\)，体积：
+
+\[
+V=\pi r^2h=\frac{C^2h}{4\pi}
+\]
+
+A4 纸是 \(297\times210\text{ mm}\)。
+
+- **长边当筒口**：\(C=297,\ h=210\)  
+  \(r\approx47.27\text{ mm}\)，  
+  \(V\approx1.474\times10^6\text{ mm}^3\approx\textbf{1.474 L}\)
+
+- **短边当筒口**：\(C=210,\ h=297\)  
+  \(r\approx33.42\text{ mm}\)，  
+  \(V\approx1.042\times10^6\text{ mm}^3\approx\textbf{1.042 L}\)
+
+体积比：
+
+\[
+\frac{V_{\text{长边筒口}}}{V_{\text{短边筒口}}}
+=\frac{297^2\times210}{210^2\times297}
+=\frac{297}{210}\approx1.414
+\]
+
+所以长边当筒口时，容量多 **0.432 L**，即多 **41.4%**；短边当筒口只有它的 **70.7%**。π 在比值里消掉了，留下的正好是 A4 的长宽比 \(\approx\sqrt2\)。
+
+```genui v1
+@js
+const L = 297, S = 210, PI = Math.PI;
+const rL = L / (2 * PI), rS = S / (2 * PI);
+const vL = PI * rL * rL * S / 1e6, vS = PI * rS * rS * L / 1e6;
+const f = (n, d = 3) => n.toFixed(d);
+
+const sc = 0.55, base = 190, ry = 7;
+const rxL = rL * sc, rxS = rS * sc;
+const topL = base - S * sc, topS = base - L * sc;
+const cxL = 120, cxS = 360;
+const bodyPath = (cx, rx, top) =>
+  `M ${cx - rx} ${top} L ${cx - rx} ${base} A ${rx} ${ry} 0 0 0 ${cx + rx} ${base} L ${cx + rx} ${top} A ${rx} ${ry} 0 0 1 ${cx - rx} ${top} Z`;
+const rimPath = (cx, rx, top) =>
+  `M ${cx - rx} ${top} A ${rx} ${ry} 0 0 1 ${cx + rx} ${top}`;
+@end
+
+<Stack gap="md">
+  <Grid min={220} columns={2} gap="md">
+    <Surface>
+      <Stack gap="sm">
+        <Text muted>长边 297 mm 围成筒口</Text>
+        <Value value={vL} label="体积" unit="L" digits={3} size="title" />
+        <Text muted>筒口半径 {f(rL, 1)} mm · 筒高 210 mm</Text>
+        <Meter value={vL} max={vL} />
+      </Stack>
+    </Surface>
+    <Surface>
+      <Stack gap="sm">
+        <Text muted>短边 210 mm 围成筒口</Text>
+        <Value value={vS} label="体积" unit="L" digits={3} size="title" />
+        <Text muted>筒口半径 {f(rS, 1)} mm · 筒高 297 mm</Text>
+        <Meter value={vS} max={vL} />
+      </Stack>
+    </Surface>
+  </Grid>
+
+  <Text>短边作筒口只有长边作筒口的 {f(vS / vL * 100, 1)}%；反过来，长边作筒口多装 {f((vL - vS) / vS * 100, 1)}%。</Text>
+
+  <Scene alt="按同一比例绘制的两个开口圆筒：左边长边作筒口，又粗又矮；右边短边作筒口，又细又高。" viewBox="0 0 480 245">
+    <line x1="60" y1="191" x2="430" y2="191" stroke="rule" strokeWidth="1" />
+    <path d={bodyPath(cxL, rxL, topL)} fill="accent" fillOpacity="0.55" stroke="accent" strokeWidth="1.5" />
+    <path d={rimPath(cxL, rxL, topL)} fill="none" stroke="accent" strokeWidth="1.5" />
+    <path d={bodyPath(cxS, rxS, topS)} fill="accent" fillOpacity="0.32" stroke="accent" strokeWidth="1.5" />
+    <path d={rimPath(cxS, rxS, topS)} fill="none" stroke="accent" strokeWidth="1.5" />
+    <text x={cxL} y="214" textAnchor="middle" fill="body" fontSize="13" fontWeight="600">长边作筒口</text>
+    <text x={cxL} y="231" textAnchor="middle" fill="muted" fontSize="11">高 210 mm · 1.474 L</text>
+    <text x={cxS} y="214" textAnchor="middle" fill="body" fontSize="13" fontWeight="600">短边作筒口</text>
+    <text x={cxS} y="231" textAnchor="middle" fill="muted" fontSize="11">高 297 mm · 1.042 L</text>
+  </Scene>
+</Stack>
+```
+
+为什么会差这么多？因为同一张纸卷成筒后，**侧面积是一样的**，都是 \(297\times210=62{,}370\text{ mm}^2\)。而对固定的侧面积：
+
+\[
+V=\frac{\text{侧面积}\times r}{2}
+\]
+
+所以容量基本由**半径**决定。长边当筒口时，半径是短边当筒口的 \(297/210=1.414\) 倍，容量也就是 1.414 倍。
+
+也可以这样看：长边当筒口时筒口面积是短边的 **2 倍**，但高度只有短边的 **0.707 倍**，乘起来：
+
+\[
+2\times0.707=1.414
+\]
+
+一次平方增长，被高度的一次缩小抵消掉一次，最后还是剩下长宽比这个因子。

@@ -1,0 +1,198 @@
+## 结论：每天做 46 份
+
+把上周周一到周五的 5 天需求，看作下周每天等可能出现的情况，每天做 **46 份**时期望利润最高：约 **288.8 元/天**，五天约 **1,444 元**；平均每天剩 4.4 份，五天约剩 22 份。
+
+```genui v1
+@js
+const demands = [32, 38, 46, 50, 54];
+const dayNames = ["周一", "周二", "周三", "周四", "周五"];
+const price = 18;
+const cost = 10;
+const days = 5;
+const qs = Array.from({ length: 27 }, (_, i) => 30 + i);
+
+const profitAt = q =>
+  demands.reduce((sum, d) => sum + price * Math.min(d, q) - cost * q, 0) / demands.length;
+const wasteAt = q =>
+  demands.reduce((sum, d) => sum + Math.max(0, q - d), 0) / demands.length;
+const soldAt = q =>
+  demands.reduce((sum, d) => sum + Math.min(d, q), 0) / demands.length;
+
+const xOf = q => 48 + (q - 30) * (356 / 26);
+const yProfit = v => 124 - (v - 230) * (96 / 70);
+const yWaste = v => 124 - v * (96 / 12);
+
+const profitLine = qs
+  .map(q => `${xOf(q).toFixed(1)},${yProfit(profitAt(q)).toFixed(1)}`)
+  .join(" ");
+const wasteLine = qs
+  .map(q => `${xOf(q).toFixed(1)},${yWaste(wasteAt(q)).toFixed(1)}`)
+  .join(" ");
+
+const [q, setQ] = useState(46);
+@end
+
+<Stack gap="md">
+  <Text>把上周五天当作等概率情形，下周按 5 个营业日来算。拖动滑块，看看每天多做或少做会怎样。</Text>
+
+  <Stack gap="sm">
+    <Slider
+      label="每天做多少份"
+      value={q}
+      onChange={setQ}
+      min={30}
+      max={56}
+      step={1}
+      unit="份"
+    />
+    <Row gap="sm">
+      <Press label="44 份 · 少剩一点" selected={q === 44} onPress={() => setQ(44)} />
+      <Press label="46 份 · 利润最高" selected={q === 46} onPress={() => setQ(46)} />
+      <Press label="50 份 · 多备一点" selected={q === 50} onPress={() => setQ(50)} />
+    </Row>
+  </Stack>
+
+  <Grid columns={3} gap="sm">
+    <Value label="预计每天利润" value={profitAt(q)} unit="元" digits={1} />
+    <Value label="预计每天剩货" value={wasteAt(q)} unit="份" digits={1} />
+    <Value label="预计每天卖出" value={soldAt(q)} unit="份" digits={1} />
+  </Grid>
+
+  <Text>
+    按 5 个营业日合计：约赚 {Math.round(profitAt(q) * days)} 元，约剩{" "}
+    {Math.round(wasteAt(q) * days)} 份。
+  </Text>
+
+  <Grid columns={2} gap="md">
+    <Stack gap="sm">
+      <Text>期望利润（元/天）</Text>
+      <Scene alt="不同备货量下的期望利润曲线" viewBox="0 0 460 150">
+        {[250, 280].map(v => (
+          <g key={v}>
+            <line
+              x1="48"
+              x2="404"
+              y1={yProfit(v)}
+              y2={yProfit(v)}
+              stroke="rule"
+              strokeDasharray="3 4"
+            />
+            <text x="43" y={yProfit(v) + 3} textAnchor="end" fontSize="9" fill="muted">
+              {v}
+            </text>
+          </g>
+        ))}
+        <line x1="48" x2="404" y1="124" y2="124" stroke="rule" />
+        <polyline
+          points={profitLine}
+          fill="none"
+          stroke="accent"
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+        />
+        <line
+          x1={xOf(q)}
+          x2={xOf(q)}
+          y1="28"
+          y2="124"
+          stroke="rule"
+          strokeDasharray="3 3"
+        />
+        <circle cx={xOf(q)} cy={yProfit(profitAt(q))} r="4.5" fill="accent" />
+        <text x="48" y="143" fontSize="9" fill="muted">30</text>
+        <text x="404" y="143" fontSize="9" textAnchor="end" fill="muted">56</text>
+        <text x="230" y="143" fontSize="9" textAnchor="middle" fill="muted">
+          每天备货量（份）
+        </text>
+      </Scene>
+    </Stack>
+
+    <Stack gap="sm">
+      <Text>期望剩货（份/天）</Text>
+      <Scene alt="不同备货量下的期望剩货曲线" viewBox="0 0 460 150">
+        {[4, 8].map(v => (
+          <g key={v}>
+            <line
+              x1="48"
+              x2="404"
+              y1={yWaste(v)}
+              y2={yWaste(v)}
+              stroke="rule"
+              strokeDasharray="3 4"
+            />
+            <text x="43" y={yWaste(v) + 3} textAnchor="end" fontSize="9" fill="muted">
+              {v}
+            </text>
+          </g>
+        ))}
+        <line x1="48" x2="404" y1="124" y2="124" stroke="rule" />
+        <polyline
+          points={wasteLine}
+          fill="none"
+          stroke="accent"
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+        />
+        <line
+          x1={xOf(q)}
+          x2={xOf(q)}
+          y1="28"
+          y2="124"
+          stroke="rule"
+          strokeDasharray="3 3"
+        />
+        <circle cx={xOf(q)} cy={yWaste(wasteAt(q))} r="4.5" fill="accent" />
+        <text x="48" y="143" fontSize="9" fill="muted">30</text>
+        <text x="404" y="143" fontSize="9" textAnchor="end" fill="muted">56</text>
+        <text x="230" y="143" fontSize="9" textAnchor="middle" fill="muted">
+          每天备货量（份）
+        </text>
+      </Scene>
+    </Stack>
+  </Grid>
+
+  <Text>按当前份数，五天分别会怎样</Text>
+  <Table
+    columns={["星期", "需求", "卖出", "剩货", "当天利润"]}
+    data={demands.map((d, i) => ({
+      id: dayNames[i],
+      星期: dayNames[i],
+      需求: `${d} 份`,
+      卖出: `${Math.min(d, q)} 份`,
+      剩货: `${Math.max(0, q - d)} 份`,
+      当天利润: `${price * Math.min(d, q) - cost * q} 元`,
+    }))}
+  />
+</Stack>
+```
+
+### 为什么是 46 份，而不是平均需求 44 份？
+
+每多做一份，卖得掉多赚 8 元，卖不掉亏 10 元，所以卖掉的概率要超过：
+
+\[
+10 \div (8+10) = 55.6\%
+\]
+
+才值得做。按上周五天计算：
+
+- 第 46 份：需求 ≥ 46 的概率是 3/5 = 60%，值得做；
+- 第 47 份：需求 ≥ 47 的概率是 2/5 = 40%，不值得。
+
+也可以这样看：临界分位数是 \(8/(8+10)=44.4\%\)。上周需求不超过 38 份的概率是 40%，需求不超过 46 份的概率是 60%，所以最优订量落在 46 份这一档。
+
+### 少剩几份和多赚一点的取舍
+
+| 每天做 | 期望日利润 | 期望每天剩货 |
+|---|---:|---:|
+| 44 份 | 287.2 元 | 3.6 份 |
+| 45 份 | 288.0 元 | 4.0 份 |
+| **46 份** | **288.8 元** | **4.4 份** |
+| 47 份 | 286.0 元 | 5.0 份 |
+| 50 份 | 277.6 元 | 6.8 份 |
+
+- 从 44 份增加到 46 份，平均每天多赚 1.6 元，但多剩 0.8 份，约等于每少剩 1 份就少赚 2 元；按每周计算，就是多赚 8 元、多剩 4 份。
+- 45 份是一个折中方案：每周只少赚 4 元，就能少剩 2 份。
+- 47 份及以上时，按这组数据，期望利润更低、剩货更多；除非你特别想少断货，否则不划算。
+
+如果主要看期望利润，就选 **46 份**；如果更在意浪费，**44～45 份**是合理的近优选择。注意，这里只用了上周 5 个工作日的数据；如果周末需求不同，或下周有天气、活动等变化，需要按新数据调整。
