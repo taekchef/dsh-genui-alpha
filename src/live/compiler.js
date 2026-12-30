@@ -443,6 +443,10 @@ function lower(source, script, tree) {
       normalizeTextColor(name,fields,ok=>{
         if (!ok) fail('PROP',fields.color,'color 和 tone 只能指定一个')
       })
+      if (spec.props.tone==='textTone' && 'muted' in fields) {
+        if ('tone' in fields) fail('PROP',fields.muted,'muted、color 和 tone 只能指定一个')
+        delete fields.muted
+      }
       if ((name==='Checkbox' || name==='Switch') && 'checked' in fields) {
         if ('value' in fields) fail('PROP',fields.checked,'checked 和 value 只能指定一个')
         fields.value=fields.checked

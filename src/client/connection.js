@@ -1,9 +1,17 @@
 import { endpoint, size, limit } from '../shared/protocol.js'
 
 export function current(ctx) {
-  const ids = ctx.sessions.list.getSnapshot().ids.filter(id =>
-    (ctx.sessions.retainInfo(id).getSnapshot().retainedBy.mainView ?? 0) > 0)
-  return ids.length === 1 ? ids[0] : undefined
+  // The list already includes retention. Asking for a separate observer per
+  // historical session keeps those observers alive for the whole page.
+  const {ids,byId}=ctx.sessions.list.getSnapshot()
+  let selected
+  for (const id of ids) {
+    const view=byId?.[id]?.retainedBy ?? ctx.sessions.retainInfo(id).getSnapshot().retainedBy
+    if (!(view.mainView>0)) continue
+    if (selected!==undefined) return
+    selected=id
+  }
+  return selected
 }
 
 // Freeze at the local composer's transition, not at provider start. A new

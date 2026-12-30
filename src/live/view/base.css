@@ -73,11 +73,13 @@ code,pre {font-family:ui-monospace,Consolas,"Liberation Mono",monospace;font-var
   --sm:calc(8px * var(--space));
   --md:calc(12px * var(--space));
   --lg:calc(20px * var(--space));
+  --xl:calc(28px * var(--space));
   --paragraph:calc(16px * var(--space));
   --r-xs:calc(4px * var(--radius));
   --r-sm:calc(8px * var(--radius));
   --r-md:calc(12px * var(--radius));
   --r-lg:calc(16px * var(--radius));
+  --r-xl:calc(20px * var(--radius));
   --base-size:var(--host-size,14px);
   --text:clamp(10px,var(--base-size) * var(--scale),64px);
   --control:max(13px,var(--text));

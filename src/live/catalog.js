@@ -28,6 +28,12 @@ const transfer = {drag:'Key',onDrop:'(Key)=>void',label:'string',disabled:'boole
 // Text and Value may use the same semantic color notation as a drawing.
 // Resolve it at the source boundary. The renderer still accepts only textTone.
 export const textTones=['body','muted','accent','danger']
+// Used both by the validator and by the on-demand DSH parameter reference.
+export const presets={
+  space:'xs|sm|md|lg|xl', rowAlign:'start|center|end|baseline|stretch',
+  textSize:'caption|body|title|display', accent:'accent|blue|indigo|amber|teal|rose',
+  paint:'body|muted|accent|danger|surface|none'
+}
 export function normalizeTextColor(tag,p,check) {
   if ((tag==='Text'||tag==='Value') && Object.hasOwn(p,'color')) {
     check(!Object.hasOwn(p,'tone'))

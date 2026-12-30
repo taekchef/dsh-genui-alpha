@@ -1,12 +1,21 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { connect, selection, observeSends } from '../src/client/connection.js'
+import { connect, current, selection, observeSends } from '../src/client/connection.js'
 import { mailbox } from '../src/plugin/mailbox.js'
 import { valid, size, limit } from '../src/shared/protocol.js'
 
 const packet = (sessionId, id, n=1) => ({sessionId, id, views:[{view:'用量',state:{n}}]})
 const arm = (box, sessionId='a') => box.put({sessionId,watch:true})
 const signal = new AbortController().signal
+test('current uses one list snapshot, with no extra session observers or ambiguous selection',()=>{
+  const byId={a:{retainedBy:{sidebar:1}},b:{retainedBy:{mainView:1}}}
+  const ctx={sessions:{list:{getSnapshot:()=>({ids:['a','b'],byId})}}}
+  assert.equal(current(ctx),'b')
+  byId.a.retainedBy.mainView=1
+  assert.equal(current(ctx),undefined)
+  byId.a.retainedBy.mainView=byId.b.retainedBy.mainView=0
+  assert.equal(current(ctx),undefined)
+})
 test('both halves can arrive first, a duplicate beacon cannot replay, sessions do not share a request', async()=>{
   const box = mailbox()
   arm(box)

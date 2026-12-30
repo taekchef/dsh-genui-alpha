@@ -6,7 +6,7 @@
 
 [安装和试用 Live](docs/genui-live.md) · [配置示例](examples/genui-live.patch.yml) · [示例回答](examples/live) · [当前进度](docs/alpha-handoff.md) · [项目讨论](research/README.md)
 
-在独立 DSH Web 配置里打开 Live，模型可在回答里写 `genui v1` 围栏。已有的 `dsh-live v1` 仍可使用。围栏内支持 Markdown、局部 JSX 组件和 JavaScript 编写内联回答。已经写完整的块能先操作，后续内容继续追加。三个开关默认关闭。下文讲的是原有的 HTML 模式。
+在独立 DSH Web 配置里打开 Live，模型可在回答里写 `genui v1` 围栏。已有的 `dsh-live v1` 仍可使用。围栏内支持 Markdown、局部 JSX 组件和 JavaScript 编写内联回答。已经写完整的块能先操作，后续内容继续追加。可以像[便当](examples/live/便当.md)那样在输入框后追加计算，也可以像[连星](examples/live/连星.md)那样直接点图。安装后用包内的 [Live 配置](examples/genui-live.patch.yml) 单次启动可免改配置文件。Live 各开关默认关闭。下文讲的是原有的 HTML 模式。
 
 ## 试用 HTML 模式
 
@@ -21,7 +21,7 @@ npm pack
 
 离线打开 preview.html，试着扶起柜子，看天花板旁边的放大图。再把小店每单退款额改成 30 元，检查估算到手金额和页面下方的待发送数据。预览只展示回答中的视图，没有连接模型。
 
-要接入 DSH，在独立测试配置中运行 `dsh plugin --profile web add /绝对路径/changfenhuang-dsh-genui-2.0.0-alpha.3-dev.32.tgz`，重启该测试实例并新建会话。安装包包含前端、系统提示、宿主插件和本地图形库。单独用 link 开发时要确保包目录能解析宿主的 dsh-llm。
+要接入 DSH，在独立测试配置中运行 `dsh plugin --profile web add /绝对路径/changfenhuang-dsh-genui-2.0.0-alpha.3-dev.33.tgz`，重启该测试实例并新建会话。安装包包含前端、系统提示、宿主插件和本地图形库。单独用 link 开发时要确保包目录能解析宿主的 dsh-llm。
 
 **旧版升级**　插件会自动提供[模型说明](SKILL.md)，不需要再安装同名技能。如果之前手动安装过输出组件 JSON 的 genui 技能，请把那一份移出 DSH 和共享技能目录，避免同一会话收到两种相互冲突的格式说明。项目里的 SKILL.md 是构建来源，请保留。
 

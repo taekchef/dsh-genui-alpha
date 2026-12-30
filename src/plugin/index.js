@@ -1,11 +1,12 @@
 import { readFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
+import { createUserMessage, isAgentLoopRequest } from '@deepseek-ai/dsh-llm'
 import guidance from '../../SKILL.md'
 import liveGuidance from './live.md'
 import { capabilities, livePath } from '../shared/live.js'
 import { endpoint, size, limit, valid } from '../shared/protocol.js'
 import { reference } from './reference.js'
+import { batchLive } from './live-batch.js'
 import { mailbox } from './mailbox.js'
 
 export const name = 'genui'
@@ -14,6 +15,10 @@ export const inject = ['systemPrompt', 'connection']
 const rpcId = message => message.source?.kind === 'user' && message.source.rpcId
 export function apply(ctx, config) {
   const live = capabilities(config)
+  if (live.write && config.liveBatch === true) ctx.on('llm/stream',(options,next)=>{
+    const stream=next()
+    return options.sessionId && !options.purpose && isAgentLoopRequest(options) ? batchLive(stream) : stream
+  })
   if (live.write && config.liveReference === true) ctx.inject(['skills'], inner => {
     inner.skills.register(reference())
   })

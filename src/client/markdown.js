@@ -29,18 +29,47 @@ export function fences(markdown, part = 0) {
   return result
 }
 
+// Only extend a root fence already recognized by mdast, with no indentation
+// to strip and an exact literal body through EOF. Reparse any possible fence
+// line, including a delimiter at the old EOF followed by just whitespace.
+function appendOpen(previous,text) {
+  const item=previous.items.at(-1), old=previous.text
+  if (!item?.live || item.closed || !text.startsWith(old)) return
+  if (item.start && old[item.start-1]!=='\n') return
+  const start=old.indexOf('\n',item.start)+1
+  if (!start || item.body!==old.slice(start)) return
+  if (/[\r\t\0`~]/.test(text.slice(old.lastIndexOf('\n')+1))) return
+  const body=text.slice(start)
+  const html=body.endsWith('\n') ? body.slice(0,-1) : body
+  return [...previous.items.slice(0,-1),{...item,body,html}]
+}
+
 const textOf = b=>b?.kind==='text' ? b.text : undefined
-export function assistantFences(node,cache) {
-  if (node?.kind !== 'assistant-step' || node.visibility === 'hidden') return []
-  const blocks = node.data.blocks
-  // A DOM update can trigger several scans of one running snapshot. Compare
-  // immutable strings by ordinal, even if the host mutated a block in place.
-  // Only Markdown parsing is cached. liveSource still checks each mounted pre.
-  const last=cache?.get(node)
-  if (last && last.parts.length===blocks.length && blocks.every((b,i)=>textOf(b)===last.parts[i])) return last.items
-  if (!blocks.some(b=>b?.kind === 'text' && /genui|dsh-(?:ui|live)/.test(b.text))) return []
-  const items=blocks.flatMap((b,i)=>b?.kind === 'text' ? fences(b.text,i) : [])
-  cache?.set(node,{parts:blocks.map(textOf),items})
+export function assistantFences(node,cache,row=node) {
+  if (node?.kind !== 'assistant-step' || node.visibility === 'hidden') {
+    cache?.delete(row)
+    return []
+  }
+  // DSH replaces the snapshot Node as it streams. Cache only pure Markdown
+  // results by row and text ordinal. liveSource still checks each mounted pre.
+  const {blocks,status}=node.data
+  const last=cache?.get(row)
+  const same=last && last.key===node.key && last.anchor===node.anchorSeq && last.status===status
+  if (same && last.parts.length===blocks.length && last.parts.every((p,i)=>p?.text===textOf(blocks[i]))) return last.items
+  if (!blocks.some(b=>b?.kind==='text' && /genui|dsh-(?:ui|live)/.test(b.text))) {
+    cache?.delete(row)
+    return []
+  }
+  const parts=Array.from(blocks,(b,i)=>{
+    const text=textOf(b)
+    if (text===undefined) return
+    const old=same && last.parts[i]
+    if (old && text===old.text) return old
+    const appended=old && status==='running' && appendOpen(old,text)
+    return {text,items:appended || fences(text,i)}
+  })
+  const items=parts.flatMap(part=>part?.items ?? [])
+  cache?.set(row,{key:node.key,anchor:node.anchorSeq,status,parts,items})
   return items
 }
 

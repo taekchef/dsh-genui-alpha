@@ -2,15 +2,15 @@ import {accentFor,rgb,luminance} from './contrast.js'
 import {useMeasure} from './measure.js'
 import {h,toChildArray} from 'preact'
 import {useRef,useState} from 'preact/hooks'
+import {presets,textTones} from '../catalog.js'
 
-const spaces=['xs','sm','md','lg']
+const spaces=presets.space.split('|')
 const space=(v='md',type='')=>typeof v==='number'?v+'px':
   spaces.includes(v)?'var(--'+type+v+')':'0px'
-const sizes=['caption','body','title','display']
+const sizes=presets.textSize.split('|')
 const textSize=size=>sizes.includes(size)?'size-'+size:''
 const typeStyle=size=>typeof size==='number'?{fontSize:size+'px'}:{}
-const tones=['muted','body','accent','danger']
-const ink=tone=>tones.includes(tone)?'ink-'+tone:''
+const ink=tone=>textTones.includes(tone)?'ink-'+tone:''
 const readingStyles={metric:'metric-label',detail:'size-caption',peer:'text-reading'}
 
 export function Paragraph({children}){

@@ -1,4 +1,4 @@
-import { iconNames, props, inspectsItem, textTones } from './catalog.js'
+import { iconNames, props, inspectsItem, textTones, presets } from './catalog.js'
 import { fontFamily, opacitySteps, svgDuration, localHref, localReference, svgId, svgPaint, svgTransform } from './svg.js'
 import { object } from '../shared/protocol.js'
 
@@ -15,7 +15,7 @@ const percent = v=>typeof v==='string' && v.length<=64 && /^[+-]?(?:\d+(?:\.\d*)
 const svgCoord=v=>coord(percent(v)?Number(v.slice(0,-1)):v)
 const svgLength=v=>length(percent(v)?Number(v.slice(0,-1)):v)
 const hex = v=>typeof v === 'string' && /^#[\da-f]{6}$/i.test(v)
-const aligns = 'start|center|end|baseline|stretch'
+const aligns = presets.rowAlign
 const point = v=>tuple(v,2)
 const numbers = v=>Array.isArray(v) && v.every(n=>n === null || Number.isFinite(n))
 // Only unambiguous configuration fields have a numeric shorthand. In
@@ -93,14 +93,14 @@ function property(type,v) {
     case 'int(1..6)': return Number.isInteger(v) && v>=1 && v<=6
     case 'staticName': return typeof v==='string' && /^[\p{L}\p{N}_-]{1,32}$/u.test(v) &&
       !['constructor','prototype','__proto__'].includes(v)
-    case 'textSize': return oneOf(v,'caption|body|title|display') || length(v) && v>0
+    case 'textSize': return oneOf(v,presets.textSize) || length(v) && v>0
     case 'textTone': return textTones.includes(v)
     case 'rowAlign': return oneOf(v,aligns)
-    case 'space': case 'radius': return oneOf(v,'xs|sm|md|lg') || length(v)
+    case 'space': case 'radius': return oneOf(v,presets.space) || length(v)
     // Referring to the current accent inside a theme leaves the outer
     // colour in force. Only concrete palette entries create a new scope.
-    case 'accent': return oneOf(v,'accent|blue|indigo|amber|teal|rose') || hex(v)
-    case 'paint': return oneOf(v,'body|muted|accent|danger|surface|none') || hex(v)
+    case 'accent': return oneOf(v,presets.accent) || hex(v)
+    case 'paint': return oneOf(v,presets.paint) || hex(v)
     case 'iconName': return iconNames.includes(v)
     case 'ImageRef': return typeof v==='string' && /^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(v)
     case 'svgPaint': return svgPaint(v)

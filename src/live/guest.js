@@ -496,6 +496,11 @@ export function guest(blocks, leaves) {
         k = [p.value]
         delete p.value
       }
+      if ((tag==='Text'||tag==='Value') && Object.hasOwn(p,'muted')) {
+        check(typeof p.muted==='boolean' && !Object.hasOwn(p,'tone') && !Object.hasOwn(p,'color'))
+        if (p.muted) p.tone='muted'
+        delete p.muted
+      }
       if ((tag==='Checkbox' || tag==='Switch') && Object.hasOwn(p,'checked')) {
         check(!Object.hasOwn(p,'value') && typeof p.checked==='boolean')
         p.value=p.checked

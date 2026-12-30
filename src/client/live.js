@@ -9,6 +9,7 @@ import { placements } from './placements.js'
 const {id,files} = __LIVE_MANIFEST__
 const base = livePath+id+'/'
 const assets = new Map()
+const decoder = new TextDecoder()
 export async function liveConfig() {
   // The client caches the result for the page. Retry a transient read once,
   // never a disabled, mismatched or malformed configuration.
@@ -34,7 +35,7 @@ async function read(name,mime) {
   if (bytes.byteLength!==file.bytes || btoa(String.fromCharCode(...new Uint8Array(digest)))!==file.hash) {
     throw Error('资源版本不匹配')
   }
-  return bytes
+  return name==='renderer.js' ? decoder.decode(bytes) : bytes
 }
 function resource(name,mime) {
   if (!assets.has(name)) assets.set(name, read(name,mime)
@@ -307,7 +308,7 @@ export function liveSession(stage,ui) {
       }),
       resource('renderer.js','text/javascript').then(script=>{
         if (dead) return
-        renderer=new TextDecoder().decode(script)
+        renderer=script
         loading()
         mountRenderer()
       })
@@ -347,7 +348,10 @@ export function liveSession(stage,ui) {
     update(next) {
       if (dead) return
       if (source?.body===next.body && source.phase===next.phase && source.settled===next.settled) return
-      if (size(next.body)>maxSource) return fail('内容超过 512 KiB，已停止计算')
+      // UTF-8 uses at most three bytes per UTF-16 unit. Only allocate an
+      // encoded copy near the byte limit, even for a long stream of updates.
+      const units=next.body.length
+      if (units>maxSource || (units*3>maxSource && size(next.body)>maxSource)) return fail('内容超过 512 KiB，已停止计算')
       dirty ||= source?.body!==next.body || source?.phase!==next.phase
       source=next
       if(source.settled)relay.sync()

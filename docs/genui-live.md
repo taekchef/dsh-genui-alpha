@@ -1,6 +1,8 @@
 # 在 DSH Web 试用 GenUI Live v1
 
-开发版 `2.0.0-alpha.3-dev.32`。先试[采购](../examples/live/采购.md)。回答还在生成时，把备用比例从 8% 调到 0%。后面出现的表格应沿用 0%，显示至少 240 份，每包 25 份时买 10 包。点「随下条消息附带」再追问，才会把这次选择送给模型。
+开发版 `2.0.0-alpha.3-dev.33`。可以先试[便当](../examples/live/便当.md)或[连星](../examples/live/连星.md)。便当试算中先把 46 改成 45，后到的利润应为 1,440 元。连星时直接点两颗亮星，按顺序画线。
+
+需要验证向模型传递选择时，打开下方的 `liveShare`，试[采购](../examples/live/采购.md)。回答还在生成时，把备用比例从 8% 调到 0%。后面出现的表格应沿用 0%，显示至少 240 份，每包 25 份时买 10 包。点「随下条消息附带」再追问，才会把这次选择送给模型。
 
 ## 安装
 
@@ -8,10 +10,16 @@
 
 ```sh
 export DSH_HOME="$HOME/.dsh-genui-live-test"
-dsh plugin --profile web add "$PWD/changfenhuang-dsh-genui-2.0.0-alpha.3-dev.32.tgz"
+dsh plugin --profile web add "$PWD/changfenhuang-dsh-genui-2.0.0-alpha.3-dev.33.tgz"
 ```
 
-将[配置示例](../examples/genui-live.patch.yml)合并到 `$DSH_HOME/profiles/web/cordis.patch.yml` 的列表中。已有 `id: genui` 时只合并它的 `config`。保留其他插件条目。如果原文件只有 `[]`，将它替换为以下列表。
+只想试一次，可以直接用安装包里的[配置](../examples/genui-live.patch.yml)启动。它仅对本次进程生效，Live 开启，选择回传和按需查参数均关闭。DSH 的 `--patch` 会覆盖同名插件的整段配置，请在独立配置里试用。
+
+```sh
+dsh web --patch "$DSH_HOME/profiles/web/node_modules/@changfenhuang/dsh-genui/examples/genui-live.patch.yml"
+```
+
+如需每次打开，或试用回传，把下面的条目合并到 `$DSH_HOME/profiles/web/cordis.patch.yml` 的列表中。已有 `id: genui` 时只合并它的 `config`。保留其他插件条目。如果原文件只有 `[]`，将它替换为以下列表。
 
 ```yaml
 - id: genui
@@ -22,13 +30,19 @@ dsh plugin --profile web add "$PWD/changfenhuang-dsh-genui-2.0.0-alpha.3-dev.32.
     liveShare: true
 ```
 
-使用同一份 `DSH_HOME`，执行 `dsh web`，按 DSH 正常流程配置模型并新建会话。已有进程先重启。浏览器使用 localhost 或 HTTPS。模型说明已内置，无需另外安装 Skill。三个开关默认都关，关闭后旧 `dsh-ui` 仍可用。
+使用同一份 `DSH_HOME`，执行 `dsh web`，按 DSH 正常流程配置模型并新建会话。已有进程先重启。浏览器使用 localhost 或 HTTPS。模型说明已内置，无需另外安装 Skill。以下开关默认都关，关闭后旧 `dsh-ui` 仍可用。
 
 | 开关 | 打开后 |
 | --- | --- |
-| `liveRead` | 识别助手正文根级的 `genui v1` 和 `dsh-live v1` 围栏。关闭后保留源码，另外两项也停用。 |
+| `liveRead` | 识别助手正文根级的 `genui v1` 和 `dsh-live v1` 围栏。关闭后保留源码，其余各项也停用。 |
 | `liveWrite` | 向模型介绍 `genui v1`、内置组件和自绘能力。需要浏览器 DOM 或 Canvas 时也说明独立的 `dsh-ui` HTML 入口。 |
 | `liveShare` | 对声明了 `share` 的 Slider、Switch 提供一次性确认。只想本地试算可关闭。 |
+| `liveReference` | 实验项。配合 `liveWrite`，把这版的参数表作为 `genui-reference` 注册到 DSH 的技能目录。宿主会把目录提示带进对话，仅在调用时读取参数表。不增加新工具，不保证减少查询。 |
+| `liveBatch` | 实验项。配合 `liveWrite`，在 DSH 收到大量零碎文字时，合并 Live 围栏内相邻的同一块文字，给界面留出更新时间。默认关闭。 |
+
+默认保留 DSH 的原始文字分片。插件只在显示时合并同一帧的工作，复用已解析的正文，在已确认的开放围栏内追加普通文字。改变围栏、替换文本、结束或中断都会重新核对 Markdown。代码块与当前消息的内容仍要一致，才能执行。
+
+要试流式合并，在上面的 `config` 中加入 `liveBatch: true`。它通过 DSH 的 `llm/stream` 接口工作，只处理会话中的文字增量。识别围栏行只用于调度，正文能否执行仍由客户端独立核对。每批等待约 16 毫秒，字符数达到 2,048 也会送出。遇到其他事件先送出已有文字，工具和用量等事件照常传递。完整回答的文字保持原样。**DSH 会按合并后的分片和时间保存回放记录，中途取消时最后未送出的一小批文字可能不保留。** 要保留原始分片时请关闭。可用 `node tests/browser/dsh-live.cjs --stream --batch` 在开发目录跑流式回归。
 
 ## 怎么看
 
@@ -55,7 +69,7 @@ dsh plugin --profile web add "$PWD/changfenhuang-dsh-genui-2.0.0-alpha.3-dev.32.
 
 当内容本身是一小段网页，或需要浏览器直接处理 DOM、Canvas 笔迹、内置 ECharts 时，可用 `dsh-ui`。里面从 HTML 标签写起，支持内联 CSS 和 JS，在结束行换行或整条消息完成后运行。只有三个反引号、还可能续写时会继续等。两种写法都能画图。一条能拖动的曲线可以直接写在 `genui v1` 里，逐笔绘画并读取画布像素的画板适合 `dsh-ui`。每段独立运行，界面不能自行联网、读写文件或操作宿主页面。模型仍可通过 DSH 的工具处理文件。
 
-Live 围栏的起始行 ```` ```genui v1 ```` 和结束行 ```` ``` ```` 各占一行。可以在围栏开头用 `@js` 和 `@end` 定义计算、状态和局部组件。读者可以边生成边操作。例如，`Surface` 里套一个 `Stack`，第一行滑杆写完并换行后就能用，后面出现的金额会用读者调过的值。无需拆开容器、另起围栏或特意留空行。
+Live 围栏的起始行 ```` ```genui v1 ```` 和结束行 ```` ``` ```` 各占一行。可以在围栏开头用独占行的 `@js` 和 `@end` 定义计算、状态和局部组件。后面可以在两个顶层内容块之间再写一组，前一段的变量在后面仍可用。后写的同名变量只影响后文。每段声明后要有可见内容。在普通段落之后空一行开始声明，标记顶格写在容器外。读者可以边生成边操作。例如，`Surface` 里套一个 `Stack`，第一行滑杆写完并换行后就能用，后面出现的金额会用读者调过的值。无需拆开容器、另起围栏或特意留空行。
 
 插件在换行处尝试显示通过检查的内容。页面忙时，已收到的连续追加会合并到最新一份，点击、输入与确认仍按顺序处理。普通的 `Stack`、`Box`、`Surface`、`Theme` 和片段可以多层嵌套。下列情况也可以边写边用。
 
@@ -120,7 +134,7 @@ Markdown 表格沿用内置表格的排版。需要排序、分页或查值联�
 ### 传入内容与数据
 
 - 独立勾选可写 `<Checkbox label="充电"/>`，展开细节可写 `<Disclosure label="计算过程">…</Disclosure>`。它们初始未选或收起，状态保存在本次视图中。若要算进度、跨组件联动或指定初值，同时传 `value` 与 `onChange`，折叠项用 `open` 与 `onChange`。重排时给列表项稳定的 `key`。
-- 带标签的读数可写 `<Value label="历时" value={t} unit="秒"/>`。需要富文本或注释时用 `Stack` 组合 `Text`、`Value` 和可选的一行 `Text`。普通读数并排时，`Row` 和 `Grid` 默认按标签末行对齐数字，保留显式排列。文字和数字的 `color` 与 `tone` 二选一，取 `body`、`muted`、`accent` 或 `danger`。
+- 带标签的读数可写 `<Value label="历时" value={t} unit="秒"/>`。需要富文本或注释时用 `Stack` 组合 `Text`、`Value` 和可选的一行 `Text`。普通读数并排时，`Row` 和 `Grid` 默认按标签末行对齐数字，保留显式排列。文字和数字的 `color` 与 `tone` 二选一，取 `body`、`muted`、`accent` 或 `danger`。在 `Text` 和 `Value` 上，`tone="muted"` 也可以简写为布尔属性 `muted`，不与 `tone` 或 `color` 同用。
 - 折线、面积和散点图传 `data` 和字段名时，全是数值的横坐标默认按实际间隔绘制。数字表示类别或编号、需要等距排列时，传 `xType="category"`。字符串、未指定的柱形横轴和只有数值序列的默认行为不变。日期时间仍需 `xType="time"`。
 - 可以用 `<Plot data={rows} unit="分钟"><IntervalMark row="组" start="起" end="止" label="名" format="number"/></Plot>` 画数值区间。每行提供组名、起止数值和可选名称，同组的重叠区间会分行。省略 `xDomain` 时取所有记录的最早起点和最晚终点，需要跨图比较或固定刻度时可显式指定。同一天的分钟时刻可用 `minuteOfDay`，日序可用 `day`。
 
@@ -163,7 +177,7 @@ Markdown 表格沿用内置表格的排版。需要排序、分页或查值联�
 
 `searchable` 与 `multiple` 可以和三种布局组合。多选浮片允许多项同时选中，过滤不会丢掉已选的值。只读或禁用的输入可只给当前值，不需要空的回调。普通复选框也可写成 `<Checkbox>带钥匙</Checkbox>`。按钮及可点击的图形组支持 `onClick` 作为 `onPress` 的别名，回调不会收到浏览器事件对象。
 
-布局和格式属性可以写成 `columns="2"`、`digits="1"`、`gap="8px"` 等形式。只有长度接受 px。输入值、选项值、记录键和数据列保留原始类型。正文里的 `0<x<10` 不再误读为 JSX 标签。
+布局和格式属性可以写成 `columns="2"`、`digits="1"`、`gap="8px"` 等形式。间距、内边距和圆角支持 `xs`、`sm`、`md`、`lg`、`xl` 五档，也可直接指定非负长度。只有长度接受 px。输入值、选项值、记录键和数据列保留原始类型。正文里的 `0<x<10` 不再误读为 JSX 标签。
 
 分段选择默认使用 DSH 小圆角，紧凑和等宽只改变布局。基础版没有全局圆角设置，模型也无需选择外观。已有的局部 `Theme radius` 仍然有效。
 
@@ -251,6 +265,8 @@ const [cm, move] = useState(12)
 支持 `g`、`line`、`polyline`、`polygon`、`rect`、`circle`、`ellipse`、`path`、`text`、`tspan`、`textPath` 和 `use`。可写 `<textPath href="#curve">沿线文字</textPath>` 让浏览器沿同图路径排字，或用 `<use href="#star" x="20" y="10"/>` 复用图形。矩形宽高和部分坐标支持百分比。外层 `Scene` 或 `svg` 可以直接给出正数 `width`、`height` 作为绘图范围，也可用 `viewBox` 指定坐标。有 `viewBox` 时以它为准，显示尺寸由回答布局决定。普通插图省略尺寸时，等本幅图写完，用浏览器的 getBBox 量出图形与文字占用的范围。依赖固定坐标的拖动、百分比版面、精确留白或要逐层显示的图，请明确写出绘图范围。描边、填充、透明度、文字锚点等可用 SVG 连字符或 JSX 驼峰写法。旧的 `Line a={p} b={q}` 等仍可用，坐标接受成对数值。单个图元对同一属性只写一种形式。圆半径、矩形宽高可为零，不能为负。矩形用 `width` 和 `height` 表示尺寸，描边用 `stroke-width`。已有的 `Rect size={...} width={...}` 仍将 width 解释为描边。场景的状态与交互沿用 Live，图元在检查后交给浏览器绘制。任意 DOM、样式、原生事件和外部资源不在支持范围内。
 
 `text x=… y=…` 采用 SVG 起始对齐，`Label at=…` 默认居中。字号、字重、本地字体列表（如 `font-family="system-ui, sans-serif"`）和文字对齐可以写在 `g` 上，让一组文字沿用设置。可点击的 `g` 用 `label` 命名。省略它时，唯一的直接 `text` 子项可以提供名称。折线图默认空闲，悬停、点按或键盘操作再显示读数。需要初始选中值时可用 `useInspect` 的 `fallback`。唯一横坐标可以在筛选后保持选中，重复横坐标需要模型提供独立的行标识来稳定联动。
+
+图元里可放纯文本 `title`，可点击的组在没有显式名称时会用它标注。组上的 `style={{cursor:"pointer"}}` 仅表示手形指针。可在图元内写 `<animate attributeName="opacity" values="0.4;1;0.4" dur="3s" repeatCount="indefinite"/>`。只改变自身的 `opacity`、`fill-opacity` 或 `stroke-opacity`。给出 2 到 32 个透明度、秒或毫秒时长。开启减少动态效果时保留原始透明度。不支持链接、脚本或跨元素动画。
 
 ### 自绘标注
 

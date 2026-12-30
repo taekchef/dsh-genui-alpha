@@ -37,7 +37,8 @@ if(archive) {
 }
 write(join(profile,'cordis.patch.yml'),[
   {id:'ui-settings-general',name:'@deepseek-ai/dsh-client-ui-settings-general',config:{welcomeNoticeVersion:'2026-09-28.1'}},
-  {id:'genui', name,config:disabled?{}:{liveRead:true,liveWrite:true,liveShare:true,liveReference:process.argv.includes('--stream')}}
+  {id:'genui', name,config:disabled?{}:{liveRead:true,liveWrite:true,liveShare:true,
+    liveReference:process.argv.includes('--stream'),liveBatch:process.argv.includes('--batch')}}
 ])
 const id=randomUUID(),now=new Date().toISOString()
 write(join(root,'storages/workspace.json'),{unit:{name:'workspace',version:2},

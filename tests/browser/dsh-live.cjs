@@ -49,7 +49,7 @@ const assets=[],errors=[]
     assert.equal(requests[0].reference,process.argv.includes('--stream'))
     if(process.argv.includes('--stream')){
       const test=require('./live-stream.cjs')
-      await test.verify({page,live,replies,streams,send})
+      const chunks=await test.verify({page,live,replies,streams,send})
       assert.equal(assets.filter(r=>r.path.endsWith('worker.mjs')).length,1)
       await test.nested({page,live,replies,streams,send})
       await test.recovery({page,live,replies,streams,send})
@@ -57,6 +57,7 @@ const assets=[],errors=[]
       await test.html({page,replies,streams,send})
       await require('./live-gesture-settle.cjs').verify({page,live,replies,streams,send})
       await test.sections({live,replies,streams,send})
+      test.history(output,chunks,process.argv.includes('--batch'))
       assert.deepEqual(errors,[])
       console.log('DSH stream pass')
       return

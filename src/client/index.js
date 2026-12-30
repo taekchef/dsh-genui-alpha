@@ -162,12 +162,19 @@ export function apply(ctx) {
       const running = node.data.status === 'running'
       const hasCode = !!row.querySelector('pre')
       if (!hasCode && (!running || requesting)) continue
-      const items = assistantFences(node,parsed)
+      const items = assistantFences(node,parsed,row)
       // Start only the small config read at the opening fence. Assets and
       // execution still require agreement with the mounted code surface.
       if (!requesting && items.some(item=>item.live)) {
         requesting=true
-        liveConfig().catch(()=>null).then(value=>{options=value??null;schedule()})
+        liveConfig().catch(()=>null).then(value=>{
+          if (disposed) return
+          options=value??null
+          // Verify the latest snapshot and its mounted code again immediately.
+          // Do not spend another frame waiting for the first Worker to start.
+          cancelAnimationFrame(tick)
+          scan()
+        })
       }
       if (!hasCode || !items.some(item => item.lang === 'dsh-ui' || item.live)) continue
       surfaces(row).forEach((block, index) => {
@@ -252,10 +259,12 @@ export function apply(ctx) {
   }
   function schedule() {if (!disposed) tick ||= requestAnimationFrame(scan)}
   const dom = new MutationObserver(records=>{
-    if (records.some(r=>!r.target.parentElement?.closest('[data-genui]') &&
-        !(r.target instanceof Element && r.target.closest('[data-genui]')))) schedule()
+    if (records.some(r=>{
+      const el=r.target instanceof Element ? r.target : r.target.parentElement
+      return !el?.closest('[data-genui]') && (r.type==='childList' || el?.closest('pre'))
+    })) schedule()
   })
-  dom.observe(document.body,{childList:true, subtree:true})
+  dom.observe(document.body,{childList:true, characterData:true, subtree:true})
   const theme = ()=>{
     for (const view of mounts.values()) view.theme()
     for (const slot of live.values()) slot.theme()

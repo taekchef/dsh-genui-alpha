@@ -106,3 +106,46 @@ test('later declarations do not retroactively shadow the first result',async t=>
   assert.equal(r.node('NumberField').p.value,4)
   assert.equal(r.node('Value').k[0],90)
 })
+
+test('the installed examples use ordinary Live syntax and the actual control events',async t=>{
+  async function load(name) {
+    const md=await readFile(new URL('../examples/live/'+name+'.md',import.meta.url),'utf8')
+    const r=await render(t)
+    r.source(md.split('```genui v1\n')[1].split('\n```')[0],'closed')
+    return r
+  }
+  const meal=await load('便当')
+  assert.equal(meal.node('Value').k[0],1444)
+  meal.edit(meal.node('NumberField').id,45)
+  assert.equal(meal.node('Value').k[0],1440)
+  const night=await load('连星')
+  assert.equal(night.node('Scene').p.alt.includes('亮星'),true)
+  assert.ok(night.node('Group').events?.includes('onPress'))
+})
+
+test('named layout sizes stay usable in streamed content and have theme variables',async t=>{
+  const {presets}=await import('../src/live/catalog.js')
+  const css=await readFile(new URL('../src/live/view/base.css',import.meta.url),'utf8')
+  for (const v of presets.space.split('|')) {
+    assert(css.includes('--'+v+':') && css.includes('--r-'+v+':'))
+  }
+  const r=await render(t)
+  r.source(start)
+  r.edit(r.node('NumberField').id,9)
+  r.source(start+'<Surface gap="xl" pad="xl" radius="xl"><Text muted>数量</Text><Value value={n}/></Surface>\n','closed')
+  assert.equal(r.node('Surface').p.gap,'xl')
+  assert.equal(r.node('Value').k[0],9)
+})
+
+test('optional DSH reference lists actual component signatures and supported SVG',async()=>{
+  const {reference}=await import('../src/plugin/reference.js')
+  const ref=reference()
+  assert.equal(ref.name,'genui-reference')
+  assert.match(ref.content,/RuleX\(value=number/)
+  assert.match(ref.content,/Handle\(label=string, value=number\|point, onChange=/)
+  assert.match(ref.content,/space 和 radius .*xs\|sm\|md\|lg\|xl/)
+  assert.match(ref.content,/Text\(.*muted=boolean/)
+  assert.match(ref.content,/Value\(.*muted=boolean/)
+  assert.match(ref.content,/SVG 语法 .*animate/)
+  assert.doesNotMatch(ref.content,/Image\(|\bshare=/)
+})

@@ -23,6 +23,7 @@ const at=useInspect(rows,"段",{fallback:"甲"})
   const closing='```\n\n以上是相邻读数的差值。'
   replies[prompt]=drawing+feedback+table+closing
   const head=Promise.withResolvers(),first=Promise.withResolvers(),second=Promise.withResolvers(),tableReady=Promise.withResolvers()
+  const chunks=[]
   // Record phases only. This test page is disposed at the end of --stream.
   await page.evaluate(()=>{
     const post=Worker.prototype.postMessage
@@ -32,11 +33,14 @@ const at=useInspect(rows,"段",{fallback:"甲"})
       return post.call(this,message,...rest)
     }
   })
-  streams.set(prompt,async (_,emit)=>{
+  streams.set(prompt,async (_,sendChunk)=>{
+    const emit=text=>{chunks.push(text);sendChunk(text)}
     const start=drawing.indexOf('<Scene')
     emit(drawing.slice(0,start))
     await head.promise
-    emit(drawing.slice(start))
+    // Many wire deltas, one complete layer. The click must survive the next
+    // update, and no skipped paint may shorten the persisted reply.
+    for(const part of drawing.slice(start).match(/[\s\S]{1,7}/gu)) emit(part)
     await first.promise
     emit(feedback+table.slice(0,10))
     await second.promise
@@ -78,6 +82,7 @@ const at=useInspect(rows,"段",{fallback:"甲"})
     await frame.getByRole('button',{name:'乙 查值'}).click()
     await frame.locator('g[aria-label="乙段"][aria-pressed=true]').waitFor()
     assert.equal(await root.getAttribute('data-state'),'ready')
+    return chunks
   } finally {
     head.resolve()
     first.resolve()
@@ -85,6 +90,34 @@ const at=useInspect(rows,"段",{fallback:"甲"})
     tableReady.resolve()
     streams.delete(prompt)
   }
+}
+
+// Only inspect the disposable local replay session, never the user's profile.
+exports.history=(output,chunks,batch)=>{
+  const {globSync,readFileSync}=require('node:fs')
+  const {zstdDecompressSync}=require('node:zlib')
+  const {join}=require('node:path')
+  const dir=join(output,'home','.dsh','sessions')
+  for(const file of globSync('**/session.v4.jsonl.zstd',{cwd:dir})){
+    const records=zstdDecompressSync(readFileSync(join(dir,file))).toString().trim().split('\n')
+    for(const row of records){
+      const {type,data}=JSON.parse(row)
+      if(type!=='assistant/message')continue
+      const parts=data.stream.filter(v=>v.type==='text-chunks')
+      const text=parts.flatMap(p=>p.texts)
+      if(text.join('')!==chunks.join(''))continue
+      for(const p of parts){
+        assert(Number.isFinite(p.time0))
+        assert.equal(p.dt.length,p.texts.length-1)
+        assert(p.dt.every(Number.isFinite))
+      }
+      if(batch)assert(text.length<chunks.length)
+      else assert.deepEqual(text,chunks)
+      console.log('DSH stream history',chunks.length,'input deltas,',text.length,'stored')
+      return
+    }
+  }
+  assert.fail('Missing drawing in the DSH replay history')
 }
 
 exports.nested=async({page,live,replies,streams,send})=>{
